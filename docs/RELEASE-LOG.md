@@ -248,6 +248,7 @@ Owner: fill in missing prices, costs, barcodes and images (audit recommendation)
 | PD2 | Supplier price list: paste or CSV, matched by supplier code (that supplier's own first), SKU or barcode; fill gaps or update; supplier offer cost follows; preview flags 20%+ price changes and margins under 15% | **New · Unit tested · Preview checked on staging** | `test-product-data-v198`; staging preview: 3 of 4 rows matched, RRP £55.00 → £12.99 flagged (-76%) |
 | PD3 | Images by file name (SKU, barcode or supplier code, -2 for extras), main image or gallery, uses the existing secure product media upload | **New · Matching checked on staging · Upload not testable on the local staging copy (no upload server)** | 4 files: 2 matched (main and gallery), an unknown name and a PDF listed; upload failed cleanly with nothing changed |
 | PD4 | Every save is recorded in Recent changes with undo while the values are unchanged since | **New · Unit tested · Checked on staging** | |
+| PD5 | App release (PR #97) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.98.0-product-data-r1`; `product-data.js` served) | Data unchanged: 6,837 products, 30 orders, 26 POs, 37 stock rows. Bulk image upload to be tried first on live by the owner |
 
 ---
 
