@@ -249,6 +249,7 @@ Owner: "actually build all of it" (the 41-item build list) "and correct the tabl
 | IN3 | Credit warning on orders: over the limit with this order, or invoices past terms (so-credit-check) | **New · Unit tested · Checked on staging** | SO-2063: £16,362.88 past terms, SO-2061 and SO-2055 listed |
 | IN4 | Ready to dispatch on the order list: reserved, not on hold, paid or on account (wh-ready) | **New · Unit tested** | None on staging qualify (no stock reserved) |
 | IN5 | Credit control: invoiced orders with no payment recorded (acc-unpaid) | **New · Checked on staging** | 12 orders, £49,985.39 (matches the audit) |
+| IN6 | App release (PR #101) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.102.0-insights-r1`; new and changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
 
 ---
 
