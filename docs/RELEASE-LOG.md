@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Purchasing: cheapest supplier, morning draft POs, scorecard, paste PO lines · v1.103.0 · branch `purchasing-plus`
+
+Build list batch 2 (po-cheapest, po-auto, po-score, po-import).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| PP1 | To order: cheaper supplier suggested per line with the saving and lead time; one click moves the line | **New · Unit tested · Checked on staging** | Test offer: "Cheaper at Arrow Plant Hire: £9.32 each, save £195.61 · 3 days"; line moved to an Arrow Plant Hire group (first try failed on keys containing "|"; fixed) |
+| PP2 | Morning draft POs from reorder points (off by default; skip products already on drafts; drafts only) | **New · Unit tested · Checked on staging** | Switch on: no drafts needed on staging (items already on drafts), second run same day made none |
+| PP3 | Supplier Performance card: on time, damaged, real lead time, orders | **New · Unit tested · Checked on staging** | Carro Pools: 100% on time (1 dated delivery), 4.2% damaged (1 of 24) |
+| PP4 | Paste PO lines (supplier codes and prices first, repeats added, existing lines topped up, preview) | **New · Unit tested · Checked on staging** | 2 lines added with receipt line IDs, unknown code reported |
+
+---
+
 ## Tables line up; Stock insights; credit warnings; ready to dispatch; unpaid review · v1.102.0 · branch `tables-and-insights`
 
 Owner: "actually build all of it" (the 41-item build list) "and correct the tables as the lines and alignment is all over the place". Built in batches; this is batch 1. Table check: every list table on 12 pages scanned on staging; only the sales order list (avatar column was a flex box, so its line sat halfway up; order names kept a button outline) and customer invoices (actions column) were out.

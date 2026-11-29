@@ -95,6 +95,7 @@ run_node_stage "workspace and sales safety" \
   test-suppliers-v1100.mjs \
   test-fulfilment-flow-v1101.mjs \
   test-insights-credit-v1102.mjs \
+  test-purchasing-plus-v1103.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \

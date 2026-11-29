@@ -58,6 +58,33 @@ function searchFields(s){
 }
 function catTags(s, big){ var c = cats(s), a = areas(s); if (!c.length && !a.length) return ''; return '<span class="sp-tags' + (big ? ' big' : '') + '">' + c.map(function(x){ return '<i class="' + (TRADES[x.toLowerCase()] ? 'trade' : '') + '">' + esc(x) + '</i>'; }).join('') + (a.length ? '<i class="area">⌖ ' + esc(a.join(', ')) + '</i>' : '') + '</span>'; }
 
+// ---------- supplier scorecard (v1.103): on time, damage and real lead time, from POs and deliveries ----------
+function scorecard(s){
+  var key = String(s.name || '').toLowerCase(), d = D(), pos = (d.purchaseOrders || []).filter(function(po){ return po && String(po.supplier || '').toLowerCase() === key && po.status !== 'Cancelled'; });
+  var byPo = {}; pos.forEach(function(po){ byPo[po.id] = po; });
+  var first = {}, recv = 0, damaged = 0;
+  (d.receiptEvents || []).forEach(function(ev){ if (!ev || !byPo[ev.poId]) return; var t = String(ev.date || '').slice(0, 10); if (!first[ev.poId] || t < first[ev.poId]) first[ev.poId] = t; recv += num(ev.qty || ev.quantity); });
+  (d.warehouseQcEvents || []).forEach(function(q){ if (q && byPo[q.poId] && /damaged/i.test(String(q.decision || ''))) damaged += num(q.qty); });
+  var dated = 0, onTime = 0, leads = [];
+  Object.keys(first).forEach(function(id){ var po = byPo[id], got = first[id];
+    if (po.due) { dated++; if (got <= String(po.due).slice(0, 10)) onTime++; }
+    var sent = String(po.supplierEmailSentAt || po.sentAt || po.created || '').slice(0, 10), a = Date.parse(sent + 'T12:00:00Z'), b = Date.parse(got + 'T12:00:00Z');
+    if (isFinite(a) && isFinite(b) && b >= a) leads.push(Math.round((b - a) / 864e5)); });
+  leads.sort(function(a, b){ return a - b; });
+  return { orders: pos.length, delivered: Object.keys(first).length, onTimePct: dated ? Math.round(onTime / dated * 100) : null, dated: dated,
+    damagePct: recv ? Math.round(damaged / recv * 1000) / 10 : null, received: recv, damaged: damaged,
+    leadDays: leads.length ? leads[Math.floor(leads.length / 2)] : null, quotedLead: num(s.leadTimeDays) || null };
+}
+function scoreBox(s){
+  var c = scorecard(s); if (!c.delivered) return '<section class="sp-box"><h3>Performance</h3><p class="sp-ok">No deliveries booked in yet, so there is nothing to score.</p></section>';
+  var tone = function(v, good, bad, lowGood){ if (v == null) return ''; return lowGood ? (v <= good ? 'good' : v >= bad ? 'bad' : 'warn') : (v >= good ? 'good' : v <= bad ? 'bad' : 'warn'); };
+  return '<section class="sp-box"><h3>Performance</h3><div class="sp-score">' +
+    '<div class="' + tone(c.onTimePct, 90, 70) + '"><span>On time</span><strong>' + (c.onTimePct == null ? '—' : c.onTimePct + '%') + '</strong><small>' + (c.dated ? c.dated + ' deliveries with a due date' : 'no due dates set') + '</small></div>' +
+    '<div class="' + tone(c.damagePct, 1, 5, true) + '"><span>Damaged</span><strong>' + (c.damagePct == null ? '—' : c.damagePct + '%') + '</strong><small>' + c.damaged + ' of ' + c.received + ' units</small></div>' +
+    '<div class="' + (c.leadDays != null && c.quotedLead && c.leadDays > c.quotedLead * 1.25 ? 'warn' : '') + '"><span>Real lead time</span><strong>' + (c.leadDays == null ? '—' : c.leadDays + ' days') + '</strong><small>' + (c.quotedLead ? 'they quote ' + c.quotedLead + ' days' : 'typical, sent to first delivery') + '</small></div>' +
+    '<div><span>Orders</span><strong>' + c.orders + '</strong><small>' + c.delivered + ' delivered</small></div></div></section>';
+}
+
 // ---------- directory ----------
 function cardFigure(sm){
   if (sm.kind === 'Proforma') return sm.toPay > 0 ? money(sm.toPay) + ' to pay now' : sm.prepaid > 0 ? money(sm.prepaid) + ' paid, goods to come' : sm.awaitingCount ? sm.awaitingCount + ' waiting for proforma' : 'Nothing to pay';
@@ -103,6 +130,7 @@ function overview(s, sm){
   var recent = sm.rows.slice(0, 5);
   return '<div class="sp-stats">' + tiles + '</div><div class="sp-two"><section class="sp-box"><h3>Needs attention</h3>' + attentionHtml(sm) + '</section>' +
     '<section class="sp-box"><h3>Details</h3><dl class="sp-dl"><div><dt>Contact</dt><dd>' + esc([s.contact, s.contactRole].filter(Boolean).join(' · ') || '—') + '</dd></div><div><dt>Orders email</dt><dd>' + esc(s.ordersEmail || s.email || '—') + '</dd></div><div><dt>Phone</dt><dd>' + esc(s.phone || s.mobile || '—') + '</dd></div><div><dt>Our account no.</dt><dd>' + esc(s.accountNumber || '—') + '</dd></div><div><dt>Lead time</dt><dd>' + (num(s.leadTimeDays) ? num(s.leadTimeDays) + ' days' : '—') + '</dd></div><div><dt>Minimum order</dt><dd>' + (num(s.minimumOrder) ? money(s.minimumOrder) : '—') + '</dd></div><div class="wide"><dt>Address</dt><dd>' + esc(addrText(s) || '—') + '</dd></div><div class="wide"><dt>What they do</dt><dd>' + esc(cats(s).join(', ') || '—') + '</dd></div><div class="wide"><dt>Areas covered</dt><dd>' + esc(areas(s).join(', ') || '—') + '</dd></div></dl></section></div>' +
+    scoreBox(s) +
     '<section class="sp-box"><h3>Recent purchase orders</h3>' + poTable(recent) + (sm.rows.length > 5 ? '<button type="button" class="sp-link" data-sp-tab="pos">All ' + sm.rows.length + ' purchase orders</button>' : '') + '</section>';
 }
 function poActions(r){
@@ -316,5 +344,5 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (t.matches('[data-sp-cat-input]') && e.key === 'Enter') { e.preventDefault(); var b = document.querySelector('[data-sp-cat-add]'); if (b) b.click(); var n2 = document.querySelector('[data-sp-cat-input]'); if (n2) n2.focus(); } });
   document.addEventListener('change', function(e){ var t = e.target; if (t.matches && t.matches('[data-sp-cat]')) { sp.cat = t.value; return redraw(); } if (t.matches && t.matches('[data-sp-f]') && sp.form) sp.form.d[t.getAttribute('data-sp-f')] = t.type === 'checkbox' ? t.checked : t.value; });
 }
-global.PoolShedSuppliers = { page: page, show: show, state: sp, saveForm: saveForm, blank: blank, fromSupplier: fromSupplier, STEPS: STEPS, CATEGORIES: CATEGORIES, jobsFor: jobsFor, searchFields: searchFields, cats: cats, areas: areas, logJob: logJob };
+global.PoolShedSuppliers = { scorecard: scorecard, page: page, show: show, state: sp, saveForm: saveForm, blank: blank, fromSupplier: fromSupplier, STEPS: STEPS, CATEGORIES: CATEGORIES, jobsFor: jobsFor, searchFields: searchFields, cats: cats, areas: areas, logJob: logJob };
 })(typeof window !== 'undefined' ? window : globalThis);
