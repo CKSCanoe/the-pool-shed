@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Customers: people and sites, account managers, follow-ups, segments, statements and chasing · v1.105.0 · branch `customers-plus`
+
+Build list batch 4 (crm-companies, crm-segments, crm-manager, crm-statements). Statements and chase letters are printed or copied; nothing is emailed (email switches stay with the owner).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| CP1 | More people and delivery sites on a customer; contact and saved site on a sales order (address filled, access notes added) | **New · Unit tested · Checked on staging (no saves)** | Person and site added to a trade customer; choosing the site on its order set the delivery address to the site and added the gate code; tab counts include them |
+| CP2 | Account manager, next contact date, Log contact; Customers › Follow-ups (overdue, today, this week, only mine) | **New · Unit tested · Checked on staging (no saves)** | Overview card shows manager, next contact and last chase; the customer appeared under "This week" |
+| CP3 | Customers › Segments: plain-words builder, 5 ready-made, save for the team, CSV export | **New · Unit tested · Checked on staging** | Changing Type to Retail re-wrote the sentence and the list |
+| CP4 | Customers › Statements & chasing: owed and past terms, statement print (one or all, with ageing), staged chase with log and letter | **New · Unit tested · Checked on staging (no saves)** | 11 customers listed; chase recorded (stage 1, email, by the signed-in person) and the letter shown; action column lines up |
+| CP5 | App release | **Built · not yet released** | — |
+
+---
+
 ## Everyday use: column chooser, bell rules, Do actions in Jump to · v1.104.0 · branch `everyday-use`
 
 Build list batch 3 (saved views and columns, notifications tidy, Cmd+K actions). Saved views already exist on the sales and purchase order lists; this batch adds the column chooser to those lists and the catalogue.
