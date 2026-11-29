@@ -9,7 +9,7 @@ const engineSource=fs.readFileSync('public/quote-studio-engine.js','utf8');
 const portal=fs.readFileSync('public/quote-customer-portal.js','utf8');
 const css=fs.readFileSync('public/assets/css/system/59-quote-studio.css','utf8');
 const customerCss=fs.readFileSync('public/quote-customer-portal.css','utf8');
-assert.match(pkg.version,/^1\.(?:32\.[1-9]\d*|(?:3[3-9]|[4-9]\d)\.\d+)$/);
+assert.match(pkg.version,/^1\.(?:32\.[1-9]\d*|(?:3[3-9]|[4-9]\d|[1-9]\d{2,})\.\d+)$/);
 for(const token of ['Media library','Upload project image','data-qs-upload-target','quoteImageData','qsImageUpload','CLIENT CANVAS','Review & Publish','quick section','Add image']){
   assert(workspace.toLowerCase().includes(token.toLowerCase()),`workspace missing elite builder capability: ${token}`);
 }
