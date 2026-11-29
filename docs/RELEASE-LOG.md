@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Customers: people and sites, account managers, follow-ups, segments, statements and chasing · v1.105.0 · branch `customers-plus`
+
+Build list batch 4 (crm-companies, crm-segments, crm-manager, crm-statements). Statements and chase letters are printed or copied; nothing is emailed (email switches stay with the owner).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| CP1 | More people and delivery sites on a customer; contact and saved site on a sales order (address filled, access notes added) | **New · Unit tested · Checked on staging (no saves)** | Person and site added to a trade customer; choosing the site on its order set the delivery address to the site and added the gate code; tab counts include them |
+| CP2 | Account manager, next contact date, Log contact; Customers › Follow-ups (overdue, today, this week, only mine) | **New · Unit tested · Checked on staging (no saves)** | Overview card shows manager, next contact and last chase; the customer appeared under "This week" |
+| CP3 | Customers › Segments: plain-words builder, 5 ready-made, save for the team, CSV export | **New · Unit tested · Checked on staging** | Changing Type to Retail re-wrote the sentence and the list |
+| CP4 | Customers › Statements & chasing: owed and past terms, statement print (one or all, with ageing), staged chase with log and letter | **New · Unit tested · Checked on staging (no saves)** | 11 customers listed; chase recorded (stage 1, email, by the signed-in person) and the letter shown; action column lines up |
+| CP5 | App release | **Built · not yet released** | — |
+
+---
+
 ## Everyday use: column chooser, bell rules, Do actions in Jump to · v1.104.0 · branch `everyday-use`
 
 Build list batch 3 (saved views and columns, notifications tidy, Cmd+K actions). Saved views already exist on the sales and purchase order lists; this batch adds the column chooser to those lists and the catalogue.
@@ -247,7 +261,7 @@ Build list batch 3 (saved views and columns, notifications tidy, Cmd+K actions).
 | EU1 | Columns button on Sales orders, Purchase orders and Stock catalogue; hidden columns kept per list on this computer, put back on every redraw; first column locked; sort arrows ignored | **New · Unit tested · Checked on staging** | Sales orders: Stock hidden on all 14 rows, still hidden after a redraw, button "Columns (1 hidden)"; Show all restores. Purchase orders and catalogue show the button with their columns |
 | EU2 | Bell: "What reaches my bell" per person (critical always shown); "Mark older than 2 weeks read" | **New · Unit tested · Checked on staging (no saves)** | Unticking Orders took the bell from 193 to 70 items; ticking it again restored 193 |
 | EU3 | Jump to: Do actions (receive, to order, stock counts, fill gaps, insights, unpaid, new supplier, ship packed) | **New · Unit tested · Checked on staging** | "fill gaps" opened the catalogue then Fill gaps; "stock counts" opened Import stock counts; "unpaid" opened Credit control with the unpaid list |
-| EU4 | App release | **Built · not yet released** | — |
+| EU4 | App release (PR #103) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.104.0-everyday-r1`; all 26 changed files and the home page byte-identical to the tested build, proposal page via its clean address) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
 
 ---
 

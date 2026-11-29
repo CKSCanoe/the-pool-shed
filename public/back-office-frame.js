@@ -1,4 +1,4 @@
-/* Pool Shed v1.104.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.105.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -37,7 +37,7 @@
   var MENU = [
     { id: 'home', label: 'Home', pages: [['dashboard', '', 'Today'], ['mywork', '', 'My work'], ['audits', 'All Audits', 'Pool audits']] },
     { id: 'sales', label: 'Sales', pages: [['salesorders', 'Sales Orders', 'Orders'], ['quotes', 'Quotes', 'Quotes'], ['salesorders', 'Contracts', 'Contracts'], ['salesorders', 'Web Orders', 'Web orders'], ['salesorders', 'Sales Credits', 'Returns & credits']] },
-    { id: 'customers', label: 'Customers', pages: [['crm', 'All Customers', 'Customers']] },
+    { id: 'customers', label: 'Customers', pages: [['crm', 'All Customers', 'Customers'], ['crm', 'Follow-ups', 'Follow-ups'], ['crm', 'Segments', 'Segments'], ['crm', 'Statements & chasing', 'Statements & chasing']] },
     { id: 'projects', label: 'Projects', pages: [['jobs', 'Projects', 'Projects'], ['jobs', 'Tool Register', 'Tool register']] },
     { id: 'purchasing', label: 'Purchasing', pages: [['purchase', 'To Order', 'To order'], ['purchase', 'Purchase Orders', 'Purchase orders'], ['purchase', 'Suppliers', 'Suppliers'], ['purchase', 'Supplier Returns & Credits', 'Supplier returns']] },
     { id: 'stock', label: 'Stock', pages: [['products', 'Product Command', 'Products'], ['locations', 'Stock', 'Stock levels'], ['products', 'Core Stock', 'Core stock'], ['products', 'Stock Insights', 'Insights'], ['locations', 'Cycle Counts', 'Counts'], ['locations', 'Transfers & Top-Ups', 'Transfers'], ['locations', 'Stock Movements', 'Movements']] },
