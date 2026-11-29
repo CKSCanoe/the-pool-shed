@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Tables line up; Stock insights; credit warnings; ready to dispatch; unpaid review · v1.102.0 · branch `tables-and-insights`
+
+Owner: "actually build all of it" (the 41-item build list) "and correct the tables as the lines and alignment is all over the place". Built in batches; this is batch 1. Table check: every list table on 12 pages scanned on staging; only the sales order list (avatar column was a flex box, so its line sat halfway up; order names kept a button outline) and customer invoices (actions column) were out.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| IN1 | Table alignment: avatar and actions columns are real table cells; order names plain links; no progress bar on services-only rows | **Fixed · Checked on staging** | Both tables "all aligned" (every cell the full row height) |
+| IN2 | Stock › Insights: running out, stock states, ABC, dead stock; search and CSV export (build list: st-states, st-cover, st-abc, st-dead) | **New · Unit tested · Checked on staging** | Staging: 40 selling but out of stock, ABC on 42 products |
+| IN3 | Credit warning on orders: over the limit with this order, or invoices past terms (so-credit-check) | **New · Unit tested · Checked on staging** | SO-2063: £16,362.88 past terms, SO-2061 and SO-2055 listed |
+| IN4 | Ready to dispatch on the order list: reserved, not on hold, paid or on account (wh-ready) | **New · Unit tested** | None on staging qualify (no stock reserved) |
+| IN5 | Credit control: invoiced orders with no payment recorded (acc-unpaid) | **New · Checked on staging** | 12 orders, £49,985.39 (matches the audit) |
+
+---
+
 ## Sales and purchase fulfilment, Brightpearl-style · v1.101.0 · branch `fulfilment-flow`
 
 Owner: go through SO fulfilment and the PO process and make it Brightpearl-like and top end; then "Build 1–12". Found by running one order end to end on staging in a sandbox (saving switched off in the tab; nothing reached the database).
@@ -257,6 +271,7 @@ Owner: go through SO fulfilment and the PO process and make it Brightpearl-like 
 | FF11 | Bell groups everyday updates per order per day (warnings never grouped) | **Changed · Checked on staging** | 13 updates for SO-2069 shown as one entry |
 | FF12 | PO steps follow the account: proforma Proforma invoice → Paid → Received; credit Received → Invoiced → Paid | **Changed · Checked on staging** | PO-1053 (proforma) and PO-1079 (credit) |
 | FF13 | Invoice what has shipped so far (per goods-out note) | **Not built: needs a change to the accounts database on live; owner's decision** | |
+| FF14 | App release (PR #100) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.101.0-fulfilment-r1`; all 17 changed scripts and app.css byte-identical to the tested build; home page identical) | Data unchanged by the release: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Credit POs gained an Invoiced step (an addition beyond item 12, flagged to the owner) |
 
 ---
 
