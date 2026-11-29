@@ -5,8 +5,13 @@
 .ps-av-3{background:var(--color-status-attention-bg);color:var(--color-status-attention-text)}
 .ps-av-4{background:var(--color-accent-secondary-soft);color:var(--color-accent-secondary)}
 .ps-av-5{background:var(--color-surface-subtle);color:var(--color-text-secondary)}
-td.ps-av-cell{display:flex;align-items:center;gap:10px}
-td.ps-av-cell > div{min-width:0;display:grid}
+/* v1.102: the avatar column stays a real table cell, so its bottom line meets the rest of the row (a flex cell
+   was shorter than the row and its line sat halfway up) */
+td.ps-av-cell{display:table-cell;white-space:nowrap}
+td.ps-av-cell > .ps-av{display:inline-grid;vertical-align:middle;margin-right:10px}
+td.ps-av-cell > div{display:inline-grid;vertical-align:middle;max-width:calc(100% - 52px);white-space:normal}
+td.finance-row-actions{display:table-cell!important;white-space:nowrap}
+td.finance-row-actions > *{margin:2px 0 2px 6px;vertical-align:middle}
 /* My work: one compact row per task */
 .mw-row{display:grid;grid-template-columns:12px minmax(0,1fr) 150px auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--color-border-default);border-radius:10px;background:var(--color-surface-default);margin:0 0 8px}
 .mw-row.over{border-left:3px solid var(--color-status-danger)}

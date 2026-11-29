@@ -17,3 +17,8 @@ body #screen-salesorders .so-list-table .so-pay { display: block; }
 body #screen-salesorders .so-list-table .so-pay.good { color: var(--color-status-success-text); }
 body #screen-salesorders .so-list-table .so-pay.bad { color: var(--color-status-danger-text); }
 body #screen-salesorders .sof-note .sof-alt { margin-left: 4px; }
+/* v1.102 order list: the order name is a plain link (no leftover button outline) and every cell lines up */
+body #screen-salesorders .so-list-table button.ghost.so-list-order-link.so-list-order-link { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; min-height: 0 !important; text-align: left; color: var(--color-text-primary) !important; }
+body #screen-salesorders .so-list-table button.so-list-order-link:hover strong { color: var(--color-action-ink); text-decoration: underline; }
+body #screen-salesorders .so-list-table td { vertical-align: middle; }
+body #screen-salesorders .so-list-table td .muted { display: block; }

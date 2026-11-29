@@ -1,0 +1,28 @@
+/* v1.102 Stock insights, credit warning on orders, ready to dispatch, unpaid invoiced orders */
+body #screen-products .ins-page { display: grid; gap: 16px; }
+body #screen-products .ins-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--color-border-subtle); }
+body #screen-products .ins-bar input { min-width: 220px; flex: 0 1 300px; min-height: 38px; border-radius: 10px; }
+body #screen-products .ins-bar span { color: var(--color-text-secondary); font-size: 13.5px; flex: 1 1 300px; }
+body #screen-products .ins-table td.n, body #screen-products .ins-table th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body #screen-products .ins-table td small { display: block; color: var(--color-text-secondary); }
+body #screen-products .ins-table .ins-name { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; font: inherit !important; font-weight: 600 !important; color: var(--color-text-primary) !important; text-align: left; cursor: pointer; }
+body #screen-products .ins-bad { color: var(--color-status-danger-text); font-weight: 700; }
+body #screen-products .ins-warn { color: var(--color-status-attention-text); font-weight: 700; }
+body #screen-products .ins-abc { display: inline-grid; place-items: center; width: 28px; height: 24px; border-radius: 6px; font-weight: 700; background: var(--color-surface-subtle); color: var(--color-text-secondary); }
+body #screen-products .ins-abc.ins-A { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+body #screen-products .ins-abc.ins-B { background: var(--color-status-info-bg); color: var(--color-status-info-text); }
+body #screen-products .ins-empty { margin: 0; padding: 22px 16px; color: var(--color-text-secondary); }
+body #screen-products .ins-pager { display: flex; justify-content: center; gap: 12px; align-items: center; padding: 12px; }
+body #screen-salesorders .cc-warn { display: grid; gap: 4px; margin: 12px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--color-status-danger-bg); color: var(--color-status-danger-text); box-shadow: 0 0 0 1px var(--color-status-danger-line); }
+body #screen-salesorders .cc-warn .cc-orders { display: flex; flex-wrap: wrap; gap: 10px; }
+body #screen-salesorders .cc-warn button.link { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; color: inherit !important; text-decoration: underline; font: inherit !important; cursor: pointer; }
+body #screen-salesorders .so-list-table .so-ready { display: inline-block; margin: 3px 0; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+body #screen-accounting .cc-unpaid { margin: 14px 0; padding: 16px 18px; border-radius: 14px; background: var(--color-surface-default); box-shadow: 0 0 0 1px var(--color-status-attention-line); }
+body #screen-accounting .cc-unpaid h3 { margin: 0; }
+body #screen-accounting .cc-unpaid p { margin: 4px 0 10px; color: var(--color-text-secondary); }
+body #screen-accounting .cc-unpaid table { width: 100%; border-collapse: collapse; }
+body #screen-accounting .cc-unpaid th { text-align: left; font-size: 12px; color: var(--color-text-secondary); padding: 8px; border-bottom: 1px solid var(--color-border-subtle); }
+body #screen-accounting .cc-unpaid td { padding: 10px 8px; border-bottom: 1px solid var(--color-border-subtle); vertical-align: middle; }
+body #screen-accounting .cc-unpaid td.n, body #screen-accounting .cc-unpaid th.n { text-align: right; white-space: nowrap; }
+body #screen-accounting .cc-unpaid td small { display: block; color: var(--color-text-secondary); }
+body #screen-accounting .cc-unpaid .cc-late { color: var(--color-status-danger-text); font-weight: 600; }
