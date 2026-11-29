@@ -186,7 +186,25 @@ function collect(){
   (Array.isArray(command.runs)?command.runs:[]).filter(n=>/fail|error|blocked/i.test(String(n&&n.status||n&&n.result||''))).forEach((n,i)=>{const x=normalize(Object.assign({sourceModule:'automation',category:'Automation/System'},n),'automation',1000+i);if(x)out.push(x);});
   (Array.isArray(d.automationLogs)?d.automationLogs:[]).filter(n=>/fail|error|blocked/i.test(String(n&&n.status||n&&n.result||''))).forEach((n,i)=>{const x=normalize(Object.assign({sourceModule:'automation',category:'Automation/System'},n),'automation',2000+i);if(x)out.push(x);});
   const seen=new Set();
-  return out.sort((a,b)=>parseDate(b.createdAt)-parseDate(a.createdAt)).filter(item=>{if(seen.has(item.sourceKey))return false;seen.add(item.sourceKey);return true;});
+  const sorted=out.sort((a,b)=>parseDate(b.createdAt)-parseDate(a.createdAt)).filter(item=>{if(seen.has(item.sourceKey))return false;seen.add(item.sourceKey);return true;});
+  return groupByRecord(sorted);
+}
+// v1.101: everyday updates about one order (status changes, goods-out steps, customer email choices) become one
+// entry per order per day, showing the latest, instead of one bell item for every click. Warnings and critical items
+// are never grouped.
+function groupByRecord(items){
+  const groups=new Map(),out=[];
+  items.forEach(item=>{
+    const raw=item._raw||{},rec=text(raw.salesOrderId||raw.orderId||raw.purchaseOrderId||raw.poId);
+    if(item._source!=='notification'||!rec||item.severity==='critical'||item.severity==='warning'){out.push(item);return;}
+    const day=String(item.createdAt||'').slice(0,10),key=`group:${rec}:${day}`;
+    const g=groups.get(key);
+    if(!g){const first=Object.assign({},item,{sourceKey:key,groupCount:1,groupItems:[item]});groups.set(key,first);out.push(first);return;}
+    g.groupCount+=1;g.groupItems.push(item);
+    g.title=`${rec}: ${g.groupCount} updates`;
+    g.message=`Latest: ${g.groupItems[0].title}${g.groupItems[0].message&&g.groupItems[0].message!==g.groupItems[0].title?' · '+g.groupItems[0].message:''}`;
+  });
+  return out;
 }
 function initializedAt(){
   const s=state(),key=userKey();

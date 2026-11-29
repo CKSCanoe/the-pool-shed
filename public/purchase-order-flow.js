@@ -11,15 +11,26 @@
   function payState(po){ try { return typeof purchaseOrderPaymentStatus === 'function' ? purchaseOrderPaymentStatus(po) : ''; } catch (_) { return ''; } }
   function flow(po){
     var st = String(po.status || 'Draft - Review'), u = units(po), pay = payState(po), received = u.ordered > 0 && u.received >= u.ordered;
-    var steps = [
+    // v1.101: the steps follow the supplier's account. Proforma: you pay before they release the goods, so
+    // Proforma invoice → Paid come before Received. Credit: Received → Invoiced → Paid, like Brightpearl.
+    var A = global.PoolShedSupplierAccount, proforma = !!(A && A.type(A.supplierByName(po.supplier)) === 'Proforma');
+    var paid = pay === 'Paid' || pay === 'Overpaid', anyPaid = paid || pay === 'Part Paid';
+    var head = [
       { key: 'drafted', label: 'Drafted', done: (po.lines || []).length > 0 },
       { key: 'approved', label: 'Approved', done: DRAFT.indexOf(st) < 0 || u.received > 0 },
-      { key: 'sent', label: 'Sent', done: SENT.indexOf(st) >= 0 || u.received > 0 },
+      { key: 'sent', label: 'Sent', done: SENT.indexOf(st) >= 0 || u.received > 0 }
+    ];
+    var steps = proforma ? head.concat([
+      { key: 'proforma', label: 'Proforma invoice', done: !!po.proformaRef || anyPaid || received },
+      { key: 'paid', label: 'Paid', done: paid },
+      { key: 'received', label: 'Received', done: received || st === 'Received' }
+    ]) : head.concat([
       { key: 'confirmed', label: 'Confirmed', done: CONFIRMED.indexOf(st) >= 0 || !!(po.supplierReference || po.supplierRef) || u.received > 0 },
       { key: 'received', label: 'Received', done: received || st === 'Received' },
-      { key: 'paid', label: 'Paid', done: pay === 'Paid' || pay === 'Overpaid' }
-    ];
-    return { steps: steps, current: steps.filter(function(x){ return !x.done; })[0] || null, units: u, status: st, pay: pay };
+      { key: 'invoiced', label: 'Invoiced', done: !!(po.supplierInvoiceRef || Number(po.supplierInvoiceTotal || 0) > 0) || paid },
+      { key: 'paid', label: 'Paid', done: paid }
+    ]);
+    return { steps: steps, current: steps.filter(function(x){ return !x.done; })[0] || null, units: u, status: st, pay: pay, proforma: proforma };
   }
   function nextHtml(po, f){
     var id = esc(po.id), cur = f.current && f.current.key;
@@ -31,7 +42,9 @@
     if (cur === 'sent') return '<button type="button" class="primary pof-next" title="Ctrl+Enter" data-pof-email="' + id + '">Send to supplier</button><button type="button" class="link pof-alt" data-pof-status="' + id + '|Sent">Already sent? Mark as sent</button>';
     if (cur === 'confirmed') return '<button type="button" class="primary pof-next" title="Ctrl+Enter" data-pof-status="' + id + '|Supplier Confirmed">Supplier confirmed</button><button type="button" class="link pof-alt" data-pof-receive="' + id + '">Goods arrived? Receive delivery</button>';
     if (cur === 'received') return '<button type="button" class="primary pof-next" title="Ctrl+Enter" data-pof-receive="' + id + '">Receive delivery' + (f.units.received ? ' (' + (f.units.ordered - f.units.received) + ' still to come)' : '') + '</button>';
-    if (cur === 'paid') return '<button type="button" class="primary pof-next" title="Ctrl+Enter" data-pof-pay="' + id + '">Record payment</button>';
+    if (cur === 'proforma') return '<button type="button" class="primary pof-next" title="Ctrl+Enter" data-sp-proforma="' + id + '">Proforma invoice received…</button><span class="pof-note">Pay it so the supplier releases the goods.</span>';
+    if (cur === 'invoiced') return '<button type="button" class="primary pof-next" title="Ctrl+Enter" data-sp-bill="' + id + '">Record supplier invoice…</button>';
+    if (cur === 'paid') return '<button type="button" class="primary pof-next" title="Ctrl+Enter" data-sp-pay="' + id + '">Record payment</button>' + (f.proforma ? '<span class="pof-note">The supplier releases the goods once paid.</span>' : '');
     return '';
   }
   function bar(po){

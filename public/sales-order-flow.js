@@ -1,4 +1,4 @@
-/* Pool Shed v1.100.0 — sales order flow (blueprint step 2).
+/* Pool Shed v1.101.0 — sales order flow (blueprint step 2).
    Adds to the existing order page, without replacing it:
    - a status rail showing where the order is: Ordered → Allocated → Picked & packed → Delivered → Invoiced → Paid;
    - one highlighted next-step button that runs the existing action (allocate, fulfil, mark delivered, invoice, payment);
@@ -13,42 +13,73 @@
   var cash = function(v){ return typeof money === 'function' ? money(Number(v || 0)) : '£' + Number(v || 0).toFixed(2); };
 
   function stockLines(order){ return (order.lines || []).filter(function(l){ return !(typeof isNonStockSalesLine === 'function' ? isNonStockSalesLine(l) : l.lineType); }); }
-  // Where the order is, worked out from the order itself (never stored separately).
+  // v1.101: where the order is, from the facts: reserved, on goods-out notes, shipped, and what is on order from
+  // suppliers for the rest. Shipped stock counts as covered, so the bar moves on after shipping (it used to fall back
+  // to "Allocate stock" once the reservation was used up by the shipment).
+  function D(){ return typeof global.__POOL_SHED_GET_DATA__ === 'function' ? global.__POOL_SHED_GET_DATA__() : {}; }
+  function facts(order){
+    var lines = stockLines(order), d = D(), n = function(v){ return Number(v || 0); };
+    var need = 0, shipped = 0, reserved = 0, packedLines = 0;
+    lines.forEach(function(l){ var q = n(l.qty), sh = Math.min(q, n(l.shipped)); need += q; shipped += sh; reserved += Math.min(q - sh, n(l.allocated)); packedLines += Math.min(q - sh, n(l.packed)); });
+    var notes = (d.goodsNotes || []).filter(function(g){ return g && (g.salesOrderId === order.id || g.orderId === order.id) && !g.cancelled && String(g.status || '') !== 'Cancelled'; });
+    var open = notes.filter(function(g){ return !g.shipped; });
+    var onNotes = open.reduce(function(t, g){ return t + (g.lines || []).reduce(function(s, l){ return s + n(l.qty); }, 0); }, 0);
+    var short = Math.max(0, need - shipped - reserved);
+    var onPo = 0, poIds = {};
+    (d.purchaseOrders || []).forEach(function(po){ if (!po || po.status === 'Cancelled') return; (po.lines || []).forEach(function(l){ if (l.salesOrderId === order.id) { var p = Math.max(0, n(l.qty) - n(l.received)); if (p > 0) { onPo += p; poIds[po.id] = 1; } } }); });
+    return { need: need, shipped: shipped, reserved: reserved, packedLines: packedLines, onNotes: Math.min(onNotes, reserved), freeReserved: Math.max(0, reserved - onNotes), short: short, onPo: Math.min(onPo, short), poIds: Object.keys(poIds), open: open };
+  }
   function flow(order){
-    var lines = stockLines(order), need = lines.reduce(function(t, l){ return t + Number(l.qty || 0); }, 0);
-    var alloc = lines.reduce(function(t, l){ return t + Math.min(Number(l.qty || 0), Number(l.allocated || 0)); }, 0);
-    var packed = lines.reduce(function(t, l){ return t + Math.min(Number(l.qty || 0), Number(l.packed || 0)); }, 0);
-    var prog = typeof salesOrderProgress === 'function' ? salesOrderProgress(order) : { shipped: 0 };
+    var fx = facts(order), need = fx.need;
     var totals = typeof salesOrderTotals === 'function' ? salesOrderTotals(order) : { gross: 0, paid: 0, net: 0 };
-    var delivered = DELIVERED.indexOf(order.status) >= 0 || order.isCompleted === true || (need > 0 && Number(prog.shipped || 0) >= need);
+    var delivered = DELIVERED.indexOf(order.status) >= 0 || order.isCompleted === true || (need > 0 && fx.shipped >= need);
     var invoiced = order.invoiceSource === 'Ledger' || /^INV-/.test(String(order.xeroRef || '')) || order.status === 'Invoiced';
     if (invoiced) delivered = true;   // an order is only fully invoiced once delivered
     var paid = totals.gross > 0 && Number(totals.paid || 0) >= totals.gross - 0.005;
+    var packedAll = fx.open.length && fx.open.every(function(g){ return g.packed; }) && fx.freeReserved === 0;
     var steps = [
       { key: 'ordered', label: 'Ordered', done: (order.lines || []).length > 0 },
-      { key: 'allocated', label: 'Allocated', done: need === 0 || alloc >= need || delivered, na: need === 0 },
-      { key: 'packed', label: 'Picked & packed', done: need === 0 || packed >= need || delivered, na: need === 0 },
+      { key: 'allocated', label: 'Allocated', done: need === 0 || fx.short === 0 || delivered, na: need === 0 },
+      { key: 'packed', label: 'Picked & packed', done: need === 0 || delivered || (fx.short === 0 && (fx.shipped + Math.max(packedAll ? fx.onNotes : 0, fx.packedLines)) >= need), na: need === 0 },
       { key: 'delivered', label: 'Delivered', done: delivered },
       { key: 'invoiced', label: 'Invoiced', done: invoiced },
       { key: 'paid', label: 'Paid', done: paid }
     ];
+    // the rail shows the first step not done; with stock still missing, the warehouse can still move what is reserved
     var current = steps.filter(function(x){ return !x.done; })[0] || null;
-    return { steps: steps, current: current, need: need, alloc: alloc, totals: totals, delivered: delivered, invoiced: invoiced, paid: paid };
+    return { steps: steps, current: current, need: need, fx: fx, totals: totals, delivered: delivered, invoiced: invoiced, paid: paid };
+  }
+  function shortNote(f){
+    var x = f.fx; if (!x.short) return '';
+    return '<span class="sof-note">' + x.short + ' unit' + (x.short === 1 ? '' : 's') + ' waiting for stock' + (x.onPo ? ' (' + x.onPo + ' on ' + esc(x.poIds.join(', ')) + ')' : '') + (x.onPo < x.short ? ' · <button type="button" class="link sof-alt" data-sof-toorder>order the rest</button>' : '') + '</span>';
   }
   function nextButton(order, f){
-    var id = esc(order.id), cur = f.current && f.current.key;
+    var id = esc(order.id), cur = f.current && f.current.key, x = f.fx;
     if (order.status === 'On Hold') return '<span class="sof-note">On hold: change the status to carry on.</span>';
     if (!cur) return '<span class="sof-done">Complete: delivered, invoiced and paid.</span>';
     if (cur === 'ordered') return '<span class="sof-note">Add items below to start the order.</span>';
+    var btn = function(attr, label){ return '<button type="button" class="primary sof-next" title="Ctrl+Enter" ' + attr + '="' + id + '">' + label + '</button>'; };
     // v1.89: invoicing ships the goods, so the warehouse steps are optional for counter and phone orders
-    var invoiceNow = '<button type="button" class="link sof-alt" data-sof-invoice="' + id + '">Or invoice now: the goods ship with it</button>';
-    if (cur === 'allocated') return '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-allocate-order="' + id + '">Allocate stock</button>' + invoiceNow;
-    if (cur === 'packed') return '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-fulfil-order="' + id + '">Pick, pack and ship</button>' + invoiceNow;
-    if (cur === 'delivered') return f.need > 0 ? '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-fulfil-order="' + id + '">Ship remaining items</button>' + invoiceNow
-                                               : '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-sof-delivered="' + id + '">Mark as done</button>';
-    if (cur === 'invoiced') return '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-sof-invoice="' + id + '">Invoice ' + esc(cash(f.totals.gross - Number(f.totals.paid || 0) > 0 ? f.totals.gross : f.totals.gross)) + '</button>';
-    if (cur === 'paid') return '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-sof-pay="' + id + '">Record payment ' + esc(cash(f.totals.gross - Number(f.totals.paid || 0))) + '</button>';
+    var invoiceNow = x.short ? '' : '<button type="button" class="link sof-alt" data-sof-invoice="' + id + '">Or invoice now: the goods ship with it</button>';
+    if (!f.delivered && f.need > 0) {
+      var g = x.open[0];
+      if (g) { var step = !g.printed && !g.picked ? 'Print the picking list' : !g.picked ? 'Mark picked' : !g.packed ? 'Mark packed' : 'Ship';
+        return '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-sof-tab="fulfilment">' + esc(g.id) + ': ' + step + '</button>' + shortNote(f) + invoiceNow; }
+      if (x.freeReserved > 0) return btn('data-fulfil-order', 'Create goods-out note (' + x.freeReserved + ' unit' + (x.freeReserved === 1 ? '' : 's') + ')') + shortNote(f) + invoiceNow;
+      // nothing reserved yet, or free stock now there: offer Allocate (it reports what is short)
+      if (x.short > 0) return (canAllocate(order) || (x.reserved + x.shipped === 0) ? btn('data-allocate-order', 'Allocate stock') : '') + shortNote(f);
+      return btn('data-fulfil-order', 'Ship remaining items') + invoiceNow;
+    }
+    if (cur === 'allocated' || cur === 'packed' || cur === 'delivered') return f.need > 0 ? btn('data-fulfil-order', 'Ship remaining items') + invoiceNow : btn('data-sof-delivered', 'Mark as done');
+    if (cur === 'invoiced') return btn('data-sof-invoice', 'Invoice ' + esc(cash(f.totals.gross)));
+    if (cur === 'paid') return btn('data-sof-pay', 'Record payment ' + esc(cash(f.totals.gross - Number(f.totals.paid || 0))));
     return '';
+  }
+  // is there free stock that is not reserved yet for a short line?
+  function canAllocate(order){
+    var d = D(), hold = { 'L-QUARANTINE': 1, 'L-RECEIVING': 1, 'L-RETURNS-HOLD': 1 };
+    return stockLines(order).some(function(l){ var gap = Number(l.qty || 0) - Number(l.shipped || 0) - Number(l.allocated || 0); if (gap <= 0) return false;
+      return (d.stock || []).some(function(r){ return r.productId === l.productId && !hold[r.locationId] && Number(r.qty || 0) - Number(r.allocated || 0) > 0; }); });
   }
   // The items sold most often across all orders, for one-tap adding while an order is being built.
   var oftenCache = { at: 0, list: [] };
@@ -91,6 +122,7 @@
     return html;
   };
   global.salesOrderDetail = salesOrderDetail;
+  global.PoolShedSalesFlow = { flow: flow, facts: facts };
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', function(e){
@@ -100,6 +132,8 @@
         if (typeof addProductToSalesOrder === 'function' && search) { search.dataset.selectedProductId = parts[1]; if (qty) qty.value = 1; addProductToSalesOrder(parts[0]); }
         else if (typeof global.toast === 'function') global.toast('Open the Items tab to add products.');
         return; }
+      var tabBtn = t.closest('[data-sof-tab]'); if (tabBtn) { e.preventDefault(); try { salesOrderTab = tabBtn.dataset.sofTab; } catch (_) {} if (typeof render === 'function') render(); return; }
+      if (t.closest('[data-sof-toorder]')) { e.preventDefault(); if (global.PoolShedFrame) global.PoolShedFrame.openPage('purchase', 'To Order'); return; }
       var inv = t.closest('[data-sof-invoice]'), pay = t.closest('[data-sof-pay]'), cp = t.closest('[data-sof-copy]'), dl = t.closest('[data-sof-delivered]');
       if (inv) { e.preventDefault(); if (global.PoolShedSalesUI && global.PoolShedSalesUI.inlineInvoice) global.PoolShedSalesUI.inlineInvoice(inv.dataset.sofInvoice); return; }
       if (pay) { e.preventDefault(); var o = typeof salesOrder === 'function' ? salesOrder(pay.dataset.sofPay) : null;
