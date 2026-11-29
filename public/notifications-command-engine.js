@@ -28,6 +28,7 @@ function state(){
   d.notificationCommand=d.notificationCommand&&typeof d.notificationCommand==='object'?d.notificationCommand:{};
   if(!d.notificationCommand.readByUser||typeof d.notificationCommand.readByUser!=='object')d.notificationCommand.readByUser={};
   if(!d.notificationCommand.archivedByUser||typeof d.notificationCommand.archivedByUser!=='object')d.notificationCommand.archivedByUser={};
+  if(!d.notificationCommand.mutedByUser||typeof d.notificationCommand.mutedByUser!=='object')d.notificationCommand.mutedByUser={};
   if(!d.notificationCommand.initializedAtByUser||typeof d.notificationCommand.initializedAtByUser!=='object')d.notificationCommand.initializedAtByUser={};
   return d.notificationCommand;
 }
@@ -225,8 +226,17 @@ function matchesFilter(item,filter){
   return true;
 }
 function list(options){
-  const opts=options||{};
-  return collect().map(withLifecycle).filter(item=>audienceAllowed(item._raw)&&permissionAllowed(item,item._source)).filter(item=>opts.includeArchived||!item.archived).filter(item=>matchesFilter(item,opts.filter));
+  const opts=options||{},muted=userMap('mutedByUser');
+  // v1.104: each person chooses which kinds of update reach their bell; critical items always do
+  return collect().map(withLifecycle).filter(item=>audienceAllowed(item._raw)&&permissionAllowed(item,item._source)).filter(item=>opts.includeArchived||!item.archived).filter(item=>opts.includeMuted||item.severity==='critical'||!muted[item.category]).filter(item=>matchesFilter(item,opts.filter));
+}
+function mutedCategories(){return Object.assign({},userMap('mutedByUser'));}
+function setMuted(category,on){const m=userMap('mutedByUser');if(on)m[category]=true;else delete m[category];save();return mutedCategories();}
+// mark everything older than a number of days as read (the bell then shows only what is new)
+function markOlderRead(days){
+  const cut=Date.now()-Number(days||14)*864e5,map=userMap('readByUser');let n=0;
+  list({includeMuted:true}).forEach(item=>{if(item.unread&&parseDate(item.createdAt).getTime()<cut){map[item.sourceKey]='read';n++;}});
+  save();return {ok:true,count:n};
 }
 function get(id){return list({includeArchived:true}).find(item=>item.id===id||item.sourceKey===id)||null;}
 function persistFlag(bucket,item,on){
@@ -286,5 +296,5 @@ function create(input){
   return {ok:true,deduped:false,notification:record};
 }
 
-global.PoolShedNotificationsCommand={list,unreadCount,markRead,markAllRead,archive,create,get,filters,summary};
+global.PoolShedNotificationsCommand={mutedCategories,setMuted,markOlderRead,list,unreadCount,markRead,markAllRead,archive,create,get,filters,summary};
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -1,6 +1,6 @@
 /* Pool Shed jump-to-anything (from v1.78). Ctrl+K (Command+K on a Mac) or "Jump to" in the menu opens one box:
    type a page, a record (order, quote, PO, product, customer, project, supplier, stock location, delivery note)
-   or an action ("new quote"), use the arrow keys and press Enter. Recent items are listed when the box is empty.
+   or an action ("new quote", "receive a delivery", "unpaid"), use the arrow keys and press Enter. Recent items are listed when the box is empty.
    Records come from the same search as the top search bar, plus quotes; nothing new is read or stored on a server. */
 (function(global){
 'use strict';
@@ -8,13 +8,24 @@ if (typeof document === 'undefined') return;
 var RECENT = 'poolshed:jump-recent', MAX_RECENT = 8;
 var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var NEW = [['sales-order', 'Sales order'], ['quote', 'Quote'], ['customer', 'Customer'], ['purchase-order', 'Purchase order'], ['product', 'Product'], ['contract', 'Contract'], ['project', 'Project']];
+// v1.104: everyday jobs you can start from the box (page to open, words that find it, then the buttons pressed in turn, split by >>)
+var DO = [
+  ['receive', 'Receive a delivery', 'goods in receive delivery arrived booking in inbound', 'warehouse', 'Inbound', ''],
+  ['to-order', 'What do I need to order?', 'to order reorder buy low stock shortages purchase', 'purchase', 'To Order', ''],
+  ['stock-counts', 'Import stock counts', 'import stock counts paste csv stocktake upload levels', 'products', 'Product Command', '[data-ph-section="Catalogue"] >> [data-si-open]'],
+  ['fill-gaps', 'Fill product gaps', 'fill gaps missing prices images barcodes supplier price list', 'products', 'Product Command', '[data-ph-section="Catalogue"] >> [data-pd-open]'],
+  ['insights', 'Stock insights', 'stock insights out of stock dead stock slow abc running out', 'products', 'Stock Insights', ''],
+  ['unpaid', 'Unpaid invoiced orders', 'unpaid chase owed overdue credit control debtors invoices', 'accounting', 'Credit Control', ''],
+  ['new-supplier', 'New supplier', 'new add create supplier trade contractor', 'purchase', 'Suppliers', '[data-sp-new]'],
+  ['ship', 'Ship packed orders', 'ship dispatch despatch packed send out courier', 'fulfilment', 'Dispatch', '']
+];
 var TYPE_LABEL = { salesOrder: 'Sales order', purchaseOrder: 'Purchase order', product: 'Product', customer: 'Customer', job: 'Project', location: 'Stock location', goodsNote: 'Delivery note', supplier: 'Supplier', quote: 'Quote' };
 var state = { open: false, items: [], index: 0, timer: 0, lastFocus: null };
 
 function frame(){ return global.PoolShedFrame || null; }
 function can(tab){ try { return typeof global.__POOL_SHED_CAN_ACCESS__ === 'function' ? global.__POOL_SHED_CAN_ACCESS__(tab) !== false : true; } catch (_) { return true; } }
 function recent(){ try { var r = JSON.parse(global.localStorage.getItem(RECENT) || '[]'); return Array.isArray(r) ? r.slice(0, MAX_RECENT) : []; } catch (_) { return []; } }
-function remember(item){ if (!item || item.kind === 'new') return; try { var key = item.kind + '|' + item.id, r = recent().filter(function(x){ return x.kind + '|' + x.id !== key; });
+function remember(item){ if (!item || item.kind === 'new' || item.kind === 'do') return; try { var key = item.kind + '|' + item.id, r = recent().filter(function(x){ return x.kind + '|' + x.id !== key; });
   r.unshift({ kind: item.kind, action: item.action || '', id: item.id, title: String(item.title || '').slice(0, 120), type: item.type, tab: item.tab || '', sub: item.sub || '' }); global.localStorage.setItem(RECENT, JSON.stringify(r.slice(0, MAX_RECENT))); } catch (_) {} }
 function words(q){ return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
 function hits(text, ws){ var t = String(text || '').toLowerCase(); return ws.every(function(w){ return t.indexOf(w) >= 0; }); }
@@ -24,6 +35,13 @@ function pages(ws){ var f = frame(), out = []; if (!f || !f.MENU) return out;
     if (!ws.length || hits(label + ' ' + (p[1] || ''), ws)) out.push({ kind: 'page', id: p[0] + '|' + (p[1] || ''), tab: p[0], sub: p[1] || '', title: p[2], meta: area.label, type: 'Page' }); }); });
   return out; }
 function actions(ws){ return NEW.filter(function(x){ return !ws.length || hits('new create add ' + x[1], ws); }).map(function(x){ return { kind: 'new', id: x[0], title: 'New ' + x[1].toLowerCase(), meta: 'Create', type: 'Action' }; }); }
+function tasks(ws){ return DO.filter(function(x){ return can(x[3]) && (!ws.length || hits(x[1] + ' ' + x[2], ws)); }).map(function(x){ return { kind: 'do', id: x[0], title: x[1], meta: 'Do', type: 'Action' }; }); }
+function doTask(id){ var x = DO.find(function(d){ return d[0] === id; }), f = frame(); if (!x || !f || !f.openPage) return;
+  f.openPage(x[3], x[4]);
+  var steps = x[5] ? x[5].split(' >> ') : [], tries = 0;
+  // press the furthest step already on screen (if the catalogue is open already, go straight to its button)
+  var press = function(){ if (!steps.length) return; for (var i = steps.length - 1; i >= 0; i--) { var b = document.querySelector(steps[i]); if (b) { b.click(); steps = steps.slice(i + 1); tries = 0; return setTimeout(press, 150); } } if (++tries < 14) setTimeout(press, 150); };
+  setTimeout(press, 150); }
 function records(q){ var out = [], box = document.getElementById('globalSearch');
   if (q.length >= 2 && box && typeof global.globalSearchResults === 'function') {
     var before = box.value; try { box.value = q; (global.globalSearchResults() || []).forEach(function(r){ if (r.action === 'product' && typeof global.product === 'function') { var p = global.product(r.id); if (p && (p.hiddenFromCatalogue || p.virtual)) return; } out.push({ kind: 'record', action: r.action, id: r.id, title: r.title, meta: r.snippet, type: TYPE_LABEL[r.action] || r.type }); }); }
@@ -40,10 +58,10 @@ function records(q){ var out = [], box = document.getElementById('globalSearch')
   return out.slice(0, 24); }
 function build(q){ var ws = words(q), list = [];
   if (!ws.length) { recent().forEach(function(r){ list.push(Object.assign({}, r, { group: 'Recent', meta: '' })); });
-    list = list.concat(actions([]).map(function(x){ x.group = 'Create'; return x; })); return list; }
-  var p = pages(ws).slice(0, 6).map(function(x){ x.group = 'Pages'; return x; }), r = records(q).map(function(x){ x.group = 'Records'; return x; }), a = actions(ws).slice(0, 3).map(function(x){ x.group = 'Create'; return x; });
+    list = list.concat(tasks([]).map(function(x){ x.group = 'Do'; return x; }), actions([]).map(function(x){ x.group = 'Create'; return x; })); return list; }
+  var p = pages(ws).slice(0, 6).map(function(x){ x.group = 'Pages'; return x; }), r = records(q).map(function(x){ x.group = 'Records'; return x; }), a = actions(ws).slice(0, 3).map(function(x){ x.group = 'Create'; return x; }), d = tasks(ws).slice(0, 3).map(function(x){ x.group = 'Do'; return x; });
   var looksLikeRef = /^[a-z]{1,4}-?\d/i.test(String(q).trim());
-  return looksLikeRef ? r.concat(p, a) : p.concat(r, a); }
+  return looksLikeRef ? r.concat(p, d, a) : d.concat(p, r, a); }
 
 function render(){ var root = document.getElementById('psJump'); if (!root) return; var list = root.querySelector('.ps-jump-list'), q = root.querySelector('input').value;
   state.items = build(q); if (state.index >= state.items.length) state.index = 0;
@@ -58,6 +76,7 @@ function move(d){ if (!state.items.length) return; state.index = (state.index + 
 function go(it){ if (!it) return; close(); var f = frame();
   try {
     if (it.kind === 'new') { if (f && f.create) f.create(it.id); return; }
+    if (it.kind === 'do') { doTask(it.id); return; }
     remember(it);
     if (it.kind === 'page') { if (f && f.openPage) f.openPage(it.tab, it.sub); return; }
     if (it.action === 'quote') { if (f && f.openPage) f.openPage('quotes', 'Quotes'); setTimeout(function(){ var ws = global.PoolShedQuoteStudioWorkspace; if (ws && ws.openQuote) ws.openQuote(it.id); }, 60); return; }
@@ -77,5 +96,5 @@ function close(){ var root = document.getElementById('psJump'); if (root) root.r
 // Ctrl/Command+K opens the box from anywhere (it used to jump into the top search bar); a second press closes it.
 document.addEventListener('keydown', function(e){ if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); e.stopImmediatePropagation(); if (state.open) close(); else open(); } }, true);
 document.addEventListener('click', function(e){ var b = e.target && e.target.closest && e.target.closest('[data-jump-open]'); if (b) { e.preventDefault(); open(); } });
-global.PoolShedJump = { open: open, close: close, build: build, remember: remember, go: go };
+global.PoolShedJump = { open: open, close: close, build: build, remember: remember, go: go, tasks: tasks, DO: DO };
 })(typeof window !== 'undefined' ? window : globalThis);
