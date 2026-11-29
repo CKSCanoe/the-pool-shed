@@ -247,7 +247,7 @@ Build list batch 3 (saved views and columns, notifications tidy, Cmd+K actions).
 | EU1 | Columns button on Sales orders, Purchase orders and Stock catalogue; hidden columns kept per list on this computer, put back on every redraw; first column locked; sort arrows ignored | **New · Unit tested · Checked on staging** | Sales orders: Stock hidden on all 14 rows, still hidden after a redraw, button "Columns (1 hidden)"; Show all restores. Purchase orders and catalogue show the button with their columns |
 | EU2 | Bell: "What reaches my bell" per person (critical always shown); "Mark older than 2 weeks read" | **New · Unit tested · Checked on staging (no saves)** | Unticking Orders took the bell from 193 to 70 items; ticking it again restored 193 |
 | EU3 | Jump to: Do actions (receive, to order, stock counts, fill gaps, insights, unpaid, new supplier, ship packed) | **New · Unit tested · Checked on staging** | "fill gaps" opened the catalogue then Fill gaps; "stock counts" opened Import stock counts; "unpaid" opened Credit control with the unpaid list |
-| EU4 | App release | **Built · not yet released** | — |
+| EU4 | App release (PR #103) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.104.0-everyday-r1`; all 26 changed files and the home page byte-identical to the tested build, proposal page via its clean address) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
 
 ---
 
