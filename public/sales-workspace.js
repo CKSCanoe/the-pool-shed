@@ -268,6 +268,14 @@
     input.setAttribute('aria-expanded','true');
   }
 
+  // v1.101: picking a product adds it straight away with the quantity shown (like Brightpearl), then the search is
+  // ready for the next one. Before, it took a second click on "Add selected item".
+  function so4PickAndAdd(productId) {
+    so4SelectStockProduct(productId);
+    const input = document.getElementById('salesOrderProductSearch');
+    if (input && input.dataset.orderId && input.dataset.selectedProductId) addProductToSalesOrder(input.dataset.orderId);
+    setTimeout(function(){ const again = document.getElementById('salesOrderProductSearch'); if (again) { again.focus(); try { again.scrollIntoView({ block: 'nearest' }); } catch (_) {} } }, 60);
+  }
   function so4SelectStockProduct(productId) {
     const input = document.getElementById('salesOrderProductSearch');
     const box = so4StockResultsBox(input);
@@ -874,8 +882,10 @@
       order.channel
     );
     const customerPo = order.customerPo || order.customerPO || order.customerPoRef || order.reference || '';
+    // v1.101: shipped stock counts as covered, so the card moves on after shipping
+    const shippedQty = Number(progress.shipped || 0), coveredQty = allocated + shippedQty;
     const fulfilmentCopy = required
-      ? (allocated >= required ? 'Stock allocated and ready for fulfilment.' : (allocated ? 'Partially allocated — review remaining demand.' : 'Stock has not been allocated yet.'))
+      ? (shippedQty >= required ? 'Everything has shipped.' : coveredQty >= required ? (shippedQty ? shippedQty + ' shipped; the rest is reserved and ready.' : 'Stock reserved and ready for fulfilment.') : (coveredQty ? (required - coveredQty) + ' still waiting for stock' + (shippedQty ? ' · ' + shippedQty + ' shipped' : '') + '.' : 'No stock reserved yet.'))
       : 'Add an order line to begin stock allocation.';
 
     return '<div class="record-card sales-workspace sales-command-page so2-page so3-page">' +
@@ -909,7 +919,7 @@
           '</div></section>' +
           '<section class="so2-summary-card so3-fulfilment"><div class="so3-card-body">' +
             '<span class="so2-kicker">Stock & fulfilment</span>' +
-            '<div class="so3-fulfilment-title"><h3>' + (required ? (allocated >= required ? 'Ready to progress' : 'Allocation required') : 'Ready for order lines') + '</h3><button type="button" class="link-button" data-so-tab="fulfilment">Open fulfilment</button></div>' +
+            '<div class="so3-fulfilment-title"><h3>' + (required ? (shippedQty >= required ? 'Shipped' : coveredQty >= required ? 'Ready to progress' : coveredQty ? 'Waiting for stock' : 'Allocation required') : 'Ready for order lines') + '</h3><button type="button" class="link-button" data-so-tab="fulfilment">Open fulfilment</button></div>' +
             '<p>' + escapeHtml(fulfilmentCopy) + '</p>' +
             '<div class="so3-stage-grid">' +
               '<div><span>Ordered</span><strong>' + required + '</strong></div>' +
@@ -995,6 +1005,11 @@
     if (event.key === 'Enter' && search.dataset.selectedProductId) {
       event.preventDefault();
       addProductToSalesOrder(search.dataset.orderId);
+      return;
+    }
+    if (event.key === 'Enter' && buttons.length) {   // Enter with results showing adds the top match
+      event.preventDefault();
+      so4PickAndAdd(buttons[0].dataset.soStockProduct);
     }
   }, true);
 
@@ -1013,9 +1028,7 @@
     }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      so4SelectStockProduct(button.dataset.soStockProduct);
-      const input = document.getElementById('salesOrderProductSearch');
-      if (input) input.focus();
+      so4PickAndAdd(button.dataset.soStockProduct);
     }
   }, true);
 
@@ -1040,9 +1053,7 @@
     if (productButton) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      so4SelectStockProduct(productButton.dataset.soStockProduct);
-      const input = document.getElementById('salesOrderProductSearch');
-      if (input) input.focus();
+      so4PickAndAdd(productButton.dataset.soStockProduct);
       return;
     }
     const change = event.target.closest && event.target.closest('[data-so-change-stock-product]');

@@ -378,7 +378,19 @@
     return origin + queue.length + ' open order' + (queue.length === 1 ? '' : 's') + ' need ' + total + '. FIFO: ' + queue.slice(0,3).map(function (item) { return item.order.id + ' needs ' + item.shortage; }).join(' → ');
   }
 
+  // v1.101: every PO line gets its own receipt line ID, so two lines for the same product (one per customer order)
+  // are received separately. Before, both matched the first line and the second line's units were lost.
+  function whEnsureLineIds(po) {
+    if (!po || !Array.isArray(po.lines)) return po;
+    const used = new Set(po.lines.map(function (l) { return l && l.receiptLineId; }).filter(Boolean)), base = 'RL-' + String(po.id || 'PO').replace(/[^A-Za-z0-9-]/g, '') + '-';
+    let n = 1;
+    po.lines.forEach(function (l) { if (!l || l.receiptLineId) return; let id; do { id = base + (n++); } while (used.has(id)); used.add(id); l.receiptLineId = id; });
+    return po;
+  }
+  globalThis.ensurePurchaseOrderLineIds = whEnsureLineIds;
+
   function whInboundLines(po) {
+    whEnsureLineIds(po);
     if (!po) return '<div class="wh-empty">Select a Purchase Order to receive.</div>';
     const rows = (po.lines || []).map(function (line) {
       const p = whLineProduct(line);
@@ -407,6 +419,7 @@
   }
 
   function whBatchBookingRows(po) {
+    whEnsureLineIds(po);
     if (!po) return '<tr><td colspan="7" class="wh-empty">Select a Purchase Order above to start booking in.</td></tr>';
     return (po.lines || []).map(function (line) {
       const p = whLineProduct(line);
@@ -508,7 +521,8 @@
   function warehouseReceiveLineToStaging(poId, lineKey, qty, supplierReference, note) {
     const po = (data.purchaseOrders || []).find(function (item) { return item.id === poId; });
     if (!po) return { ok:false, error:'Purchase Order not found.' };
-    const line = (po.lines || []).find(function (item) { return item.receiptLineId === lineKey || item.productId === lineKey; });
+    whEnsureLineIds(po);
+    const line = (po.lines || []).find(function (item) { return item.receiptLineId === lineKey; }) || (po.lines || []).find(function (item) { return item.productId === lineKey && whPending(item) > 0; }) || (po.lines || []).find(function (item) { return item.productId === lineKey; });
     if (!line) return { ok:false, error:'Purchase Order line not found.' };
     const amount = line.nonStockPurchase||line.lineType==='custom-purchase' ? Math.max(0,Math.round(Number(qty||0)*100)/100) : Math.max(0,Math.floor(Number(qty || 0)));
     if (!amount || amount > whPending(line)) return { ok:false, error:'Enter a quantity no greater than the outstanding quantity.' };
@@ -545,7 +559,8 @@
 
   function warehouseRecordPoException(poId, lineKey, decision, reason) {
     const po = (data.purchaseOrders || []).find(function (item) { return item.id === poId; });
-    const line = po && (po.lines || []).find(function (item) { return item.receiptLineId === lineKey || item.productId === lineKey; });
+    if (po) whEnsureLineIds(po);
+    const line = po && ((po.lines || []).find(function (item) { return item.receiptLineId === lineKey; }) || (po.lines || []).find(function (item) { return item.productId === lineKey; }));
     if (!po || !line) return {ok:false,error:'PO line not found.'};
     warehouseRecordQcEvent({ type:'PO_EXCEPTION', decision:decision, poId:po.id, lineId:line.receiptLineId || '', productId:line.productId, qty:whPending(line), reason:reason || '' });
     line.warehouseException = decision;
@@ -557,10 +572,12 @@
   function warehouseBookDelivery(poId, receiptRows, supplierReference, note) {
     const po = (data.purchaseOrders || []).find(function (item) { return item.id === poId; });
     if (!po) return {ok:false,error:'Purchase Order not found.'};
+    whEnsureLineIds(po);
     const rows = Array.isArray(receiptRows) ? receiptRows : [];
     const work = [];
     for (const row of rows) {
-      const line = (po.lines || []).find(function (item) { return item.receiptLineId === row.lineKey || item.productId === row.lineKey; });
+      // exact line first; an old product-only key goes to the first line for that product that still has something to come
+      const line = (po.lines || []).find(function (item) { return item.receiptLineId === row.lineKey; }) || (po.lines || []).find(function (item) { return item.productId === row.lineKey && whPending(item) > 0 && !work.some(function (w) { return w.line === item; }); }) || (po.lines || []).find(function (item) { return item.productId === row.lineKey; });
       if (!line) return {ok:false,error:'A Purchase Order line could not be matched.'};
       const decision = String(row.decision || 'Accepted');
       const qty = line.nonStockPurchase||line.lineType==='custom-purchase' ? Math.max(0,Math.round(Number(row.qty||0)*100)/100) : Math.max(0,Math.floor(Number(row.qty || 0)));

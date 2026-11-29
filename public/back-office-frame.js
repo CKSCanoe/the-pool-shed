@@ -1,4 +1,4 @@
-/* Pool Shed v1.100.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.101.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -169,6 +169,7 @@
   function textOn(hex){ var h = String(hex || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(h)) return '#fff';
     var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#0F1B24' : '#FFFFFF'; }
   // A row of coloured chips, one per status in your order, with how many orders are in each; click to filter.
+  var SALES_LABEL = { 'Part Received': 'Waiting for stock', 'Supplier Confirmed': 'Waiting for stock', 'Received': 'Stock in', 'Sent': 'Waiting for stock' };
   function statusBar(kind, orders, selected){
     var counts = {}; (orders || []).forEach(function(o){ var k = String(o.status || ''); counts[k] = (counts[k] || 0) + 1; });
     var late = (orders || []).filter(function(o){ return isLate(o, kind); }).length;
@@ -177,7 +178,8 @@
     var chip = function(key, label, colour, n, on){ return '<button type="button" class="status-chip' + (on ? ' on' : '') + (n ? '' : ' empty') + '" data-status-chip="' + esc(kind + '|' + key) + '" style="--chip:' + esc(colour) + ';--chip-ink:' + textOn(colour) + '" aria-pressed="' + !!on + '"><span class="dot"></span>' + esc(label) + ' <b>' + n + '</b></button>'; };
     return '<div class="status-chips" role="toolbar" aria-label="' + (kind === 'purchase' ? 'Purchase' : 'Sales') + ' order statuses">' +
       chip('', 'All', '#0f4c57', (orders || []).length, !selected) +
-      list.map(function(x){ return chip(x.key, x.name, x.color, counts[x.key] || 0, selected === x.key); }).join('') +
+      // v1.101: purchase-order words are not sales order statuses; old orders carrying one are labelled for what it means
+      list.map(function(x){ var name = kind === 'sales' && SALES_LABEL[x.key] ? SALES_LABEL[x.key] : x.name; return chip(x.key, name, x.color, counts[x.key] || 0, selected === x.key); }).join('') +
       (late ? chip('__late', 'Waiting too long', '#b9474f', late, selected === '__late') : '') + '</div>';
   }
 

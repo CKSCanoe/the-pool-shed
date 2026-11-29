@@ -1,4 +1,4 @@
-/* Pool Shed v1.100.0 — "Email the customer?" at each fulfilment step (blueprint step 3).
+/* Pool Shed v1.101.0 — "Email the customer?" at each fulfilment step (blueprint step 3).
    Whenever an order is picked, packed, shipped (in full or in part) or collected, from any screen or batch action, a card
    asks whether to email the customer, with a tick box per order (starting ticked or not from Settings → customer
    notification rules) and a preview. The server sends to the order's customer email only, and logs it. Every choice is
@@ -33,6 +33,9 @@
       trigger: trig, subject: 'Order ' + note.salesOrderId + ' ' + CUSTOMER_STEPS[trig], body: '', channel: 'Email', status: 'Waiting for your choice',
       date: new Date().toISOString().slice(0, 16).replace('T', ' ') };
     d.notifications.push(rec);
+    // v1.101: a newer step for the same goods-out note replaces the unanswered older one (no point emailing
+    // "being prepared" once it is packed), so the card shows one line per note, not one per click
+    queue = queue.filter(function(q){ if (q.noteId === note.id && !q.result) { finish(q, 'Not sent: replaced by a later step'); return false; } return true; }); info = null;
     queue.push({ rec: rec, orderId: note.salesOrderId, noteId: note.id, trig: trig, tick: ruleOn(trig), courier: note.courier || note.shippingMethod || note.dispatchMode || '', tracking: note.trackingRef || '' ,
                  customer: ((d.customers || []).find(function(c){ return c.id === order.customerId; }) || {}).name || '' });
     setTimeout(paint, 0);

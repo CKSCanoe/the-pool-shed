@@ -2898,16 +2898,41 @@ const seed = {
         return "GN-" + String(55 + data.goodsNotes.length).padStart(4, "0");
       }
 
+      // v1.101: sales order list. Purchase-order words (Part Received, Received, Sent, Supplier Confirmed) are never
+      // shown as a sales order status; the order's own position is shown instead. Payment gets its own column.
+      function soListShownStatus(order, stock, progress) {
+        const st = String(order.status || "");
+        if (!["Part Received", "Received", "Sent", "Supplier Confirmed"].includes(st)) return st;
+        const req = Number(stock && stock.required || 0), shipped = Number(progress && progress.shipped || 0);
+        if (req && shipped >= req) return "Shipped";
+        if (shipped > 0) return "Part Shipped";
+        if (req && stock.shortageUnits > 0) return "Awaiting Stock";
+        return req ? "Ready To Pick" : "Invoice Ready";
+      }
+      function salesOrderPaymentCell(order, totals) {
+        const gross = Number(totals && totals.gross || 0), paid = Number(totals && totals.paid || 0);
+        const invoiced = order.invoiceSource === "Ledger" || /^INV-/.test(String(order.xeroRef || "")) || order.status === "Invoiced";
+        const label = gross <= 0 ? "—" : paid >= gross - 0.005 ? "Paid" : paid > 0 ? "Part paid" : invoiced ? "Unpaid" : "Not invoiced";
+        const sub = gross <= 0 ? "" : paid >= gross - 0.005 ? money(paid) : paid > 0 ? money(gross - paid) + " to pay" : invoiced ? money(gross) + " due" : "";
+        return '<strong class="so-pay ' + (label === "Paid" ? "good" : label === "Unpaid" ? "bad" : "") + '">' + escapeHtml(label) + '</strong>' + (sub ? '<span class="muted">' + escapeHtml(sub) + '</span>' : '');
+      }
+
+      // v1.101: the next number is one above the highest ever issued (remembered even if that order is deleted),
+      // so a number is never handed out twice. Before, it was based on how many orders existed.
+      function nextSequenceId(base, list, start) {
+        data.numberingHighWater = data.numberingHighWater && typeof data.numberingHighWater === "object" ? data.numberingHighWater : {};
+        const re = new RegExp("^" + base.replace(/[^A-Za-z0-9]/g, "") + "-(\\d+)$");
+        let high = Math.max(Number(data.numberingHighWater[base] || 0), start - 1);
+        (list || []).forEach(function(item) { const m = String(item && item.id || "").match(re); if (m) high = Math.max(high, Number(m[1])); });
+        const used = new Set((list || []).map(function(item) { return item && item.id; }));
+        let index = high + 1;
+        while (used.has(base + "-" + index)) index += 1;
+        data.numberingHighWater[base] = index;
+        return base + "-" + index;
+      }
+
       function nextSalesOrderId(prefix) {
-        const base = prefix || "SO";
-        const used = data.salesOrders.map(function(order) { return order.id; });
-        let index = 2035 + data.salesOrders.length;
-        let id = base + "-" + index;
-        while (used.includes(id)) {
-          index += 1;
-          id = base + "-" + index;
-        }
-        return id;
+        return nextSequenceId(prefix || "SO", data.salesOrders, 2036);
       }
 
       function nextSalesCreditId() {
@@ -2925,13 +2950,7 @@ const seed = {
       }
 
       function nextPurchaseOrderId() {
-        let index = 1050 + data.purchaseOrders.length;
-        let id = "PO-" + index;
-        while (data.purchaseOrders.some(function(po) { return po.id === id; })) {
-          index += 1;
-          id = "PO-" + index;
-        }
-        return id;
+        return nextSequenceId("PO", data.purchaseOrders, 1051);
       }
 
       function linkedPurchaseOrders(orderId) {
@@ -3112,7 +3131,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.100.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.101.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -7473,8 +7492,9 @@ const seed = {
           const lineCount = (order.lines || []).length;
           const furthest = Math.max(Number(progress.shipped || 0), Number(progress.packed || 0), Number(progress.picked || 0));
           const progressPercent = progress.required ? Math.min(100, Math.round((furthest / progress.required) * 100)) : 0;
-          let fulfilmentLabel = "Not picked";
-          if (Number(progress.shipped || 0) > 0) fulfilmentLabel = progress.shipped + " shipped";
+          let fulfilmentLabel = stock.required > 0 ? "Not picked" : "Nothing to ship";   // v1.101: services-only orders have nothing to pick
+          if (stock.required > 0 && Number(progress.shipped || 0) >= stock.required) fulfilmentLabel = "All shipped";
+          else if (Number(progress.shipped || 0) > 0) fulfilmentLabel = progress.shipped + " of " + stock.required + " shipped";
           else if (Number(progress.packed || 0) > 0) fulfilmentLabel = progress.packed + " packed";
           else if (Number(progress.picked || 0) > 0) fulfilmentLabel = progress.picked + " picked";
 
@@ -7483,7 +7503,7 @@ const seed = {
           else if (stock.required > 0 && stock.fullyAllocated) stockMeta = "Fully allocated";
           else if (stock.required > 0) stockMeta = "Stock available to allocate";
 
-          const noteMeta = openNotes.length
+          const noteMeta = !stock.required ? "Services and non-stock lines" : openNotes.length
             ? openNotes.length + " open Goods Note" + (openNotes.length === 1 ? "" : "s")
             : (notes.length ? notes.length + " shipped Goods Note" + (notes.length === 1 ? "" : "s") : "No open Goods Note");
 
@@ -7496,14 +7516,15 @@ const seed = {
           return '<tr>' +
             '<td class="so-list-check"><input type="checkbox" data-so-select="' + escapeHtml(order.id) + '" aria-label="Select ' + escapeHtml(order.id) + '"></td>' +
             '<td class="so-list-order ps-av-cell">' + (window.PoolShedAvatar ? window.PoolShedAvatar(customerDisplayName(c)) : '') + '<div><button type="button" class="ghost so-list-order-link" data-open-so="' + escapeHtml(order.id) + '"><strong>' + escapeHtml(order.id) + ' · ' + escapeHtml(customerDisplayName(c)) + '</strong></button><span class="muted">' + escapeHtml(orderMeta) + '</span></div></td>' +
-            '<td>' + statusPill(order.status) + '</td>' +
+            '<td>' + statusPill(soListShownStatus(order, stock, progress)) + '</td>' +
             '<td><strong>' + (stock.required ? stock.allocated + " / " + stock.required + " allocated" : "Non-stock") + '</strong><span class="muted">' + escapeHtml(stockMeta) + '</span></td>' +
             '<td><strong>' + escapeHtml(fulfilmentLabel) + '</strong><div class="so-list-progress" aria-label="' + progressPercent + '% through fulfilment"><span style="width:' + progressPercent + '%"></span></div><span class="muted">' + escapeHtml(noteMeta) + '</span></td>' +
             '<td><strong>' + escapeHtml(order.due || "—") + '</strong><span class="muted' + (due.diff !== null && due.diff < 0 ? ' so-list-overdue' : '') + '">' + escapeHtml(due.label) + '</span></td>' +
             '<td class="right"><strong>' + money(totals.gross) + '</strong><span class="muted">inc VAT</span></td>' +
+            '<td>' + salesOrderPaymentCell(order, totals) + '</td>' +
             '<td class="right"><button type="button" data-open-so="' + escapeHtml(order.id) + '">Open</button></td>' +
           '</tr>';
-        }).join("") || '<tr><td colspan="8"><div class="so-list-empty"><strong>No sales orders match this view.</strong><span>Change the queue, search or filters to broaden the results.</span></div></td></tr>';
+        }).join("") || '<tr><td colspan="9"><div class="so-list-empty"><strong>No sales orders match this view.</strong><span>Change the queue, search or filters to broaden the results.</span></div></td></tr>';
 
         const hasFilters = !!(salesOrderListSearch || selectedStatus || salesOrderListDue !== "all" || salesOrderListStock !== "all" || salesOrderListSource || salesOrderListChannel);
 
@@ -7536,7 +7557,7 @@ const seed = {
             '</div>' +
             '<div class="so-list-table-wrap"><table class="so-list-table"><thead><tr>' +
               '<th class="so-list-check"><input type="checkbox" data-so-list-select-all aria-label="Select all visible sales orders"></th>' +
-              '<th>Order / Customer</th><th>Status</th><th>Stock</th><th>Fulfilment</th><th>Due</th><th class="right">Value</th><th class="right">Action</th>' +
+              '<th>Order / Customer</th><th>Status</th><th>Stock</th><th>Fulfilment</th><th>Due</th><th class="right">Value</th><th>Payment</th><th class="right">Action</th>' +
             '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
             '<div class="so-list-bulk" data-so-list-bulk hidden><strong><span data-so-list-selected-count>0</span> orders selected</strong><div><select data-so-list-bulk-status aria-label="Bulk sales order status">' + bulkStatusOptions + '</select><button type="button" class="secondary" data-sales-list-action="status">Apply status</button><button type="button" class="secondary" data-sales-list-action="allocate">Allocate</button><button type="button" class="secondary" data-sales-list-action="fulfil">Fulfil</button><button type="button" class="secondary" data-sales-list-action="invoice">Invoice</button><button type="button" class="danger so-list-delete" data-sales-list-action="delete">Delete</button></div></div>' +
           '</div>' +
@@ -17039,5 +17060,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.100.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.101.0", { updateViaCache:"none" }).catch(function() {});
       });

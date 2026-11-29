@@ -39,6 +39,7 @@ function goesTo(line, r){
   return out.join(' · ');
 }
 function receivePanel(po){
+  if (typeof global.ensurePurchaseOrderLineIds === 'function') global.ensurePurchaseOrderLineIds(po);
   var lines = (po.lines || []).filter(function(l){ return pending(l) > 0; });
   if (!lines.length) return '<section class="rx-card"><header><div><h3>Receive delivery</h3><p>Everything on this order has been received.</p></div><button type="button" class="secondary" data-rx-close>Close</button></header></section>';
   var total = 0;
@@ -62,6 +63,7 @@ function damagePanel(po){
 }
 function confirmDelivery(poId){
   var po = poById(poId); if (!po) return;
+  if (typeof global.ensurePurchaseOrderLineIds === 'function') global.ensurePurchaseOrderLineIds(po);
   var rows = [], dmg = [], err = '';
   (po.lines || []).filter(function(l){ return pending(l) > 0; }).forEach(function(l){
     var r = row(po, l), a = Math.max(0, num(r.arrived)), d = Math.max(0, Math.floor(num(r.damaged))), k = keyOf(l);
@@ -201,10 +203,12 @@ function createFrom(supplier){
     delete rs.qty[r.key]; delete rs.sup[r.key];
   });
   try { if (global.PoolShedProductHub && global.PoolShedProductHub._resetCache) global.PoolShedProductHub._resetCache(); } catch (_) {}
+  Object.keys(made).forEach(function(k){ if (typeof global.ensurePurchaseOrderLineIds === 'function') global.ensurePurchaseOrderLineIds(made[k]); });
   save();
   var ids = Object.keys(made).map(function(s){ return made[s].id; });
   toast2(ids.join(', ') + ' ready: approve it, then Send to supplier emails it.');
-  if (ids.length === 1) { try { selectedPurchaseOrderId = ids[0]; purchaseOrderView = 'detail'; } catch (_) {} }
+  // v1.101: one new PO opens straight away, ready to approve and send; several stay listed here
+  if (ids.length === 1) { try { selectedPurchaseOrderId = ids[0]; purchaseOrderView = 'detail'; activeSubPage.purchase = 'Purchase Orders'; } catch (_) {} if (typeof render === 'function') { render(); return; } }
   draw();
 }
 function exportToOrder(){

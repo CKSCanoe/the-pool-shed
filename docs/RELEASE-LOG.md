@@ -238,6 +238,28 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Sales and purchase fulfilment, Brightpearl-style · v1.101.0 · branch `fulfilment-flow`
+
+Owner: go through SO fulfilment and the PO process and make it Brightpearl-like and top end; then "Build 1–12". Found by running one order end to end on staging in a sandbox (saving switched off in the tab; nothing reached the database).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| FF1 | Receiving books every PO line: unique receipt line IDs; exact line first, old product keys to the next line still due | **Bug fixed · Checked on staging** | Before: second Starter Kit and Hypochlorite lines for SO-2069 prefilled 1 of 2 and booked nothing. After: 9 lines received in full, SO-2069 got 2+2+3 reserved |
+| FF2 | Order next step and card follow reserved / noted / shipped / on-order stock | **Bug fixed · Checked on staging** | Create goods-out note (15) → GN-0055: Print / Mark packed / Ship → "7 units waiting for stock" → after receipt "Create goods-out note (7 units)" |
+| FF3 | One customer email prompt per goods-out note | **Fixed · Checked on staging** | Pick then pack without answering: one line, "is packed" |
+| FF4 | PO and SO numbers one above the highest ever issued | **Bug fixed · Unit tested** | |
+| FF5 | Order list: no PO words as SO statuses (list and chips), Nothing to ship, x of y shipped, Payment column | **Changed · Checked on staging** | |
+| FF6 | New Sales Order: customer first; empty orders offered for deletion | **Changed · Checked on staging** | Chooser opened, nothing created until a customer was picked |
+| FF7 | Picking a product adds it with the quantity shown; Enter adds the top match | **Changed · Checked on staging** | |
+| FF8 | Ship: despatch date, parcels, weight; delivery note print | **New · Checked on staging** | GN-0055: 2 parcels, 18.5 kg, DPD, tracking saved; delivery note generated |
+| FF9 | To order Create PO opens the new PO | **Changed · Checked on staging** | |
+| FF10 | Bulk Print pick lists and Ship… on the order list (packed notes only) | **New · Checked on staging** | Bulk Fulfil → Print pick lists → bulk Ship: SO-2069 fully shipped |
+| FF11 | Bell groups everyday updates per order per day (warnings never grouped) | **Changed · Checked on staging** | 13 updates for SO-2069 shown as one entry |
+| FF12 | PO steps follow the account: proforma Proforma invoice → Paid → Received; credit Received → Invoiced → Paid | **Changed · Checked on staging** | PO-1053 (proforma) and PO-1079 (credit) |
+| FF13 | Invoice what has shipped so far (per goods-out note) | **Not built: needs a change to the accounts database on live; owner's decision** | |
+
+---
+
 ## Suppliers like Customers, proforma and credit accounts, PO like the SO · v1.100.0 · branch `suppliers`
 
 Owner: supplier add like Customers; PO like the SO, Brightpearl-style but better; above all, monitor proforma and credit accounts. Then: make Customer and Supplier search work properly, and give suppliers categories and areas so trades used on a job (for example a tree surgeon) can be found again for jobs nearby. Findings (live, read-only): 17 suppliers, 7 proforma (all showing "Net 30"), 10 credit, 2 with a credit limit; 3 POs have payments, none have a supplier invoice recorded; the supplier screen was one long page with a pop-up form; the PO title row was built but hidden by a global style.
@@ -249,6 +271,7 @@ Owner: supplier add like Customers; PO like the SO, Brightpearl-style but better
 | SU3 | PO: title row shown like the SO; tiles replaced by a money strip with the supplier account and its buttons | **New · Checked on staging** | PO-1053: Proforma steps, "Waiting for proforma invoice · £48,132.88 to pay" |
 | SU4 | `smart-search.js` and `customer-search.js`: any words in any order, word starts, phones and postcodes without spaces, one typo or swapped letters forgiven, ranked; the Customers search now hides non-matches (a style had kept every card visible) and shows a count | **Fixed and improved · Checked on staging** | Customers: surname then first name, postcode without space, a typo and the last six digits of a phone each found the one right customer; no-match message shown |
 | SU5 | Supplier categories (products and trades, plus your own), areas covered, Jobs & areas tab (jobs from POs linked to a job, with town and postcode, plus Log a job with a rating); category / trades / products filter; all searchable | **New · Unit tested · Checked on staging** | Directory search "aquaflx" (typo), "01722 328" (phone) and "carro orders" each found the right supplier; Jobs & areas for one supplier showed a job in Worcester from PO-1069; category and area entry checked, nothing saved to staging |
+| SU6 | App release (PR #99, both commits) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.100.0-suppliers-r1`; `supplier-account.js`, `suppliers.js`, `smart-search.js`, `customer-search.js` served; PO account strip in `purchase-workspace.js`) | Data unchanged by the release |
 
 ---
 

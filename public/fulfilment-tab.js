@@ -54,7 +54,7 @@ function noteCard(order, note){
   var next = '', more = '';
   if (note.hold) next = '<span class="ft-note-msg">On hold' + (note.holdReason ? ': ' + esc(note.holdReason) : '') + '</span>';
   else if (note.shipped) {
-    var how = [note.dispatchMode === 'collection' ? 'Collected' : (note.courier || note.dispatchMode || note.shippingMethod || ''), note.trackingRef ? 'tracking ' + note.trackingRef : ''].filter(Boolean).join(' · ');
+    var how = [note.dispatchMode === 'collection' ? 'Collected' : (note.courier || note.dispatchMode || note.shippingMethod || ''), note.trackingRef ? 'tracking ' + note.trackingRef : '', num(note.boxes) > 1 ? note.boxes + ' parcels' : '', num(note.weight) > 0 ? note.weight + ' kg' : ''].filter(Boolean).join(' · ');
     next = '<span class="ft-note-msg good">Shipped' + (note.shippedAt ? ' ' + esc(String(note.shippedAt).slice(0, 10)) : '') + (note.shippedBy ? ' by ' + esc(note.shippedBy) : '') + (note.shippedWithInvoice ? ' with the invoice' : '') + (how ? ' · ' + esc(how) : '') + '</span>';
   } else if (!note.printed && !note.picked) { next = '<button type="button" class="primary ft-next" data-ft-print="' + id + '">Print picking list</button>'; more = '<button type="button" class="link ft-link" data-ft-pick="' + id + '">Mark picked without printing</button>'; }
   else if (!note.picked) next = '<button type="button" class="primary ft-next" data-ft-pick="' + id + '">Mark picked</button>';
@@ -62,6 +62,7 @@ function noteCard(order, note){
   else { next = '<button type="button" class="primary ft-next" data-ft-ship="' + id + '">Ship…</button>'; more = '<button type="button" class="link ft-link" data-ft-unpack="' + id + '">Undo packed</button>'; }
   if (!note.shipped) more += '<button type="button" class="link ft-link danger" data-ft-cancel="' + id + '">Cancel note</button>';
   if (!note.shipped && note.printed) more += '<button type="button" class="link ft-link" data-ft-reprint="' + id + '">Print again</button>';
+  if (note.packed || note.shipped) more += '<button type="button" class="link ft-link" data-ft-delnote="' + id + '">Delivery note</button>';
   return '<article class="ft-note' + (note.shipped ? ' shipped' : '') + '"><header><div><strong>' + id + '</strong><small>' + units + ' unit' + (units === 1 ? '' : 's') + (note.createdAt ? ' · created ' + esc(String(note.createdAt).slice(0, 10)) : '') + '</small></div>' +
     '<ol class="ft-steps" aria-label="Goods-out note progress">' + rail + '</ol></header><ul class="ft-note-lines">' + lines + '</ul>' +
     '<footer><div class="ft-note-next">' + next + '</div><div class="ft-note-more">' + more + '<button type="button" class="link ft-link" data-ft-open="' + id + '">Open note</button></div></footer></article>';
@@ -134,7 +135,7 @@ if (typeof fulfilSalesOrder === 'function') {
 }
 
 if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', function(e){
-  var t = e.target && e.target.closest ? e.target.closest('[data-ft-create],[data-ft-partial],[data-ft-allocate],[data-ft-print],[data-ft-reprint],[data-ft-pick],[data-ft-unpick],[data-ft-pack],[data-ft-unpack],[data-ft-ship],[data-ft-cancel],[data-ft-open],[data-ft-raise-po]') : null;
+  var t = e.target && e.target.closest ? e.target.closest('[data-ft-create],[data-ft-partial],[data-ft-allocate],[data-ft-print],[data-ft-reprint],[data-ft-pick],[data-ft-unpick],[data-ft-pack],[data-ft-unpack],[data-ft-ship],[data-ft-cancel],[data-ft-open],[data-ft-raise-po],[data-ft-delnote]') : null;
   if (!t) return;
   e.preventDefault(); e.stopImmediatePropagation();
   var ds = t.dataset, note, order;
@@ -143,7 +144,7 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
   if (ds.ftAllocate) { var p = ds.ftAllocate.split('|'); if (typeof allocateSalesOrderLine === 'function') allocateSalesOrderLine(p[0], p.slice(1).join('|')); return; }
   if (ds.ftRaisePo) { salesOrderTab = 'connections'; if (typeof render === 'function') render(); if (typeof toast === 'function') toast('Raise or link a purchase order for the missing stock here.'); return; }
   if (ds.ftOpen) { selectedGoodsNoteId = ds.ftOpen; salesOrderView = 'goodsnote'; if (typeof render === 'function') render(); return; }
-  note = noteById(ds.ftPrint || ds.ftReprint || ds.ftPick || ds.ftUnpick || ds.ftPack || ds.ftUnpack || ds.ftShip || ds.ftCancel);
+  note = noteById(ds.ftPrint || ds.ftReprint || ds.ftPick || ds.ftUnpick || ds.ftPack || ds.ftUnpack || ds.ftShip || ds.ftCancel || ds.ftDelnote);
   if (!note) return;
   order = salesOrder(note.salesOrderId);
   if (ds.ftPrint || ds.ftReprint) { if (typeof printBulkPickingList === 'function' && printBulkPickingList([note]) !== false) { if (typeof markGoodsNotePrinted === 'function') markGoodsNotePrinted(note, true, !ds.ftReprint, false); } return after(order, 'Picking list for ' + note.id + ' printed.'); }
@@ -151,14 +152,20 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
   if (ds.ftUnpick) { if (typeof markGoodsNotePicked === 'function') markGoodsNotePicked(note, false, false); return after(order, note.id + ' set back to not picked.'); }
   if (ds.ftPack) { var okp = typeof markGoodsNotePacked === 'function' && markGoodsNotePacked(note, true); return after(order, okp ? note.id + ' packed: ready to ship.' : 'Pick everything on the note before packing.'); }
   if (ds.ftUnpack) { if (typeof unmarkGoodsNotePacked === 'function') unmarkGoodsNotePacked(note); return after(order, note.id + ' set back to not packed.'); }
+  if (ds.ftDelnote) return printDeliveryNote(order, note);
   if (ds.ftShip) {
     var method = String(note.dispatchMode || '').toLowerCase(), carrier = String(order && order.carrier || note.shippingMethod || '').toLowerCase();
     var guess = ['collection', 'van', 'courier', 'post'].indexOf(method) >= 0 ? method : /collect/.test(carrier) ? 'collection' : /van|pool bros|local/.test(carrier) ? 'van' : /post|royal mail/.test(carrier) ? 'post' : 'courier';
     return ask({ title: 'Ship ' + note.id, message: 'Stock comes off the shelf when you confirm.', confirmLabel: 'Ship',
       fields: [{ name: 'mode', label: 'How is it going?', type: 'choice', value: guess, options: [['collection', 'Customer collecting'], ['van', 'Our van'], ['courier', 'Courier'], ['post', 'Post']] },
         { name: 'courier', label: 'Courier or service', value: note.courier || '', placeholder: 'e.g. DPD next day' },
-        { name: 'tracking', label: 'Tracking number', value: note.trackingRef || '' }] }).then(function(v){
+        { name: 'tracking', label: 'Tracking number', value: note.trackingRef || '' },
+        { name: 'date', label: 'Despatch date', type: 'date', value: String(note.despatchDate || new Date().toISOString()).slice(0, 10) },
+        { name: 'boxes', label: 'Boxes / parcels', type: 'number', value: String(num(note.boxes) || 1) },
+        { name: 'weight', label: 'Total weight (kg)', type: 'number', step: '0.1', value: /^[\d.]+$/.test(String(note.weight || '')) ? String(note.weight) : '' }] }).then(function(v){
       if (!v) return;
+      // v1.101: despatch date, parcels and weight are kept on the note (and printed on the delivery note)
+      note.despatchDate = String(v.date || '').slice(0, 10) || new Date().toISOString().slice(0, 10); note.boxes = Math.max(1, Math.round(num(v.boxes) || 1)); note.weight = num(v.weight) > 0 ? Math.round(num(v.weight) * 10) / 10 : '';
       note.dispatchMode = v.mode; note.courier = String(v.courier || '').trim() || (v.mode === 'van' ? 'Our van' : v.mode === 'collection' ? 'Collection' : v.mode === 'post' ? 'Post' : ''); note.trackingRef = String(v.tracking || '').trim();
       var shipped = typeof shipGoodsNote === 'function' && shipGoodsNote(note);
       after(order, shipped ? note.id + ' shipped. Stock has been taken off.' : null);
@@ -171,5 +178,22 @@ if (typeof document !== 'undefined' && document.addEventListener) document.addEv
   });
 }, true);
 
-global.PoolShedFulfilmentTab = { panel: panel, createNote: createNote, state: state };
+// v1.101: printable delivery note to go in the box: who it is for, what is in it (no prices), how it went, and a
+// signature line for the customer
+function printDeliveryNote(order, note){
+  var d = D(), co = d.companySettings || {}, c = (d.customers || []).find(function(x){ return order && x.id === order.customerId; }) || {};
+  var addr = String(order && (order.shipTo || order.deliveryAddress) || '').split(/,\s*|\n/).filter(Boolean);
+  var rows = (note.lines || []).map(function(l){ var p = prod(l.productId) || {}; return '<tr><td>' + esc(p.sku || '') + '</td><td>' + esc(p.name || l.description || l.productId) + '</td><td class="n">' + num(l.qty) + '</td></tr>'; }).join('');
+  var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Delivery note ' + esc(note.id) + '</title><style>body{font:14px/1.45 -apple-system,Segoe UI,Arial,sans-serif;color:#111;margin:32px}h1{font-size:22px;margin:0 0 4px}.top{display:flex;justify-content:space-between;gap:24px;margin-bottom:24px}.box{border:1px solid #ccc;border-radius:8px;padding:12px 14px;min-width:220px}small{color:#555}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}td.n,th.n{text-align:right}.sign{margin-top:40px;display:flex;gap:40px}.sign div{flex:1;border-top:1px solid #999;padding-top:6px;color:#555}@media print{body{margin:12mm}}</style></head><body>' +
+    '<div class="top"><div><h1>Delivery note</h1><div><b>' + esc(note.id) + '</b> · order ' + esc(order ? order.id : '') + (order && order.customerPo ? ' · your ref ' + esc(order.customerPo) : '') + '</div><small>Despatched ' + esc(note.despatchDate || String(note.shippedAt || new Date().toISOString()).slice(0, 10)) + '</small></div>' +
+    '<div class="box"><b>' + esc(co.name || 'Pool Bros') + '</b><br><small>' + esc([co.phone, co.email].filter(Boolean).join(' · ')) + '</small></div></div>' +
+    '<div class="box"><small>Deliver to</small><br><b>' + esc(c.name || '') + '</b><br>' + addr.map(esc).join('<br>') + '</div>' +
+    '<table><thead><tr><th>Code</th><th>Item</th><th class="n">Qty</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<p><small>' + esc([note.courier || note.dispatchMode || '', note.trackingRef ? 'Tracking ' + note.trackingRef : '', num(note.boxes) ? note.boxes + ' parcel' + (num(note.boxes) === 1 ? '' : 's') : '', num(note.weight) > 0 ? note.weight + ' kg' : ''].filter(Boolean).join(' · ')) + '</small></p>' +
+    '<div class="sign"><div>Received by (print)</div><div>Signature</div><div>Date</div></div><script>window.onload=function(){window.print();}<\/script></body></html>';
+  var w = global.open('', '_blank'); if (!w) { if (typeof global.toast === 'function') global.toast('Allow pop-ups to print the delivery note.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+global.PoolShedFulfilmentTab = { panel: panel, createNote: createNote, state: state, printDeliveryNote: printDeliveryNote };
 })(typeof window !== 'undefined' ? window : globalThis);

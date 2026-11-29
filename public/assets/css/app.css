@@ -16057,6 +16057,28 @@ body #screen-crm .crm-directory-head .cs-count { display: block; margin-top: 6px
 body #screen-crm .crm-directory-list .cs-none { padding: 18px 14px; color: var(--color-text-secondary); }
 
 
+/* ===== MODULE: system/86-fulfilment.css ===== */
+/* v1.101 Sales and purchase fulfilment: customer-first new order, payment column, waiting-for-stock note */
+.os-wrap { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: start center; padding-top: 12vh; background: var(--shadow-color-strong); }
+.os-wrap .os-card { width: min(560px, calc(100vw - 32px)); border-radius: 18px; background: var(--color-surface-default); box-shadow: 0 30px 80px var(--shadow-color-strong), 0 0 0 1px var(--card-ring); overflow: hidden; }
+.os-wrap header { display: flex; justify-content: space-between; align-items: flex-start; padding: 18px 20px 6px; }
+.os-wrap h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; color: var(--color-text-primary); }
+.os-wrap header p { margin: 2px 0 0; color: var(--color-text-secondary); }
+.os-wrap .os-x { background: none !important; border: 0 !important; box-shadow: none !important; font-size: 24px !important; line-height: 1; color: var(--color-text-secondary) !important; cursor: pointer; min-height: 0 !important; padding: 0 4px !important; }
+.os-wrap .os-search { display: block; width: calc(100% - 40px); margin: 10px 20px; min-height: 46px; border-radius: 12px; font-size: 16px; }
+.os-wrap .os-list { display: grid; max-height: 46vh; overflow: auto; border-top: 1px solid var(--color-border-subtle); }
+.os-wrap .os-row { display: grid; gap: 2px; text-align: left; padding: 12px 20px !important; min-height: 0 !important; border: 0 !important; border-bottom: 1px solid var(--color-border-subtle) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--color-text-primary) !important; font: inherit !important; cursor: pointer; }
+.os-wrap .os-row:hover, .os-wrap .os-row.first { background: var(--color-action-soft) !important; }
+.os-wrap .os-row small { color: var(--color-text-secondary); }
+.os-wrap .os-none { margin: 0; padding: 16px 20px; color: var(--color-text-secondary); }
+.os-wrap footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: var(--color-surface-subtle); }
+.os-wrap footer span { color: var(--color-text-secondary); font-size: 12.5px; }
+body #screen-salesorders .so-list-table .so-pay { display: block; }
+body #screen-salesorders .so-list-table .so-pay.good { color: var(--color-status-success-text); }
+body #screen-salesorders .so-list-table .so-pay.bad { color: var(--color-status-danger-text); }
+body #screen-salesorders .sof-note .sof-alt { margin-left: 4px; }
+
+
 /* ===== MODULE: system/68-pool-shed-kit.css ===== */
 /* Pool Shed design kit (v1.69 pilot) — module 68, loaded last.
    v1.77: rules start .ps-kit-scope:not(#ps-kit-none) — the :not(#id) gives the same id-level strength the old
