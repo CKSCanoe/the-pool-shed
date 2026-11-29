@@ -159,8 +159,19 @@ function toOrderRows(){
       }
     });
   });
-  out.forEach(function(r){ if (rs.qty[r.key] != null) r.qty = rs.qty[r.key]; if (rs.sup[r.key]) r.supplier = rs.sup[r.key]; });
+  out.forEach(function(r){ if (rs.qty[r.key] != null) r.qty = rs.qty[r.key]; if (rs.sup[r.key]) { r.supplier = rs.sup[r.key]; var o = offerFrom(r.productId, r.supplier); if (o) r.cost = num(o.cost); } r.best = r.custom ? null : cheapest(r); });
   return out;
+}
+// v1.103: supplier offers for a product, and the cheapest one when it beats the chosen supplier (Brightpearl picks the
+// cheapest supplier for you; here it is suggested and one click switches the line)
+function offersFor(productId){ return (D().supplierProducts || []).filter(function(o){ return o && o.productId === productId && o.available !== false && num(o.cost) > 0 && o.supplier; }); }
+function offerFrom(productId, supplier){ return offersFor(productId).find(function(o){ return String(o.supplier).toLowerCase() === String(supplier || '').toLowerCase(); }) || null; }
+function cheapest(r){
+  var list = offersFor(r.productId); if (!list.length) return null;
+  var best = list.slice().sort(function(a, b){ return num(a.cost) - num(b.cost); })[0], cur = num(r.cost);
+  if (!best || String(best.supplier).toLowerCase() === String(r.supplier || '').toLowerCase()) return null;
+  if (cur > 0 && num(best.cost) >= cur - 0.005) return null;
+  return { supplier: best.supplier, cost: num(best.cost), save: cur > 0 ? Math.round((cur - num(best.cost)) * r.qty * 100) / 100 : 0, lead: num(best.leadTimeDays) };
 }
 function suppliersList(){ var s = {}; (D().suppliers || []).forEach(function(x){ var n = x && (x.name || x.supplier); if (n) s[n] = 1; }); return Object.keys(s).sort(); }
 function toOrderPage(){
@@ -175,21 +186,22 @@ function toOrderPage(){
     return '<section class="to-sup"><header><b>' + (g ? esc(g) : 'Choose a supplier') + '</b><small>' + esc(g ? [sup.ordersEmail || sup.email || '', sup.leadTimeDays ? sup.leadTimeDays + ' days' : ''].filter(Boolean).join(' · ') : 'Pick the supplier on each line, then create the order') + '</small><span class="to-total">' + list.length + ' line' + (list.length === 1 ? '' : 's') + ' · ' + gbp(sum) + '</span>' +
       (g ? '<button type="button" class="primary" data-to-create="' + esc(g) + '">Create PO</button>' : '') + '</header>' +
       '<div class="to-wrap"><table class="to-table"><thead><tr><th>Item</th><th>Why</th><th class="num">Free</th><th class="num">On order</th><th class="num">Needed</th><th class="num">Order qty</th><th class="num">Cost</th>' + (g ? '' : '<th>Supplier</th>') + '<th></th></tr></thead><tbody>' +
-      list.map(function(r){ return '<tr><td><strong>' + esc(r.name) + '</strong>' + (r.sku && !/^CUSTOM/i.test(r.sku) ? '<small>' + esc(r.sku) + '</small>' : '') + '</td><td><span class="to-why ' + chip[r.why] + '">' + esc(r.label) + '</span></td><td class="num">' + (r.custom ? '—' : r.free) + '</td><td class="num">' + (r.custom ? '—' : r.onOrder) + '</td><td class="num">' + r.needed + '</td>' +
+      list.map(function(r){ return '<tr><td><strong>' + esc(r.name) + '</strong>' + (r.sku && !/^CUSTOM/i.test(r.sku) ? '<small>' + esc(r.sku) + '</small>' : '') + '</td><td><span class="to-why ' + chip[r.why] + '">' + esc(r.label) + '</span>' + (r.best ? '<button type="button" class="link to-cheaper" data-to-switch="' + esc(r.key) + '::' + esc(r.best.supplier) + '">Cheaper at ' + esc(r.best.supplier) + ': ' + gbp(r.best.cost) + ' each' + (r.best.save > 0 ? ', save ' + gbp(r.best.save) : '') + (r.best.lead ? ' · ' + r.best.lead + ' days' : '') + '</button>' : '') + '</td><td class="num">' + (r.custom ? '—' : r.free) + '</td><td class="num">' + (r.custom ? '—' : r.onOrder) + '</td><td class="num">' + r.needed + '</td>' +
         '<td class="num"><input type="number" min="0" step="1" class="to-qty" data-to-qty="' + esc(r.key) + '" value="' + r.qty + '" aria-label="Order quantity"></td><td class="num">' + gbp(r.qty * r.cost) + '</td>' +
         (g ? '' : '<td><select class="to-sel" data-to-sup="' + esc(r.key) + '"><option value="">Choose…</option>' + sups.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + '</select></td>') +
         '<td>' + (r.custom ? '<button type="button" class="link to-link" data-to-skip="' + esc(r.key) + '">Not bought in</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
   }).join('');
   var named = order.filter(Boolean).length;
   return '<div class="to-page"><header class="pl-head"><div><h2>To order</h2><p>' + rows.length + ' line' + (rows.length === 1 ? '' : 's') + ' · ' + named + ' supplier' + (named === 1 ? '' : 's') + ' · ' + gbp(total) + ' · updated as orders, deliveries and damage come in</p></div>' +
-    '<div class="pl-head-actions"><button type="button" class="secondary" data-to-export>Export report</button>' + (named ? '<button type="button" class="primary" data-to-create="*">Create ' + named + ' purchase order' + (named === 1 ? '' : 's') + '</button>' : '') + '</div></header>' +
+    '<div class="pl-head-actions"><label class="to-auto"><input type="checkbox" data-to-auto' + (autoSettings().on ? ' checked' : '') + '> Make draft POs every morning</label><button type="button" class="secondary" data-to-export>Export report</button>' + (named ? '<button type="button" class="primary" data-to-create="*">Create ' + named + ' purchase order' + (named === 1 ? '' : 's') + '</button>' : '') + '</div></header>' +
     (rows.length ? '<section class="pl-card">' + body + '</section>' : '<section class="pl-card to-empty"><strong>Nothing to order right now</strong><span>Customer orders waiting on stock, ◆ kept-in-stock products below their reorder point and custom items not yet on a PO appear here.</span></section>') +
     '<p class="pl-foot">Customer orders count stock that is free or already on order first, so only what is really short shows. Kept-in-stock products use their reorder levels.</p></div>';
 }
 function nextPoId(){ var d = D(); if (typeof nextPurchaseOrderId === 'function') return nextPurchaseOrderId(); var n = (d.purchaseOrders || []).map(function(p){ var m = String(p.id || '').match(/(\d+)/g); return m ? Number(m[m.length - 1]) : 0; }); return 'PO-' + String(Math.max.apply(null, [1000].concat(n)) + 1).padStart(4, '0'); }
-function createFrom(supplier){
-  var d = D(), rows = toOrderRows().filter(function(r){ return r.supplier && (supplier === '*' || r.supplier === supplier) && r.qty > 0; });
-  if (!rows.length) return toast2('Nothing to order for that supplier.');
+function createFrom(supplier, opts){
+  opts = opts || {};
+  var d = D(), rows = toOrderRows().filter(function(r){ return r.supplier && (supplier === '*' || r.supplier === supplier) && r.qty > 0 && (!opts.only || r.why === opts.only) && !(opts.skip && opts.skip[r.productId]); });
+  if (!rows.length) return opts.quiet ? [] : toast2('Nothing to order for that supplier.');
   var made = {}, today = new Date().toISOString().slice(0, 10);
   rows.forEach(function(r){
     var po = made[r.supplier] || (d.purchaseOrders || []).find(function(p){ return p.supplier === r.supplier && String(p.status) === 'Draft - Review' && p.source === 'To order'; });
@@ -206,10 +218,24 @@ function createFrom(supplier){
   Object.keys(made).forEach(function(k){ if (typeof global.ensurePurchaseOrderLineIds === 'function') global.ensurePurchaseOrderLineIds(made[k]); });
   save();
   var ids = Object.keys(made).map(function(s){ return made[s].id; });
+  if (opts.quiet) return ids;
   toast2(ids.join(', ') + ' ready: approve it, then Send to supplier emails it.');
   // v1.101: one new PO opens straight away, ready to approve and send; several stay listed here
   if (ids.length === 1) { try { selectedPurchaseOrderId = ids[0]; purchaseOrderView = 'detail'; activeSubPage.purchase = 'Purchase Orders'; } catch (_) {} if (typeof render === 'function') { render(); return; } }
   draw();
+}
+// v1.103: daily draft POs from reorder points (Brightpearl raises POs from rules). Off until switched on in To order.
+// The first person to open Pool Shed each day makes drafts for kept-in-stock products below their reorder point;
+// products already on an unsent draft are skipped. Drafts only: nothing is approved or sent.
+function autoSettings(){ var d = D(); d.settings = d.settings && typeof d.settings === 'object' ? d.settings : {}; d.settings.autoReorder = d.settings.autoReorder || { on: false, lastRun: '', lastIds: [] }; return d.settings.autoReorder; }
+function autoReorder(force){
+  var a = autoSettings(), today = new Date().toISOString().slice(0, 10);
+  if (!a.on || (!force && a.lastRun === today)) return [];
+  var skip = {}; (D().purchaseOrders || []).forEach(function(po){ if (po && /Draft|Ready/.test(String(po.status || ''))) (po.lines || []).forEach(function(l){ skip[l.productId] = 1; }); });
+  var ids = createFrom('*', { only: 'reorder', quiet: true, skip: skip }) || [];
+  a.lastRun = today; a.lastIds = ids; save();
+  if (ids.length) toast2(ids.length + ' draft PO' + (ids.length === 1 ? '' : 's') + ' made from reorder points (' + ids.join(', ') + '): check and send them from Purchase orders.');
+  return ids;
 }
 function exportToOrder(){
   var out = [['Supplier', 'Item', 'SKU', 'Why', 'Sales order', 'Free', 'On order', 'Needed', 'Order qty', 'Unit cost', 'Line cost']];
@@ -234,7 +260,7 @@ if (typeof sidebarSubGroups === 'function') { var baseSubs = sidebarSubGroups; s
 
 if (typeof document !== 'undefined') {
   document.addEventListener('click', function(e){
-    var t = e.target.closest && e.target.closest('[data-po-open-receiving],[data-rx-close],[data-rx-confirm],[data-rx-damage],[data-to-create],[data-to-export],[data-to-skip]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-po-open-receiving],[data-rx-close],[data-rx-confirm],[data-rx-damage],[data-to-create],[data-to-export],[data-to-skip],[data-to-switch]'); if (!t) return;
     var ds = t.dataset;
     if (ds.poOpenReceiving !== undefined) { var po = poById(ds.poOpenReceiving); if (!po) return; e.preventDefault(); e.stopImmediatePropagation();
       rs.open = po.id; rs.rows = {}; try { active = 'purchase'; selectedPurchaseOrderId = po.id; purchaseOrderView = 'detail'; } catch (_) {} draw();
@@ -245,6 +271,7 @@ if (typeof document !== 'undefined') {
     if (ds.rxDamage) { var p2 = ds.rxDamage.split('|'); return damageAction(p2[0], Number(p2[1])); }
     if (ds.toCreate) return createFrom(ds.toCreate);
     if (ds.toExport !== undefined) { var n = exportToOrder(); return toast2(n + ' line' + (n === 1 ? '' : 's') + ' exported.'); }
+    if (ds.toSwitch) { e.preventDefault(); var cut = ds.toSwitch.lastIndexOf('::'), swKey = ds.toSwitch.slice(0, cut), swSup = ds.toSwitch.slice(cut + 2); rs.sup[swKey] = swSup; toast2('Line moved to ' + swSup + '.'); return draw(); }
     if (ds.toSkip) { var parts = ds.toSkip.split('|'), o = (D().salesOrders || []).find(function(x){ return x.id === parts[1]; }), l = o && (o.lines || []).find(function(x){ return x.productId === parts.slice(2).join('|'); });
       if (l) { l.noPurchaseNeeded = true; save(); toast2('Marked as not bought in: it won’t show here again.'); } return draw(); }
   }, true);
@@ -257,11 +284,13 @@ if (typeof document !== 'undefined') {
     var btn = document.querySelector('[data-rx-confirm]'); if (btn) { var tot = 0; Object.keys(rs.rows).forEach(function(kk){ if (kk.indexOf(p[0] + '|') === 0 && !rs.rows[kk].wrong) tot += Math.max(0, num(rs.rows[kk].arrived)); }); btn.textContent = 'Confirm delivery · ' + tot + ' item' + (tot === 1 ? '' : 's'); }
   });
   document.addEventListener('change', function(e){
+    if (e.target && e.target.matches && e.target.matches('[data-to-auto]')) { var a = autoSettings(); a.on = e.target.checked; save(); toast2(a.on ? 'Draft POs will be made each morning for kept-in-stock items below their reorder point.' : 'Morning draft POs switched off.'); if (a.on) autoReorder(true); draw(); return; }
     var t = e.target.closest && e.target.closest('[data-rx],[data-to-qty],[data-to-sup]'); if (!t) return;
     if (t.dataset.toQty) { rs.qty[t.dataset.toQty] = Math.max(0, Math.floor(num(t.value))); return draw(); }
     if (t.dataset.toSup) { rs.sup[t.dataset.toSup] = t.value; return draw(); }
     var p = t.dataset.rx.split('|'), field = p.pop(), k = p.join('|'); if (field !== 'wrong') return; var r = rs.rows[k] || (rs.rows[k] = { arrived: 0, damaged: 0, wrong: false }); r.wrong = t.checked; draw();
   });
 }
-global.PoolShedReceive = { receivePanel: receivePanel, confirmDelivery: confirmDelivery, damageAction: damageAction, toOrderRows: toOrderRows, toOrderPage: toOrderPage, createFrom: createFrom, state: rs, goesTo: goesTo };
+if (typeof global.addEventListener === 'function') global.addEventListener('pool-shed:app-visible', function(){ setTimeout(function(){ try { autoReorder(false); } catch (e) { console.warn('Morning draft POs skipped', e); } }, 4000); });
+global.PoolShedReceive = { autoReorder: autoReorder, autoSettings: autoSettings, cheapest: cheapest, receivePanel: receivePanel, confirmDelivery: confirmDelivery, damageAction: damageAction, toOrderRows: toOrderRows, toOrderPage: toOrderPage, createFrom: createFrom, state: rs, goesTo: goesTo };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16060,6 +16060,18 @@ body #screen-purchase .sp-box-head h3 { margin: 0; }
 body #screen-crm .crm-directory-list .crm-customer-card[hidden] { display: none !important; }
 body #screen-crm .crm-directory-head .cs-count { display: block; margin-top: 6px; color: var(--color-text-secondary); font-size: 12.5px; }
 body #screen-crm .crm-directory-list .cs-none { padding: 18px 14px; color: var(--color-text-secondary); }
+/* v1.103 supplier scorecard */
+body #screen-purchase .sp-score { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+body #screen-purchase .sp-score > div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--color-surface-subtle); }
+body #screen-purchase .sp-score span { font-size: 12px; color: var(--color-text-secondary); }
+body #screen-purchase .sp-score strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+body #screen-purchase .sp-score small { color: var(--color-text-secondary); }
+body #screen-purchase .sp-score .good { background: var(--color-status-success-bg); }
+body #screen-purchase .sp-score .warn { background: var(--color-status-attention-bg); }
+body #screen-purchase .sp-score .bad { background: var(--color-status-danger-bg); }
+body #screen-purchase .to-cheaper, body #screen-purchase .to-cheaper:hover { display: block; margin-top: 4px; padding: 0 !important; min-height: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: inherit !important; font-size: 12.5px !important; color: var(--color-status-success-text) !important; text-decoration: underline; cursor: pointer; text-align: left; }
+body #screen-purchase .to-auto { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--color-text-secondary); cursor: pointer; }
+body #screen-purchase .pi-paste { display: inline-block; margin-top: 6px; padding: 0 !important; min-height: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: inherit !important; font-size: 13.5px !important; color: var(--color-action-ink) !important; text-decoration: underline; cursor: pointer; }
 
 
 /* ===== MODULE: system/86-fulfilment.css ===== */
