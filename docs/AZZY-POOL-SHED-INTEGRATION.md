@@ -21,6 +21,10 @@ The first production sequence is deliberately read-only:
 - Finance is exposed only when the signed-in Pool Shed user has Accounting access and all finance categories represented by Azzy's current coarse `finance.read` capability.
 - The old floating assistant is suppressed when `PoolShedAzzyLive` is mounted, but its implementation remains in-tree until Preview acceptance so existing regression checks and rollback remain available.
 
+## Built-in guide (v1.99)
+
+`public/azzy-guide.js` answers "Explain this page" and common "How do I…" questions in the browser before Azzy calls the server: no AI service, no cost, and it works when the server is unreachable. It recognises the page from `PoolShedFrame.currentPlace()` and markers of open records, and reads only headline figures from the screen. Add or edit pages in `PAGES` and answers in `HOWTO`; `test-azzy-guide-v199` checks that every follow-up it offers is itself answered.
+
 ## Local AI
 
 The engine still supports `AZZY_OLLAMA_MODEL` (including `qwen3:8b`) and defaults to the configured Ollama URL. A Vercel function cannot normally reach an Ollama service bound only to an office machine's `127.0.0.1`; do not expose the raw Ollama port publicly. Without a reachable Ollama endpoint, Azzy uses its deterministic Pool Shed intelligence path.

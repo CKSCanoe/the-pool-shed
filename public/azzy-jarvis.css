@@ -68,3 +68,21 @@ html,body{max-width:100%;overflow-x:hidden}
   .header-actions .new-chat-btn{min-width:58px;padding:0 8px}
   .conversation-item{grid-template-columns:32px minmax(0,1fr) auto}
 }
+/* v1.99 Azzy beside the page: docked on the right on desktop, no dimming, so the page stays visible and usable while Azzy explains it; header in the shell's gradient */
+@media(min-width:901px){
+  .azzy-backdrop{display:none!important}
+  .azzy-panel{left:auto!important;right:16px!important;top:16px!important;bottom:16px!important;height:auto!important;width:min(440px,calc(100vw - 300px))!important;border-radius:22px;border:1px solid rgba(255,255,255,.6);box-shadow:0 24px 60px rgba(8,24,36,.26),0 0 0 1px rgba(11,58,74,.08)}
+}
+.azzy-header{background:linear-gradient(135deg,var(--shell-grad-top,#0C2230),var(--shell-grad-mid,#0B3A4A) 55%,var(--shell-grad-end,#0B5563));border-bottom:0;color:#fff}
+.azzy-name{color:#fff;letter-spacing:-.01em}
+.azzy-status{color:rgba(255,255,255,.72)}
+.azzy-title img{box-shadow:0 0 0 2px rgba(255,255,255,.85),0 6px 18px rgba(0,0,0,.25)}
+.header-actions button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.14)}
+.header-actions button:hover{background:rgba(255,255,255,.22)}
+.new-chat-btn{color:#fff;background:linear-gradient(135deg,var(--brand-grad-start,#14A3B5),var(--brand-grad-end,#2563EB))!important;border:0!important}
+.suggestion{font-size:11px;padding:7px 11px}
+.suggestion.suggestion-page{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--brand-grad-start,#14A3B5),var(--brand-grad-end,#2563EB));font-weight:700;box-shadow:0 4px 12px var(--brand-glow,rgba(37,99,235,.22))}
+.suggestion.suggestion-page:before{content:"✦ "}
+.header-actions .new-chat-btn{color:#fff!important}
+.chat-tab .suggestions{flex:0 0 auto;min-height:40px;padding:8px 12px 8px;border-top:1px solid var(--line)}
+.chat-tab{min-height:0;display:flex;flex-direction:column;overflow:hidden}.chat-tab .messages{flex:1 1 auto;min-height:0;overflow-y:auto}.chat-tab .suggestions{background:#fff}

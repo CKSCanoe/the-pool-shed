@@ -91,6 +91,7 @@ run_node_stage "workspace and sales safety" \
   test-bundles-v196.mjs \
   test-stock-import-v197.mjs \
   test-product-data-v198.mjs \
+  test-azzy-guide-v199.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \

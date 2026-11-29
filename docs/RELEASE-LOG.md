@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Azzy explains the page (free built-in guide), and premium sign-in · v1.99.0 · branch `azzy`
+
+Owner: make Azzy the best possible helper to understand and fast-track things without leaving the page; redo the sign-in page in the new colourway; it must be free. Finding: Azzy's language "brain" is a local Ollama model that Vercel cannot reach, so live Azzy runs on its rule-based answers, and it does not know which page you are on. A Claude-based brain was built first and then taken out at the owner's request (no running cost); no paid service or new package ships.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| AZ1 | `public/azzy-guide.js`: built-in guide, runs in the browser. "Explain this page" for every main list and for open sales orders, POs, products, Import stock counts and Fill gaps, with the headline figures on screen, steps, tips and next questions; step-by-step "How do I…" answers; record questions still go to Azzy's server | **New · Unit tested · Checked in a real browser on staging** | `test-azzy-guide-v199` (every follow-up it offers is itself answered); staging: To order, Purchase orders, Sales orders, Catalogue, Import stock counts, Fill gaps, a PO (PO-1053: "Right now: £40,110.73 net"), a sales order and the product editor all recognised |
+| AZ2 | Panel: guide answers first (works even when the Azzy server is unreachable), "Explain this page" first suggestion, bold and bullets (text nodes only), docked on the right with no dimming on desktop, shell-gradient header, message list scrolls above the suggestions (they overlapped), hidden on the sign-in page | **New · Checked on staging** | |
+| AZ3 | Sign-in page restyled (`84-login-premium.css`), markup and sign-in behaviour unchanged | **New · Checked on staging at desktop and phone size** | Footer no longer overlaps the card on phones |
+| AZ4 | Staging note: the scratch staging server and its config were cleared by the machine between sessions; rebuilt from the local env file (staging project only) | **Resolved** | |
+
+---
+
 ## Fill the gaps in product data · v1.98.0 · branch `product-data`
 
 Owner: fill in missing prices, costs, barcodes and images (audit recommendation). Finding on staging (a copy of live): 6,839 products; 185 are one-off custom items from orders; of the rest 259 have no RRP, 305 no cost, and none have a barcode or an image.
@@ -248,6 +261,7 @@ Owner: fill in missing prices, costs, barcodes and images (audit recommendation)
 | PD2 | Supplier price list: paste or CSV, matched by supplier code (that supplier's own first), SKU or barcode; fill gaps or update; supplier offer cost follows; preview flags 20%+ price changes and margins under 15% | **New · Unit tested · Preview checked on staging** | `test-product-data-v198`; staging preview: 3 of 4 rows matched, RRP £55.00 → £12.99 flagged (-76%) |
 | PD3 | Images by file name (SKU, barcode or supplier code, -2 for extras), main image or gallery, uses the existing secure product media upload | **New · Matching checked on staging · Upload not testable on the local staging copy (no upload server)** | 4 files: 2 matched (main and gallery), an unknown name and a PDF listed; upload failed cleanly with nothing changed |
 | PD4 | Every save is recorded in Recent changes with undo while the values are unchanged since | **New · Unit tested · Checked on staging** | |
+| PD5 | App release (PR #97) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.98.0-product-data-r1`; `product-data.js` served) | Data unchanged: 6,837 products, 30 orders, 26 POs, 37 stock rows. Bulk image upload to be tried first on live by the owner |
 
 ---
 

@@ -1,0 +1,46 @@
+/* v1.99 Sign-in in the premium colourway: the side menu's gradient full-bleed with soft light, the logo on a glass
+   tile, white headline type, and a frosted white card with Apple-style fields and the brand gradient button.
+   Sign-in behaviour and markup are unchanged; colours come only from 00-color-tokens.css. */
+body .login-screen { background: radial-gradient(900px 560px at 10% 6%, var(--shell-glass-strong), transparent 62%), radial-gradient(820px 560px at 94% 100%, var(--brand-glow), transparent 64%), linear-gradient(160deg, var(--shell-grad-top) 0%, var(--shell-grad-mid) 52%, var(--shell-grad-end) 100%) !important; color: var(--shell-text-strong) !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body .login-screen .ps-login-stage { background: transparent !important; max-width: none; margin: 0 auto; padding: 40px 28px 64px; }
+body .login-screen::before, body .login-screen::after, body .login-screen .ps-login-stage::before { display: none !important; }
+body .login-screen .ps-login-shell { width: min(1080px, 100%); min-height: 620px; grid-template-columns: minmax(0, 1.1fr) minmax(380px, .9fr); gap: 28px; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; overflow: visible; }
+body .login-screen .ps-login-brand { background: transparent; border-right: 0; padding: 30px 10px 30px 6px; }
+body .login-screen .ps-login-logo { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(145deg, var(--shell-glass-strong), var(--shell-glass)); box-shadow: inset 0 1px 0 var(--shell-glass-strong), 0 10px 26px var(--shadow-color-strong); backdrop-filter: blur(8px); }
+body .login-screen .ps-login-logo img { padding: 6px; }
+body .login-screen .ps-login-lockup strong { color: var(--shell-text-strong); letter-spacing: .08em; font-weight: 700; }
+body .login-screen .ps-login-brand .ps-login-kicker { color: var(--shell-text-soft); letter-spacing: .16em; }
+body .login-screen .ps-login-hero { margin-top: 92px; }
+body .login-screen .ps-login-hero h1 { color: var(--shell-text-strong); font-weight: 700; letter-spacing: -.035em; font-size: clamp(42px, 5vw, 64px); line-height: 1.02; }
+body .login-screen .ps-login-hero h1 span { background: linear-gradient(120deg, var(--brand-grad-start), var(--brand-grad-end)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: brightness(1.35) saturate(1.1); }
+body .login-screen .ps-login-hero p { color: var(--shell-text-soft); font-size: 16px; line-height: 1.65; max-width: 480px; }
+body .login-screen .ps-login-staff-note { border-top: 1px solid var(--shell-hairline); color: var(--shell-text-soft); }
+body .login-screen .ps-login-staff-note strong { color: var(--shell-text-strong); }
+body .login-screen .ps-login-auth { background: transparent; padding: 0; }
+body .login-screen .ps-login-card { max-width: 440px; padding: 40px 38px 30px; border-radius: 26px; background: var(--color-surface-default); color: var(--color-text-primary); box-shadow: 0 30px 80px var(--shadow-color-strong), 0 0 0 1px var(--shell-hairline); }
+body .login-screen .ps-login-card-head .ps-login-kicker { color: var(--color-action-ink); letter-spacing: .14em; font-size: 12px; }
+body .login-screen .ps-login-card-head h2 { margin: 8px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: -.025em; color: var(--color-text-primary); }
+body .login-screen .ps-login-card-head p { color: var(--color-text-secondary); font-size: 14.5px; line-height: 1.55; margin: 0 0 22px; }
+body .login-screen .ps-login-label { display: grid; gap: 7px; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
+body .login-screen .ps-login-label input { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 13px; border: 1px solid transparent; background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 16px; box-shadow: none; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+body .login-screen .ps-login-label input:focus { outline: none; background: var(--color-surface-default); border-color: var(--brand-grad-end); box-shadow: 0 0 0 4px var(--brand-glow); }
+body .login-screen .ps-login-input-wrap { position: relative; }
+body .login-screen .ps-login-password-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--color-action-ink); font-weight: 600; font-size: 13px; box-shadow: none; }
+body .login-screen .ps-login-password-toggle:hover { background: var(--color-action-soft); }
+body .login-screen .ps-login-primary { width: 100%; min-height: 52px; margin-top: 8px; border: 0; border-radius: 14px; background: linear-gradient(135deg, var(--brand-grad-start), var(--brand-grad-end)); color: var(--shell-text-strong); font-size: 16px; font-weight: 650; letter-spacing: .01em; box-shadow: 0 12px 26px var(--brand-glow); transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+body .login-screen .ps-login-primary:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 16px 32px var(--brand-glow); }
+body .login-screen .ps-login-primary:active { transform: none; }
+body .login-screen .ps-login-secondary { width: 100%; min-height: 46px; margin-top: 10px; border-radius: 13px; }
+body .login-screen .ps-login-helper { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-secondary); font-size: 13px; }
+body .login-screen .ps-login-link { background: none; border: 0; padding: 0; color: var(--color-action-ink); font-weight: 600; box-shadow: none; }
+body .login-screen .ps-login-footer { color: var(--shell-text-soft); opacity: .8; }
+@media (max-width: 900px) {
+  body .login-screen .ps-login-shell { grid-template-columns: 1fr; gap: 22px; min-height: 0; }
+  body .login-screen .ps-login-brand { padding: 8px 4px 0; }
+  body .login-screen .ps-login-hero { margin-top: 26px; }
+  body .login-screen .ps-login-hero h1 { font-size: 36px; }
+  body .login-screen .ps-login-hero p, body .login-screen .ps-login-staff-note { display: none; }
+  body .login-screen .ps-login-card { max-width: none; padding: 30px 24px 24px; }
+  body .login-screen .ps-login-stage { flex-direction: column; padding-bottom: 28px; }
+  body .login-screen .ps-login-footer { position: static; margin-top: 18px; text-align: center; }
+}
