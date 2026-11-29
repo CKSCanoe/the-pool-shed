@@ -89,4 +89,32 @@ ctx.poolShedSuppliers.form = { mode: 'edit', step: 4, d: Object.assign(S.fromSup
 S.saveForm();
 assert.equal(data.suppliers[1].rating, 5, 'fields the form does not show are kept'); assert.equal(data.suppliers[1].terms, 'Net 45'); assert.equal(data.suppliers[1].creditLimit, 2000);
 assert(data.purchaseOrders.filter(p => p.supplier === 'Cred Co Ltd').length === 4 && data.supplierProducts[0].supplier === 'Cred Co Ltd', 'rename follows');
+// trades, categories, areas, jobs and smart search
+vm.runInContext(fs.readFileSync('public/smart-search.js', 'utf8'), ctx);
+const SS = ctx.PoolShedSmartSearch;
+assert(SS.near('surgen', 'surgeon') && !SS.near('pump', 'pool'));
+data.customers = [{ id: 'C1', name: 'Jo Smith', addresses: { delivery: { line1: '1 Oak Rd', city: 'Harrogate', postcode: 'HG1 2AB' } } }];
+data.jobs = [{ id: 'J1', name: 'Garden pool', customerId: 'C1' }];
+data.suppliers.push({ name: 'Oak Tree Care', categories: ['Tree surgeon'], areas: ['Leeds'], phone: '07700 900123', postcode: 'LS6 1AB' });
+data.purchaseOrders.push({ id: 'PO-9', supplier: 'Oak Tree Care', status: 'Sent', jobId: 'J1', created: TODAY, lines: [line(1, 0, 300)], payments: [] });
+const oak = data.suppliers.at(-1), jobs = S.jobsFor(oak);
+assert.equal(jobs.length, 1); assert.equal(jobs[0].town, 'Harrogate'); assert.equal(jobs[0].district, 'HG1');
+const find = q => SS.score(q, SS.prepare(S.searchFields(oak))) > 0;
+assert(find('tree harrogate'), 'trade + town of a job they did'); assert(find('surgen leeds'), 'typo + area covered'); assert(find('ls61ab'), 'postcode without space');
+assert(find('900123'), 'part of a phone'); assert(find('hg1'), 'job postcode area'); assert(!find('electrician'));
+S.logJob(oak, { job: 'Hedge removal', town: 'York', postcode: 'yo1 7hh', rating: '5 – excellent' });
+assert.deepEqual(S.areas(oak), ['Leeds', 'York'], 'logging a job adds its town to the areas'); assert.equal(oak.workLog[0].rating, 5); assert(find('york hedge'));
+ctx.poolShedSuppliers.form = null; ctx.poolShedSuppliers.q = 'tree york'; ctx.poolShedSuppliers.cat = ''; ctx.poolShedSuppliers.filter = 'all';
+const found = S.page(); assert.match(found, /data-sp-select="Oak Tree Care"/); assert.doesNotMatch(found, /data-sp-select="Pro Ltd"/); assert.match(found, /1 of \d+ suppliers · best matches first/);
+ctx.poolShedSuppliers.q = ''; ctx.poolShedSuppliers.cat = '__trades'; assert.doesNotMatch(S.page(), /data-sp-select="Pro Ltd"/);
+ctx.poolShedSuppliers.cat = '';
+ctx.poolShedSuppliers.form = { mode: 'edit', step: 1, d: S.fromSupplier(oak), original: 'Oak Tree Care' };
+assert.deepEqual(ctx.poolShedSuppliers.form.d.categories, ['Tree surgeon']); ctx.poolShedSuppliers.form.d.categories.push('Landscaping'); S.saveForm();
+assert.deepEqual(oak.categories, ['Tree surgeon', 'Landscaping']); assert.equal(oak.workLog.length, 1, 'work history kept on edit');
+// customer search: words in any order, every address, phones and postcodes without spaces
+vm.runInContext(fs.readFileSync('public/customer-search.js', 'utf8'), ctx);
+const cf = ctx.PoolShedCustomerSearch.fields({ name: 'Pool Bros.', firstName: 'Aaron', lastName: 'Boyer', phone: '01234 567890', addresses: { billing: { city: 'Leeds', postcode: 'LS1 4AP' } }, contacts: [{ name: 'Sam Site', email: 'sam@site.test' }] });
+for (const q of ['boyer aaron', 'pool bros', 'ls14ap', '567890', 'leeds', 'sam site', 'boyre']) assert(SS.score(q, SS.prepare(cf)) > 0, q);
+assert.equal(SS.score('smith', SS.prepare(cf)), 0);
+assert(/crm-customer-card\[hidden\] \{ display: none !important; \}/.test(fs.readFileSync('public/assets/css/system/85-suppliers.css', 'utf8')), 'hidden customers really hide');
 console.log('v1.100 suppliers test passed');

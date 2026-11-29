@@ -11,7 +11,7 @@
 var num = function(v){ var n = Number(v); return isFinite(n) ? n : 0; };
 var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var money = function(v){ return '£' + num(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-var sp = global.poolShedSuppliers || { sel: '', tab: 'overview', q: '', filter: 'all', form: null };
+var sp = global.poolShedSuppliers || { sel: '', tab: 'overview', q: '', filter: 'all', cat: '', form: null };
 global.poolShedSuppliers = sp;
 function D(){ return typeof global.__POOL_SHED_GET_DATA__ === 'function' ? global.__POOL_SHED_GET_DATA__() : (typeof data !== 'undefined' ? data : {}); }
 function A(){ return global.PoolShedSupplierAccount; }
@@ -25,6 +25,39 @@ function inactive(s){ return /inactive|archived|on hold|blocked/i.test(String(s.
 function pill(tone, label){ return '<span class="sp-pill ' + esc(tone || 'muted') + '">' + esc(label) + '</span>'; }
 function openPo(id){ selectedPurchaseOrderId = id; purchaseOrderView = 'detail'; if (typeof activeSubPage !== 'undefined') activeSubPage.purchase = 'Purchase Orders'; if (typeof active !== 'undefined') active = 'purchase'; redraw(); }
 
+// ---------- what they do, where they work, jobs they've done ----------
+var CATEGORIES = {
+  'Products & supplies': ['Pool chemicals', 'Pool equipment', 'Spas & hot tubs', 'Liners & covers', 'Plumbing & fittings', 'Electrical supplies', 'Building materials', 'Tools & plant hire', 'Carriage & couriers'],
+  'Trades & services': ['Groundworks & excavation', 'Tree surgeon', 'Landscaping', 'Electrician', 'Plumber', 'Builder', 'Bricklayer', 'Concrete & screed', 'Tiler', 'Fencing', 'Skip hire', 'Crane & lifting', 'Waste removal', 'Surveyor', 'Scaffolding']
+};
+var TRADES = {}; CATEGORIES['Trades & services'].forEach(function(c){ TRADES[c.toLowerCase()] = 1; });
+function cats(s){ return (Array.isArray(s.categories) ? s.categories : String(s.categories || s.category || '').split(',')).map(function(x){ return String(x).trim(); }).filter(Boolean); }
+function areas(s){ return (Array.isArray(s.areas) ? s.areas : String(s.areas || '').split(',')).map(function(x){ return String(x).trim(); }).filter(Boolean); }
+function isTrade(s){ return cats(s).some(function(c){ return TRADES[c.toLowerCase()]; }); }
+function district(pc){ var m = String(pc || '').toUpperCase().replace(/\s+/g, ' ').trim().match(/^([A-Z]{1,2}\d[A-Z\d]?)/); return m ? m[1] : ''; }
+function jobPlace(job){
+  var c = job && (D().customers || []).find(function(x){ return x && x.id === job.customerId; }), a = c && c.addresses && typeof c.addresses === 'object' ? (c.addresses.delivery && c.addresses.delivery.line1 ? c.addresses.delivery : c.addresses.primary || c.addresses.billing || {}) : {};
+  return { town: a.city || '', postcode: a.postcode || '', district: district(a.postcode) };
+}
+// jobs this supplier has worked on: from POs linked to a job, plus jobs logged by hand
+function jobsFor(s){
+  var key = String(s.name || '').toLowerCase(), jobs = {}, out = [], seen = {};
+  (D().jobs || []).forEach(function(j){ if (j) jobs[j.id] = j; });
+  (D().purchaseOrders || []).forEach(function(po){ var jid = po && (po.jobId || po.projectId); if (!jid || String(po.supplier || '').toLowerCase() !== key || po.status === 'Cancelled') return;
+    if (seen[jid]) { seen[jid].pos.push(po.id); return; }
+    var j = jobs[jid], pl = jobPlace(j);
+    seen[jid] = { source: 'po', jobId: jid, job: j ? j.name : jid, date: String(po.created || po.orderDate || po.sentAt || po.due || '').slice(0, 10), town: pl.town, postcode: pl.postcode, district: pl.district, pos: [po.id] }; out.push(seen[jid]); });
+  (Array.isArray(s.workLog) ? s.workLog : []).forEach(function(w){ out.push({ source: 'log', job: w.job || 'Job', date: w.date || '', town: w.town || '', postcode: w.postcode || '', district: district(w.postcode), notes: w.notes || '', rating: Number(w.rating) || 0, pos: [] }); });
+  return out.sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+}
+function searchFields(s){
+  var jb = jobsFor(s), a = s.address && typeof s.address === 'object' ? s.address : {};
+  return [{ text: [s.name, s.legalName], weight: 3 },
+    { text: cats(s).concat([s.code, s.contact, s.ordersEmail, s.email, s.accountsEmail, s.phone, s.mobile, s.accountNumber]).concat((s.contacts || []).map(function(c){ return [c && c.name, c && c.email, c && c.phone].join(' '); })), weight: 2 },
+    { text: areas(s).concat([a.line1 || s.addressLine1, a.city || s.city, a.county || s.county, a.postcode || s.postcode, district(a.postcode || s.postcode), s.notes, s.deliveryTerms, isTrade(s) ? 'trade trades tradesman subcontractor service' : 'products supplies']).concat(jb.map(function(j){ return [j.job, j.town, j.postcode, j.district].join(' '); })), weight: 1 }];
+}
+function catTags(s, big){ var c = cats(s), a = areas(s); if (!c.length && !a.length) return ''; return '<span class="sp-tags' + (big ? ' big' : '') + '">' + c.map(function(x){ return '<i class="' + (TRADES[x.toLowerCase()] ? 'trade' : '') + '">' + esc(x) + '</i>'; }).join('') + (a.length ? '<i class="area">⌖ ' + esc(a.join(', ')) + '</i>' : '') + '</span>'; }
+
 // ---------- directory ----------
 function cardFigure(sm){
   if (sm.kind === 'Proforma') return sm.toPay > 0 ? money(sm.toPay) + ' to pay now' : sm.prepaid > 0 ? money(sm.prepaid) + ' paid, goods to come' : sm.awaitingCount ? sm.awaitingCount + ' waiting for proforma' : 'Nothing to pay';
@@ -35,23 +68,28 @@ function cardFigure(sm){
 function directory(list, sums){
   var counts = { all: list.length, Proforma: 0, Credit: 0, attention: 0, inactive: 0 };
   list.forEach(function(s){ var sm = sums[s.name]; counts[sm.kind]++; if (sm.attention.length) counts.attention++; if (inactive(s)) counts.inactive++; });
-  var q = sp.q.trim().toLowerCase();
+  var q = sp.q.trim(), SS = global.PoolShedSmartSearch, scores = {};
+  var catCount = {}; list.forEach(function(s){ cats(s).forEach(function(c){ catCount[c] = (catCount[c] || 0) + 1; }); });
   var rows = list.filter(function(s){ var sm = sums[s.name];
+    if (sp.cat === '__trades' ? !isTrade(s) : sp.cat === '__products' ? isTrade(s) : sp.cat && cats(s).map(function(c){ return c.toLowerCase(); }).indexOf(sp.cat.toLowerCase()) < 0) return false;
     if (sp.filter === 'Proforma' || sp.filter === 'Credit') { if (sm.kind !== sp.filter) return false; }
     else if (sp.filter === 'attention') { if (!sm.attention.length) return false; }
     else if (sp.filter === 'inactive') { if (!inactive(s)) return false; }
     else if (inactive(s) && !q) return false;
-    if (q && [s.name, s.code, s.contact, s.ordersEmail, s.email, s.accountNumber].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    if (q) { var sc = SS ? SS.score(q, SS.prepare(searchFields(s))) : ([s.name, s.code, s.contact].join(' ').toLowerCase().indexOf(q.toLowerCase()) >= 0 ? 1 : 0); if (!sc) return false; scores[s.name] = sc; }
     return true; });
+  if (q) rows.sort(function(a, b){ return scores[b.name] - scores[a.name]; });
+  var catSel = '<select class="sp-cat-select" data-sp-cat><option value="">Every kind of supplier</option><option value="__trades"' + (sp.cat === '__trades' ? ' selected' : '') + '>Trades & services only</option><option value="__products"' + (sp.cat === '__products' ? ' selected' : '') + '>Product suppliers only</option>' +
+    Object.keys(catCount).sort().map(function(c){ return '<option value="' + esc(c) + '"' + (sp.cat === c ? ' selected' : '') + '>' + esc(c) + ' (' + catCount[c] + ')</option>'; }).join('') + '</select>';
   var chips = [['all', 'All'], ['Proforma', 'Proforma'], ['Credit', 'Credit'], ['attention', 'Needs attention'], ['inactive', 'Inactive']];
-  return '<aside class="sp-dir"><div class="sp-dir-head"><input type="search" data-sp-q placeholder="Search suppliers…" value="' + esc(sp.q) + '"><div class="sp-chips">' +
-    chips.map(function(c){ return '<button type="button" class="' + (sp.filter === c[0] ? 'on' : '') + '" data-sp-filter="' + c[0] + '">' + c[1] + '<em>' + counts[c[0]] + '</em></button>'; }).join('') + '</div></div><div class="sp-dir-list">' +
+  return '<aside class="sp-dir"><div class="sp-dir-head"><input type="search" data-sp-q placeholder="Search name, trade, town, postcode, phone…" value="' + esc(sp.q) + '">' + catSel + '<div class="sp-chips">' +
+    chips.map(function(c){ return '<button type="button" class="' + (sp.filter === c[0] ? 'on' : '') + '" data-sp-filter="' + c[0] + '">' + c[1] + '<em>' + counts[c[0]] + '</em></button>'; }).join('') + '</div>' + (q || sp.cat ? '<small class="sp-count">' + rows.length + ' of ' + list.length + ' suppliers' + (q ? ' · best matches first' : '') + '</small>' : '') + '</div><div class="sp-dir-list">' +
     (rows.map(function(s){ var sm = sums[s.name];
-      return '<button type="button" class="sp-card' + (s.name === sp.sel ? ' active' : '') + '" data-sp-select="' + esc(s.name) + '">' + pill(sm.status.tone, sm.status.label) + '<strong>' + esc(s.name) + '</strong><small>' + (sm.kind === 'Proforma' ? 'Proforma · pay before release' : 'Credit · ' + esc(sm.termsLabel)) + (s.preferred ? ' · ★ preferred' : '') + (inactive(s) ? ' · ' + esc(s.status) : '') + '</small><span>' + esc(cardFigure(sm)) + '</span></button>'; }).join('') || '<div class="sp-empty">No suppliers match.</div>') + '</div></aside>';
+      return '<button type="button" class="sp-card' + (s.name === sp.sel ? ' active' : '') + '" data-sp-select="' + esc(s.name) + '">' + pill(sm.status.tone, sm.status.label) + '<strong>' + esc(s.name) + '</strong><small>' + (sm.kind === 'Proforma' ? 'Proforma · pay before release' : 'Credit · ' + esc(sm.termsLabel)) + (s.preferred ? ' · ★ preferred' : '') + (inactive(s) ? ' · ' + esc(s.status) : '') + '</small>' + catTags(s) + '<span>' + esc(cardFigure(sm)) + '</span></button>'; }).join('') || '<div class="sp-empty">No suppliers match' + (q ? ' “' + esc(q) + '”' : '') + '. Try fewer words, a trade, a town or part of a postcode.</div>') + '</div></aside>';
 }
 
 // ---------- record ----------
-var TABS = [['overview', 'Overview'], ['account', 'Account'], ['pos', 'Purchase orders'], ['products', 'Products & prices'], ['contacts', 'Contacts'], ['notes', 'Notes']];
+var TABS = [['overview', 'Overview'], ['account', 'Account'], ['jobs', 'Jobs & areas'], ['pos', 'Purchase orders'], ['products', 'Products & prices'], ['contacts', 'Contacts'], ['notes', 'Notes']];
 function stat(label, value, small, tone){ return '<div class="sp-stat' + (tone ? ' ' + tone : '') + '"><span>' + esc(label) + '</span><strong>' + value + '</strong><small>' + small + '</small></div>'; }
 function addrText(s){ var a = s.address && typeof s.address === 'object' ? s.address : {}; return [a.line1 || s.addressLine1, a.line2 || s.addressLine2, a.city || s.city, a.county || s.county, a.postcode || s.postcode, a.country || s.country].filter(Boolean).join(', '); }
 function attentionHtml(sm){ if (!sm.attention.length) return '<p class="sp-ok">Nothing needs doing on this account.</p>';
@@ -64,7 +102,7 @@ function overview(s, sm){
   tiles += stat('On order', String(open.length), money(openValue) + ' sent' + (sm.notSent.length ? ' · ' + sm.notSent.length + ' not sent yet' : ''));
   var recent = sm.rows.slice(0, 5);
   return '<div class="sp-stats">' + tiles + '</div><div class="sp-two"><section class="sp-box"><h3>Needs attention</h3>' + attentionHtml(sm) + '</section>' +
-    '<section class="sp-box"><h3>Details</h3><dl class="sp-dl"><div><dt>Contact</dt><dd>' + esc([s.contact, s.contactRole].filter(Boolean).join(' · ') || '—') + '</dd></div><div><dt>Orders email</dt><dd>' + esc(s.ordersEmail || s.email || '—') + '</dd></div><div><dt>Phone</dt><dd>' + esc(s.phone || s.mobile || '—') + '</dd></div><div><dt>Our account no.</dt><dd>' + esc(s.accountNumber || '—') + '</dd></div><div><dt>Lead time</dt><dd>' + (num(s.leadTimeDays) ? num(s.leadTimeDays) + ' days' : '—') + '</dd></div><div><dt>Minimum order</dt><dd>' + (num(s.minimumOrder) ? money(s.minimumOrder) : '—') + '</dd></div><div class="wide"><dt>Address</dt><dd>' + esc(addrText(s) || '—') + '</dd></div></dl></section></div>' +
+    '<section class="sp-box"><h3>Details</h3><dl class="sp-dl"><div><dt>Contact</dt><dd>' + esc([s.contact, s.contactRole].filter(Boolean).join(' · ') || '—') + '</dd></div><div><dt>Orders email</dt><dd>' + esc(s.ordersEmail || s.email || '—') + '</dd></div><div><dt>Phone</dt><dd>' + esc(s.phone || s.mobile || '—') + '</dd></div><div><dt>Our account no.</dt><dd>' + esc(s.accountNumber || '—') + '</dd></div><div><dt>Lead time</dt><dd>' + (num(s.leadTimeDays) ? num(s.leadTimeDays) + ' days' : '—') + '</dd></div><div><dt>Minimum order</dt><dd>' + (num(s.minimumOrder) ? money(s.minimumOrder) : '—') + '</dd></div><div class="wide"><dt>Address</dt><dd>' + esc(addrText(s) || '—') + '</dd></div><div class="wide"><dt>What they do</dt><dd>' + esc(cats(s).join(', ') || '—') + '</dd></div><div class="wide"><dt>Areas covered</dt><dd>' + esc(areas(s).join(', ') || '—') + '</dd></div></dl></section></div>' +
     '<section class="sp-box"><h3>Recent purchase orders</h3>' + poTable(recent) + (sm.rows.length > 5 ? '<button type="button" class="sp-link" data-sp-tab="pos">All ' + sm.rows.length + ' purchase orders</button>' : '') + '</section>';
 }
 function poActions(r){
@@ -82,6 +120,14 @@ function poTable(rows, withActions){
   if (!rows.length) return '<p class="sp-ok">No purchase orders yet.</p>';
   return '<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>PO</th><th>Created</th><th>Expected</th><th class="num">Received</th><th class="num">Total</th><th class="num">Paid</th><th>Account</th>' + (withActions ? '<th></th>' : '') + '</tr></thead><tbody>' +
     rows.map(function(r){ return '<tr><td><button type="button" class="sp-link strong" data-sp-open-po="' + esc(r.id) + '">' + esc(r.id) + '</button></td><td>' + esc(String(r.created || '').slice(0, 10)) + '</td><td>' + esc(r.expected || '—') + '</td><td class="num">' + r.received + ' / ' + r.ordered + '</td><td class="num">' + money(r.gross) + '</td><td class="num">' + money(r.paid) + '</td><td>' + pill(stateTone(r), r.label || r.state) + (r.dueDate ? '<small>due ' + esc(r.dueDate) + '</small>' : '') + (r.proformaRef ? '<small>proforma ' + esc(r.proformaRef) + '</small>' : '') + (r.billRef ? '<small>invoice ' + esc(r.billRef) + '</small>' : '') + '</td>' + (withActions ? '<td class="sp-acts">' + poActions(r) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
+}
+function jobsTab(s){
+  var jb = jobsFor(s), places = {};
+  jb.forEach(function(j){ var k = j.town || j.district; if (k) places[k] = (places[k] || 0) + 1; });
+  return '<div class="sp-two"><section class="sp-box"><h3>What they do</h3>' + (cats(s).length ? '<div class="sp-tags big">' + cats(s).map(function(c){ return '<i class="' + (TRADES[c.toLowerCase()] ? 'trade' : '') + '">' + esc(c) + '</i>'; }).join('') + '</div>' : '<p class="sp-ok">No categories yet: add them with Edit (step 1).</p>') + '</section>' +
+    '<section class="sp-box"><h3>Areas they cover</h3>' + (areas(s).length ? '<div class="sp-tags big">' + areas(s).map(function(a){ return '<i class="area">⌖ ' + esc(a) + '</i>'; }).join('') + '</div>' : '<p class="sp-ok">No areas yet: add towns or postcode areas with Edit (step 3).</p>') + (Object.keys(places).length ? '<p class="sp-muted">Worked in: ' + Object.keys(places).map(function(k){ return esc(k) + (places[k] > 1 ? ' (' + places[k] + ')' : ''); }).join(', ') + '</p>' : '') + '</section></div>' +
+    '<section class="sp-box"><div class="sp-box-head"><h3>Jobs they’ve worked on</h3><button type="button" class="secondary sp-mini" data-sp-log-job>Log a job</button></div>' + (jb.length ? '<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>Job</th><th>Where</th><th>When</th><th>From</th><th>Notes</th></tr></thead><tbody>' +
+      jb.map(function(j){ return '<tr><td><strong>' + esc(j.job) + '</strong>' + (j.rating ? '<small>' + '★★★★★'.slice(0, j.rating) + '☆☆☆☆☆'.slice(0, 5 - j.rating) + '</small>' : '') + '</td><td>' + esc([j.town, j.postcode].filter(Boolean).join(' ') || '—') + '</td><td>' + esc(j.date || '—') + '</td><td>' + (j.pos.length ? j.pos.map(function(id){ return '<button type="button" class="sp-link" data-sp-open-po="' + esc(id) + '">' + esc(id) + '</button>'; }).join(', ') : 'Logged') + '</td><td>' + esc(j.notes || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sp-ok">No jobs yet. Jobs appear here automatically when a PO for a job uses this supplier, or press <b>Log a job</b> for work arranged another way (for example a tree surgeon booked by phone).</p>') + '</section>';
 }
 function account(s, sm){
   var out = '';
@@ -124,28 +170,29 @@ function notes(s){
 function record(s){
   var sm = A().summary(s);
   var tabs = TABS.map(function(t){ var n = t[0] === 'pos' ? sm.rows.length : t[0] === 'account' ? sm.attention.length : null; return '<button type="button" class="' + (sp.tab === t[0] ? 'on' : '') + '" data-sp-tab="' + t[0] + '">' + t[1] + (n ? '<em>' + n + '</em>' : '') + '</button>'; }).join('');
-  var body = sp.tab === 'account' ? account(s, sm) : sp.tab === 'pos' ? '<section class="sp-box">' + poTable(sm.rows, true) + '</section>' : sp.tab === 'products' ? products(s) : sp.tab === 'contacts' ? contacts(s) : sp.tab === 'notes' ? notes(s) : overview(s, sm);
-  return '<section class="sp-rec"><div class="sp-hero"><div class="sp-hero-main"><span class="sp-hero-ava">' + esc(initials(s.name)) + '</span><div class="sp-hero-copy"><h2>' + esc(s.name) + '</h2><p>' + esc([s.code, s.contact, s.ordersEmail || s.email].filter(Boolean).join(' · ')) + '</p><div class="sp-badges">' + pill(inactive(s) ? 'muted' : 'good', s.status || 'Active') + (s.preferred ? pill('info', '★ Preferred') : '') + pill(sm.kind === 'Proforma' ? 'warn' : 'info', sm.kind === 'Proforma' ? 'Proforma · pay before release' : 'Credit · ' + sm.termsLabel) + pill(sm.status.tone, sm.status.label) + '</div></div>' +
+  var body = sp.tab === 'jobs' ? jobsTab(s) : sp.tab === 'account' ? account(s, sm) : sp.tab === 'pos' ? '<section class="sp-box">' + poTable(sm.rows, true) + '</section>' : sp.tab === 'products' ? products(s) : sp.tab === 'contacts' ? contacts(s) : sp.tab === 'notes' ? notes(s) : overview(s, sm);
+  return '<section class="sp-rec"><div class="sp-hero"><div class="sp-hero-main"><span class="sp-hero-ava">' + esc(initials(s.name)) + '</span><div class="sp-hero-copy"><h2>' + esc(s.name) + '</h2><p>' + esc([s.code, s.contact, s.ordersEmail || s.email].filter(Boolean).join(' · ')) + '</p><div class="sp-badges">' + pill(inactive(s) ? 'muted' : 'good', s.status || 'Active') + (s.preferred ? pill('info', '★ Preferred') : '') + pill(sm.kind === 'Proforma' ? 'warn' : 'info', sm.kind === 'Proforma' ? 'Proforma · pay before release' : 'Credit · ' + sm.termsLabel) + pill(sm.status.tone, sm.status.label) + '</div>' + catTags(s) + '</div>' +
     '<div class="sp-hero-actions"><button type="button" class="secondary" data-sp-edit="' + esc(s.name) + '">Edit</button><button type="button" class="secondary" data-sp-tab="account">Account</button><button type="button" class="primary" data-sc-new-po="' + esc(s.name) + '">New PO</button></div></div><nav class="sp-tabs">' + tabs + '</nav></div><div class="sp-body">' + body + '</div></section>';
 }
 
 // ---------- five-step setup (new and edit) ----------
-var STEPS = [['Supplier', 'Name and company details'], ['Contacts', 'Who to order from and where things go'], ['Address', 'Where the supplier is'], ['Account', 'Proforma or credit, terms and limit'], ['Ordering', 'Lead time, minimums and notes']];
-function blank(){ return { name: '', legalName: '', code: '', status: 'Active', preferred: false, website: '', vatNumber: '', companyNumber: '', contact: '', contactRole: '', phone: '', mobile: '', ordersEmail: '', accountsEmail: '', returnsEmail: '', email: '', line1: '', line2: '', city: '', county: '', postcode: '', country: 'United Kingdom', kind: 'Credit', termsDays: 30, creditLimit: '', accountNumber: '', paymentMethod: 'BACS', currency: 'GBP', orderMethod: 'Email', leadTimeDays: '', minimumOrder: '', freeCarriageThreshold: '', deliveryTerms: '', notes: '' }; }
+var STEPS = [['Supplier', 'Name, what they do, company details'], ['Contacts', 'Who to order from and where things go'], ['Address & areas', 'Where they are and areas they cover'], ['Account', 'Proforma or credit, terms and limit'], ['Ordering', 'Lead time, minimums and notes']];
+function blank(){ return { name: '', legalName: '', code: '', status: 'Active', preferred: false, website: '', vatNumber: '', companyNumber: '', contact: '', contactRole: '', phone: '', mobile: '', ordersEmail: '', accountsEmail: '', returnsEmail: '', email: '', line1: '', line2: '', city: '', county: '', postcode: '', country: 'United Kingdom', kind: 'Credit', termsDays: 30, creditLimit: '', accountNumber: '', paymentMethod: 'BACS', currency: 'GBP', orderMethod: 'Email', leadTimeDays: '', minimumOrder: '', freeCarriageThreshold: '', deliveryTerms: '', notes: '', categories: [], areas: [] }; }
 function fromSupplier(s){ var a = s.address && typeof s.address === 'object' ? s.address : {}, f = blank();
   Object.keys(f).forEach(function(k){ if (s[k] != null && s[k] !== '') f[k] = s[k]; });
   f.line1 = a.line1 || s.addressLine1 || ''; f.line2 = a.line2 || s.addressLine2 || ''; f.city = a.city || s.city || ''; f.county = a.county || s.county || ''; f.postcode = a.postcode || s.postcode || ''; f.country = a.country || s.country || 'United Kingdom';
-  f.kind = A().type(s); f.termsDays = f.kind === 'Credit' ? A().termsDays(s) : 30; f.freeCarriageThreshold = s.freeCarriageThreshold || s.freeShippingThreshold || ''; f.preferred = !!s.preferred; return f; }
+  f.kind = A().type(s); f.termsDays = f.kind === 'Credit' ? A().termsDays(s) : 30; f.freeCarriageThreshold = s.freeCarriageThreshold || s.freeShippingThreshold || ''; f.preferred = !!s.preferred; f.categories = cats(s); f.areas = areas(s); return f; }
 function field(label, key, opts){ opts = opts || {}; var f = sp.form.d, v = f[key];
   if (opts.type === 'select') return '<label class="sp-f' + (opts.wide ? ' wide' : '') + '"><span>' + label + '</span><select data-sp-f="' + key + '">' + opts.options.map(function(o){ return '<option' + (String(o) === String(v) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + (opts.hint ? '<small>' + opts.hint + '</small>' : '') + '</label>';
   if (opts.type === 'textarea') return '<label class="sp-f wide"><span>' + label + '</span><textarea data-sp-f="' + key + '" rows="4" placeholder="' + esc(opts.ph || '') + '">' + esc(v) + '</textarea></label>';
   return '<label class="sp-f' + (opts.wide ? ' wide' : '') + '"><span>' + label + (opts.req ? ' <b>*</b>' : '') + '</span><input data-sp-f="' + key + '" type="' + (opts.type || 'text') + '"' + (opts.type === 'number' ? ' min="0" step="' + (opts.step || '1') + '"' : '') + ' value="' + esc(v) + '" placeholder="' + esc(opts.ph || '') + '">' + (opts.hint ? '<small>' + opts.hint + '</small>' : '') + '</label>'; }
 function stepBody(n){
   var f = sp.form.d;
-  if (n === 1) return '<div class="sp-grid">' + field('Supplier / trading name', 'name', { req: true, ph: 'e.g. CPC Pool Supplies' }) + field('Legal company name', 'legalName', { ph: 'As registered' }) + field('Supplier code', 'code', { ph: 'Made from the name if blank' }) + field('Status', 'status', { type: 'select', options: ['Active', 'On hold', 'Inactive'] }) + field('VAT number', 'vatNumber', { ph: 'GB123456789' }) + field('Company number', 'companyNumber') + field('Website', 'website', { ph: 'https://', wide: true }) +
+  if (n === 1) return '<div class="sp-grid">' + field('Supplier / trading name', 'name', { req: true, ph: 'e.g. CPC Pool Supplies or Smith Tree Surgery' }) + catPicker(f) + field('Legal company name', 'legalName', { ph: 'As registered' }) + field('Supplier code', 'code', { ph: 'Made from the name if blank' }) + field('Status', 'status', { type: 'select', options: ['Active', 'On hold', 'Inactive'] }) + field('VAT number', 'vatNumber', { ph: 'GB123456789' }) + field('Company number', 'companyNumber') + field('Website', 'website', { ph: 'https://', wide: true }) +
     '<label class="sp-check wide"><input type="checkbox" data-sp-f="preferred"' + (f.preferred ? ' checked' : '') + '> <span><b>Preferred supplier</b><small>Offered first when the same product can come from more than one supplier.</small></span></label></div>';
   if (n === 2) return '<div class="sp-grid">' + field('Main contact', 'contact', { ph: 'Name' }) + field('Role', 'contactRole', { ph: 'e.g. Sales desk' }) + field('Phone', 'phone') + field('Mobile', 'mobile') + field('Orders email', 'ordersEmail', { type: 'email', hint: 'Purchase orders are emailed here.' }) + field('Accounts email', 'accountsEmail', { type: 'email', hint: 'Remittances and statements.' }) + field('Returns email', 'returnsEmail', { type: 'email' }) + field('General email', 'email', { type: 'email' }) + '</div>';
-  if (n === 3) return '<div class="sp-grid">' + field('Address line 1', 'line1', { wide: true }) + field('Address line 2', 'line2', { wide: true }) + field('Town / city', 'city') + field('County', 'county') + field('Postcode', 'postcode') + field('Country', 'country') + '</div>';
+  if (n === 3) return '<div class="sp-grid">' + field('Address line 1', 'line1', { wide: true }) + field('Address line 2', 'line2', { wide: true }) + field('Town / city', 'city') + field('County', 'county') + field('Postcode', 'postcode') + field('Country', 'country') +
+    '<div class="sp-f wide"><span>Areas they cover</span><div class="sp-tags big">' + f.areas.map(function(a, i){ return '<i class="area">⌖ ' + esc(a) + '<button type="button" class="sp-x" data-sp-area-remove="' + i + '" aria-label="Remove ' + esc(a) + '">×</button></i>'; }).join('') + '</div><input data-sp-area-input placeholder="Type a town, county or postcode area (e.g. Harrogate, North Yorkshire, LS) and press Enter"><small>Used when searching for someone to use on a job in that area. Jobs they work on add their towns automatically.</small></div></div>';
   if (n === 4) return '<div class="sp-kinds"><button type="button" class="sp-kind' + (f.kind === 'Proforma' ? ' on' : '') + '" data-sp-kind="Proforma"><strong>Proforma</strong><span>You pay before the supplier releases the goods. Pool Shed tracks each PO from proforma invoice to payment to delivery, so nothing is held up and nothing is paid twice.</span></button><button type="button" class="sp-kind' + (f.kind === 'Credit' ? ' on' : '') + '" data-sp-kind="Credit"><strong>Credit account</strong><span>The supplier invoices you and you pay within terms. Pool Shed shows what you owe, what is on order, credit used against the limit and what is overdue.</span></button></div>' +
     '<div class="sp-grid">' + (f.kind === 'Credit' ? field('Payment terms (days)', 'termsDays', { type: 'number', hint: 'Days from invoice to payment, e.g. 30.' }) + field('Credit limit (£)', 'creditLimit', { type: 'number', step: '0.01', hint: 'What the supplier lets you owe. Leave blank if none.' }) : '') + field('Our account number with them', 'accountNumber') + field('How you pay', 'paymentMethod', { type: 'select', options: ['BACS', 'Card', 'Direct debit', 'Cheque', 'Other'] }) + field('Currency', 'currency', { type: 'select', options: ['GBP', 'EUR', 'USD'] }) + '</div>';
   return '<div class="sp-grid">' + field('How orders are placed', 'orderMethod', { type: 'select', options: ['Email', 'Supplier portal', 'Phone', 'Rep visit'] }) + field('Lead time (days)', 'leadTimeDays', { type: 'number' }) + field('Minimum order (£)', 'minimumOrder', { type: 'number', step: '0.01' }) + field('Free carriage over (£)', 'freeCarriageThreshold', { type: 'number', step: '0.01' }) + field('Delivery terms', 'deliveryTerms', { wide: true, ph: 'e.g. next day before 3pm, pallet deliveries Tuesdays' }) + field('Notes', 'notes', { type: 'textarea', ph: 'Anything the team should know' }) + '</div>';
@@ -156,6 +203,13 @@ function setupPage(){
     '<div class="sp-progress"><i style="width:' + (n / STEPS.length * 100) + '%"></i></div><ol class="sp-steps">' + STEPS.map(function(s, i){ return '<li><button type="button" class="' + (i + 1 === n ? 'on' : i + 1 < n ? 'done' : '') + '" data-sp-step="' + (i + 1) + '"><em>' + (i + 1 < n ? '✓' : i + 1) + '</em><span><strong>' + s[0] + '</strong><small>' + s[1] + '</small></span></button></li>'; }).join('') + '</ol>' +
     '<section class="sp-box sp-step"><h3>' + n + ' · ' + STEPS[n - 1][0] + '</h3>' + stepBody(n) + '<div class="sp-msg" data-sp-msg></div></section>' +
     '<footer class="sp-setup-bar"><span>' + (isNew ? 'One supplier record feeds purchase orders, receiving, the account and price lists.' : 'Changes apply everywhere this supplier is used.') + '</span><div><button type="button" class="secondary" data-sp-step="' + Math.max(1, n - 1) + '"' + (n === 1 ? ' disabled' : '') + '>Previous</button>' + (n < STEPS.length ? '<button type="button" class="secondary" data-sp-step="' + (n + 1) + '">Next</button>' : '') + '<button type="button" class="primary" data-sp-save>' + (isNew ? 'Save supplier' : 'Save changes') + '</button></div></footer></section>';
+}
+function catPicker(f){
+  var on = {}; f.categories.forEach(function(c){ on[c.toLowerCase()] = 1; });
+  var known = {}; Object.keys(CATEGORIES).forEach(function(g){ CATEGORIES[g].forEach(function(x){ known[x.toLowerCase()] = 1; }); });
+  var custom = f.categories.filter(function(c){ return !known[c.toLowerCase()]; });
+  return '<div class="sp-f wide"><span>What they do</span>' + Object.keys(CATEGORIES).map(function(g){ return '<div class="sp-catgroup"><small>' + g + '</small><div class="sp-catchips">' + CATEGORIES[g].concat(g === 'Trades & services' ? custom : []).map(function(c){ return '<button type="button" class="' + (on[c.toLowerCase()] ? 'on' : '') + '" data-sp-cat-toggle="' + esc(c) + '">' + (on[c.toLowerCase()] ? '✓ ' : '') + esc(c) + '</button>'; }).join('') + '</div></div>'; }).join('') +
+    '<div class="sp-catadd"><input data-sp-cat-input placeholder="Something else? e.g. Pool heating, Drainage"><button type="button" class="secondary sp-mini" data-sp-cat-add>Add</button></div></div>';
 }
 function validEmail(v){ return !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 function saveForm(){
@@ -174,7 +228,7 @@ function saveForm(){
     contact: f.contact, contactRole: f.contactRole, phone: f.phone, mobile: f.mobile, ordersEmail: String(f.ordersEmail || '').trim(), accountsEmail: String(f.accountsEmail || '').trim(), returnsEmail: String(f.returnsEmail || '').trim(), email: String(f.email || '').trim(),
     address: address, addressLine1: address.line1, addressLine2: address.line2, city: address.city, county: address.county, postcode: address.postcode, country: address.country,
     accountType: credit ? 'Credit' : 'Pro Forma', terms: credit ? (days ? 'Net ' + days : 'On receipt') : 'Pro Forma', termsDays: credit ? days : 0, creditLimit: credit ? Math.max(0, num(f.creditLimit)) : 0,
-    accountNumber: f.accountNumber, paymentMethod: f.paymentMethod, currency: f.currency || 'GBP', orderMethod: f.orderMethod, leadTimeDays: Math.max(0, num(f.leadTimeDays)), minimumOrder: Math.max(0, num(f.minimumOrder)), freeCarriageThreshold: Math.max(0, num(f.freeCarriageThreshold)), deliveryTerms: f.deliveryTerms, notes: f.notes, updatedAt: now });
+    accountNumber: f.accountNumber, paymentMethod: f.paymentMethod, currency: f.currency || 'GBP', orderMethod: f.orderMethod, leadTimeDays: Math.max(0, num(f.leadTimeDays)), minimumOrder: Math.max(0, num(f.minimumOrder)), freeCarriageThreshold: Math.max(0, num(f.freeCarriageThreshold)), deliveryTerms: f.deliveryTerms, notes: f.notes, categories: f.categories.slice(), areas: f.areas.slice(), updatedAt: now });
   if (previous && previous !== name) Object.keys(d).forEach(function(k){ var rows = d[k]; if (!Array.isArray(rows)) return; rows.forEach(function(r){ if (!r || r === s) return; if (r.supplier === previous) r.supplier = name; if (r.preferredSupplier === previous) r.preferredSupplier = name; }); });
   sp.sel = name; selectedSupplierName = name; sp.form = null; sp.tab = 'overview';
   try { if (global.PoolShedProductHub && global.PoolShedProductHub._resetCache) global.PoolShedProductHub._resetCache(); } catch (_) {}
@@ -202,6 +256,12 @@ function exportCsv(){ var rows = [['Supplier', 'Code', 'Account', 'Terms', 'Cred
   suppliers().forEach(function(s){ var m = A().summary(s); rows.push([s.name, s.code || '', m.kind, m.termsLabel, num(m.limit) || '', num(m.owed) || 0, num(m.onOrder) || 0, num(m.toPay) || 0, num(m.overdue) || 0, m.status.label, s.ordersEmail || '', s.phone || '']); });
   var csv = rows.map(function(r){ return r.map(function(v){ v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'suppliers-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function logJob(su, v){
+  su.workLog = Array.isArray(su.workLog) ? su.workLog : [];
+  su.workLog.push({ job: v.job, town: v.town || '', postcode: String(v.postcode || '').toUpperCase(), date: v.date || today(), rating: parseInt(v.rating, 10) || 0, notes: v.notes || '', loggedAt: new Date().toISOString() });
+  var place = v.town || district(v.postcode); su.areas = areas(su); if (place && !su.areas.some(function(a){ return a.toLowerCase() === String(place).toLowerCase(); })) su.areas.push(place);
+  su.updatedAt = new Date().toISOString(); save();
+}
 function ask(opts){ return global.PoolShedDialog ? global.PoolShedDialog.ask(opts) : Promise.resolve(null); }
 function poOf(id){ return (D().purchaseOrders || []).find(function(p){ return p && p.id === id; }); }
 function grossOf(po){ return typeof purchaseOrderFinancials === 'function' ? purchaseOrderFinancials(po) : { gross: 0, paid: 0 }; }
@@ -219,8 +279,14 @@ global.PoolShedSupplierActions = {
 };
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', function(e){
-    var t = e.target.closest && e.target.closest('[data-sp-select],[data-sp-filter],[data-sp-tab],[data-sp-open-po],[data-sp-new],[data-sp-edit],[data-sp-cancel],[data-sp-step],[data-sp-save],[data-sp-kind],[data-sp-export],[data-sp-proforma],[data-sp-bill],[data-sp-pay],[data-sp-add-contact],[data-sp-save-notes]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-sp-cat-toggle],[data-sp-cat-add],[data-sp-area-remove],[data-sp-log-job],[data-sp-select],[data-sp-filter],[data-sp-tab],[data-sp-open-po],[data-sp-new],[data-sp-edit],[data-sp-cancel],[data-sp-step],[data-sp-save],[data-sp-kind],[data-sp-export],[data-sp-proforma],[data-sp-bill],[data-sp-pay],[data-sp-add-contact],[data-sp-save-notes]'); if (!t) return;
     var ds = t.dataset; e.preventDefault(); e.stopPropagation();
+    if (ds.spCatToggle && sp.form) { var cl = sp.form.d.categories, ix = cl.map(function(c){ return c.toLowerCase(); }).indexOf(ds.spCatToggle.toLowerCase()); if (ix >= 0) cl.splice(ix, 1); else cl.push(ds.spCatToggle); return redraw(); }
+    if (ds.spCatAdd !== undefined && sp.form) { var ci = document.querySelector('[data-sp-cat-input]'), cv = ci && ci.value.trim(); if (cv && !sp.form.d.categories.some(function(c){ return c.toLowerCase() === cv.toLowerCase(); })) sp.form.d.categories.push(cv.charAt(0).toUpperCase() + cv.slice(1)); return redraw(); }
+    if (ds.spAreaRemove != null && sp.form) { sp.form.d.areas.splice(Number(ds.spAreaRemove), 1); return redraw(); }
+    if (ds.spLogJob !== undefined) { var su = byName(sp.sel); if (!su) return;
+      return ask({ title: 'Log a job for ' + su.name, message: 'Record work they did that isn’t on a PO, so you can find them again for jobs in that area.', fields: [{ name: 'job', label: 'Job or site', required: true, placeholder: 'e.g. Pool build, Smith residence' }, { name: 'town', label: 'Town' }, { name: 'postcode', label: 'Postcode' }, { name: 'date', label: 'When', type: 'date', value: today() }, { name: 'rating', label: 'How did they do?', type: 'select', options: ['', '5 – excellent', '4 – good', '3 – OK', '2 – poor', '1 – don’t use'] }, { name: 'notes', label: 'Notes', type: 'textarea' }], confirmLabel: 'Log job' })
+        .then(function(v){ if (!v) return; logJob(su, v); toast2('Job logged for ' + su.name + '.'); redraw(); }); }
     if (ds.spSelect) { sp.sel = ds.spSelect; return redraw(); }
     if (ds.spFilter) { sp.filter = ds.spFilter; return redraw(); }
     if (ds.spTab) { sp.tab = ds.spTab; return redraw(); }
@@ -245,7 +311,10 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (t.matches('[data-sp-q]')) { sp.q = t.value; clearTimeout(sp._t); sp._t = setTimeout(function(){ var pos = t.selectionStart; redraw(); var n = document.querySelector('[data-sp-q]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} } }, 200); return; }
     if (t.matches('[data-sp-f]') && sp.form) sp.form.d[t.getAttribute('data-sp-f')] = t.type === 'checkbox' ? t.checked : t.value;
   });
-  document.addEventListener('change', function(e){ var t = e.target; if (t.matches && t.matches('[data-sp-f]') && sp.form) sp.form.d[t.getAttribute('data-sp-f')] = t.type === 'checkbox' ? t.checked : t.value; });
+  document.addEventListener('keydown', function(e){ var t = e.target; if (!t.matches || !sp.form) return;
+    if (t.matches('[data-sp-area-input]') && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); var v = t.value.trim().replace(/,$/, ''); if (v && !sp.form.d.areas.some(function(a){ return a.toLowerCase() === v.toLowerCase(); })) sp.form.d.areas.push(/^[a-z]{1,2}\d{0,2}[a-z]?$/i.test(v) ? v.toUpperCase() : v); redraw(); var n = document.querySelector('[data-sp-area-input]'); if (n) n.focus(); }
+    if (t.matches('[data-sp-cat-input]') && e.key === 'Enter') { e.preventDefault(); var b = document.querySelector('[data-sp-cat-add]'); if (b) b.click(); var n2 = document.querySelector('[data-sp-cat-input]'); if (n2) n2.focus(); } });
+  document.addEventListener('change', function(e){ var t = e.target; if (t.matches && t.matches('[data-sp-cat]')) { sp.cat = t.value; return redraw(); } if (t.matches && t.matches('[data-sp-f]') && sp.form) sp.form.d[t.getAttribute('data-sp-f')] = t.type === 'checkbox' ? t.checked : t.value; });
 }
-global.PoolShedSuppliers = { page: page, show: show, state: sp, saveForm: saveForm, blank: blank, fromSupplier: fromSupplier, STEPS: STEPS };
+global.PoolShedSuppliers = { page: page, show: show, state: sp, saveForm: saveForm, blank: blank, fromSupplier: fromSupplier, STEPS: STEPS, CATEGORIES: CATEGORIES, jobsFor: jobsFor, searchFields: searchFields, cats: cats, areas: areas, logJob: logJob };
 })(typeof window !== 'undefined' ? window : globalThis);
