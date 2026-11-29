@@ -1131,12 +1131,36 @@
     return poItemsTab(po);
   }
 
+  // v1.100: money strip like the sales order's, with the supplier account built in: proforma (proforma → pay → goods)
+  // or credit (invoice, due date, credit available), and the buttons to act on it
+  function poAccountStrip(po,health,summary,financials){
+    const A=globalThis.PoolShedSupplierAccount,imp=A?A.impact(po):null,row=imp&&imp.row,sm=imp&&imp.summary,id=poEsc(po.id);
+    const money=v=>poMoney(v),btn=(attr,label,cls)=>'<button type="button" class="'+(cls||'secondary')+' poa-btn" '+attr+'="'+id+'">'+label+'</button>';
+    let acct='',acts='',tone='info';
+    if(row&&row.kind==='Proforma'){
+      const steps=[['awaiting-proforma','Proforma invoice'],['to-pay','Paid'],['paid-awaiting','Goods received']],order={'not-sent':-1,'awaiting-proforma':0,'to-pay':1,'part-paid':1,'paid-awaiting':2,done:3},at=order[row.state]==null?-1:order[row.state];
+      acct='<div class="poa-kind"><strong>Proforma</strong><span>Pay before the supplier releases the goods</span></div><ol class="poa-steps">'+steps.map((s,i)=>'<li class="'+(i<at?'done':i===at?'now':'')+'">'+(i<at?'✓ ':'')+s[1]+'</li>').join('')+'</ol><div class="poa-note">'+poEsc(row.state==='not-sent'?'Send the PO, then ask for the proforma invoice.':row.label+(row.proformaRef?' · proforma '+row.proformaRef:'')+(row.outstanding>0&&row.placed?' · '+money(row.outstanding)+' to pay':''))+'</div>';
+      if(row.placed&&row.state==='awaiting-proforma')acts+=btn('data-sp-proforma','Proforma received…');
+      if(row.placed&&row.outstanding>0)acts+=btn('data-sp-pay','Record payment','primary');
+      tone=row.state==='to-pay'||row.state==='part-paid'?'warn':row.state==='done'?'good':'info';
+    }else if(row){
+      const lim=sm.limit>0;
+      acct='<div class="poa-kind"><strong>Credit account</strong><span>'+poEsc(sm.termsLabel)+(lim?' · '+money(Math.max(0,sm.available))+' of '+money(sm.limit)+' available':' · no credit limit set')+'</span></div>';
+      if(!row.placed)acct+='<div class="poa-note'+(imp.overLimit?' bad':'')+'">'+(lim?(imp.overLimit?'Sending this takes the account '+money(imp.afterUsed-sm.limit)+' over the credit limit.':'Sending this uses '+money(imp.extra)+'; '+money(sm.limit-imp.afterUsed)+' would be left.'):'Not on the account until it is sent.')+'</div>';
+      else acct+='<div class="poa-note'+(row.overdue?' bad':'')+'">'+poEsc(row.owed>0?(row.billed?'Invoice '+row.billRef+' · '+money(row.owed)+' due '+row.dueDate+(row.overdue?' ('+row.daysOverdue+' days overdue)':''):money(row.owed)+' received, not billed yet · due '+row.dueDate):row.state==='done'?'Paid':'On order: nothing owed until it arrives')+'</div>';
+      if(row.placed&&!row.billed&&(row.owed>0||row.onOrder>0))acts+=btn('data-sp-bill','Record invoice…');
+      if(row.placed&&row.owed>0)acts+=btn('data-sp-pay','Record payment','primary');
+      tone=row.overdue||imp.overLimit?'bad':row.owed>0?'warn':'info';
+    }
+    return '<section class="poa-strip"><dl class="poa-money"><div><dt>Order total</dt><dd>'+money(financials.gross)+'</dd><small>'+money(financials.net)+' net</small></div><div><dt>Received</dt><dd>'+summary.received+' / '+summary.ordered+'</dd><small>'+summary.pending+' to come</small></div><div><dt>Paid</dt><dd>'+money(financials.paid)+'</dd><small>'+poEsc(poPaymentState(po))+'</small></div><div><dt>Balance</dt><dd class="'+(financials.balance>0.005?'owed':'')+'">'+money(Math.max(0,financials.balance))+'</dd><small>'+poEsc(health.label)+'</small></div></dl>'+(acct?'<div class="poa-account '+tone+'">'+acct+(acts?'<div class="poa-acts">'+acts+'</div>':'')+'</div>':'')+'</section>';
+  }
+
   purchaseOrderDetailPage = function (po) {
     if (!po) return legacyPurchaseOrderListPage ? legacyPurchaseOrderListPage() : '<div class="po-empty">No Purchase Order selected.</div>';
     const supplier=poSupplier(po.supplier),summary=poSummarySafe(po),health=purchaseOrderHealth(po),financials=poFinancialsSafe(po),paymentState=poPaymentState(po);
     const headerStatus=typeof purchaseOrderStatusPicker==='function'?purchaseOrderStatusPicker(po,'header'):poStatusPill(po);
     return '<div class="purchase-command-page po-sales-parity"><header class="po-command-head"><div class="po-command-title"><button type="button" class="secondary" data-back-po-list="true">← Purchase Orders</button><div class="po-command-identity"><div class="po-command-kicker">PURCHASE ORDER</div><div class="po-order-title"><h1>' + poEsc(po.id) + '</h1>' + headerStatus + '</div><p>' + poEsc(po.supplier || 'Supplier to confirm') + ' · Expected ' + poEsc(po.due || 'not set') + ' · ' + summary.pending + ' units outstanding</p></div></div><div class="po-command-actions"><button type="button" class="secondary" data-po-save-action="email|' + poEsc(po.id) + '">Email / Print</button><button type="button" class="secondary" data-po-open-receiving="' + poEsc(po.id) + '">Receive delivery</button><button type="button" class="danger-button" data-delete-po="' + poEsc(po.id) + '">Delete PO</button><button type="button" class="primary" data-po-save-action="save|' + poEsc(po.id) + '">Save PO</button></div></header>' +
-      '<section class="po-health-bar"><div><span>PO health</span><strong>' + poEsc(health.label) + '</strong><small>' + poEsc(health.detail) + '</small></div><div><span>Ordered</span><strong>' + summary.ordered + '</strong><small>' + poMoney(financials.net) + ' net</small></div><div><span>Received</span><strong>' + summary.received + '</strong><small>' + summary.pending + ' pending</small></div><div><span>Supplier payment</span><strong>' + poEsc(paymentState) + '</strong><small>' + poMoney(financials.paid) + ' paid</small></div><div><span>Balance due</span><strong>' + poMoney(Math.max(0,financials.balance)) + '</strong><small>' + poMoney(financials.gross) + ' inc VAT</small></div></section>' +
+      poAccountStrip(po,health,summary,financials) +
       '<section class="po-command-summary">' + poSupplierCard(po,supplier) + poDetailsCard(po) + poInboundCard(po) + '</section>' + poCommandTabs(po) + '<main class="po-command-body">' + poTabContent(po) + '</main></div>';
   };
 

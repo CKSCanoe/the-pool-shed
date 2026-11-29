@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Suppliers like Customers, proforma and credit accounts, PO like the SO · v1.100.0 · branch `suppliers`
+
+Owner: supplier add like Customers; PO like the SO, Brightpearl-style but better; above all, monitor proforma and credit accounts. Then: make Customer and Supplier search work properly, and give suppliers categories and areas so trades used on a job (for example a tree surgeon) can be found again for jobs nearby. Findings (live, read-only): 17 suppliers, 7 proforma (all showing "Net 30"), 10 credit, 2 with a credit limit; 3 POs have payments, none have a supplier invoice recorded; the supplier screen was one long page with a pop-up form; the PO title row was built but hidden by a global style.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SU1 | `supplier-account.js`: account engine. Proforma stages per sent PO, to pay, paid awaiting goods, late goods, overpaid; credit owed (billed or received-not-billed), on order, limit used, ageing, due dates from goods-in date or invoice plus terms, overdue; drafts kept off the account; impact of sending a draft; record proforma, supplier invoice and payment (logged on the PO) | **New · Unit tested** | `test-suppliers-v1100` |
+| SU2 | `suppliers.js`: directory and record with tabs like Customers; five-step setup for new and edit (keeps all existing fields, rename follows through) | **New · Checked in a real browser on staging** | 17 suppliers, filters Proforma 7 / Credit 10; Carro Pools account: PO-1053 waiting for proforma (£48,132.88); setup steps and Proforma/Credit choice; nothing saved to staging |
+| SU3 | PO: title row shown like the SO; tiles replaced by a money strip with the supplier account and its buttons | **New · Checked on staging** | PO-1053: Proforma steps, "Waiting for proforma invoice · £48,132.88 to pay" |
+| SU4 | `smart-search.js` and `customer-search.js`: any words in any order, word starts, phones and postcodes without spaces, one typo or swapped letters forgiven, ranked; the Customers search now hides non-matches (a style had kept every card visible) and shows a count | **Fixed and improved · Checked on staging** | Customers: surname then first name, postcode without space, a typo and the last six digits of a phone each found the one right customer; no-match message shown |
+| SU5 | Supplier categories (products and trades, plus your own), areas covered, Jobs & areas tab (jobs from POs linked to a job, with town and postcode, plus Log a job with a rating); category / trades / products filter; all searchable | **New · Unit tested · Checked on staging** | Directory search "aquaflx" (typo), "01722 328" (phone) and "carro orders" each found the right supplier; Jobs & areas for one supplier showed a job in Worcester from PO-1069; category and area entry checked, nothing saved to staging |
+
+---
+
 ## Azzy explains the page (free built-in guide), and premium sign-in · v1.99.0 · branch `azzy`
 
 Owner: make Azzy the best possible helper to understand and fast-track things without leaving the page; redo the sign-in page in the new colourway; it must be free. Finding: Azzy's language "brain" is a local Ollama model that Vercel cannot reach, so live Azzy runs on its rule-based answers, and it does not know which page you are on. A Claude-based brain was built first and then taken out at the owner's request (no running cost); no paid service or new package ships.
@@ -248,6 +262,7 @@ Owner: make Azzy the best possible helper to understand and fast-track things wi
 | AZ2 | Panel: guide answers first (works even when the Azzy server is unreachable), "Explain this page" first suggestion, bold and bullets (text nodes only), docked on the right with no dimming on desktop, shell-gradient header, message list scrolls above the suggestions (they overlapped), hidden on the sign-in page | **New · Checked on staging** | |
 | AZ3 | Sign-in page restyled (`84-login-premium.css`), markup and sign-in behaviour unchanged | **New · Checked on staging at desktop and phone size** | Footer no longer overlaps the card on phones |
 | AZ4 | Staging note: the scratch staging server and its config were cleared by the machine between sessions; rebuilt from the local env file (staging project only) | **Resolved** | |
+| AZ5 | App release (PR #98) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.99.0-azzy-r1`; `azzy-guide.js` and the sign-in styles served) | No release-time data changes; staff activity on 26 Nov before the release: 35 orders, 26 POs, 6,837 products, 39 stock rows |
 
 ---
 
