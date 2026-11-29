@@ -257,6 +257,7 @@ Owner: go through SO fulfilment and the PO process and make it Brightpearl-like 
 | FF11 | Bell groups everyday updates per order per day (warnings never grouped) | **Changed · Checked on staging** | 13 updates for SO-2069 shown as one entry |
 | FF12 | PO steps follow the account: proforma Proforma invoice → Paid → Received; credit Received → Invoiced → Paid | **Changed · Checked on staging** | PO-1053 (proforma) and PO-1079 (credit) |
 | FF13 | Invoice what has shipped so far (per goods-out note) | **Not built: needs a change to the accounts database on live; owner's decision** | |
+| FF14 | App release (PR #100) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.101.0-fulfilment-r1`; all 17 changed scripts and app.css byte-identical to the tested build; home page identical) | Data unchanged by the release: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Credit POs gained an Invoiced step (an addition beyond item 12, flagged to the owner) |
 
 ---
 
