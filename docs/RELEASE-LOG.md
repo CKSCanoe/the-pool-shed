@@ -248,6 +248,7 @@ Owner: make Azzy the best possible helper to understand and fast-track things wi
 | AZ2 | Panel: guide answers first (works even when the Azzy server is unreachable), "Explain this page" first suggestion, bold and bullets (text nodes only), docked on the right with no dimming on desktop, shell-gradient header, message list scrolls above the suggestions (they overlapped), hidden on the sign-in page | **New · Checked on staging** | |
 | AZ3 | Sign-in page restyled (`84-login-premium.css`), markup and sign-in behaviour unchanged | **New · Checked on staging at desktop and phone size** | Footer no longer overlaps the card on phones |
 | AZ4 | Staging note: the scratch staging server and its config were cleared by the machine between sessions; rebuilt from the local env file (staging project only) | **Resolved** | |
+| AZ5 | App release (PR #98) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.99.0-azzy-r1`; `azzy-guide.js` and the sign-in styles served) | No release-time data changes; staff activity on 26 Nov before the release: 35 orders, 26 POs, 6,837 products, 39 stock rows |
 
 ---
 
