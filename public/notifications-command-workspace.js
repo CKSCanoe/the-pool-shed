@@ -88,7 +88,8 @@ function drawerMarkup(){
       '</header>'+
       '<div class="nc-toolbar"><label class="nc-search"><span class="sr-only">Search notifications</span><input type="search" data-nc-search value="'+esc(search)+'" placeholder="Search notifications, records or modules"></label><div class="nc-toolbar-actions">'+
         (historyMode?'<button type="button" class="nc-secondary" data-nc-action="history">Back to inbox</button>':'<button type="button" class="nc-secondary" data-nc-action="history">Notification history</button>')+
-        '<button type="button" class="nc-primary" data-nc-action="read-all" '+(summary.unread===0?'disabled':'')+'>Mark all as read</button></div></div>'+
+        '<button type="button" class="nc-secondary" data-nc-action="read-old">Mark older than 2 weeks read</button><button type="button" class="nc-primary" data-nc-action="read-all" '+(summary.unread===0?'disabled':'')+'>Mark all as read</button></div></div>'+
+      bellRules()+
       '<div class="nc-scroll">'+summaryCard(summary)+filters()+'<div class="nc-results" aria-live="polite">'+groups(items)+'</div></div>'+
       '<footer class="nc-footer"><span><strong>'+summary.unread+'</strong> unread</span><span>Visibility follows your Pool Shed permissions</span></footer>'+
     '</aside>';
@@ -137,10 +138,18 @@ function openItem(id){
   if(result&&result.ok===false){render();return;}
   close();
 }
+// v1.104: which kinds of update reach this person's bell (critical items always do)
+function bellRules(){
+  if(typeof nc.mutedCategories!=='function')return '';
+  const muted=nc.mutedCategories(),cats=['Orders','Customers','Projects','Purchasing','Stock/Warehouse','Finance','Automation/System'],off=cats.filter(c=>muted[c]).length;
+  return '<details class="nc-rules"><summary>What reaches my bell'+(off?' ('+off+' turned off)':'')+'</summary><p>Untick anything you do not need to hear about. Critical alerts always come through. This is just for you.</p><div class="nc-rules-grid">'+
+    cats.map(c=>'<label><input type="checkbox" data-nc-mute="'+esc(c)+'"'+(muted[c]?'':' checked')+'> '+esc(c.replace('/',' & '))+'</label>').join('')+'</div></details>';
+}
 function handle(action,id){
   if(action==='close')return close();
   if(action==='history'){historyMode=!historyMode;filter='all';search='';return render();}
   if(action==='read-all'){nc.markAllRead({includeArchived:historyMode});refreshBadge();return render();}
+  if(action==='read-old'){const r=nc.markOlderRead(14);if(typeof global.toast==='function')global.toast(r.count+' older notification'+(r.count===1?'':'s')+' marked read.');refreshBadge();return render();}
   if(action==='open')return openItem(id);
   if(action==='read'){const item=nc.get(id);if(item)nc.markRead(id,item.unread);refreshBadge();return render();}
   if(action==='archive'){const item=nc.get(id);if(item)nc.archive(id,!item.archived);refreshBadge();return render();}
@@ -153,6 +162,7 @@ document.addEventListener('click',function(event){
   const action=event.target.closest&&event.target.closest('[data-nc-action]');
   if(action){event.preventDefault();return handle(action.dataset.ncAction,action.dataset.ncId||'');}
 });
+document.addEventListener('change',function(event){const t=event.target;if(!openState||!t.matches||!t.matches('[data-nc-mute]'))return;nc.setMuted(t.dataset.ncMute,!t.checked);refreshBadge();render();const d=root()&&root().querySelector('.nc-rules');if(d)d.open=true;});
 document.addEventListener('input',function(event){if(openState&&event.target.matches&&event.target.matches('[data-nc-search]')){search=event.target.value;const r=root();const results=r&&r.querySelector('.nc-results');if(results)results.innerHTML=groups(visibleItems());}});
 document.addEventListener('keydown',function(event){if(!openState)return;if(event.key==='Escape'){event.preventDefault();return close();}trapFocus(event);});
 

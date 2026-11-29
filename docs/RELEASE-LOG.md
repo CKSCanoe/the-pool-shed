@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Everyday use: column chooser, bell rules, Do actions in Jump to · v1.104.0 · branch `everyday-use`
+
+Build list batch 3 (saved views and columns, notifications tidy, Cmd+K actions). Saved views already exist on the sales and purchase order lists; this batch adds the column chooser to those lists and the catalogue.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| EU1 | Columns button on Sales orders, Purchase orders and Stock catalogue; hidden columns kept per list on this computer, put back on every redraw; first column locked; sort arrows ignored | **New · Unit tested · Checked on staging** | Sales orders: Stock hidden on all 14 rows, still hidden after a redraw, button "Columns (1 hidden)"; Show all restores. Purchase orders and catalogue show the button with their columns |
+| EU2 | Bell: "What reaches my bell" per person (critical always shown); "Mark older than 2 weeks read" | **New · Unit tested · Checked on staging (no saves)** | Unticking Orders took the bell from 193 to 70 items; ticking it again restored 193 |
+| EU3 | Jump to: Do actions (receive, to order, stock counts, fill gaps, insights, unpaid, new supplier, ship packed) | **New · Unit tested · Checked on staging** | "fill gaps" opened the catalogue then Fill gaps; "stock counts" opened Import stock counts; "unpaid" opened Credit control with the unpaid list |
+| EU4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Purchasing: cheapest supplier, morning draft POs, scorecard, paste PO lines · v1.103.0 · branch `purchasing-plus`
 
 Build list batch 2 (po-cheapest, po-auto, po-score, po-import).

@@ -1,0 +1,12 @@
+/* v1.104 Column chooser on the main lists, notification bell rules */
+.lc-bar { display: flex; justify-content: flex-end; padding: 6px 12px 0; }
+body .lc-bar .lc-btn.lc-btn { min-height: 30px; padding: 4px 12px; font-size: 13px; border-radius: 8px; }
+table td.lc-off, table th.lc-off, body .ps-kit-scope table td.lc-off.lc-off, body .ps-kit-scope table th.lc-off.lc-off { display: none !important; }
+.lc-pop { position: absolute; z-index: 1200; width: 240px; max-height: 60vh; overflow: auto; display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--color-surface-raised); border: 1px solid var(--color-border-subtle); box-shadow: var(--shadow-dialog); }
+.lc-pop strong { font-size: 13px; margin-bottom: 4px; }
+.lc-pop label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; padding: 3px 0; cursor: pointer; }
+.lc-pop footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-border-subtle); }
+.nc-rules { margin: 8px 0 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--color-border-subtle); }
+.nc-rules summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.nc-rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; margin-top: 10px; }
+.nc-rules-grid label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
