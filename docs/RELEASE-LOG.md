@@ -248,6 +248,7 @@ Build list batch 2 (po-cheapest, po-auto, po-score, po-import).
 | PP2 | Morning draft POs from reorder points (off by default; skip products already on drafts; drafts only) | **New · Unit tested · Checked on staging** | Switch on: no drafts needed on staging (items already on drafts), second run same day made none |
 | PP3 | Supplier Performance card: on time, damaged, real lead time, orders | **New · Unit tested · Checked on staging** | Carro Pools: 100% on time (1 dated delivery), 4.2% damaged (1 of 24) |
 | PP4 | Paste PO lines (supplier codes and prices first, repeats added, existing lines topped up, preview) | **New · Unit tested · Checked on staging** | 2 lines added with receipt line IDs, unknown code reported |
+| PP5 | App release (PR #102) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.103.0-purchasing-r1`; changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Morning draft POs stay off until switched on |
 
 ---
 
