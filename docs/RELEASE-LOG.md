@@ -252,7 +252,7 @@ Build list batch 7, part 2 (po-portal), and where the owner-decision items stand
 | D3 | Courier labels (wh-labels) | **Not built · needs an account** | ShipStation or Shiptheory account and API keys |
 | D4 | Pay-now link (so-pay-link) | **Not built · needs an account** | A payment provider (e.g. Stripe or GoCardless) account and keys |
 | D5 | Xero connection (acc-xero) | **Built earlier, not linked · owner decision** | Linking Xero and switching xero_push on are the owner's call |
-| PT4 | App release | **Built · not yet released** | — |
+| PT4 | App release | **Deployed · verified on live** 30 Nov 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.109.0-portal-r1`) | All 26 changed public files identical to the tested build, including the /supplier page (no-store and its own content security policy). Live portal answers “not set up yet” (503) for a supplier link and “Sign in first” (401) for staff without a sign-in; live still has no ps_supplier_* tables; data unchanged |
 
 ---
 
