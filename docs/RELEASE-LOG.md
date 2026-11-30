@@ -238,6 +238,23 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Warehouse and stock: bins, batch picking, phone picking, rolling counts, forecast, transfers, landed cost · v1.107.0 · branch `warehouse-plus`
+
+Build list batch 6 (wh-bins, wh-batch, wh-mobile, st-cycle, st-forecast, st-transfers, st-landed). Landed cost was already worked out on goods in (v1.x stock costing); this adds the card and the button. Barcode scanning (wh-scan) is batch 7.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| WP1 | Bins on products; Bins page (opened from Phone picking and Jump to: the Warehouse menu holds 7 pages at most) with in stock/no bin, empty bins, best sellers near packing; pick lists by bin | **New · Unit tested · Checked on staging (no saves)** | Bin typed “a3-02” saved as A3-02 and used as the pick code; staging stock is all one-off custom items, so lists focus on catalogue products in stock, binned or selling (14) |
+| WP2 | Batch pick list: one walk in bin order with totes per order, single-item orders first | **New · Unit tested · Checked on staging** | Walk and tote sections printed for open notes |
+| WP3 | Warehouse › Phone picking: big buttons, tick in bin order, Mark picked / packed, deliveries due | **New · Unit tested · Checked on staging (no saves)** | Lines in bin order (A.0.0.1, A1-01); a note without reserved stock is refused with the reason (first attempt claimed success; fixed). The picked/packed success path uses the existing steps |
+| WP4 | Rolling cycle counts on Stock › Counts with weekly bell reminder | **New · Unit tested · Checked on staging** | Reminder created once a week after the app loads (first attempt ran during load; moved to the ready signal); no catalogue stock on staging so the card explains there is nothing to count |
+| WP5 | Forecast as a tab on Stock › Insights (the Stock menu holds 7 pages at most) and in Jump to: last year's weeks, or the recent rate, order-by dates, CSV | **New · Unit tested · Checked on staging** | 50 products; staging has under a year of sales, so the recent rate is used |
+| WP6 | Transfers in transit: dispatch, receive (part receipts) | **New · Unit tested · Checked on staging (no saves)** | TR-0001 Main Warehouse A1 → van: shelf 1 → 0, van 0 → 1, “Transfer out” and “Transfer in” movements; sending more than is free refused |
+| WP7 | Landed cost card and “Add freight or duty” on POs | **New · Unit tested · Checked on staging (no saves)** | PO-1078 + £40 freight: £17.00 → £19.33 and £18.63 → £21.19 |
+| WP8 | App release | **Built · not yet released** | — |
+
+---
+
 ## Orders: timeline, back-to-back, drop-ship, returns, payment before release · v1.106.0 · branch `orders-plus`
 
 Build list batch 5 (so-timeline, so-back-to-back, so-dropship, so-returns, so-proforma-deposit). Built on what was there: the existing Returns & credits flow (receive, restock or quarantine, complete), To order's draft POs, the PO's "Drop Ship to Customer" delivery method and the ledger's deposit invoices.
@@ -249,7 +266,7 @@ Build list batch 5 (so-timeline, so-back-to-back, so-dropship, so-returns, so-pr
 | OP3 | Drop-ship: PO delivers to the customer; "Supplier has delivered to the customer" closes PO and order lines, no stock moved | **New · Unit tested · Checked on staging (no saves)** | SO-2065: drop-ship PO-1079 to CPC delivering to the school's address; after “delivered” the PO was Received 2/2 and the order 2/2 shipped, stock and movements unchanged |
 | OP4 | Book a return (RMA) from a shipped order, reason and note, returns note to print | **New · Unit tested · Checked on staging (no saves)** | SC-0001 from SO-2065 (Damaged in transit, note shown); returns note printed; “Book in to Quarantine” then received it into Quarantine as before |
 | OP5 | Payment before release (deposit % or full), proforma invoice; goods-out, Ready and ship-with-invoice held until paid | **New · Unit tested · Checked on staging (no saves)** | SO-2065 (unpaid, full payment): Fulfil refused with "£107.64 still to pay"; not Ready; proforma printed |
-| OP6 | App release | **Built · not yet released** | — |
+| OP6 | App release (PR #105) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.106.0-orders-r1`; all 26 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
 
 ---
 

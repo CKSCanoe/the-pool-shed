@@ -1,4 +1,4 @@
-/* Pool Shed v1.106.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.107.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -41,7 +41,7 @@
     { id: 'projects', label: 'Projects', pages: [['jobs', 'Projects', 'Projects'], ['jobs', 'Tool Register', 'Tool register']] },
     { id: 'purchasing', label: 'Purchasing', pages: [['purchase', 'To Order', 'To order'], ['purchase', 'Purchase Orders', 'Purchase orders'], ['purchase', 'Suppliers', 'Suppliers'], ['purchase', 'Supplier Returns & Credits', 'Supplier returns']] },
     { id: 'stock', label: 'Stock', pages: [['products', 'Product Command', 'Products'], ['locations', 'Stock', 'Stock levels'], ['products', 'Core Stock', 'Core stock'], ['products', 'Stock Insights', 'Insights'], ['locations', 'Cycle Counts', 'Counts'], ['locations', 'Transfers & Top-Ups', 'Transfers'], ['locations', 'Stock Movements', 'Movements']] },
-    { id: 'warehouse', label: 'Warehouse', pages: [['warehouse', 'Work Queue', 'Today’s work'], ['warehouse', 'Inbound', 'Goods in'], ['fulfilment', 'Pick Queue', 'Pick & pack'], ['fulfilment', 'Dispatch', 'Dispatch & collections'], ['warehouse', 'Returns & Quarantine', 'Returns & quarantine'], ['fulfilment', 'Delivery Exceptions', 'Problems']] },
+    { id: 'warehouse', label: 'Warehouse', pages: [['warehouse', 'Work Queue', 'Today’s work'], ['warehouse', 'Inbound', 'Goods in'], ['warehouse', 'Phone Picking', 'Phone picking'], ['fulfilment', 'Pick Queue', 'Pick & pack'], ['fulfilment', 'Dispatch', 'Dispatch & collections'], ['warehouse', 'Returns & Quarantine', 'Returns & quarantine'], ['fulfilment', 'Delivery Exceptions', 'Problems']] },
     { id: 'team', label: 'Team & vans', pages: [['fleet', '', 'Vans'], ['locations', 'Engineer Vans', 'Van stock']] },
     { id: 'accounts', label: 'Accounts', pages: [['accounting', 'Overview', 'Accounts home'], ['accounting', 'Invoice Ready', 'Ready to invoice'], ['accounting', 'Customer Invoices', 'Invoices'], ['accounting', 'Payments & Allocations', 'Payments'], ['accounting', 'Credit Control', 'Credit control'], ['accounting', 'Supplier Bills', 'Bills'], ['accounting', 'Payment Runs', 'Payment runs']] },
     { id: 'reports', label: 'Reports', pages: [['analytics', 'Monthly Pack', 'Monthly pack'], ['accounting', 'Order Profit', 'Profit'], ['analytics', 'Overview', 'Overview'], ['analytics', 'Sales', 'Sales'], ['analytics', 'Inventory', 'Stock'], ['analytics', 'Projects', 'Projects'], ['analytics', 'Reports & Data Export', 'Export']] },
