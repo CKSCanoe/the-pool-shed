@@ -263,7 +263,7 @@ Owner request after trying the portal on live: links must be deletable. Also the
 | SL1 | Delete on every link (live or switched off), asks first, warns if replies are waiting; removes the link and its replies (database cascade from 036, no new database change) | **New · Unit tested · Checked on staging** | Staging: made a link for Carro Pools through the box, it listed with Switch off and Delete; Delete asked, then the box showed no links; staging database left with 0 links and 0 replies |
 | SL2 | Server reads a request body that the hosting has already read, as well as a raw one | **Changed · Unit tested · Checked on staging** | Staging server now reads the body before the portal code, as Vercel can; making and deleting a link worked |
 | SL3 | Plain message when the server cannot be reached, instead of "Failed to fetch" | **Changed · Unit tested** | — |
-| SL4 | App release | **Built · not yet released** | — |
+| SL4 | App release | **Deployed · verified on live** 30 Nov 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.110.0-links-r1`) | All 24 changed public files identical to the tested build; live supplier-portal.js has the Delete button; delete without a sign-in answers “Sign in first” (401); a made-up supplier link answers “not valid or switched off” (404); data unchanged |
 
 ---
 
