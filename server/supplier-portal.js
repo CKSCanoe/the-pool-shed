@@ -1,5 +1,5 @@
 // Pool Shed v1.109 supplier portal (server). Routed from api/workspace-health.js so the function count stays the same.
-// Staff (signed in, Admin / Management / Purchasing / Accounts): create a link, revoke it, list links and replies,
+// Staff (signed in, Admin / Management / Purchasing / Accounts): create a link, revoke or delete it, list links and replies,
 // mark a reply applied or dismissed. Supplier (link secret in the X-Supplier-Token header, never in a URL a server
 // logs): view their open POs; confirm a delivery date or leave a note. Nothing in the workspace is changed here.
 import {randomBytes,createHash} from 'node:crypto';
@@ -12,7 +12,12 @@ const hash=v=>createHash('sha256').update(String(v||'')).digest('hex');
 const STAFF=new Set(['Admin','Management','Manager','Purchasing','Accounts']);
 const OPEN=/^(sent|confirmed|part received|part-received|approved - sent|awaiting delivery)/i;
 const fail=(code,msg)=>Object.assign(Error(msg),{statusCode:code});
-async function body(req,max=20000){let n=0,chunks=[];for await(const b of req){n+=b.length;if(n>max)throw fail(413,'Request too large');chunks.push(b);}const t=Buffer.concat(chunks).toString();return t?JSON.parse(t):{};}
+// Vercel may already have read and parsed the request body (req.body); only read the stream when it has not.
+export async function body(req,max=20000){
+  const pre=req.body;if(pre&&typeof pre==='object'&&!Buffer.isBuffer(pre))return pre;
+  if(typeof pre==='string'||Buffer.isBuffer(pre)){const t=String(pre);if(t.length>max)throw fail(413,'Request too large');return t?JSON.parse(t):{};}
+  if(req.readableEnded)return {};
+  let n=0,chunks=[];for await(const b of req){n+=b.length;if(n>max)throw fail(413,'Request too large');chunks.push(b);}const t=Buffer.concat(chunks).toString();return t?JSON.parse(t):{};}
 async function staff(req){
   const auth=req.headers.authorization||'';if(!auth.startsWith('Bearer '))throw fail(401,'Sign in first');
   const r=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:supabaseServerKey(process.env),Authorization:auth},signal:AbortSignal.timeout(10000)});if(!r.ok)throw fail(401,'Sign in first');
@@ -71,6 +76,9 @@ export default async function supplierPortal(req,res){
       return send(res,200,{id:row&&row.id,token,expires_at:row&&row.expires_at}); }
     if(action==='revoke'){ if(req.method!=='POST')return send(res,405,{error:'POST required'}); const b=await body(req);
       await db('ps_supplier_links?id=eq.'+eq(String(b.id||''))+'&workspace_id=eq.'+eq(W()),{method:'PATCH',body:{status:'revoked',revoked_by:u.id,revoked_at:new Date().toISOString()}}); return send(res,200,{ok:true}); }
+    if(action==='delete'){ if(req.method!=='POST')return send(res,405,{error:'POST required'}); const b=await body(req),id=String(b.id||'');if(!id)throw fail(400,'Choose a link to delete.');
+      // deleting a link also removes its replies (the database cascades); the supplier's page stops working at once
+      await db('ps_supplier_links?id=eq.'+eq(id)+'&workspace_id=eq.'+eq(W()),{method:'DELETE',prefer:'return=minimal'}); return send(res,200,{ok:true}); }
     if(action==='replies'){ return send(res,200,{replies:await db('ps_supplier_replies?workspace_id=eq.'+eq(W())+'&applied_at=is.null&dismissed=eq.false&select=id,supplier_name,po_id,kind,confirmed_date,note,created_at&order=created_at.asc&limit=200')}); }
     if(action==='applied'){ if(req.method!=='POST')return send(res,405,{error:'POST required'}); const b=await body(req),patch=b.dismiss?{dismissed:true}:{applied_by:u.id,applied_at:new Date().toISOString()};
       await db('ps_supplier_replies?id=eq.'+eq(String(b.id||''))+'&workspace_id=eq.'+eq(W()),{method:'PATCH',body:patch}); return send(res,200,{ok:true}); }

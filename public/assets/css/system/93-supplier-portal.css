@@ -11,3 +11,4 @@
 .spo-list li:first-child { border-top: 0; }
 .spo-list small { display: block; color: var(--color-text-secondary); }
 span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.spo-box .spo-acts button.danger{color:var(--color-status-danger-text)}

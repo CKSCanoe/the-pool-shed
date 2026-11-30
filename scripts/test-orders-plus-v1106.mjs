@@ -73,5 +73,5 @@ assert.ok(X.timeline(o).some(e => /Return SC-0001 booked/.test(e.title)));
 
 // order page tools
 const tools = X.toolsHtml(o); assert.ok(/Book a return/.test(tools) && /Change payment before release/.test(tools) && /Deposit paid/.test(tools));
-const idx = read('public/index.html'); assert.ok(idx.includes('order-plus.js?v=1.109.0') && read('public/service-worker.js').includes('./order-plus.js?v=1.109.0') && read('scripts/css-modules.mjs').includes('system/90-orders-plus.css'));
+const idx = read('public/index.html'); assert.ok(idx.includes('order-plus.js?v=1.110.0') && read('public/service-worker.js').includes('./order-plus.js?v=1.110.0') && read('scripts/css-modules.mjs').includes('system/90-orders-plus.css'));
 console.log('v1.106 orders test passed');

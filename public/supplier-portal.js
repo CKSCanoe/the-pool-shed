@@ -20,7 +20,7 @@ var st = { links: {}, replies: null, status: '', loading: false };
 function api(action, opts){
   opts = opts || {};
   return Promise.resolve(typeof global.__POOL_SHED_AUTH_TOKEN__ === 'function' ? global.__POOL_SHED_AUTH_TOKEN__() : '').then(function(tk){
-    return fetch('/api/workspace-health?supplier-portal=' + action + (opts.query || ''), { method: opts.body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    return fetch('/api/workspace-health?supplier-portal=' + action + (opts.query || ''), { method: opts.body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined }).catch(function(){ var e = new Error('Pool Shed could not reach its server for the supplier portal. Check the connection and try again.'); e.status = 0; throw e; });
   }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) { var e = new Error(j.error || 'The supplier portal did not answer.'); e.status = r.status; throw e; } return j; }); });
 }
 function po(id){ return (D().purchaseOrders || []).find(function(p){ return p && p.id === id; }) || null; }
@@ -57,7 +57,7 @@ function box(name){
     (st.status ? '<p class="spo-warn">' + esc(st.status) + '</p>' : '') +
     (mine.length ? '<h4>Replies to apply</h4><ul class="spo-list">' + replyRows(mine) + '</ul>' : '') +
     (links == null ? '<p><small>Loading links…</small></p>' : links.length ? '<h4>Links</h4><ul class="spo-list">' + links.map(function(l){ var live = l.status === 'live' && new Date(l.expires_at) > new Date();
-      return '<li><span><b>' + esc(l.label || 'Link') + '</b> · ' + (live ? 'works until ' + day(l.expires_at) : l.status === 'revoked' ? 'switched off ' + day(l.revoked_at) : 'expired') + '<small>Made ' + day(l.created_at) + (l.last_seen_at ? ' · last opened ' + day(l.last_seen_at) + ' (' + l.views + ' visits)' : ' · not opened yet') + '</small></span>' + (live ? '<span class="spo-acts"><button type="button" class="secondary" data-spo-revoke="' + esc(l.id) + '|' + esc(name) + '">Switch off</button></span>' : '') + '</li>'; }).join('') + '</ul>' : '<p><small>No links yet.</small></p>') + '</section>';
+      return '<li><span><b>' + esc(l.label || 'Link') + '</b> · ' + (live ? 'works until ' + day(l.expires_at) : l.status === 'revoked' ? 'switched off ' + day(l.revoked_at) : 'expired') + '<small>Made ' + day(l.created_at) + (l.last_seen_at ? ' · last opened ' + day(l.last_seen_at) + ' (' + l.views + ' visits)' : ' · not opened yet') + '</small></span>' + '<span class="spo-acts">' + (live ? '<button type="button" class="secondary" data-spo-revoke="' + esc(l.id) + '|' + esc(name) + '">Switch off</button>' : '') + '<button type="button" class="secondary danger" data-spo-delete="' + esc(l.id) + '|' + esc(name) + '">Delete</button></span>' + '</li>'; }).join('') + '</ul>' : '<p><small>No links yet.</small></p>') + '</section>';
 }
 function loadLinks(name){ if (!on()) return; api('links', { query: '&supplier=' + encodeURIComponent(name) }).then(function(j){ st.links[name] = j.links || []; st.status = ''; place(); }).catch(function(e){ st.links[name] = []; st.status = e.status === 503 ? 'The supplier portal needs a database update before links can be made. Ask for the 036 update to be applied.' : e.message; place(); }); }
 function place(){
@@ -93,11 +93,13 @@ function newLink(name){
   });
 }
 document.addEventListener('click', function(e){
-  var t = e.target.closest && e.target.closest('[data-spo-switch],[data-spo-new],[data-spo-revoke],[data-spo-apply],[data-spo-dismiss]'); if (!t) return;
+  var t = e.target.closest && e.target.closest('[data-spo-switch],[data-spo-new],[data-spo-revoke],[data-spo-delete],[data-spo-apply],[data-spo-dismiss]'); if (!t) return;
   e.preventDefault(); e.stopPropagation(); var d = t.dataset;
   if (d.spoSwitch) { if (!isAdmin()) return toast2('Only an Admin can switch the supplier portal on or off.'); settings().on = d.spoSwitch === 'on'; settings().by = me().name || ''; settings().at = new Date().toISOString(); save(); st.links = {}; if (on()) loadReplies(); toast2('Supplier portal ' + (on() ? 'on.' : 'off. Existing links keep working until you switch them off one by one.')); return redraw(); }
   if (d.spoNew) return newLink(d.spoNew);
   if (d.spoRevoke) { var p = d.spoRevoke.split('|'); return global.PoolShedDialog.confirm({ title: 'Switch this link off?', message: 'The supplier will no longer be able to open it.', confirmLabel: 'Switch off', danger: true }).then(function(yes){ if (!yes) return; api('revoke', { body: { id: p[0] } }).then(function(){ st.links[p[1]] = null; loadLinks(p[1]); toast2('Link switched off.'); }).catch(function(err){ toast2(err.message); }); }); }
+  if (d.spoDelete) { var q = d.spoDelete.split('|'), waiting = (st.replies || []).filter(function(r){ return r.supplier_name === q[1]; }).length;
+    return global.PoolShedDialog.confirm({ title: 'Delete this link?', message: 'The supplier will no longer be able to open it, and the link and its replies are removed from the list. Anything already applied to a PO stays on the PO.' + (waiting ? ' ' + q[1] + ' has ' + waiting + ' repl' + (waiting === 1 ? 'y' : 'ies') + ' waiting to apply; apply them first if you need them.' : ''), confirmLabel: 'Delete link', danger: true }).then(function(yes){ if (!yes) return; api('delete', { body: { id: q[0] } }).then(function(){ st.links[q[1]] = null; loadLinks(q[1]); loadReplies().then(place); toast2('Link deleted.'); }).catch(function(err){ toast2(err.message); }); }); }
   if (d.spoApply) return apply(d.spoApply, false);
   if (d.spoDismiss) return apply(d.spoDismiss, true);
 }, true);

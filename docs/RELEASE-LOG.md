@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Delete supplier links · v1.110.0 · branch `supplier-portal-fix`
+
+Owner request after trying the portal on live: links must be deletable. Also the owner's first try at making a link showed "Failed to fetch"; later tries on live made links normally (two AquaFlex Ltd test links, both switched off), so the first failure could not be reproduced.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SL1 | Delete on every link (live or switched off), asks first, warns if replies are waiting; removes the link and its replies (database cascade from 036, no new database change) | **New · Unit tested · Checked on staging** | Staging: made a link for Carro Pools through the box, it listed with Switch off and Delete; Delete asked, then the box showed no links; staging database left with 0 links and 0 replies |
+| SL2 | Server reads a request body that the hosting has already read, as well as a raw one | **Changed · Unit tested · Checked on staging** | Staging server now reads the body before the portal code, as Vercel can; making and deleting a link worked |
+| SL3 | Plain message when the server cannot be reached, instead of "Failed to fetch" | **Changed · Unit tested** | — |
+| SL4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Supplier portal (off until switched on) · v1.109.0 · branch `supplier-portal`
 
 Build list batch 7, part 2 (po-portal), and where the owner-decision items stand. The portal shares the existing workspace-health server function (still 12 functions). Tables in database/036 (rollback 036-rollback.sql): links store only a SHA-256 fingerprint of the secret; replies wait for staff; row level security on and no client access.
