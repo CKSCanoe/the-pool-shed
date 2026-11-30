@@ -250,7 +250,7 @@ Build list batch 7, part 1 (wh-scan, use-rules, po-batch-bill, acc-ageing, acc-k
 | SR4 | Aged debtors and creditors report with CSV | **New · Unit tested · Checked on staging** | 11 debtors, £50,739.07 owed to you; no supplier balances on staging |
 | SR5 | Operations KPIs (30/90/365 days) | **New · Unit tested · Checked on staging** | 32 orders, £335,349.14; first draft showed 94% margin because 62 lines (£254,380.61) have no cost; those are now left out and counted (35% on lines with a cost) |
 | SR6 | Stylesheet budget 1.18 MB → 1.2 MB (app.css 1,183,378 bytes after v1.104 to v1.108 added five pages' styles); both size tests updated with the reason | **Changed · tested** | test-css-hygiene-v177, test-overhaul-wording-v185 |
-| SR7 | App release | **Built · not yet released** | — |
+| SR7 | App release (PR #107) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.108.0-scanrules-r1`; all 25 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Every simple rule is off until switched on |
 
 ---
 
