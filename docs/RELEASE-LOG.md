@@ -251,7 +251,7 @@ Build list batch 6 (wh-bins, wh-batch, wh-mobile, st-cycle, st-forecast, st-tran
 | WP5 | Forecast as a tab on Stock › Insights (the Stock menu holds 7 pages at most) and in Jump to: last year's weeks, or the recent rate, order-by dates, CSV | **New · Unit tested · Checked on staging** | 50 products; staging has under a year of sales, so the recent rate is used |
 | WP6 | Transfers in transit: dispatch, receive (part receipts) | **New · Unit tested · Checked on staging (no saves)** | TR-0001 Main Warehouse A1 → van: shelf 1 → 0, van 0 → 1, “Transfer out” and “Transfer in” movements; sending more than is free refused |
 | WP7 | Landed cost card and “Add freight or duty” on POs | **New · Unit tested · Checked on staging (no saves)** | PO-1078 + £40 freight: £17.00 → £19.33 and £18.63 → £21.19 |
-| WP8 | App release | **Built · not yet released** | — |
+| WP8 | App release (PR #106) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.107.0-warehouse-r1`; all 25 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
 
 ---
 
