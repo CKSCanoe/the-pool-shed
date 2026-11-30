@@ -99,6 +99,7 @@ run_node_stage "workspace and sales safety" \
   test-everyday-use-v1104.mjs \
   test-customers-plus-v1105.mjs \
   test-orders-plus-v1106.mjs \
+  test-warehouse-plus-v1107.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \

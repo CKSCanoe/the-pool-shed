@@ -17,7 +17,9 @@ var DO = [
   ['insights', 'Stock insights', 'stock insights out of stock dead stock slow abc running out', 'products', 'Stock Insights', ''],
   ['unpaid', 'Unpaid invoiced orders', 'unpaid chase owed overdue credit control debtors invoices', 'accounting', 'Credit Control', ''],
   ['new-supplier', 'New supplier', 'new add create supplier trade contractor', 'purchase', 'Suppliers', '[data-sp-new]'],
-  ['ship', 'Ship packed orders', 'ship dispatch despatch packed send out courier', 'fulfilment', 'Dispatch', '']
+  ['ship', 'Ship packed orders', 'ship dispatch despatch packed send out courier', 'fulfilment', 'Dispatch', ''],
+  ['bins', 'Bins: where products live', 'bins bin location shelf putaway where', 'warehouse', 'Bins', ''],
+  ['forecast', 'Forecast: what to buy for the season', 'forecast season seasonal buy plan predict demand', 'products', 'Forecast', '']
 ];
 var TYPE_LABEL = { salesOrder: 'Sales order', purchaseOrder: 'Purchase order', product: 'Product', customer: 'Customer', job: 'Project', location: 'Stock location', goodsNote: 'Delivery note', supplier: 'Supplier', quote: 'Quote' };
 var state = { open: false, items: [], index: 0, timer: 0, lastFocus: null };
