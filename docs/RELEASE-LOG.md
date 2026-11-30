@@ -238,6 +238,24 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Supplier portal (off until switched on) · v1.109.0 · branch `supplier-portal`
+
+Build list batch 7, part 2 (po-portal), and where the owner-decision items stand. The portal shares the existing workspace-health server function (still 12 functions). Tables in database/036 (rollback 036-rollback.sql): links store only a SHA-256 fingerprint of the secret; replies wait for staff; row level security on and no client access.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| PT1 | Supplier portal: staff box (create, list, switch off links; replies to apply), supplier page (/supplier), replies on the PO and in the bell | **New · Unit tested · Checked end to end on staging** | 036 applied to the staging database only. Carro Pools link made; supplier page showed only PO-1053; supplier confirmed 8 Dec and sent a note; both reached the bell and the PO; Apply set the expected date (2 Oct kept as the original) and the note; switching the link off showed “not valid or switched off” at once. First draft showed internal CUSTOM codes as the supplier's code; hidden. Staging test rows removed |
+| PT2 | Live database update 036 | **Not applied · needs owner approval** | Live has no ps_supplier_* tables; until applied, the box explains the portal is not set up |
+| PT3 | Supplier portal switch | **Off** | Admin only |
+| D1 | Shipped email with tracking link (wh-tracking-email) | **Already built (customer emails, database 030) · off** | Tracking links for Royal Mail, DPD, DHL, Yodel, DX and others; needs the owner to switch on customer_emails |
+| D2 | Invoice per shipment (so-part-invoice) | **Not built · owner decision** | Changes the accounts ledger (new database functions on live); best as its own release after approval |
+| D3 | Courier labels (wh-labels) | **Not built · needs an account** | ShipStation or Shiptheory account and API keys |
+| D4 | Pay-now link (so-pay-link) | **Not built · needs an account** | A payment provider (e.g. Stripe or GoCardless) account and keys |
+| D5 | Xero connection (acc-xero) | **Built earlier, not linked · owner decision** | Linking Xero and switching xero_push on are the owner's call |
+| PT4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Barcode scanning, simple rules, one invoice for several POs, ageing, KPIs · v1.108.0 · branch `scan-and-rules`
 
 Build list batch 7, part 1 (wh-scan, use-rules, po-batch-bill, acc-ageing, acc-kpis). po-batch-bill and acc-ageing had not been put in a batch; added here so all 41 items are covered. Part 2 (v1.109): supplier portal (po-portal), and the owner-decision items built switched off.
@@ -250,7 +268,7 @@ Build list batch 7, part 1 (wh-scan, use-rules, po-batch-bill, acc-ageing, acc-k
 | SR4 | Aged debtors and creditors report with CSV | **New · Unit tested · Checked on staging** | 11 debtors, £50,739.07 owed to you; no supplier balances on staging |
 | SR5 | Operations KPIs (30/90/365 days) | **New · Unit tested · Checked on staging** | 32 orders, £335,349.14; first draft showed 94% margin because 62 lines (£254,380.61) have no cost; those are now left out and counted (35% on lines with a cost) |
 | SR6 | Stylesheet budget 1.18 MB → 1.2 MB (app.css 1,183,378 bytes after v1.104 to v1.108 added five pages' styles); both size tests updated with the reason | **Changed · tested** | test-css-hygiene-v177, test-overhaul-wording-v185 |
-| SR7 | App release | **Built · not yet released** | — |
+| SR7 | App release (PR #107) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.108.0-scanrules-r1`; all 25 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Every simple rule is off until switched on |
 
 ---
 

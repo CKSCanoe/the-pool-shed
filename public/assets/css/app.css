@@ -16321,6 +16321,22 @@ span.op2-acts { display: inline-flex; gap: 8px; }
 body button.op2-name.op2-name { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; font: inherit !important; font-weight: 600 !important; color: var(--color-text-primary) !important; text-align: left; cursor: pointer; }
 
 
+/* ===== MODULE: system/93-supplier-portal.css ===== */
+/* v1.109 supplier portal, staff side: the box on a supplier and replies on a purchase order */
+.spo-box { margin: 16px 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--color-border-subtle); background: var(--color-surface-default); display: grid; gap: 8px; }
+.spo-box header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.spo-box h3 { margin: 0; font-size: 16px; }
+.spo-box h4 { margin: 6px 0 0; font-size: 13px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.spo-box p { margin: 0; color: var(--color-text-secondary); font-size: 14px; }
+.spo-box.spo-po { margin: 0 0 12px; border-color: var(--color-status-info-line); background: var(--color-status-info-bg); }
+.spo-warn { color: var(--color-status-attention-text) !important; font-weight: 600; }
+.spo-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.spo-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--color-border-subtle); font-size: 14px; }
+.spo-list li:first-child { border-top: 0; }
+.spo-list small { display: block; color: var(--color-text-secondary); }
+span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+
+
 /* ===== MODULE: system/68-pool-shed-kit.css ===== */
 /* Pool Shed design kit (v1.69 pilot) — module 68, loaded last.
    v1.77: rules start .ps-kit-scope:not(#ps-kit-none) — the :not(#id) gives the same id-level strength the old

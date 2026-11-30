@@ -1,0 +1,27 @@
+/* v1.109 supplier portal page: what a supplier sees from their private link */
+body { margin: 0; background: var(--color-surface-canvas); color: var(--color-text-primary); font: 15px/1.5 -apple-system, "Segoe UI", Arial, sans-serif; }
+.spp { max-width: 920px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 16px; }
+.spp h1 { margin: 0; font-size: 24px; }
+.spp-sub { margin: 4px 0 0; color: var(--color-text-secondary); }
+.spp-wait, .spp-error { padding: 16px; border-radius: 12px; background: var(--color-surface-default); border: 1px solid var(--color-border-subtle); }
+.spp-error { color: var(--color-status-danger-text); background: var(--color-status-danger-bg); border-color: var(--color-status-danger-line); }
+.spp-po { background: var(--color-surface-default); border: 1px solid var(--color-border-subtle); border-radius: 14px; overflow: hidden; }
+.spp-po header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 14px 16px; border-bottom: 1px solid var(--color-border-subtle); }
+.spp-po h2 { margin: 0; font-size: 18px; }
+.spp-po header span { color: var(--color-text-secondary); font-size: 14px; }
+.spp-ok { color: var(--color-status-success-text); font-weight: 700; }
+.spp-po table { width: 100%; border-collapse: collapse; }
+.spp-po th, .spp-po td { text-align: left; padding: 8px 16px; border-bottom: 1px solid var(--color-border-subtle); font-size: 14px; vertical-align: top; }
+.spp-po td.n, .spp-po th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.spp-po small { display: block; color: var(--color-text-secondary); }
+.spp-note { margin: 0; padding: 10px 16px; font-size: 14px; color: var(--color-text-secondary); }
+.spp-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; padding: 14px 16px; background: var(--color-surface-subtle); }
+.spp-forms form { display: grid; gap: 6px; }
+.spp-forms label { font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
+.spp-forms input, .spp-forms textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: inherit; }
+.spp-forms button { justify-self: start; font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; background: var(--color-text-primary); color: var(--color-surface-default); }
+.spp-msg { margin: 0; font-size: 13px; font-weight: 700; }
+.spp-msg.good { color: var(--color-status-success-text); }
+.spp-msg.bad { color: var(--color-status-danger-text); }
+.spp-hist { margin: 0; padding: 10px 16px 14px; list-style: none; font-size: 13px; color: var(--color-text-secondary); }
+.spp-foot { color: var(--color-text-secondary); font-size: 13px; }
