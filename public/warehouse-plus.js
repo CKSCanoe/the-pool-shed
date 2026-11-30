@@ -92,23 +92,80 @@ if (global.PoolShedBulkFulfilment) {
 }
 
 // ---------- phone picking ----------
-var ph = { note: '', ticks: {} };
+var ph = { note: '', ticks: {}, scans: {}, po: '', rx: {}, err: '', ok: '' };
+// v1.108 scanning: a code matches a product by barcode, SKU, supplier code (on the product or the supplier's price list)
+function norm(c){ return String(c == null ? '' : c).trim().toUpperCase().replace(/\s+/g, ''); }
+function codesFor(productId){ var p = prod(productId) || {}, out = [p.barcode, p.sku, p.supplierSku, p.mpn, p.gtin, p.ean];
+  (D().supplierProducts || []).forEach(function(o){ if (o && o.productId === productId) out.push(o.supplierSku, o.barcode); });
+  return out.map(norm).filter(Boolean); }
+function scanRequired(){ var st = D().settings || {}; return !!st.scanToPick; }
+function beep(bad){ try { if (global.navigator && navigator.vibrate) navigator.vibrate(bad ? [120, 60, 120] : 40); } catch (_) {} }
+function scanPick(code){
+  var g = (D().goodsNotes || []).find(function(x){ return x.id === ph.note; }); if (!g) return;
+  var c = norm(code); if (!c) return; ph.err = ''; ph.ok = '';
+  var lines = g.lines || [], hit = -1, full = -1;
+  lines.forEach(function(l, i){ if (hit >= 0 || codesFor(l.productId).indexOf(c) < 0) return; if (num(ph.scans[g.id + '|' + i]) < num(l.qty)) hit = i; else full = i; });
+  if (hit < 0) { beep(true); ph.err = full >= 0 ? 'All ' + num(lines[full].qty) + ' of ' + ((prod(lines[full].productId) || {}).sku || code) + ' already scanned.' : code + ' is not on ' + g.id + '. Check the item.'; return; }
+  var k = g.id + '|' + hit; ph.scans[k] = num(ph.scans[k]) + 1; if (ph.scans[k] >= num(lines[hit].qty)) ph.ticks[k] = true;
+  beep(false); ph.ok = ((prod(lines[hit].productId) || {}).sku || code) + ' ' + ph.scans[k] + ' of ' + num(lines[hit].qty);
+}
+function scanReceive(code){
+  var po = (D().purchaseOrders || []).find(function(x){ return x.id === ph.po; }); if (!po) return;
+  var c = norm(code); if (!c) return; ph.err = ''; ph.ok = '';
+  var lines = (po.lines || []).map(function(l, i){ return { l: l, i: i, left: num(l.qty) - num(l.received) }; }).filter(function(x){ return x.left > 0 && !x.l.nonStockPurchase && codesFor(x.l.productId).indexOf(c) >= 0; });
+  if (!lines.length) { beep(true); ph.err = code + ' is not due on ' + po.id + '.'; return; }
+  var x = lines.find(function(y){ return num(ph.rx[po.id + '|' + y.i]) < y.left; }) || lines[0], k = po.id + '|' + x.i;
+  ph.rx[k] = num(ph.rx[k]) + 1; beep(ph.rx[k] > x.left); ph.ok = ((prod(x.l.productId) || {}).sku || code) + ' ' + ph.rx[k] + ' of ' + x.left + (ph.rx[k] > x.left ? ' (more than ordered)' : '');
+}
+function scanBox(){ return '<div class="wp-scanbox"><input class="wp-scan" data-wp-scan placeholder="Scan or type a barcode / code, then Enter" autocomplete="off" aria-label="Scan">' + (global.BarcodeDetector ? '<button type="button" class="secondary" data-wp-camera>Camera</button>' : '') + '</div>' +
+  (ph.err ? '<p class="wp-scan-msg bad" role="alert">' + esc(ph.err) + '</p>' : ph.ok ? '<p class="wp-scan-msg good" role="status">✓ ' + esc(ph.ok) + '</p>' : ''); }
+function receivePhone(){
+  var po = (D().purchaseOrders || []).find(function(x){ return x.id === ph.po; }); if (!po) { ph.po = ''; return phonePage(); }
+  var lines = (po.lines || []).map(function(l, i){ return { l: l, i: i, left: num(l.qty) - num(l.received), got: num(ph.rx[po.id + '|' + i]) }; }).filter(function(x){ return x.left > 0 && !x.l.nonStockPurchase; });
+  return '<div class="wp-phone"><button type="button" class="wp-back" data-wp-phone-back>← All</button><h2>Receive ' + esc(po.id) + '</h2><p>' + esc(po.supplier || '') + ' · scan each item as you unpack it.</p>' + scanBox() +
+    '<ol class="wp-pick">' + lines.map(function(x){ var p = prod(x.l.productId) || {}; return '<li><div class="wp-rx ' + (x.got >= x.left ? 'on' : x.got ? 'part' : '') + '"><span class="wp-binbig">' + x.got + '/' + x.left + '</span><span class="wp-what"><b>' + esc(p.name || x.l.customProductName || x.l.productId) + '</b><small>' + esc(p.sku || '') + '</small></span><span class="wp-acts"><button type="button" class="secondary" data-wp-rx-minus="' + esc(po.id) + '|' + x.i + '" aria-label="One less">−</button></span></div></li>'; }).join('') + '</ol>' +
+    '<div class="wp-big"><button type="button" data-wp-rx-book="' + esc(po.id) + '">Check and book in</button></div><p class="wp-hint">Opens the delivery on the PO with these counts filled in; anything damaged is marked there.</p></div>';
+}
 function openNotes(){ return (D().goodsNotes || []).filter(function(g){ return g && !g.shipped && !g.cancelled && String(g.status || '') !== 'Cancelled'; }).sort(function(a, b){ return (a.packed ? 1 : 0) - (b.packed ? 1 : 0) || (a.picked ? 1 : 0) - (b.picked ? 1 : 0) || String(a.id).localeCompare(String(b.id)); }); }
 function custName(orderId){ var o = (D().salesOrders || []).find(function(x){ return x.id === orderId; }); var c = o && (D().customers || []).find(function(x){ return x.id === o.customerId; }); return c ? c.name : ''; }
 function stage(g){ return g.packed ? 'Packed' : g.picked ? 'Picked' : g.printed ? 'Printed' : 'To pick'; }
 function phonePage(){
+  if (ph.po) return receivePhone();
   var notes = openNotes(), g = ph.note && notes.find(function(x){ return x.id === ph.note; });
   if (g) {
     var lines = (g.lines || []).map(function(l, i){ var p = prod(l.productId) || {}; return { i: i, l: l, p: p, bin: binFor(l.productId) }; }).sort(function(a, b){ return String(a.bin || 'ZZZ').localeCompare(String(b.bin || 'ZZZ')); });
     var done = lines.filter(function(x){ return ph.ticks[g.id + '|' + x.i] || g.picked; }).length;
-    return '<div class="wp-phone">' + '<button type="button" class="wp-back" data-wp-phone-back>← All notes</button><h2>' + esc(g.id) + '</h2><p>' + esc(g.salesOrderId + ' · ' + custName(g.salesOrderId)) + ' · ' + stage(g) + '</p>' +
-      '<ol class="wp-pick">' + lines.map(function(x){ var on = !!(ph.ticks[g.id + '|' + x.i] || g.picked); return '<li><button type="button" class="' + (on ? 'on' : '') + '" data-wp-tick="' + esc(g.id) + '|' + x.i + '"' + (g.picked ? ' disabled' : '') + '><span class="wp-binbig">' + esc(x.bin || '—') + '</span><span class="wp-what"><b>' + esc(x.p.name || x.l.productId) + '</b><small>' + esc(x.p.sku || '') + '</small></span><span class="wp-qty">× ' + num(x.l.qty) + '</span><span class="wp-tickmark">' + (on ? '✓' : '') + '</span></button></li>'; }).join('') + '</ol>' +
+    var req = scanRequired();
+    return '<div class="wp-phone">' + '<button type="button" class="wp-back" data-wp-phone-back>← All notes</button><h2>' + esc(g.id) + '</h2><p>' + esc(g.salesOrderId + ' · ' + custName(g.salesOrderId)) + ' · ' + stage(g) + (req ? ' · scan each item' : '') + '</p>' + (g.picked ? '' : scanBox()) +
+      '<ol class="wp-pick">' + lines.map(function(x){ var on = !!(ph.ticks[g.id + '|' + x.i] || g.picked); return '<li><button type="button" class="' + (on ? 'on' : '') + '" data-wp-tick="' + esc(g.id) + '|' + x.i + '"' + (g.picked || req ? ' disabled' : '') + '><span class="wp-binbig">' + esc(x.bin || '—') + '</span><span class="wp-what"><b>' + esc(x.p.name || x.l.productId) + '</b><small>' + esc(x.p.sku || '') + '</small></span><span class="wp-qty">' + (ph.scans[g.id + '|' + x.i] && !g.picked ? num(ph.scans[g.id + '|' + x.i]) + '/' : '× ') + num(x.l.qty) + '</span><span class="wp-tickmark">' + (on ? '✓' : '') + '</span></button></li>'; }).join('') + '</ol>' +
       '<div class="wp-big">' + (!g.picked ? '<button type="button" data-wp-picked="' + esc(g.id) + '"' + (done < lines.length ? ' disabled' : '') + '>Mark picked (' + done + ' of ' + lines.length + ')</button>' : !g.packed ? '<button type="button" data-wp-packed="' + esc(g.id) + '">Mark packed</button>' : '<p class="wp-done">Packed. Ship it from Dispatch or the order.</p>') + '</div></div>';
   }
   var pos = (D().purchaseOrders || []).filter(function(po){ return po && /Sent|Confirmed|Part/i.test(String(po.status || '')) && !po.dropShip && (po.lines || []).some(function(l){ return num(l.qty) - num(l.received) > 0 && !l.nonStockPurchase; }); });
   return '<div class="wp-phone"><h2>Phone picking</h2><p>Tap a goods-out note to pick it. Items are listed in bin order. <button type="button" class="link" data-wp-go="warehouse|Bins">Set up bins</button></p>' +
     (notes.length ? '<ul class="wp-cards">' + notes.map(function(n){ return '<li><button type="button" data-wp-note="' + esc(n.id) + '"><b>' + esc(n.id) + '</b><span>' + esc(n.salesOrderId + ' · ' + custName(n.salesOrderId)) + '</span><em class="wp-st-' + stage(n).replace(/\s/g, '').toLowerCase() + '">' + stage(n) + '</em><small>' + (n.lines || []).reduce(function(t, l){ return t + num(l.qty); }, 0) + ' item(s)</small></button></li>'; }).join('') + '</ul>' : '<p class="wp-empty">Nothing to pick.</p>') +
-    '<h3>Deliveries due in</h3>' + (pos.length ? '<ul class="wp-cards">' + pos.map(function(po){ return '<li><button type="button" data-wp-receive="' + esc(po.id) + '"><b>' + esc(po.id) + '</b><span>' + esc(po.supplier || '') + '</span><small>' + (po.lines || []).reduce(function(t, l){ return t + Math.max(0, num(l.qty) - num(l.received)); }, 0) + ' to come · Book in</small></button></li>'; }).join('') + '</ul>' : '<p class="wp-empty">No deliveries due.</p>') + '</div>';
+    '<label class="wp-req"><input type="checkbox" data-wp-scan-req' + (scanRequired() ? ' checked' : '') + '> Only scanned items can be picked (no tapping)</label>' + '<h3>Deliveries due in</h3>' + (pos.length ? '<ul class="wp-cards">' + pos.map(function(po){ return '<li><button type="button" data-wp-rx="' + esc(po.id) + '"><b>' + esc(po.id) + '</b><span>' + esc(po.supplier || '') + '</span><small>' + (po.lines || []).reduce(function(t, l){ return t + Math.max(0, num(l.qty) - num(l.received)); }, 0) + ' to come · scan to receive</small></button></li>'; }).join('') + '</ul>' : '<p class="wp-empty">No deliveries due.</p>') + '</div>';
+}
+
+function onScan(v){ if (ph.po) scanReceive(v); else if (ph.note) scanPick(v); else return; redraw(); setTimeout(function(){ var i = document.querySelector('[data-wp-scan]'); if (i) i.focus(); }, 30); }
+function bookScanned(poId){
+  var po = (D().purchaseOrders || []).find(function(x){ return x.id === poId; }), R = global.PoolShedReceive; if (!po || !R || !R.state) return;
+  if (typeof global.ensurePurchaseOrderLineIds === 'function') global.ensurePurchaseOrderLineIds(po);
+  var any = false; R.state.open = po.id; R.state.rows = {};
+  (po.lines || []).forEach(function(l, i){ var left = num(l.qty) - num(l.received); if (left <= 0 || l.nonStockPurchase) return; var got = num(ph.rx[po.id + '|' + i]); if (got) any = true; R.state.rows[po.id + '|' + (l.receiptLineId || l.productId)] = { arrived: got, damaged: 0, wrong: false }; });
+  if (!any) { R.state.open = ''; R.state.rows = {}; return toast2('Scan at least one item first.'); }
+  try { active = 'purchase'; selectedPurchaseOrderId = po.id; purchaseOrderView = 'detail'; activeSubPage.purchase = 'Purchase Orders'; } catch (_) {}
+  ph.po = ''; ph.rx = {}; redraw(); toast2('Check the counts on ' + po.id + ', then confirm the delivery.');
+}
+var cam = null;
+function camera(){
+  if (!global.BarcodeDetector || !navigator.mediaDevices) return toast2('This browser cannot read barcodes with the camera; use a scanner or type the code.');
+  var det; try { det = new global.BarcodeDetector(); } catch (_) { return toast2('The camera barcode reader is not available here.'); }
+  var box = document.createElement('div'); box.className = 'wp-cam'; box.innerHTML = '<video playsinline muted></video><button type="button" class="secondary" data-wp-cam-close>Done</button><p class="wp-cam-msg">Point the camera at a barcode</p>'; document.body.appendChild(box);
+  var video = box.querySelector('video'), last = '', lastAt = 0, stop = function(){ if (cam && cam.stream) cam.stream.getTracks().forEach(function(t){ t.stop(); }); if (cam) clearInterval(cam.timer); cam = null; box.remove(); };
+  box.querySelector('[data-wp-cam-close]').onclick = stop;
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function(stream){ cam = { stream: stream }; video.srcObject = stream; video.play();
+    cam.timer = setInterval(function(){ det.detect(video).then(function(codes){ if (!codes.length) return; var v = codes[0].rawValue, now = Date.now(); if (v === last && now - lastAt < 1500) return; last = v; lastAt = now; onScan(v); var m = box.querySelector('.wp-cam-msg'); if (m) m.textContent = ph.err || ('✓ ' + ph.ok); }).catch(function(){}); }, 300); })
+    .catch(function(){ stop(); toast2('Camera not allowed. Use a scanner or type the code.'); });
 }
 
 // ---------- rolling counts ----------
@@ -274,13 +331,17 @@ function wrapLocations(){
 if (typeof document !== 'undefined') { if (document.readyState === 'complete') wrapLocations(); else document.addEventListener('DOMContentLoaded', wrapLocations); }   // deferred scripts run while the page is still 'interactive'
 if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('click', function(e){
-    var t = e.target.closest && e.target.closest('[data-wp-go],[data-wp-bin-filter],[data-wp-note],[data-wp-phone-back],[data-wp-tick],[data-wp-picked],[data-wp-packed],[data-wp-receive],[data-wp-count-post],[data-wp-fc-export],[data-wp-tr-new],[data-wp-tr-receive],[data-wp-landed-add]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-wp-rx],[data-wp-rx-minus],[data-wp-rx-book],[data-wp-camera],[data-wp-go],[data-wp-bin-filter],[data-wp-note],[data-wp-phone-back],[data-wp-tick],[data-wp-picked],[data-wp-packed],[data-wp-receive],[data-wp-count-post],[data-wp-fc-export],[data-wp-tr-new],[data-wp-tr-receive],[data-wp-landed-add]'); if (!t) return;
     e.preventDefault(); e.stopPropagation(); var d = t.dataset;
     if (d.wpGo) { var g2 = d.wpGo.split('|'); if (global.PoolShedFrame && global.PoolShedFrame.openPage) global.PoolShedFrame.openPage(g2[0], g2[1]); return; }
     if (d.wpBinFilter) { bs.filter = d.wpBinFilter; return redraw(); }
     if (d.wpNote) { ph.note = d.wpNote; return redraw(); }
-    if (t.hasAttribute('data-wp-phone-back')) { ph.note = ''; return redraw(); }
-    if (d.wpTick) { ph.ticks[d.wpTick] = !ph.ticks[d.wpTick]; return redraw(); }
+    if (t.hasAttribute('data-wp-phone-back')) { ph.note = ''; ph.po = ''; ph.err = ''; ph.ok = ''; return redraw(); }
+    if (d.wpRx) { ph.po = d.wpRx; ph.note = ''; ph.err = ''; ph.ok = ''; return redraw(); }
+    if (d.wpRxMinus) { var mk = d.wpRxMinus; ph.rx[mk] = Math.max(0, num(ph.rx[mk]) - 1); return redraw(); }
+    if (d.wpRxBook) { bookScanned(d.wpRxBook); return; }
+    if (t.hasAttribute('data-wp-camera')) { camera(); return; }
+    if (d.wpTick) { if (scanRequired()) return toast2('Scan the item to pick it.'); ph.ticks[d.wpTick] = !ph.ticks[d.wpTick]; return redraw(); }
     if (d.wpPicked || d.wpPacked) { var g = (D().goodsNotes || []).find(function(x){ return x.id === (d.wpPicked || d.wpPacked); }); if (!g) return;
       var ok; try { if (d.wpPicked) ok = typeof markGoodsNotePicked === 'function' ? markGoodsNotePicked(g, true, true) : (g.picked = true); else ok = typeof markGoodsNotePacked === 'function' ? markGoodsNotePacked(g, true) : (g.packed = true); } catch (err) { return toast2(err.message || String(err)); }
       if (ok === false) return toast2(d.wpPicked ? g.id + ' cannot be marked picked: every line needs its stock reserved on the order (or the note is on hold).' : g.id + ' cannot be packed until every line is picked.');
@@ -304,14 +365,17 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('change', function(e){
     var t = e.target; if (!t.matches) return;
     if (t.matches('[data-wp-bin]')) return setBin(t.dataset.wpBin, t.value);
+    if (t.matches('[data-wp-scan-req]')) { var dd = D(); dd.settings = dd.settings || {}; dd.settings.scanToPick = !!t.checked; save(); return redraw(); }
     if (t.matches('[data-wp-rc-per]')) { rcSettings().perWeek = Math.min(100, Math.max(1, Math.floor(num(t.value)) || 10)); save(); return redraw(); }
     if (t.matches('[data-wp-fc-weeks]')) { fc.weeks = num(t.value) || 8; return redraw(); }
     if (t.matches('[data-wp-bin-q]')) { bs.q = t.value; return redraw(); }
     if (t.matches('[data-wp-fc-q]')) { fc.q = t.value; return redraw(); }
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-wp-bin]')) { e.preventDefault(); e.target.blur(); } });
+  // scanners type the code and press Enter
+  document.addEventListener('keydown', function(e){ if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('[data-wp-scan]')) return; e.preventDefault(); var v = e.target.value; e.target.value = ''; onScan(v); });
   // the weekly count reminder waits until the app has loaded its data (the same signal the morning draft POs use)
   if (typeof global.addEventListener === 'function') global.addEventListener('pool-shed:app-visible', function(){ setTimeout(function(){ try { if ((D().products || []).length) remindCount(); } catch (_) {} }, 5000); });
 }
-global.PoolShedWarehousePlus = { binOf: binOf, batchPick: batchPick, batchPickHtml: batchPickHtml, dueToCount: dueToCount, postCount: postCount, expected: expected, forecast: forecast, dispatch: dispatch, receiveTransfer: receiveTransfer, transfers: transfers, landedCard: landedCard, phonePage: phonePage, binsPage: binsPage, remindCount: remindCount, state: { bins: bs, phone: ph, forecast: fc } };
+global.PoolShedWarehousePlus = { scanPick: scanPick, scanReceive: scanReceive, codesFor: codesFor, bookScanned: bookScanned, binOf: binOf, batchPick: batchPick, batchPickHtml: batchPickHtml, dueToCount: dueToCount, postCount: postCount, expected: expected, forecast: forecast, dispatch: dispatch, receiveTransfer: receiveTransfer, transfers: transfers, landedCard: landedCard, phonePage: phonePage, binsPage: binsPage, remindCount: remindCount, state: { bins: bs, phone: ph, forecast: fc } };
 })(typeof window !== 'undefined' ? window : globalThis);

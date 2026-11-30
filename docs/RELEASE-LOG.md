@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Barcode scanning, simple rules, one invoice for several POs, ageing, KPIs · v1.108.0 · branch `scan-and-rules`
+
+Build list batch 7, part 1 (wh-scan, use-rules, po-batch-bill, acc-ageing, acc-kpis). po-batch-bill and acc-ageing had not been put in a batch; added here so all 41 items are covered. Part 2 (v1.109): supplier portal (po-portal), and the owner-decision items built switched off.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SR1 | Scan to pick (scanner or camera; barcode, code or supplier code; wrong item refused; no over-scanning; optional scan-only) and scan to receive into the PO's delivery panel | **New · Unit tested · Checked on staging (no saves)** | Note with 2 × HYPO1520 and 1 × HYPO1510: barcode then lower-case code counted 2 of 2, a third refused, wrong code refused, “Mark picked (2 of 2)”; PO-1053 scan filled its delivery panel with 1 arrived |
+| SR2 | Simple rules on Settings › Automation (6 rules, off by default, bell only, once per record, every 10 minutes) | **New · Unit tested · Checked on staging (no saves)** | Late-PO rule on: “PO-1053 from Carro Pools is late” posted once; Run now again: nothing new |
+| SR3 | One supplier invoice across several POs, with an amounts check | **New · Unit tested · Checked on staging (no saves)** | Invoice £12.50 more than the PO: warning shown, then recorded with the 30-day due date |
+| SR4 | Aged debtors and creditors report with CSV | **New · Unit tested · Checked on staging** | 11 debtors, £50,739.07 owed to you; no supplier balances on staging |
+| SR5 | Operations KPIs (30/90/365 days) | **New · Unit tested · Checked on staging** | 32 orders, £335,349.14; first draft showed 94% margin because 62 lines (£254,380.61) have no cost; those are now left out and counted (35% on lines with a cost) |
+| SR6 | Stylesheet budget 1.18 MB → 1.2 MB (app.css 1,183,378 bytes after v1.104 to v1.108 added five pages' styles); both size tests updated with the reason | **Changed · tested** | test-css-hygiene-v177, test-overhaul-wording-v185 |
+| SR7 | App release | **Built · not yet released** | — |
+
+---
+
 ## Warehouse and stock: bins, batch picking, phone picking, rolling counts, forecast, transfers, landed cost · v1.107.0 · branch `warehouse-plus`
 
 Build list batch 6 (wh-bins, wh-batch, wh-mobile, st-cycle, st-forecast, st-transfers, st-landed). Landed cost was already worked out on goods in (v1.x stock costing); this adds the card and the button. Barcode scanning (wh-scan) is batch 7.

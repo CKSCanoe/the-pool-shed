@@ -1,0 +1,44 @@
+/* v1.108 Scanning, simple rules, one invoice for several POs, aged debtors and creditors, operations KPIs */
+.wp-scanbox { display: flex; gap: 8px; }
+.wp-scan { flex: 1 1 auto; min-height: 52px; font-size: 18px; border-radius: 12px; padding: 0 14px; }
+.wp-scan-msg { margin: 0; padding: 10px 14px; border-radius: 10px; font-weight: 700; }
+.wp-scan-msg.bad { background: var(--color-status-danger-bg); color: var(--color-status-danger-text); }
+.wp-scan-msg.good { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+.wp-req { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; }
+.wp-hint { margin: 0; color: var(--color-text-secondary); font-size: 13px; }
+.wp-rx { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; min-height: 64px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); }
+.wp-rx.part { border-color: var(--color-status-attention-line); background: var(--color-status-attention-bg); }
+.wp-rx.on { border-color: var(--color-status-success-line); background: var(--color-status-success-bg); }
+.wp-cam { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: center; gap: 12px; padding: 16px; background: var(--color-surface-canvas); }
+.wp-cam video { width: min(100%, 560px); border-radius: 14px; }
+.wp-cam-msg { margin: 0; font-weight: 700; }
+.op2-page { display: grid; gap: 16px; }
+.op2-rules, .op2-links, .op2-batch { margin: 0 0 16px; border-radius: 12px; border: 1px solid var(--color-border-subtle); background: var(--color-surface-default); }
+.op2-rules header { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: flex-start; padding: 14px 16px; border-bottom: 1px solid var(--color-border-subtle); }
+.op2-rules h3 { margin: 0 0 4px; font-size: 16px; }
+.op2-rules header p { margin: 0; max-width: 760px; color: var(--color-text-secondary); font-size: 13.5px; }
+.op2-rules ul { list-style: none; margin: 0; padding: 0; }
+.op2-rules li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--color-border-subtle); }
+.op2-rules li:first-child { border-top: 0; }
+.op2-rules li small { grid-column: 1 / -1; color: var(--color-text-secondary); padding-left: 28px; }
+.op2-switch { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.op2-params label { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.op2-params input { width: 96px; min-height: 34px; border-radius: 8px; }
+span.op2-acts { display: inline-flex; gap: 8px; }
+.op2-links { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 16px; }
+.op2-batch { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; }
+.op2-batch small { color: var(--color-text-secondary); }
+.op2-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.op2-tile { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--color-border-subtle); background: var(--color-surface-default); }
+.op2-tile span { font-size: 12.5px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.op2-tile strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.op2-tile small { color: var(--color-text-secondary); }
+.op2-h, .op2-age h3 { margin: 0; padding: 14px 16px; font-size: 16px; border-bottom: 1px solid var(--color-border-subtle); }
+.op2-age h3 small { color: var(--color-text-secondary); font-weight: 600; margin-left: 6px; }
+.op2-table td.num, .op2-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.op2-table td small { display: block; color: var(--color-text-secondary); }
+.op2-table tfoot td { font-weight: 700; background: var(--color-surface-subtle); }
+.op2-bad { color: var(--color-status-danger-text); }
+.op2-empty { padding: 14px 16px; margin: 0; color: var(--color-text-secondary); }
+.op2-period { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+body button.op2-name.op2-name { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; font: inherit !important; font-weight: 600 !important; color: var(--color-text-primary) !important; text-align: left; cursor: pointer; }

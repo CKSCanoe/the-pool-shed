@@ -19,7 +19,11 @@ var DO = [
   ['new-supplier', 'New supplier', 'new add create supplier trade contractor', 'purchase', 'Suppliers', '[data-sp-new]'],
   ['ship', 'Ship packed orders', 'ship dispatch despatch packed send out courier', 'fulfilment', 'Dispatch', ''],
   ['bins', 'Bins: where products live', 'bins bin location shelf putaway where', 'warehouse', 'Bins', ''],
-  ['forecast', 'Forecast: what to buy for the season', 'forecast season seasonal buy plan predict demand', 'products', 'Forecast', '']
+  ['forecast', 'Forecast: what to buy for the season', 'forecast season seasonal buy plan predict demand', 'products', 'Forecast', ''],
+  ['kpis', 'Operations KPIs', 'kpi kpis performance time to ship perfect orders margin dashboard', 'analytics', 'KPIs', ''],
+  ['ageing', 'Aged debtors and creditors', 'ageing aging aged debtors creditors owed owe who owes', 'analytics', 'Ageing', ''],
+  ['rules', 'Automation rules', 'rules automation when then automatic alert', 'automation', '', ''],
+  ['scan', 'Scan to pick or receive', 'scan barcode scanner pick receive phone', 'warehouse', 'Phone Picking', '']
 ];
 var TYPE_LABEL = { salesOrder: 'Sales order', purchaseOrder: 'Purchase order', product: 'Product', customer: 'Customer', job: 'Project', location: 'Stock location', goodsNote: 'Delivery note', supplier: 'Supplier', quote: 'Quote' };
 var state = { open: false, items: [], index: 0, timer: 0, lastFocus: null };
