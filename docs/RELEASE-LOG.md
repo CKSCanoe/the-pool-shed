@@ -249,7 +249,7 @@ Build list batch 5 (so-timeline, so-back-to-back, so-dropship, so-returns, so-pr
 | OP3 | Drop-ship: PO delivers to the customer; "Supplier has delivered to the customer" closes PO and order lines, no stock moved | **New · Unit tested · Checked on staging (no saves)** | SO-2065: drop-ship PO-1079 to CPC delivering to the school's address; after “delivered” the PO was Received 2/2 and the order 2/2 shipped, stock and movements unchanged |
 | OP4 | Book a return (RMA) from a shipped order, reason and note, returns note to print | **New · Unit tested · Checked on staging (no saves)** | SC-0001 from SO-2065 (Damaged in transit, note shown); returns note printed; “Book in to Quarantine” then received it into Quarantine as before |
 | OP5 | Payment before release (deposit % or full), proforma invoice; goods-out, Ready and ship-with-invoice held until paid | **New · Unit tested · Checked on staging (no saves)** | SO-2065 (unpaid, full payment): Fulfil refused with "£107.64 still to pay"; not Ready; proforma printed |
-| OP6 | App release | **Built · not yet released** | — |
+| OP6 | App release (PR #105) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.106.0-orders-r1`; all 26 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
 
 ---
 
