@@ -200,7 +200,7 @@ function toOrderPage(){
 function nextPoId(){ var d = D(); if (typeof nextPurchaseOrderId === 'function') return nextPurchaseOrderId(); var n = (d.purchaseOrders || []).map(function(p){ var m = String(p.id || '').match(/(\d+)/g); return m ? Number(m[m.length - 1]) : 0; }); return 'PO-' + String(Math.max.apply(null, [1000].concat(n)) + 1).padStart(4, '0'); }
 function createFrom(supplier, opts){
   opts = opts || {};
-  var d = D(), rows = toOrderRows().filter(function(r){ return r.supplier && (supplier === '*' || r.supplier === supplier) && r.qty > 0 && (!opts.only || r.why === opts.only) && !(opts.skip && opts.skip[r.productId]); });
+  var d = D(), rows = toOrderRows().filter(function(r){ return r.supplier && (supplier === '*' || r.supplier === supplier) && r.qty > 0 && (!opts.only || r.why === opts.only) && !(opts.skip && opts.skip[r.productId]) && (!opts.order || r.soId === opts.order) && (!opts.products || opts.products[r.productId]); });   // v1.106: opts.order / opts.products buy for one order (back-to-back)
   if (!rows.length) return opts.quiet ? [] : toast2('Nothing to order for that supplier.');
   var made = {}, today = new Date().toISOString().slice(0, 10);
   rows.forEach(function(r){
