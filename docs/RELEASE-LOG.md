@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Delete supplier links · v1.110.0 · branch `supplier-portal-fix`
+
+Owner request after trying the portal on live: links must be deletable. Also the owner's first try at making a link showed "Failed to fetch"; later tries on live made links normally (two AquaFlex Ltd test links, both switched off), so the first failure could not be reproduced.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SL1 | Delete on every link (live or switched off), asks first, warns if replies are waiting; removes the link and its replies (database cascade from 036, no new database change) | **New · Unit tested · Checked on staging** | Staging: made a link for Carro Pools through the box, it listed with Switch off and Delete; Delete asked, then the box showed no links; staging database left with 0 links and 0 replies |
+| SL2 | Server reads a request body that the hosting has already read, as well as a raw one | **Changed · Unit tested · Checked on staging** | Staging server now reads the body before the portal code, as Vercel can; making and deleting a link worked |
+| SL3 | Plain message when the server cannot be reached, instead of "Failed to fetch" | **Changed · Unit tested** | — |
+| SL4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Supplier portal (off until switched on) · v1.109.0 · branch `supplier-portal`
 
 Build list batch 7, part 2 (po-portal), and where the owner-decision items stand. The portal shares the existing workspace-health server function (still 12 functions). Tables in database/036 (rollback 036-rollback.sql): links store only a SHA-256 fingerprint of the secret; replies wait for staff; row level security on and no client access.
@@ -245,14 +258,14 @@ Build list batch 7, part 2 (po-portal), and where the owner-decision items stand
 | # | Change | Status | Evidence |
 |---|---|---|---|
 | PT1 | Supplier portal: staff box (create, list, switch off links; replies to apply), supplier page (/supplier), replies on the PO and in the bell | **New · Unit tested · Checked end to end on staging** | 036 applied to the staging database only. Carro Pools link made; supplier page showed only PO-1053; supplier confirmed 8 Dec and sent a note; both reached the bell and the PO; Apply set the expected date (2 Oct kept as the original) and the note; switching the link off showed “not valid or switched off” at once. First draft showed internal CUSTOM codes as the supplier's code; hidden. Staging test rows removed |
-| PT2 | Live database update 036 | **Not applied · needs owner approval** | Live has no ps_supplier_* tables; until applied, the box explains the portal is not set up |
+| PT2 | Live database update 036 | **Applied to live · verified** 30 Nov 2026 (owner approved; schema backup taken first) | Both tables created with row level security on and no grants to anon or authenticated; the public app key gets “permission denied” on both; tables empty. The live portal now answers “not valid or switched off” (404) for a made-up link and “Sign in first” (401) for staff without a sign-in. Data unchanged. Rollback: database/036-rollback.sql |
 | PT3 | Supplier portal switch | **Off** | Admin only |
 | D1 | Shipped email with tracking link (wh-tracking-email) | **Already built (customer emails, database 030) · off** | Tracking links for Royal Mail, DPD, DHL, Yodel, DX and others; needs the owner to switch on customer_emails |
 | D2 | Invoice per shipment (so-part-invoice) | **Not built · owner decision** | Changes the accounts ledger (new database functions on live); best as its own release after approval |
 | D3 | Courier labels (wh-labels) | **Not built · needs an account** | ShipStation or Shiptheory account and API keys |
 | D4 | Pay-now link (so-pay-link) | **Not built · needs an account** | A payment provider (e.g. Stripe or GoCardless) account and keys |
 | D5 | Xero connection (acc-xero) | **Built earlier, not linked · owner decision** | Linking Xero and switching xero_push on are the owner's call |
-| PT4 | App release | **Built · not yet released** | — |
+| PT4 | App release | **Deployed · verified on live** 30 Nov 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.109.0-portal-r1`) | All 26 changed public files identical to the tested build, including the /supplier page (no-store and its own content security policy). Live portal answers “not set up yet” (503) for a supplier link and “Sign in first” (401) for staff without a sign-in; live still has no ps_supplier_* tables; data unchanged |
 
 ---
 
