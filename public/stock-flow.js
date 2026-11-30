@@ -66,6 +66,8 @@ function noteId(){
 function shipOnInvoice(order){
   var out = { units: 0, noStock: 0, note: null };
   if (!order) return out;
+  // v1.106: an order waiting for payment before release does not ship with its invoice
+  try { if (global.PoolShedOrdersPlus && global.PoolShedOrdersPlus.held(order)) { out.held = true; if (typeof toast === 'function') setTimeout(function(){ toast(order.id + ' is invoiced but its goods stay on the shelf until the payment before release is made.'); }, 900); return out; } } catch (_) {}
   var d = D(); if (!Array.isArray(d.goodsNotes)) d.goodsNotes = [];
   var todo = (order.lines || []).filter(isStock).map(function(line){ return { line: line, qty: Math.max(0, num(line.qty) - shippedFor(order, line.productId)) }; }).filter(function(x){ return x.qty > 0; });
   if (!todo.length) return out;

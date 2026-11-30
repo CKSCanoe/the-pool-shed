@@ -238,6 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Orders: timeline, back-to-back, drop-ship, returns, payment before release · v1.106.0 · branch `orders-plus`
+
+Build list batch 5 (so-timeline, so-back-to-back, so-dropship, so-returns, so-proforma-deposit). Built on what was there: the existing Returns & credits flow (receive, restock or quarantine, complete), To order's draft POs, the PO's "Drop Ship to Customer" delivery method and the ledger's deposit invoices.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OP1 | Order timeline with filters (status, stock & buying, shipping, money, notes & changes) | **New · Unit tested · Checked on staging** | SO-2040: 50 events; first attempt mixed date formats and called status changes emails, both fixed |
+| OP2 | Back-to-back: "Buy what is short" per order; "Buy to order automatically" per product (draft POs only) | **New · Unit tested · Checked on staging (no saves)** | SO-2067: draft PO-1079 to CPC with both short lines linked to the order |
+| OP3 | Drop-ship: PO delivers to the customer; "Supplier has delivered to the customer" closes PO and order lines, no stock moved | **New · Unit tested · Checked on staging (no saves)** | SO-2065: drop-ship PO-1079 to CPC delivering to the school's address; after “delivered” the PO was Received 2/2 and the order 2/2 shipped, stock and movements unchanged |
+| OP4 | Book a return (RMA) from a shipped order, reason and note, returns note to print | **New · Unit tested · Checked on staging (no saves)** | SC-0001 from SO-2065 (Damaged in transit, note shown); returns note printed; “Book in to Quarantine” then received it into Quarantine as before |
+| OP5 | Payment before release (deposit % or full), proforma invoice; goods-out, Ready and ship-with-invoice held until paid | **New · Unit tested · Checked on staging (no saves)** | SO-2065 (unpaid, full payment): Fulfil refused with "£107.64 still to pay"; not Ready; proforma printed |
+| OP6 | App release | **Built · not yet released** | — |
+
+---
+
 ## Customers: people and sites, account managers, follow-ups, segments, statements and chasing · v1.105.0 · branch `customers-plus`
 
 Build list batch 4 (crm-companies, crm-segments, crm-manager, crm-statements). Statements and chase letters are printed or copied; nothing is emailed (email switches stay with the owner).
@@ -248,7 +263,7 @@ Build list batch 4 (crm-companies, crm-segments, crm-manager, crm-statements). S
 | CP2 | Account manager, next contact date, Log contact; Customers › Follow-ups (overdue, today, this week, only mine) | **New · Unit tested · Checked on staging (no saves)** | Overview card shows manager, next contact and last chase; the customer appeared under "This week" |
 | CP3 | Customers › Segments: plain-words builder, 5 ready-made, save for the team, CSV export | **New · Unit tested · Checked on staging** | Changing Type to Retail re-wrote the sentence and the list |
 | CP4 | Customers › Statements & chasing: owed and past terms, statement print (one or all, with ageing), staged chase with log and letter | **New · Unit tested · Checked on staging (no saves)** | 11 customers listed; chase recorded (stage 1, email, by the signed-in person) and the letter shown; action column lines up |
-| CP5 | App release | **Built · not yet released** | — |
+| CP5 | App release (PR #104) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.105.0-customers-r1`; all 23 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Nothing is emailed from statements or chasing |
 
 ---
 
