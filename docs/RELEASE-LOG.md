@@ -246,7 +246,7 @@ Audit findings 5 and 6, the last of the v1.115 code audit.
 |---|---|---|---|
 | TU1 | The build's new "all other tests" stage runs every `scripts/test-*.mjs` the earlier stages did not: 143 tests that were never run on a release now run every time, and new tests are picked up automatically. Database tests are still skipped on Vercel (no dev tools); the 5 browser tests (.cjs) still need `npm run test:browser` | **Changed · Passing** | Normal build, and a Vercel-style production build without dev tools: both run the 143 and pass |
 | TU2 | 12 old notes (Azzy audits and hotfixes, CSS cascade clean-up, focused completion pass, sales order safety hotfix, start-here verification, the v1.45.1 workspace audit, two old release manifests) moved to `docs/archive/notes/`; README links updated. Setup guides, Xero and accounting notes stay in the top folder | **Moved** | Nothing in the app or tests pointed at them |
-| TU3 | App release | **Built · not yet released** | — |
+| TU3 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; production deploy green; live cache `pool-shed-v1.120.0-tidy-r1`) | All 21 changed public files identical to the tested build; live still refuses unsigned requests; data unchanged |
 
 ---
 
