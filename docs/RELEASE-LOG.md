@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Every database change is tested · v1.117.0 · branch `db-tests`
+
+Audit finding 2: the database tests could not start (their dev tools were not installed) and only covered changes 001–011.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| DT1 | New test: the full install and every database change, in order, load into a throwaway PostgreSQL; then new accounts start off, no self-activation or self-promotion (with live's older "update own profile" rule in place), and an Admin can switch accounts on | **Added · Passing** | `scripts/test-all-migrations-database-v1117.mjs` |
+| DT2 | The three older database tests (workspace, accounting, projects) run again | **Fixed · Passing** | They had failed at the start with ERR_MODULE_NOT_FOUND |
+| DT3 | Database 038: `current_user_is_admin()` written down. 018 relied on it, but it was only ever made by hand on live, so a database rebuilt from the repo refused every profile change | **Added · Unit tested** | Same as the live definition word for word, so it does not need running on live |
+| DT4 | The build runs the 4 database tests; on Vercel (no dev tools) it says they are skipped; on the release Mac it stops if the tools are missing | **Changed** | `scripts/build.sh` database stage |
+| DT5 | App release | **Built · not yet released** | — |
+
+---
+
 ## New accounts start switched off · v1.116.0 · branch `new-accounts-off`
 
 Found in the code audit after v1.115: sign-up is open, and every new account was made an active Engineer, which Pool Shed treats as staff. New accounts now start switched off until an Admin turns them on in Settings › Users.
@@ -247,7 +261,7 @@ Found in the code audit after v1.115: sign-up is open, and every new account was
 | NA1 | Database 037: new profiles start with active = false (column default and the sign-up trigger); existing accounts untouched; rollback 037-rollback.sql | **Changed · Unit tested · Applied and checked on staging** | Staging: a test sign-up (rolled back) was created as Engineer, switched off, and could not read the workspace; all existing staging users still active |
 | NA2 | Nothing new in the app: it already signs switched-off accounts out ("This account is currently inactive"), the server refuses them, and Admins switch them on in Settings › Users | **Kept · Unit tested** | — |
 | NA3 | Live database 037 | **Applied to live with owner approval** 1 Dec 2026, after a schema backup | Live: new profiles default to switched off; the sign-up trigger creates them switched off and is still attached; all existing accounts still active; data unchanged |
-| NA4 | App release | **Built · not yet released** | — |
+| NA4 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.116.0-accounts-r1`) | All 21 changed public files identical to the tested build; data unchanged; existing accounts still active |
 
 ---
 
