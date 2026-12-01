@@ -1,3 +1,7 @@
+Pool Shed v1.116.0 - New accounts start switched off
+
+Anyone could create an account on the sign-in page, and a new account was set up as an active Engineer straight away, which let it see the workspace. From now on a new account starts switched off: it is signed out with "This account is currently inactive" until an Admin sets it to Active (and picks its role) in Settings › Users. The four existing accounts are not changed. Database change 037 (rollback 037-rollback.sql); found in the v1.115 code audit.
+
 Pool Shed v1.115.0 - A tidier sales order
 
 The order's Timeline (everything that happened to it) has moved from the bottom of every order to the More tab. "Ask for payment first" and "Proforma invoice" no longer sit as loose buttons above the order: they are on the Activity & Payments tab, in a Payment box that says what each does. Payment before goods go out holds the order until the customer has paid a deposit or in full (picking, packing and shipping wait); Proforma invoice prints a payment request to send before they pay (not a VAT invoice). When an order is waiting for a deposit, that warning still shows at the top on every tab. No database change.
