@@ -247,6 +247,7 @@ Audit finding 4: twelve server files each had their own copy of the sign-in chec
 | SI1 | New `server/auth.js`: `signedInUser` (who is signed in), `activeAdmin` (signed in and an active Admin), `syncStaffMemberships` and the one `STAFF_ROLES` list (same as the database's `ps_workspace_can_read`) | **Added · Unit tested** | `scripts/test-one-sign-in-v1119.mjs`: no token, forged token, switched-off Admin, non-Admin, not set up, membership sync |
 | SI2 | 11 functions switched over: finance, media, quotes, project email, project review, workspace access, health, integrity audit, order recovery, recovery publish, sales audit; plus the supplier portal / market prices staff check. Each keeps its own permission rule and messages | **Changed** | Only `server/auth.js` (and Azzy, which has its own key handling) still calls Supabase sign-in directly; test enforces it |
 | SI3 | Three copies of the staff membership sync and three copies of the staff role list replaced by the shared ones | **Removed** | 12 files: about 100 lines fewer |
+| SI3a | First production deploy failed (live stayed on v1.118, nothing affected): the new test removed one Supabase key name to check "not set up", but production also has the older key name. The test now clears every Supabase setting first; a build with production-style settings passes | **Fixed** | Branch `fix-sign-in-test` |
 | SI4 | App release | **Built · not yet released** | — |
 
 ---
