@@ -238,6 +238,18 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Update notice · v1.112.0 · branch `update-notice`
+
+Found while checking v1.111 on live: the browser pane was still running v1.109 after v1.111 was live (the offline helper opens Pool Shed from its saved copy and swaps in a new version in the background, so new parts only appear after the next reload). This has caught us several times. Owner approved a notice.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| UN1 | Bar "A new version of Pool Shed is ready" with Reload and Later when a new version takes over an open page, or when the saved copy is newer than the page; never reloads by itself; no bar on a first install | **New · Unit tested · Checked on staging** | Staging: v1.112 open from its saved copy, then a pretend v1.113 offline helper put on staging only; the bar appeared on its own as the page finished loading; Reload reloaded the page. Staging put back afterwards |
+| UN2 | Checks for a new version when Pool Shed opens, every 30 minutes and when you come back to the tab | **New · Unit tested** | — |
+| UN3 | App release | **Built · not yet released** | Works from v1.112 on: everyone needs one more reload to get v1.112 itself |
+
+---
+
 ## Market price check (live market research, free) · v1.111.0 · branch `market-prices`
 
 Owner request: when an item is added to a sales order, check prices on the web for the same item and recommend a competitive price with the right balance. Must be free. First built on Google Merchant Center's free benchmark prices; then found that Merchant Center only reports prices for products listed on Google through a website, and Pool Bros has no online shop yet (owner chose not to sell online now). Owner chose SerpApi's free plan (Google Shopping UK, 250 searches a month) for on-demand checks. Google's own free search API is closed to new customers and ends on 1 Jan 2027; scraping Google is against its terms. Barcodes can already be entered on the product page (Pricing: Barcode, Manufacturer code) and in Stock › Catalogue › Fill gaps (by hand or supplier price list).
