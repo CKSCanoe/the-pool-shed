@@ -10,5 +10,4 @@ assert(!css.includes('minmax(650px,1fr)'),'Old fixed minimum must not force the 
 assert(!css.includes('.qs-studio-command{'),'Unused one-row header rules must be removed');
 function luminance(hex){const a=hex.replace('#','').match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return a[0]*.2126+a[1]*.7152+a[2]*.0722}
 for(const [fg,bg] of [['#17242C','#FFFFFF'],['#5C6971','#F4F6F5'],['#0F5965','#E2F1F3'],['#FFFFFF','#187C8C'],['#EDF3F4','#0B151C'],['#AAB8BE','#162127'],['#86CED6','#17383E']]){const l=[luminance(fg),luminance(bg)].sort((a,b)=>b-a);assert((l[0]+.05)/(l[1]+.05)>=4.5,'Text contrast below 4.5:1 for '+fg+' on '+bg)}
-assert.equal(css,fs.readFileSync('public/quote-studio.css','utf8'),'Standalone stylesheet must match the maintained module');
 console.log('PASS quote layout containment, retired fixed-width rules, canvas spacing and text contrast across all canonical Pool Shed palette');

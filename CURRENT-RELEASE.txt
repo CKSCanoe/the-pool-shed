@@ -1,3 +1,7 @@
+Pool Shed v1.121.0 - Outsiders' text can never run on staff screens
+
+Nothing changes in how Pool Shed looks or works. Before you start sending proposals or switch on a web shop: names, addresses, questions and notes typed by people outside Pool Bros (customers on a proposal, web-shop buyers, suppliers on their link) are now stored as plain text, so they can never act as code on a staff screen. As a second guard, 163 places on staff screens that showed customer, product, supplier and address details now display them safely. Also: the project Labour section now opens offline (it was missing from the saved offline copy), and an unused 80 KB copy of the Quote Studio styles was removed, so devices download less. From the second code audit (findings 1, 2 and 3).
+
 Pool Shed v1.120.0 - Tidy-up: every test runs, old notes archived
 
 Nothing changes on screen. The build now runs every test in the project automatically: 143 tests that had been written but never run on a release now run every time (they all pass), and any new test is picked up without anyone having to list it. The five browser tests still need a real browser and are run by hand. Twelve old audit, hotfix and release-manifest notes from v1.45 and earlier moved from the top folder to docs/archive/notes, so the top folder shows only what is current. From the v1.115 code audit (findings 5 and 6), which is now complete.

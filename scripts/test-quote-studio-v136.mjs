@@ -13,7 +13,8 @@ const eng=read('public/quote-studio-engine.js');
 const portal=read('public/quote-customer-portal.js');
 const api=read('api/quote.js');
 const server=read('server/quote.js');
-const css=read('public/quote-studio.css');
+// v1.121: Quote Studio styles live only in the app stylesheet module (the standalone copy was unused)
+const css=read('public/assets/css/system/59-quote-studio.css');
 const portalCss=read('public/quote-customer-portal.css');
 const systemCss=read('public/assets/css/system/59-quote-studio.css');
 
@@ -24,7 +25,6 @@ assert.match(ws,/BUILD PROPOSAL/);
 assert.match(ws,/CUSTOMER & OPERATIONS/);
 assert.match(css,/body:has\(#screen-quotes:not\(\.hidden\)\) \.sidebar/,'Quote Studio must own the full application surface');
 assert.match(css,/grid-template-columns:240px minmax\(0,1fr\) 336px/,'Visual builder should retain premium three-column proportions');
-assert.equal(css,systemCss,'System CSS authority must match public Quote Studio CSS');
 
 assert.match(eng,/schema:5/,'Customer proposal schema must include confirmed contact prefill and v1.38 presentation/payment data');
 assert.match(eng,/customerAddress\(c\)/);

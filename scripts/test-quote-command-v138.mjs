@@ -9,13 +9,12 @@ const pkg=JSON.parse(read('package.json'));
 const eng=read('public/quote-studio-engine.js');
 const ws=read('public/quote-studio-workspace.js');
 const css=read('public/assets/css/system/59-quote-studio.css');
-const publicCss=read('public/quote-studio.css');
 const portal=read('public/quote-customer-portal.js');
 const portalCss=read('public/quote-customer-portal.css');
 const index=read('public/index.html');
 const proposal=read('public/proposal.html');
 
-assert.equal(pkg.version,'1.120.0');
+assert.equal(pkg.version,'1.121.0');
 assert.match(eng,/const VERSION='1\.45\.1'/);
 
 // Navigation authority
@@ -70,8 +69,7 @@ assert.doesNotMatch(snapshot,/supplierSku/);
 assert.doesNotMatch(snapshot,/costSnapshot/);
 
 // CSS authority stays single-source and assets are current.
-assert.equal(css,publicCss);
-assert(index.includes('app.css?v=1.120.0'));
+assert(index.includes('app.css?v=1.121.0'));
 assert(/quote-customer-portal\.css\?v=\d+\.\d+\.\d+/.test(proposal));
 assert(/quote-customer-portal\.js\?v=\d+\.\d+\.\d+/.test(proposal));
 
