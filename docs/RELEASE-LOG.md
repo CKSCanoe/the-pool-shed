@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## New accounts start switched off · v1.116.0 · branch `new-accounts-off`
+
+Found in the code audit after v1.115: sign-up is open, and every new account was made an active Engineer, which Pool Shed treats as staff. New accounts now start switched off until an Admin turns them on in Settings › Users.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| NA1 | Database 037: new profiles start with active = false (column default and the sign-up trigger); existing accounts untouched; rollback 037-rollback.sql | **Changed · Unit tested · Applied and checked on staging** | Staging: a test sign-up (rolled back) was created as Engineer, switched off, and could not read the workspace; all existing staging users still active |
+| NA2 | Nothing new in the app: it already signs switched-off accounts out ("This account is currently inactive"), the server refuses them, and Admins switch them on in Settings › Users | **Kept · Unit tested** | — |
+| NA3 | Live database 037 | **Waiting for owner approval** | — |
+| NA4 | App release | **Built · not yet released** | — |
+
+---
+
 ## A tidier sales order · v1.115.0 · branch `order-tidy`
 
 Owner request (with a screenshot of the loose "Ask for payment first" and "Proforma invoice" buttons): they look odd and do not make sense; put the Timeline in the order's More tab to keep it tidy.
