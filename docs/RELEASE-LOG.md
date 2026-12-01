@@ -248,7 +248,7 @@ Audit finding 4: twelve server files each had their own copy of the sign-in chec
 | SI2 | 11 functions switched over: finance, media, quotes, project email, project review, workspace access, health, integrity audit, order recovery, recovery publish, sales audit; plus the supplier portal / market prices staff check. Each keeps its own permission rule and messages | **Changed** | Only `server/auth.js` (and Azzy, which has its own key handling) still calls Supabase sign-in directly; test enforces it |
 | SI3 | Three copies of the staff membership sync and three copies of the staff role list replaced by the shared ones | **Removed** | 12 files: about 100 lines fewer |
 | SI3a | First production deploy failed (live stayed on v1.118, nothing affected): the new test removed one Supabase key name to check "not set up", but production also has the older key name. The test now clears every Supabase setting first; a build with production-style settings passes | **Fixed** | Branch `fix-sign-in-test` |
-| SI4 | App release | **Built · not yet released** | — |
+| SI4 | App release | **Deployed · verified on live** 1 Dec 2026 (second deploy, after the SI3a fix; Vercel check green; live cache `pool-shed-v1.119.0-signin-r1`) | All 21 changed public files identical to the tested build; live market prices, supplier portal and media refuse no token and a forged token with "Sign in first" (401); data unchanged. Signed-in use checked on staging, not on live |
 
 ---
 
