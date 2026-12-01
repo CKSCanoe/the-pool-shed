@@ -247,7 +247,7 @@ Owner request (with a screenshot of the loose "Ask for payment first" and "Profo
 | OT1 | Timeline on the More tab only (was under every order) | **Changed · Unit tested · Checked on staging** | SO-2067: Items & Pricing and Activity & Payments have no Timeline; More shows it with its filters |
 | OT2 | Payment before goods go out and Proforma invoice moved into a Payment box on Activity & Payments, each explained (Set up / Change, Print proforma); hidden once invoiced or closed | **Changed · Unit tested · Checked on staging** | SO-2067 Activity & Payments: “Off. Turn it on to hold this order…” with Set up, and Proforma invoice with Print proforma. No loose buttons above the order |
 | OT3 | Deposit warning (waiting for / paid) still at the top on every tab | **Kept · Unit tested** | — |
-| OT4 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.115.0-tidy-r1`) | All 24 changed public files identical to the tested build; data unchanged (35 sales orders, 26 purchase orders, 25 customers, 17 suppliers, 6,837 products) |
+| OT4 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.115.0-tidy-r1`) | All 24 changed public files identical to the tested build; data unchanged |
 
 ---
 
