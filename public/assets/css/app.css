@@ -16338,6 +16338,64 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .spo-box .spo-acts button.danger{color:var(--color-status-danger-text)}
 
 
+/* ===== MODULE: system/94-market-prices.css ===== */
+/* v1.111 market prices: sales order card and Reports › Market check */
+.mp-card{margin-top:16px;padding:16px 18px;border:1px solid var(--color-border-default);border-radius:var(--ps-radius-panel);background:var(--color-surface-default)}
+.mp-card>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.mp-card h3{margin:0;font-size:16px}
+.mp-card small,.mp-table small,.mp-conn{color:var(--color-text-secondary);font-size:12px}
+.mp-scroll{overflow-x:auto}
+.mp-table{width:100%;border-collapse:collapse}
+.mp-table th{text-align:left;font-size:12px;color:var(--color-text-secondary);font-weight:700;padding:8px;border-bottom:1px solid var(--color-border-default);white-space:nowrap}
+.mp-table td{padding:9px 8px;border-bottom:1px solid var(--color-surface-subtle);vertical-align:top}
+.mp-table th.num,.mp-table td.num{text-align:right;white-space:nowrap}
+.mp-table td small{display:block}
+.mp-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--color-surface-subtle);color:var(--color-text-secondary)}
+.mp-above .mp-tag{background:var(--color-status-attention-bg);color:var(--color-status-attention-text)}
+.mp-below .mp-tag{background:var(--color-status-info-bg);color:var(--color-action-ink)}
+.mp-in-line .mp-tag{background:var(--color-status-success-bg);color:var(--color-status-success-text)}
+.mp-acts{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mp-acts button{white-space:nowrap}
+.mp-page .mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}
+.mp-page .mp-head h2{margin:0 0 4px}
+.mp-page .mp-head p{margin:0;max-width:760px;color:var(--color-text-secondary)}
+.mp-settings{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0;padding:14px 16px;border:1px solid var(--color-border-default);border-radius:var(--ps-radius-panel);background:var(--color-surface-default)}
+.mp-settings h3{width:100%;margin:0;font-size:14px}
+.mp-settings label{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.mp-settings input[type=number]{width:64px}
+.mp-filter{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mp-filter button.on{font-weight:800}
+.mp-empty{color:var(--color-text-secondary);padding:18px 0}
+.mp-left{margin-top:22px}
+.mp-left h3{margin:0 0 4px;font-size:15px}
+.mp-tag{white-space:nowrap}
+.mp-acts a{font-size:13px;align-self:center;white-space:nowrap}
+.mp-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.mp-find label{display:inline-flex;gap:8px;align-items:center;font-size:13px}
+.mp-find input{width:220px}
+.mp-product>header{align-items:center}
+.mp-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 4px}
+.mp-facts>div{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid var(--color-surface-subtle);border-radius:var(--ps-radius-panel)}
+.mp-facts span{font-size:12px;color:var(--color-text-secondary)}
+.mp-facts b{font-size:18px}
+.mp-sellers{list-style:none;margin:8px 0;padding:0}
+.mp-sellers li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--color-surface-subtle)}
+.mp-sellers li small{display:block}
+.mp-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;background:color-mix(in srgb, var(--color-text-primary) 35%, transparent)}
+.mp-dialog{width:min(860px,100%);max-height:88vh;display:flex;flex-direction:column;gap:8px;padding:18px 20px;border-radius:var(--ps-radius-panel);background:var(--color-surface-default);color:var(--color-text-primary);overflow:hidden}
+.mp-dialog>header,.mp-dialog>footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mp-dialog h3{margin:0;font-size:16px}
+.mp-dialog small{color:var(--color-text-secondary);font-size:12px}
+.mp-dialog p{margin:0}
+.mp-results{overflow:auto;max-height:50vh;border:1px solid var(--color-surface-subtle);border-radius:var(--ps-radius-panel)}
+.mp-q{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mp-q label{display:flex;flex:1;gap:8px;align-items:center;font-size:13px;min-width:260px}
+.mp-q input{flex:1}
+.mp-sum{font-weight:700;font-size:13px}
+.mp-warn{color:var(--color-status-danger-text)}
+@media(max-width:720px){.mp-facts{grid-template-columns:1fr}}
+
+
 /* ===== MODULE: system/68-pool-shed-kit.css ===== */
 /* Pool Shed design kit (v1.69 pilot) — module 68, loaded last.
    v1.77: rules start .ps-kit-scope:not(#ps-kit-none) — the :not(#id) gives the same id-level strength the old

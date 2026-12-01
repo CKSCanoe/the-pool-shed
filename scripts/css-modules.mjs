@@ -72,5 +72,6 @@ export const CSS_MODULES = Object.freeze([
   "system/91-warehouse-plus.css",
   "system/92-ops-plus.css",
   "system/93-supplier-portal.css",
+  "system/94-market-prices.css",
   "system/68-pool-shed-kit.css",
 ]);

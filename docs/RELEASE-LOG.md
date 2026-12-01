@@ -238,6 +238,23 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Market price check (live market research, free) · v1.111.0 · branch `market-prices`
+
+Owner request: when an item is added to a sales order, check prices on the web for the same item and recommend a competitive price with the right balance. Must be free. First built on Google Merchant Center's free benchmark prices; then found that Merchant Center only reports prices for products listed on Google through a website, and Pool Bros has no online shop yet (owner chose not to sell online now). Owner chose SerpApi's free plan (Google Shopping UK, 250 searches a month) for on-demand checks. Google's own free search API is closed to new customers and ends on 1 Jan 2027; scraping Google is against its terms. Barcodes can already be entered on the product page (Pricing: Barcode, Manufacturer code) and in Stock › Catalogue › Fill gaps (by hand or supplier price list).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| MP1 | Server (server/market-prices.js, through workspace-health; still 12 functions): status, searches left (free account check), Google Shopping UK search; signed-in staff only; key only in Vercel (SERPAPI_KEY); writes nothing | **New · Unit tested · Checked on staging** | Staging without a key: status says search not connected; a search answers 503. Real SerpApi call not tested: needs the owner's key |
+| MP2 | Check market price dialog: search words (brand + part number, or name; editable), results with seller and price, same-item results ticked (part number in the title; used items left out), typical and lowest before VAT, Save | **New · Unit tested · Checked on staging (search answer simulated)** | Calc-Chlor Pods 300g: 4 results, the 2 with the part number ticked, 5kg tub and used item left out; typical £60.21, lowest £58.33; ticking and unticking updated the totals |
+| MP3 | Sales order Market prices card: every stocked item, Check market price and Google Shopping link, recommended price and Use | **New · Unit tested · Checked on staging** | SO-2067: after saving, Calc-Chlor showed Above the market +6.2%, recommended £60.21 (64% margin); earlier Use set a line's special price with a note. Card sits above the Timeline; CUSTOM items left out |
+| MP4 | Product page Market price card under Pricing: typical, our RRP, recommended RRP, Set RRP, sellers | **New · Unit tested · Checked on staging** | Calc-Chlor product page: Not checked yet → Check market price → card with 2 sellers. The dialog now checks the connection first (first try wrongly said not connected) |
+| MP5 | Reports › Market check: searches left, check any product by SKU, filters, margin, Set RRP, CSV, settings (Admin) | **New · Unit tested · Checked on staging** | Showed 248 of 250 left (simulated), the searched product under Above the market |
+| MP6 | Google Merchant Center benchmark (for later, needs a web shop): reader, matching by barcode, SKU or supplier part number, name or a manual link; daily check and bell | **Built · off** | Unit tested; staging sample rows matched and a manual link was remembered. Staging products have no barcodes (0 of 6,839) |
+| MP7 | Setup guides: docs/MARKET-SEARCH-SETUP.md, docs/GOOGLE-MERCHANT-SETUP.md (optional, later) | **New** | — |
+| MP8 | App release | **Built · not yet released** | — |
+
+---
+
 ## Delete supplier links · v1.110.0 · branch `supplier-portal-fix`
 
 Owner request after trying the portal on live: links must be deletable. Also the owner's first try at making a link showed "Failed to fetch"; later tries on live made links normally (two AquaFlex Ltd test links, both switched off), so the first failure could not be reproduced.
@@ -247,7 +264,7 @@ Owner request after trying the portal on live: links must be deletable. Also the
 | SL1 | Delete on every link (live or switched off), asks first, warns if replies are waiting; removes the link and its replies (database cascade from 036, no new database change) | **New · Unit tested · Checked on staging** | Staging: made a link for Carro Pools through the box, it listed with Switch off and Delete; Delete asked, then the box showed no links; staging database left with 0 links and 0 replies |
 | SL2 | Server reads a request body that the hosting has already read, as well as a raw one | **Changed · Unit tested · Checked on staging** | Staging server now reads the body before the portal code, as Vercel can; making and deleting a link worked |
 | SL3 | Plain message when the server cannot be reached, instead of "Failed to fetch" | **Changed · Unit tested** | — |
-| SL4 | App release | **Built · not yet released** | — |
+| SL4 | App release | **Deployed · verified on live** 30 Nov 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.110.0-links-r1`) | All 24 changed public files identical to the tested build; live supplier-portal.js has the Delete button; delete without a sign-in answers “Sign in first” (401); a made-up supplier link answers “not valid or switched off” (404); data unchanged |
 
 ---
 
