@@ -1,3 +1,7 @@
+Pool Shed v1.120.0 - Tidy-up: every test runs, old notes archived
+
+Nothing changes on screen. The build now runs every test in the project automatically: 143 tests that had been written but never run on a release now run every time (they all pass), and any new test is picked up without anyone having to list it. The five browser tests still need a real browser and are run by hand. Twelve old audit, hotfix and release-manifest notes from v1.45 and earlier moved from the top folder to docs/archive/notes, so the top folder shows only what is current. From the v1.115 code audit (findings 5 and 6), which is now complete.
+
 Pool Shed v1.119.0 - One sign-in check on the server
 
 Nothing changes on screen. Each of Pool Shed's server functions used to carry its own copy of "who is signed in, and are they an Admin / staff?" — twelve copies that had drifted apart (one had no time limit on the check). They now all use one shared check (server/auth.js) with one staff list, the same list the database uses. Every function still decides what that person may do (finance, quotes, Admin-only tools), so nobody gains or loses access. About 100 lines removed. When you are not signed in or something is not set up, a few functions now answer with the right kind of error ("sign in" or "not set up") instead of a general one; the message you see is the same. From the v1.115 code audit (finding 4).

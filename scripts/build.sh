@@ -3,12 +3,14 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 DIST="$ROOT/dist"
 
+RAN_TESTS=" "
 run_node_stage() {
   local stage="$1"
   shift
   printf '\n=== Pool Shed build: %s ===\n' "$stage"
   local test
   for test in "$@"; do
+    RAN_TESTS="$RAN_TESTS$test "
     printf '→ %s\n' "$test"
     if ! node "$ROOT/scripts/$test"; then
       printf '\n✖ BUILD GATE FAILED [%s]: %s\n' "$stage" "$test" >&2
@@ -238,6 +240,17 @@ else
   printf '\n✖ BUILD GATE FAILED [database]: dev tools missing. Run: npm install --no-save --ignore-scripts\n' >&2
   exit 1
 fi
+
+# v1.120: every other test in scripts/ runs too, so a new test can never be left out of the build by mistake.
+# (The database tests above need the dev tools; the five browser tests (.cjs) need a real browser: npm run test:browser.)
+REST=()
+for path in "$ROOT"/scripts/test-*.mjs; do
+  test=$(basename "$path")
+  case "$RAN_TESTS" in *" $test "*) continue;; esac
+  if [ ! -d "$ROOT/node_modules/@electric-sql/pglite" ] && grep -q "from '@electric-sql/pglite" "$path"; then continue; fi
+  REST+=("$test")
+done
+if [ ${#REST[@]} -gt 0 ]; then run_node_stage "all other tests" "${REST[@]}"; fi
 
 printf '\n=== Pool Shed build: runtime validation ===\n'
 if ! node "$ROOT/scripts/validate-runtime.mjs" "$DIST"; then
