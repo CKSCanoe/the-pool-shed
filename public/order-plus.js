@@ -228,6 +228,15 @@ function timelineHtml(o){
 }
 
 // ---------- the order page ----------
+// v1.115: payment before release and the proforma invoice live on the Activity & Payments tab, explained
+function payHtml(o){
+  if (!o || !o.id) return '';
+  var s = payState(o), invoiced = /Invoiced|Completed/.test(String(o.status || '')), done = invoiced || closed(o), rows = [];
+  rows.push('<div class="op-pb-row"><div><b>Payment before goods go out</b><small>' + (s ? 'On: ' + (s.rule.mode === 'full' ? 'payment in full' : s.rule.pct + '% deposit') + ' must be paid before this order can be picked, packed or shipped. ' + (s.met ? 'It has been paid.' : 'Not paid yet.') : 'Off. Turn it on to hold this order until the customer has paid a deposit or in full; picking, packing and shipping wait until then.') + '</small></div>' +
+    (done ? '' : '<button type="button" class="secondary" data-op-pay="' + esc(o.id) + '">' + (s ? 'Change' : 'Set up') + '</button>') + '</div>');
+  if (!done && (s || (o.lines && o.lines.length))) rows.push('<div class="op-pb-row"><div><b>Proforma invoice</b><small>A payment request to send the customer before they pay (not a VAT invoice). It shows the items, delivery and total' + (s ? ', and the ' + (s.rule.mode === 'full' ? 'full amount' : 'deposit') + ' due' : '') + '.</small></div><button type="button" class="secondary" data-op-proforma="' + esc(o.id) + '">Print proforma</button></div>');
+  return '<section class="op-paybox"><h3>Payment</h3>' + rows.join('') + '</section>';
+}
 function toolsHtml(o){
   if (!o || !o.id) return '';
   var b = [], s = payState(o), invoiced = /Invoiced|Completed/.test(String(o.status || ''));
@@ -235,8 +244,6 @@ function toolsHtml(o){
   var acts = [];
   if (!closed(o) && !invoiced) { var sh = shortNotOnPo(o); if (sh > 0) acts.push('<button type="button" data-op-buy="' + esc(o.id) + '">Buy what is short</button>'); if (dropShipLines(o).length) acts.push('<button type="button" data-op-ds="' + esc(o.id) + '">Drop-ship…</button>'); }
   if (returnable(o).length) acts.push('<button type="button" data-op-return="' + esc(o.id) + '">Book a return</button>');
-  if (!invoiced && !closed(o)) acts.push('<button type="button" data-op-pay="' + esc(o.id) + '">' + (s ? 'Change payment before release' : 'Ask for payment first') + '</button>');
-  if (!invoiced && !closed(o) && (s || o.lines && o.lines.length)) acts.push('<button type="button" data-op-proforma="' + esc(o.id) + '">Proforma invoice</button>');
   if (!b.length && !acts.length) return '';
   return '<section class="op-tools">' + b.join('') + (acts.length ? '<div class="op-acts">' + acts.join('') + '</div>' : '') + '</section>';
 }
@@ -248,7 +255,10 @@ if (typeof global.salesOrderDetail === 'function') {
       if (o && o.id) {
         var tools = toolsHtml(o), k = '<section class="sof-bar"', i = html.indexOf(k);
         if (tools) html = i >= 0 ? html.slice(0, i) + tools + html.slice(i) : tools + html;
-        html += timelineHtml(o);
+        // v1.115: the Timeline is on the More tab and the payment box on Activity & Payments, to keep the order tidy
+        var tab = ''; try { tab = typeof salesOrderTab !== 'undefined' ? salesOrderTab : ''; } catch (_) {}
+        if (tab === 'notes') html += payHtml(o);
+        if (tab === 'custom') html += timelineHtml(o);
         setTimeout(function(){ try { autoBuy(o); } catch (e) { console.warn('Buy to order skipped', e); } }, 0);
       }
     } catch (e) { console.warn('Order extras skipped', e); }
@@ -273,5 +283,5 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (d.opProforma) { o.proformaPrintedAt = new Date().toISOString(); save(); return printDoc(proformaHtml(o), 'proforma invoice'); }
   }, true);
 }
-global.PoolShedOrdersPlus = { timeline: timeline, timelineHtml: timelineHtml, kindOf: kindOf, payState: payState, held: held, proformaHtml: proformaHtml, buyShort: buyShort, autoBuy: autoBuy, dropShipLines: dropShipLines, isDropShip: isDropShip, dropShipDelivered: dropShipDelivered, returnable: returnable, returnsNoteHtml: returnsNoteHtml, toolsHtml: toolsHtml };
+global.PoolShedOrdersPlus = { payHtml: payHtml, timeline: timeline, timelineHtml: timelineHtml, kindOf: kindOf, payState: payState, held: held, proformaHtml: proformaHtml, buyShort: buyShort, autoBuy: autoBuy, dropShipLines: dropShipLines, isDropShip: isDropShip, dropShipDelivered: dropShipDelivered, returnable: returnable, returnsNoteHtml: returnsNoteHtml, toolsHtml: toolsHtml };
 })(typeof window !== 'undefined' ? window : globalThis);

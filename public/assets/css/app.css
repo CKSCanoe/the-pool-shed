@@ -16222,6 +16222,14 @@ body .op-tl nav button.on { border-color: var(--color-border-strong) !important;
 .op-ds-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .op-rma-reason { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--color-surface-subtle); }
 @media (max-width: 700px) { .op-tl li { grid-template-columns: 1fr; } .op-dot { display: none; } .op-acts { margin-left: 0; } }
+/* v1.115: payment box on the Activity & Payments tab */
+.op-paybox { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--color-border-default); border-radius: var(--ps-radius-panel); background: var(--color-surface-default); }
+.op-paybox h3 { margin: 0 0 6px; font-size: 16px; }
+.op-pb-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--color-surface-subtle); }
+.op-pb-row:first-of-type { border-top: 0; }
+.op-pb-row b { display: block; }
+.op-pb-row small { display: block; color: var(--color-text-secondary); font-size: 13px; max-width: 640px; }
+.op-pb-row button { white-space: nowrap; }
 
 
 /* ===== MODULE: system/91-warehouse-plus.css ===== */

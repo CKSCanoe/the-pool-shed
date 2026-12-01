@@ -59,7 +59,7 @@ assert.equal(P.insertInPage(page, 'people', '<X>'), page.replace('<section>p</se
 // wiring
 const js = read('public/customer-plus.js'), frame = read('public/back-office-frame.js'), idx = read('public/index.html');
 assert.ok(/\['crm', 'Segments', 'Segments'\]/.test(frame) && /\['crm', 'Statements & chasing', 'Statements & chasing'\]/.test(frame) && /\['crm', 'Follow-ups', 'Follow-ups'\]/.test(frame));
-assert.ok(idx.includes('customer-plus.js?v=1.114.0') && read('public/service-worker.js').includes('./customer-plus.js?v=1.114.0') && read('scripts/css-modules.mjs').includes('system/89-customers-plus.css'));
+assert.ok(idx.includes('customer-plus.js?v=1.115.0') && read('public/service-worker.js').includes('./customer-plus.js?v=1.115.0') && read('scripts/css-modules.mjs').includes('system/89-customers-plus.css'));
 assert.ok(/Nothing is emailed from here/.test(js) && !/sendEmail|\/api\/email|fetch\(/.test(js), 'statements and chase letters are never emailed by Pool Shed');
 assert.ok(/<td class="num"><span class="cp-acts">/.test(js), 'action buttons sit inside a real table cell');
 console.log('v1.105 customers test passed');
