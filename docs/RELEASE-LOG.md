@@ -248,7 +248,7 @@ Audit finding 2: the database tests could not start (their dev tools were not in
 | DT2 | The three older database tests (workspace, accounting, projects) run again | **Fixed · Passing** | They had failed at the start with ERR_MODULE_NOT_FOUND |
 | DT3 | Database 038: `current_user_is_admin()` written down. 018 relied on it, but it was only ever made by hand on live, so a database rebuilt from the repo refused every profile change | **Added · Unit tested** | Same as the live definition word for word, so it does not need running on live |
 | DT4 | The build runs the 4 database tests; on Vercel (no dev tools) it says they are skipped; on the release Mac it stops if the tools are missing | **Changed** | `scripts/build.sh` database stage |
-| DT5 | App release | **Built · not yet released** | — |
+| DT5 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green, database stage skipped there as designed; live cache `pool-shed-v1.117.0-dbtests-r1`) | All 21 changed public files identical to the tested build; data unchanged; accounts unchanged |
 
 ---
 
