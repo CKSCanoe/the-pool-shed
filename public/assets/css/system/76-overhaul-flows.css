@@ -18,7 +18,7 @@
 .psd-actions{display:flex;justify-content:flex-end;gap:8px}
 .psd-actions button{appearance:none;border:1px solid var(--color-border-default);background:var(--color-surface-default);color:var(--color-text-primary);border-radius:8px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .psd-actions .psd-ok{background:var(--color-action-primary);border-color:var(--color-action-primary);color:var(--color-action-contrast)}
-.psd-actions .psd-ok.danger{background:var(--color-status-danger);border-color:var(--color-status-danger);color:var(--color-action-contrast)}
+.psd-actions button.danger.psd-ok{background:var(--color-status-danger);border-color:var(--color-status-danger);color:var(--color-action-contrast)}
 .psk-table{width:100%;border-collapse:collapse;font-size:14px}
 .psk-table td{padding:7px 4px;border-top:1px solid var(--color-border-subtle)}
 .psk-table td:first-child{white-space:nowrap;width:1%;padding-right:16px}
@@ -43,7 +43,7 @@
 #screen-salesorders .so4-stock-results .so4-stock-row:last-child { border-bottom: 0; }
 #screen-salesorders .so4-stock-results .so4-stock-row > [data-so-stock-product] { flex: 1 1 auto; width: auto; min-width: 0; border-bottom: 0; }
 #screen-salesorders .so4-stock-results .so4-stock-row > .so4-star { flex: 0 0 44px; width: 44px; min-height: 46px; justify-content: center; padding: 0; border: 0; border-left: 1px solid var(--color-border-subtle); color: var(--color-text-secondary); font-size: 1.3rem; line-height: 1; }
-#screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:hover, #screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:focus-visible { color: var(--color-status-attention); background: var(--color-status-attention-bg); }
+#screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:hover, #screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:focus-visible { color: var(--color-status-attention-text); background: var(--color-status-attention-bg); }
 #screen-salesorders .so4-stock-results .so4-stock-row.fav > .so4-star { color: var(--color-status-attention); }
 #screen-salesorders .so4-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
 #screen-salesorders .so4-quick[hidden] { display: none; }

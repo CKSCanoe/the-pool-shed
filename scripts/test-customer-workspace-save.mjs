@@ -59,6 +59,8 @@ const document={
   querySelector(selector){ return selector===".crm-edit-drawer" ? scope : null; }
 };
 
+// the save now also clamps the customer discount with this helper from the same file
+const normaliseSalesOrderDiscountRate=eval(`(${extractFunction("normaliseSalesOrderDiscountRate")})`);
 const saveCrmCustomer=eval(`(${fnSource})`);
 saveCrmCustomer("C-1");
 if(customers[0].companyName!=="Aqua Living Ltd" || customers[0].email!=="new@aqua.test") throw new Error("Edited master fields were not saved.");

@@ -13005,14 +13005,14 @@ body #salesOrderProductResults button.good:hover, body #salesOrderProductResults
   color:var(--color-shell-text);
 }
 #screen-purchase .sc-profile-hero-id{display:flex;align-items:center;gap:14px;min-width:0}
-#screen-purchase .sc-profile-avatar{flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;border:4px solid rgba(255,255,255,.88);border-radius:14px;background:var(--color-action-soft);color:var(--color-action-ink);font-size:20px;font-weight:950;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+#screen-purchase .sc-profile-avatar{flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;border:4px solid color-mix(in srgb,var(--color-shell-text) 88%,transparent);border-radius:14px;background:var(--color-action-soft);color:var(--color-action-ink);font-size:20px;font-weight:950;box-shadow:0 5px 14px var(--shadow-color-strong)}
 #screen-purchase .sc-profile-hero .sc-eyebrow{color:var(--color-shell-text-muted)}
 #screen-purchase .sc-profile-hero h1{margin:2px 0 3px;color:var(--color-shell-text);font-size:27px}
 #screen-purchase .sc-profile-hero p{margin:0;color:var(--color-shell-text-muted);font-size:12px}
 #screen-purchase .sc-profile-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
 #screen-purchase .sc-profile-hero-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 #screen-purchase .sc-profile-hero-actions .primary{background:var(--color-shell-text);color:var(--color-shell);border-color:var(--color-shell-text)}
-#screen-purchase .sc-profile-hero-actions .secondary{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:var(--color-shell-text)}
+#screen-purchase .sc-profile-hero-actions .secondary{border-color:color-mix(in srgb,var(--color-shell-text) 45%,transparent);background:color-mix(in srgb,var(--color-shell-text) 8%,transparent);color:var(--color-shell-text)}
 #screen-purchase .sc-profile-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #screen-purchase .sc-profile-summary article{padding:11px 12px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-surface-default)}
 #screen-purchase .sc-profile-summary span,#screen-purchase .sc-profile-summary strong,#screen-purchase .sc-profile-summary small{display:block}
@@ -14127,7 +14127,7 @@ html,body,.app,.main{max-width:100%;min-width:0}
     position:fixed;
     inset:0;
     z-index:9999;
-    background:rgba(8,19,31,.46);
+    background:color-mix(in srgb,var(--color-shell) 46%,transparent);
   }
   .sidebar{
     display:none!important;
@@ -15293,7 +15293,7 @@ button.hm-fig{cursor:pointer}button.hm-fig:hover{border-color:var(--color-action
 .ps-av-1{background:var(--color-action-soft);color:var(--color-action-ink)}
 .ps-av-2{background:var(--color-status-success-bg);color:var(--color-status-success-text)}
 .ps-av-3{background:var(--color-status-attention-bg);color:var(--color-status-attention-text)}
-.ps-av-4{background:var(--color-accent-secondary-soft);color:var(--color-accent-secondary)}
+.ps-av-4{background:var(--color-accent-secondary-soft);color:var(--color-accent-secondary-hover)}
 .ps-av-5{background:var(--color-surface-subtle);color:var(--color-text-secondary)}
 /* v1.102: the avatar column stays a real table cell, so its bottom line meets the rest of the row (a flex cell
    was shorter than the row and its line sat halfway up) */
@@ -15377,7 +15377,7 @@ td.finance-row-actions > *{margin:2px 0 2px 6px;vertical-align:middle}
 .psd-actions{display:flex;justify-content:flex-end;gap:8px}
 .psd-actions button{appearance:none;border:1px solid var(--color-border-default);background:var(--color-surface-default);color:var(--color-text-primary);border-radius:8px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .psd-actions .psd-ok{background:var(--color-action-primary);border-color:var(--color-action-primary);color:var(--color-action-contrast)}
-.psd-actions .psd-ok.danger{background:var(--color-status-danger);border-color:var(--color-status-danger);color:var(--color-action-contrast)}
+.psd-actions button.danger.psd-ok{background:var(--color-status-danger);border-color:var(--color-status-danger);color:var(--color-action-contrast)}
 .psk-table{width:100%;border-collapse:collapse;font-size:14px}
 .psk-table td{padding:7px 4px;border-top:1px solid var(--color-border-subtle)}
 .psk-table td:first-child{white-space:nowrap;width:1%;padding-right:16px}
@@ -15402,7 +15402,7 @@ td.finance-row-actions > *{margin:2px 0 2px 6px;vertical-align:middle}
 #screen-salesorders .so4-stock-results .so4-stock-row:last-child { border-bottom: 0; }
 #screen-salesorders .so4-stock-results .so4-stock-row > [data-so-stock-product] { flex: 1 1 auto; width: auto; min-width: 0; border-bottom: 0; }
 #screen-salesorders .so4-stock-results .so4-stock-row > .so4-star { flex: 0 0 44px; width: 44px; min-height: 46px; justify-content: center; padding: 0; border: 0; border-left: 1px solid var(--color-border-subtle); color: var(--color-text-secondary); font-size: 1.3rem; line-height: 1; }
-#screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:hover, #screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:focus-visible { color: var(--color-status-attention); background: var(--color-status-attention-bg); }
+#screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:hover, #screen-salesorders .so4-stock-results .so4-stock-row > .so4-star:focus-visible { color: var(--color-status-attention-text); background: var(--color-status-attention-bg); }
 #screen-salesorders .so4-stock-results .so4-stock-row.fav > .so4-star { color: var(--color-status-attention); }
 #screen-salesorders .so4-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
 #screen-salesorders .so4-quick[hidden] { display: none; }

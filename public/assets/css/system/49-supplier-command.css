@@ -132,14 +132,14 @@
   color:var(--color-shell-text);
 }
 #screen-purchase .sc-profile-hero-id{display:flex;align-items:center;gap:14px;min-width:0}
-#screen-purchase .sc-profile-avatar{flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;border:4px solid rgba(255,255,255,.88);border-radius:14px;background:var(--color-action-soft);color:var(--color-action-ink);font-size:20px;font-weight:950;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+#screen-purchase .sc-profile-avatar{flex:0 0 64px;width:64px;height:64px;display:grid;place-items:center;border:4px solid color-mix(in srgb,var(--color-shell-text) 88%,transparent);border-radius:14px;background:var(--color-action-soft);color:var(--color-action-ink);font-size:20px;font-weight:950;box-shadow:0 5px 14px var(--shadow-color-strong)}
 #screen-purchase .sc-profile-hero .sc-eyebrow{color:var(--color-shell-text-muted)}
 #screen-purchase .sc-profile-hero h1{margin:2px 0 3px;color:var(--color-shell-text);font-size:27px}
 #screen-purchase .sc-profile-hero p{margin:0;color:var(--color-shell-text-muted);font-size:12px}
 #screen-purchase .sc-profile-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
 #screen-purchase .sc-profile-hero-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 #screen-purchase .sc-profile-hero-actions .primary{background:var(--color-shell-text);color:var(--color-shell);border-color:var(--color-shell-text)}
-#screen-purchase .sc-profile-hero-actions .secondary{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.08);color:var(--color-shell-text)}
+#screen-purchase .sc-profile-hero-actions .secondary{border-color:color-mix(in srgb,var(--color-shell-text) 45%,transparent);background:color-mix(in srgb,var(--color-shell-text) 8%,transparent);color:var(--color-shell-text)}
 #screen-purchase .sc-profile-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #screen-purchase .sc-profile-summary article{padding:11px 12px;border:1px solid var(--color-border-subtle);border-radius:8px;background:var(--color-surface-default)}
 #screen-purchase .sc-profile-summary span,#screen-purchase .sc-profile-summary strong,#screen-purchase .sc-profile-summary small{display:block}
