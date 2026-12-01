@@ -106,6 +106,7 @@ run_node_stage "workspace and sales safety" \
   test-market-prices-v1111.mjs \
   test-update-notice-v1112.mjs \
   test-market-tabs-v1113.mjs \
+  test-order-summary-v1114.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \

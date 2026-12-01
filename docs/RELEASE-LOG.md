@@ -238,6 +238,17 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Order details stand out · v1.114.0 · branch `order-summary-colour`
+
+Owner request (with a screenshot of the order's Customer, Order details and Stock & fulfilment cards): a different, professional colour that catches the eye, so the details are checked.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OS1 | The three order summary cards in Pool Shed teal: soft teal background, 4px teal top bar, teal headings; fields white with a teal edge and a teal focus ring | **New · Unit tested · Checked on staging (light and dark)** | SO-2067: all three cards teal in light mode; dark mode shows deep teal cards with a bright teal bar. The page kit forces these cards white with an id-level !important rule, so the new rule is one step stronger and only touches these three cards |
+| OS2 | App release | **Built · not yet released** | — |
+
+---
+
 ## Market prices on the order tabs · v1.113.0 · branch `market-on-tabs`
 
 Owner request: see a product's market price quickly while pricing the customer; put the tool on the sales order's prices and costs tabs (Items & Pricing, Cost & Margin); then show the 3 best prices with links, without racing to the bottom.
@@ -248,7 +259,7 @@ Owner request: see a product's market price quickly while pricing the customer; 
 | MT2 | Check all not yet priced: steps through each stocked item without a market price (item 1 of N), Skip and Stop; CUSTOM and already-priced items left out | **New · Unit tested · Checked on staging (search answer simulated)** | Check all 2: item 1 of 2 saved, item 2 of 2 opened, Stop left it unpriced; card then showed £27.50, Above the market +8.9%, Use £27.50 |
 | MT5 | Best prices: the 3 cheapest ticked sellers under each checked item, with listing link, price before VAT and listed price; only https links become links | **New · Unit tested · Checked on staging (search answer simulated)** | Cost & Margin, Pool Starter Kit: Pool Supplies B £26.25, Pool Shop A £28.29, Hot Tub C £29.17 before VAT, each linked; typical £28.73 kept the recommendation at In line (+4.2%) rather than following the cheapest |
 | MT3 | Card fits narrow tabs: buttons under the recommended price, notes wrap | **Fixed · Checked on staging** | Cost & Margin first cut the buttons off (table 954 wide in 763); now 763 in 763 with every button visible |
-| MT4 | App release | **Built · not yet released** | — |
+| MT4 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.113.0-mtabs-r1`) | All 24 changed public files identical to the tested build; server code unchanged (market search answers “Sign in first” without a sign-in; key stays in Vercel); data unchanged. Market price check still switched off on live: an Admin ticks it in Reports › Market check |
 
 ---
 
