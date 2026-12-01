@@ -1,6 +1,8 @@
 // v1.119: one shared "who is signed in?" check (server/auth.js) instead of twelve copies. Supabase is faked here.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+// start clean: on Vercel production the real Supabase settings are present (v1.119 first deploy failed on that)
+for(const k of ['SUPABASE_URL','SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY','SUPABASE_PUBLISHABLE_KEY','SUPABASE_ANON_KEY'])delete process.env[k];
 process.env.SUPABASE_URL='https://example.invalid';process.env.SUPABASE_SECRET_KEY='sb_secret_test';
 const profiles={admin:{id:'admin',role:'Admin',active:true},sales:{id:'sales',role:'Sales',active:true},off:{id:'off',role:'Admin',active:false},engineer:{id:'engineer',role:'Engineer',active:true},viewer:{id:'viewer',role:'Viewer',active:true}};
 let members=[{user_id:'admin',role:'admin'},{user_id:'gone',role:'operator'}];const calls=[];
