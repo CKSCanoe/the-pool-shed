@@ -238,6 +238,18 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Tidy-up: every test runs, old notes archived · v1.120.0 · branch `tidy-up`
+
+Audit findings 5 and 6, the last of the v1.115 code audit.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| TU1 | The build's new "all other tests" stage runs every `scripts/test-*.mjs` the earlier stages did not: 143 tests that were never run on a release now run every time, and new tests are picked up automatically. Database tests are still skipped on Vercel (no dev tools); the 5 browser tests (.cjs) still need `npm run test:browser` | **Changed · Passing** | Normal build, and a Vercel-style production build without dev tools: both run the 143 and pass |
+| TU2 | 12 old notes (Azzy audits and hotfixes, CSS cascade clean-up, focused completion pass, sales order safety hotfix, start-here verification, the v1.45.1 workspace audit, two old release manifests) moved to `docs/archive/notes/`; README links updated. Setup guides, Xero and accounting notes stay in the top folder | **Moved** | Nothing in the app or tests pointed at them |
+| TU3 | App release | **Built · not yet released** | — |
+
+---
+
 ## One sign-in check on the server · v1.119.0 · branch `one-sign-in-check`
 
 Audit finding 4: twelve server files each had their own copy of the sign-in check, with role lists that had drifted apart.
@@ -248,7 +260,7 @@ Audit finding 4: twelve server files each had their own copy of the sign-in chec
 | SI2 | 11 functions switched over: finance, media, quotes, project email, project review, workspace access, health, integrity audit, order recovery, recovery publish, sales audit; plus the supplier portal / market prices staff check. Each keeps its own permission rule and messages | **Changed** | Only `server/auth.js` (and Azzy, which has its own key handling) still calls Supabase sign-in directly; test enforces it |
 | SI3 | Three copies of the staff membership sync and three copies of the staff role list replaced by the shared ones | **Removed** | 12 files: about 100 lines fewer |
 | SI3a | First production deploy failed (live stayed on v1.118, nothing affected): the new test removed one Supabase key name to check "not set up", but production also has the older key name. The test now clears every Supabase setting first; a build with production-style settings passes | **Fixed** | Branch `fix-sign-in-test` |
-| SI4 | App release | **Built · not yet released** | — |
+| SI4 | App release | **Deployed · verified on live** 1 Dec 2026 (second deploy, after the SI3a fix; Vercel check green; live cache `pool-shed-v1.119.0-signin-r1`) | All 21 changed public files identical to the tested build; live market prices, supplier portal and media refuse no token and a forged token with "Sign in first" (401); data unchanged. Signed-in use checked on staging, not on live |
 
 ---
 

@@ -1,6 +1,6 @@
 # Pool Shed v1.45.1 · Focused Completion Candidate
 
-Full deployable project based on the v1.45.1 Workspace Audit baseline. Focused completion pass 1 adds multiple project-linked Quote Studio extras/credits, customer-acceptance handover, the required project financial dashboard metrics and project-summary performance indexing. See FOCUSED-COMPLETION-PASS-1.md for the completed scope and verification limits, and WORKSPACE-AUDIT-1.45.1.md for the baseline audit.
+Full deployable project based on the v1.45.1 Workspace Audit baseline. Focused completion pass 1 adds multiple project-linked Quote Studio extras/credits, customer-acceptance handover, the required project financial dashboard metrics and project-summary performance indexing. See docs/archive/notes/FOCUSED-COMPLETION-PASS-1.md for the completed scope and verification limits, and docs/archive/notes/WORKSPACE-AUDIT-1.45.1.md for the baseline audit.
 
  Shared table controls now wrap multiline text inside padded, automatically sized borders. Module navigation stays in the left menu, while individual Sales Order, Project and Purchase Order tabs stay on the record page. Legacy Projects entry points route to the current workspace. Project Settings is only rendered when its record tab is selected.
 
@@ -107,7 +107,7 @@ The inherited v1.38.0 quote redesign introduced no migration, but this completio
 
 ## Azzy Jarvis exact replacement
 
-This build uses the uploaded `azzy-poolshed-ready` assistant as the sole front-facing Azzy implementation. The retired assistant runtime and preview shell are removed. Azzy is isolated in Shadow DOM to preserve its supplied CSS exactly while Pool Shed remains authoritative for authentication, permissions, business data and controlled actions. See `AZZY-EXACT-TRANSPLANT-AUDIT.md`.
+This build uses the uploaded `azzy-poolshed-ready` assistant as the sole front-facing Azzy implementation. The retired assistant runtime and preview shell are removed. Azzy is isolated in Shadow DOM to preserve its supplied CSS exactly while Pool Shed remains authoritative for authentication, permissions, business data and controlled actions. See `docs/archive/notes/AZZY-EXACT-TRANSPLANT-AUDIT.md`.
 
 ## Azzy memory migration hardening
 
