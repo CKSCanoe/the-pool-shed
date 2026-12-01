@@ -16419,6 +16419,16 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 @media(max-width:720px){.pu-bar{bottom:12px;font-size:13px}}
 
 
+/* ===== MODULE: system/96-order-summary.css ===== */
+/* v1.114: the sales order's Customer, Order details and Stock & fulfilment cards stand out in Pool Shed teal, so the
+   customer, dates, channel and PO are checked before the order goes on. Fields stay white so the details read clearly.
+   The page kit forces these cards white with an id-level !important rule, so ":not(#ps-none)" lifts these one step. */
+#screen-salesorders .so3-summary-grid>.so2-summary-card:not(#ps-none){background:linear-gradient(180deg,var(--color-action-soft) 0%,color-mix(in srgb,var(--color-action-soft) 40%,var(--color-surface-default)) 100%)!important;border:1px solid color-mix(in srgb,var(--color-action-primary) 30%,var(--color-border-default))!important;border-top:4px solid var(--color-action-primary)!important}
+#screen-salesorders .so3-summary-grid>.so2-summary-card:not(#ps-none) .so2-kicker{color:var(--color-action-ink)!important;font-weight:800!important;font-size:12px!important}
+#screen-salesorders .so3-summary-grid>.so2-summary-card:not(#ps-none) :is(input,select,textarea){background:var(--color-surface-default)!important;border-color:color-mix(in srgb,var(--color-action-primary) 35%,var(--color-border-default))!important}
+#screen-salesorders .so3-summary-grid>.so2-summary-card:not(#ps-none) :is(input,select,textarea):focus{border-color:var(--color-action-primary)!important;outline:2px solid color-mix(in srgb,var(--color-action-primary) 25%,transparent);outline-offset:1px}
+
+
 /* ===== MODULE: system/68-pool-shed-kit.css ===== */
 /* Pool Shed design kit (v1.69 pilot) — module 68, loaded last.
    v1.77: rules start .ps-kit-scope:not(#ps-kit-none) — the :not(#id) gives the same id-level strength the old

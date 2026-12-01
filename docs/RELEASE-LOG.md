@@ -238,6 +238,17 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Order details stand out · v1.114.0 · branch `order-summary-colour`
+
+Owner request (with a screenshot of the order's Customer, Order details and Stock & fulfilment cards): a different, professional colour that catches the eye, so the details are checked.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OS1 | The three order summary cards in Pool Shed teal: soft teal background, 4px teal top bar, teal headings; fields white with a teal edge and a teal focus ring | **New · Unit tested · Checked on staging (light and dark)** | SO-2067: all three cards teal in light mode; dark mode shows deep teal cards with a bright teal bar. The page kit forces these cards white with an id-level !important rule, so the new rule is one step stronger and only touches these three cards |
+| OS2 | App release | **Built · not yet released** | — |
+
+---
+
 ## Market prices on the order tabs · v1.113.0 · branch `market-on-tabs`
 
 Owner request: see a product's market price quickly while pricing the customer; put the tool on the sales order's prices and costs tabs (Items & Pricing, Cost & Margin); then show the 3 best prices with links, without racing to the bottom.
