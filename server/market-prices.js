@@ -3,6 +3,8 @@
 // one, its suggested price. Routed from api/workspace-health.js (?market-prices=…) so the function count stays the same.
 // Credentials live only in Vercel: GOOGLE_MERCHANT_ACCOUNT_ID and GOOGLE_MERCHANT_SERVICE_ACCOUNT (the service
 // account's JSON key, as JSON or base64). Nothing is written anywhere by this file; the app keeps the results.
+// v1.111 also: a Google Shopping search (UK) through SerpApi (free plan: 250 searches a month), key SERPAPI_KEY in
+// Vercel. Searches run only when someone presses Check market price; the account check uses no searches.
 import {createSign} from 'node:crypto';
 import {staff} from './supplier-portal.js';
 import {appOriginAllowed} from './origin-policy.js';
@@ -13,6 +15,19 @@ const API='https://merchantapi.googleapis.com/reports/v1/accounts/';
 const SCOPE='https://www.googleapis.com/auth/content';
 const MAX_PAGES=20;
 
+const SERP='https://serpapi.com/';
+export function serpKey(env=process.env){return String(env.SERPAPI_KEY||'').trim();}
+// one shape for the app: seller, price as shown (UK prices include VAT), product title, link
+export function offers(j){
+  const list=[...(j.shopping_results||[]),...(j.inline_shopping_results||[])];const seen=new Set();
+  return list.map(r=>({title:String(r.title||'').slice(0,200),seller:String(r.source||r.seller||'').slice(0,80),price:Number(r.extracted_price),link:String(r.product_link||r.link||''),used:!!r.second_hand_condition,delivery:String(r.delivery||'').slice(0,80)}))
+    .filter(o=>o.price>0&&isFinite(o.price)&&o.title&&!seen.has(o.seller+'|'+o.price+'|'+o.title)&&seen.add(o.seller+'|'+o.price+'|'+o.title)).slice(0,40);
+}
+async function serp(path,params){
+  const r=await fetch(SERP+path+'?'+new URLSearchParams(params),{signal:AbortSignal.timeout(30000)});const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.error){const m=String(j.error||r.status);throw fail(r.status===401||/api key/i.test(m)?502:r.status===429||/run out|limit/i.test(m)?429:502,/run out|limit/i.test(m)?'No market searches left this month (free plan: 250). Use Open in Google Shopping until it resets.':'Google Shopping search failed: '+m);}
+  return j;
+}
 export function credentials(env=process.env){
   const account=String(env.GOOGLE_MERCHANT_ACCOUNT_ID||'').trim();let raw=String(env.GOOGLE_MERCHANT_SERVICE_ACCOUNT||'').trim();
   if(!account||!raw)return null;
@@ -54,7 +69,14 @@ export default async function marketPrices(req,res){
     if(req.method==='POST'&&!appOriginAllowed(req,process.env))return send(res,403,{error:'Invalid origin'});
     await staff(req,ROLES,'Your role cannot read market prices');
     const c=credentials();
-    if(action==='status')return send(res,200,{connected:!!c,account:c?'…'+c.account.slice(-4):''});
+    const sk=serpKey();
+    if(action==='status')return send(res,200,{connected:!!c,account:c?'…'+c.account.slice(-4):'',search:!!sk});
+    if(action==='usage'){ if(!sk)throw fail(503,'Market search is not connected yet.'); const j=await serp('account.json',{api_key:sk});
+      return send(res,200,{left:Number(j.plan_searches_left??j.total_searches_left??0),perMonth:Number(j.searches_per_month||0),used:Number(j.this_month_usage||0),plan:String(j.plan_name||'')}); }
+    if(action==='search'){ if(req.method!=='POST')return send(res,405,{error:'POST required'}); if(!sk)throw fail(503,'Market search is not connected yet.');
+      const {body}=await import('./supplier-portal.js'),b=await body(req),q=String(b.q||'').replace(/\s+/g,' ').trim().slice(0,150);if(q.length<3)throw fail(400,'Type what to search for.');
+      const j=await serp('search.json',{engine:'google_shopping',q,gl:'uk',hl:'en-gb',google_domain:'google.co.uk',api_key:sk});
+      return send(res,200,{q,at:new Date().toISOString(),offers:offers(j)}); }
     if(action==='refresh'){ if(req.method!=='POST')return send(res,405,{error:'POST required'});
       if(!c)throw fail(503,'Google Merchant Center is not connected yet.');
       const token=await accessToken(c);

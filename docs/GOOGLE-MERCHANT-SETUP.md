@@ -1,4 +1,7 @@
-# Connecting Google Merchant Center (market prices, free)
+# Connecting Google Merchant Center (optional, needs an online shop)
+
+Not needed for market prices today: those come from market search (docs/MARKET-SEARCH-SETUP.md). This is for later,
+if products are listed on Google Shopping through a web shop.
 
 Pool Shed's market price check (Reports › Market check, and the Market prices card on sales orders) reads Google
 Merchant Center's free price reports. Google only gives a market price for products you list on Google Shopping that

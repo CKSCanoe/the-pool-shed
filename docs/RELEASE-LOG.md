@@ -238,19 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Market price check (Google Merchant Center, free) · v1.111.0 · branch `market-prices`
+## Market price check (live market research, free) · v1.111.0 · branch `market-prices`
 
-Owner request: when an item is added to a sales order, check prices on the web for the same item and recommend a competitive price with the right balance. Owner chose the free route: Google Merchant Center's price competitiveness report (benchmark price by GTIN) and price insights (suggested price), read through the Merchant API (reports v1) with a service account. Google's free web search API is closed to new customers and ends on 1 Jan 2027; scraping Google is against its terms; paid Shopping search services were declined.
+Owner request: when an item is added to a sales order, check prices on the web for the same item and recommend a competitive price with the right balance. Must be free. First built on Google Merchant Center's free benchmark prices; then found that Merchant Center only reports prices for products listed on Google through a website, and Pool Bros has no online shop yet (owner chose not to sell online now). Owner chose SerpApi's free plan (Google Shopping UK, 250 searches a month) for on-demand checks. Google's own free search API is closed to new customers and ends on 1 Jan 2027; scraping Google is against its terms. Barcodes can already be entered on the product page (Pricing: Barcode, Manufacturer code) and in Stock › Catalogue › Fill gaps (by hand or supplier price list).
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| MP1 | Server reader (server/market-prices.js, routed through workspace-health; still 12 functions): signed-in staff only, reads three Google reports, writes nothing | **New · Unit tested · Checked on staging** | Staging answers "not connected" (no key): status 200 connected false, Check prices 503. Live Google call not tested: needs the owner's Merchant Center and key |
-| MP2 | Matching: barcode, SKU or supplier part number as Google's ID, exact name, manual link, never-match | **New · Unit tested · Checked on staging** | Staging products have no barcodes (0 of 6,839), so SKU, name and manual links were added. Sample Google rows matched 8 products; an unmatched listing was linked by hand and remembered |
-| MP3 | Sales order Market prices card with recommended price and Use | **New · Unit tested · Checked on staging** | SO-2067: Pool Starter Kit above market +25% → Use £23.96 set the line's special price with a note; card then showed In line. Card sits above the order Timeline. Not offered on invoiced or finished orders |
-| MP4 | Reports › Market check: settings (Admin), filters, Google suggests, margin, Set RRP, CSV, unmatched listings to link | **New · Unit tested · Checked on staging** | Link from Reports › Overview; filters 4 above, 2 below, 2 in line with sample prices; Check prices disabled while not connected |
-| MP5 | Daily check when Pool Shed opens; bell notice when products are above the market | **New · Unit tested** | Only when switched on and connected |
-| MP6 | Setup guide docs/GOOGLE-MERCHANT-SETUP.md | **New** | Owner steps: Merchant Center, products with barcodes (Shopify Google & YouTube app), Cloud project, Merchant API, service account, Vercel settings |
-| MP7 | App release | **Built · not yet released** | — |
+| MP1 | Server (server/market-prices.js, through workspace-health; still 12 functions): status, searches left (free account check), Google Shopping UK search; signed-in staff only; key only in Vercel (SERPAPI_KEY); writes nothing | **New · Unit tested · Checked on staging** | Staging without a key: status says search not connected; a search answers 503. Real SerpApi call not tested: needs the owner's key |
+| MP2 | Check market price dialog: search words (brand + part number, or name; editable), results with seller and price, same-item results ticked (part number in the title; used items left out), typical and lowest before VAT, Save | **New · Unit tested · Checked on staging (search answer simulated)** | Calc-Chlor Pods 300g: 4 results, the 2 with the part number ticked, 5kg tub and used item left out; typical £60.21, lowest £58.33; ticking and unticking updated the totals |
+| MP3 | Sales order Market prices card: every stocked item, Check market price and Google Shopping link, recommended price and Use | **New · Unit tested · Checked on staging** | SO-2067: after saving, Calc-Chlor showed Above the market +6.2%, recommended £60.21 (64% margin); earlier Use set a line's special price with a note. Card sits above the Timeline; CUSTOM items left out |
+| MP4 | Product page Market price card under Pricing: typical, our RRP, recommended RRP, Set RRP, sellers | **New · Unit tested · Checked on staging** | Calc-Chlor product page: Not checked yet → Check market price → card with 2 sellers. The dialog now checks the connection first (first try wrongly said not connected) |
+| MP5 | Reports › Market check: searches left, check any product by SKU, filters, margin, Set RRP, CSV, settings (Admin) | **New · Unit tested · Checked on staging** | Showed 248 of 250 left (simulated), the searched product under Above the market |
+| MP6 | Google Merchant Center benchmark (for later, needs a web shop): reader, matching by barcode, SKU or supplier part number, name or a manual link; daily check and bell | **Built · off** | Unit tested; staging sample rows matched and a manual link was remembered. Staging products have no barcodes (0 of 6,839) |
+| MP7 | Setup guides: docs/MARKET-SEARCH-SETUP.md, docs/GOOGLE-MERCHANT-SETUP.md (optional, later) | **New** | — |
+| MP8 | App release | **Built · not yet released** | — |
 
 ---
 

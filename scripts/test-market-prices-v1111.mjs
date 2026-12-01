@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { generateKeyPairSync } from 'node:crypto';
-import { combine, money, credentials } from '../server/market-prices.js';
+import { combine, money, credentials, offers, serpKey } from '../server/market-prices.js';
 const read = f => fs.readFileSync(f, 'utf8');
 
 // ---- server: reading Google's answer ----
@@ -27,6 +27,17 @@ assert.ok(/await staff\(req,ROLES/.test(srv) && /appOriginAllowed/.test(srv), 's
 assert.ok(!/db\(|saveAppData|workspace_snapshots/.test(srv), 'the server writes nothing');
 assert.ok(/searchParams\.has\('market-prices'\)\)return marketPrices\(req,res\)/.test(read('api/workspace-health.js')));
 assert.equal(fs.readdirSync('api').filter(f => f.endsWith('.js')).length, 12, 'still 12 server functions');
+// market search (SerpApi Google Shopping, UK): shape of results, key only from Vercel, searches only on request
+const offs = offers({ shopping_results: [
+  { title: 'Hayward SP1600 pump', source: 'Pool Shop A', extracted_price: 489.99, product_link: 'https://www.google.co.uk/x' },
+  { title: 'Hayward SP1600 pump', source: 'Pool Shop A', extracted_price: 489.99, product_link: 'https://www.google.co.uk/x' },
+  { title: 'Hayward SP1600 pump (used)', source: 'Market', extracted_price: 200, second_hand_condition: 'used' },
+  { title: 'No price', source: 'Z' }] });
+assert.equal(offs.length, 2, 'duplicates and priceless results dropped'); assert.equal(offs[1].used, true); assert.equal(offs[0].seller, 'Pool Shop A');
+assert.equal(serpKey({}), ''); assert.equal(serpKey({ SERPAPI_KEY: ' k ' }), 'k');
+assert.ok(/engine:'google_shopping'/.test(srv) && /gl:'uk'/.test(srv) && /account\.json/.test(srv), 'UK Google Shopping; account check for searches left');
+assert.ok(srv.indexOf("action==='search'") > srv.indexOf('await staff(req,ROLES'), 'search only for signed-in staff');
+assert.ok(!/SERPAPI_KEY/.test(read('public/market-prices.js')) && !/api_key/.test(read('public/market-prices.js')), 'the key never reaches the browser');
 
 // ---- app ----
 const data = {
@@ -88,6 +99,24 @@ assert.ok(!/data-mp-use/.test(M.orderCard(data.salesOrders[1])), 'invoiced order
 M.useOnLine('SO-1', 0, 400); assert.equal(data.salesOrders[0].lines[0].specialPrice, 400); assert.match(data.salesOrders[0].lines[0].priceNote, /Market price check/); assert.equal(saves, 1);
 M.useOnLine('SO-2', 0, 300); assert.equal(data.salesOrders[1].lines[0].specialPrice, undefined);
 assert.match(M.page(), /Market check/); assert.match(M.page(), /Minimum margin/);
+
+// Check market price: search words, picking the same item, saving, kept when Merchant Center refreshes
+const pump = data.products.find(p => p.id === 'P5'); pump.brand = 'Hayward';
+assert.equal(M.queryFor(pump), 'Hayward HAY-SP1600', 'brand plus supplier part number');
+assert.equal(M.queryFor({ name: 'Hayward Super Pump', brand: 'Hayward', supplierSku: 'CUSTOM-1' }), 'Hayward Super Pump', 'name when there is no real part number');
+const found = [{ title: 'Hayward HAY-SP1600 1.5hp', seller: 'A', price: 120 }, { title: 'Hayward hay sp1600', seller: 'B', price: 144 }, { title: 'Other pump', seller: 'C', price: 60 }, { title: 'HAY-SP1600 used', seller: 'D', price: 50, used: true }];
+const pick = M.preselect(found, pump);
+assert.equal(JSON.stringify([...pick]), JSON.stringify([true, true, false, false]), 'results with the part number ticked, others and used left out');
+const sm = M.summarise(found, pick, { incVat: true, vatRate: 20 }); assert.equal(sm.b, 110); assert.equal(sm.lo, 100); assert.equal(sm.n, 2);
+const kept = M.saveSearch('P5', 'Hayward HAY-SP1600', found, pick);
+assert.equal(kept.src, 'search'); assert.equal(kept.b, 110); assert.equal(kept.offers.length, 2); assert.equal(kept.offers[0].price, 120);
+M.applyRows({ at: '2026-12-02T08:00:00Z', rows: [] });
+assert.ok(M.store().byProduct.P5 && M.store().byProduct.P5.src === 'search', 'searched prices survive a Merchant Center update');
+const pc = M.productCard(pump); assert.match(pc, /Market price/); assert.match(pc, /Check again/); assert.match(pc, /Sellers \(2\)/); assert.match(pc, /google\.co\.uk\/search\?tbm=shop/);
+data.salesOrders[0].lines.push({ productId: 'P2', qty: 1, unitPrice: 900 });
+const card2 = M.orderCard(data.salesOrders[0]);
+assert.match(card2, /data-mp-check="P2"/, 'items with no market price yet get Check market price'); assert.ok(!/CUSTOM-77/.test(card2), 'one-off CUSTOM items are left out');
+assert.match(M.page(), /data-mp-find/, 'check any product by SKU from the report');
 
 // wiring
 const idx = read('public/index.html');
