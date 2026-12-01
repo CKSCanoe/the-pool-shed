@@ -223,6 +223,21 @@ with open(path,'w',encoding='utf-8') as f:
     f.write('window.POOL_SHED_CONFIG = '+json.dumps({'supabaseUrl':url,'supabasePublishableKey':key,'secureWorkspaceWrites':secure.lower()=='true'})+';\n')
 PY
 
+# v1.117: the database tests run every database change in a throwaway PostgreSQL. They need the dev tools
+# (npm install), which Vercel's build skips, so there they are skipped loudly; on the release Mac they must pass.
+if [ -d "$ROOT/node_modules/@electric-sql/pglite" ]; then
+  run_node_stage "database" \
+    test-all-migrations-database-v1117.mjs \
+    test-workspace-database.mjs \
+    test-accounting-database.mjs \
+    test-project-database.mjs
+elif [ -n "${VERCEL:-}" ]; then
+  printf '\n=== Pool Shed build: database ===\n! skipped on Vercel (dev tools not installed); they run on the release Mac\n'
+else
+  printf '\n✖ BUILD GATE FAILED [database]: dev tools missing. Run: npm install --no-save --ignore-scripts\n' >&2
+  exit 1
+fi
+
 printf '\n=== Pool Shed build: runtime validation ===\n'
 if ! node "$ROOT/scripts/validate-runtime.mjs" "$DIST"; then
   printf '\n✖ BUILD GATE FAILED [runtime validation]: validate-runtime.mjs\n' >&2
