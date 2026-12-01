@@ -27,7 +27,6 @@
 .mp-empty{color:var(--color-text-secondary);padding:18px 0}
 .mp-left{margin-top:22px}
 .mp-left h3{margin:0 0 4px;font-size:15px}
-.mp-tag{white-space:nowrap}
 .mp-acts a{font-size:13px;align-self:center;white-space:nowrap}
 .mp-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .mp-find label{display:inline-flex;gap:8px;align-items:center;font-size:13px}
@@ -53,3 +52,18 @@
 .mp-sum{font-weight:700;font-size:13px}
 .mp-warn{color:var(--color-status-danger-text)}
 @media(max-width:720px){.mp-facts{grid-template-columns:1fr}}
+.mp-card>header{flex-wrap:wrap}
+.mp-card>header .mp-acts{margin-left:auto}
+.mp-card .mp-scroll{overflow-x:auto!important}
+.mp-card .mp-table td.num .mp-acts{display:flex;justify-content:flex-end;margin-top:6px}
+.mp-card .mp-table td:first-child{min-width:140px}
+.mp-card .mp-table td small{white-space:normal;min-width:90px}
+.mp-card .mp-tag{white-space:normal}
+.mp-card .mp-table td.num .mp-acts{flex-direction:column;align-items:flex-end;gap:6px}
+.mp-card .mp-table tr.mp-top td{padding-top:0;border-bottom:1px solid var(--color-surface-subtle)}
+.mp-card .mp-table tr:has(+ tr.mp-top) td{border-bottom:0}
+.mp-top-h{display:block;font-size:12px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px}
+.mp-top ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.mp-top li{font-size:13px}
+.mp-top-p{font-weight:700;margin-left:4px}
+.mp-card .mp-top small{display:inline;margin-left:6px}

@@ -130,10 +130,11 @@ function drawResults(){ var r = st.res; if (!r) return overlay('');
   var body = r.busy ? '<p>Searching Google Shopping…</p>' : r.error ? '<p class="mp-warn">' + esc(r.error) + '</p>' : !(r.offers || []).length ? '<p>No UK results. Try fewer words, the part number only, or Open in Google Shopping.</p>' :
     '<p><small>Tick the results that are the same item (same part, size and pack). Used items are left unticked. Prices shown as listed (with VAT).</small></p><div class="mp-scroll mp-results"><table class="mp-table"><thead><tr><th></th><th>Seller</th><th>Listing</th><th class="num">Price</th></tr></thead><tbody>' +
     r.offers.map(function(o, i){ return '<tr><td><input type="checkbox" data-mp-pick="' + i + '"' + (r.pick[i] ? ' checked' : '') + ' aria-label="Same item"></td><td>' + esc(o.seller || '—') + (o.used ? '<small>Used</small>' : '') + '</td><td>' + (/^https:\/\//.test(o.link) ? '<a href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">' + esc(o.title) + '</a>' : esc(o.title)) + (o.delivery ? '<small>' + esc(o.delivery) + '</small>' : '') + '</td><td class="num">' + gbp(o.price) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  overlay('<header><h3>Market price: ' + esc(p.name || p.sku || '') + '</h3><button type="button" class="secondary" data-mp-close aria-label="Close">Close</button></header>' +
+  var step = st.queueTotal > 1 ? ' <small>(item ' + (st.queueTotal - (st.queue || []).length) + ' of ' + st.queueTotal + ')</small>' : '';
+  overlay('<header><h3>Market price: ' + esc(p.name || p.sku || '') + step + '</h3><button type="button" class="secondary" data-mp-close aria-label="Close">Close</button></header>' +
     '<div class="mp-q"><label>Search Google Shopping (UK) for <input data-mp-q value="' + esc(r.q) + '"></label><button type="button" class="secondary" data-mp-search' + (r.busy ? ' disabled' : '') + '>Search</button><a href="' + esc(shopLink(r.q)) + '" target="_blank" rel="noopener noreferrer">Open in Google Shopping</a></div>' +
     '<p><small>' + (st.usage ? st.usage.left + ' of ' + (st.usage.perMonth || 250) + ' searches left this month. ' : '') + 'Each search uses one; the same search again within an hour is free.</small></p>' + body +
-    '<footer><span class="mp-sum">' + (sm ? sm.n + ' ticked · typical ' + gbp(sm.b) + ' · lowest ' + gbp(sm.lo) + ' (before VAT' + (set.incVat ? '' : '') + ')' : 'Nothing ticked') + '</span><span class="mp-acts"><button type="button" class="secondary" data-mp-close>Cancel</button><button type="button" data-mp-keep' + (sm ? '' : ' disabled') + '>Save market price</button></span></footer>');
+    '<footer><span class="mp-sum">' + (sm ? sm.n + ' ticked · typical ' + gbp(sm.b) + ' · lowest ' + gbp(sm.lo) + ' (before VAT' + (set.incVat ? '' : '') + ')' : 'Nothing ticked') + '</span><span class="mp-acts">' + (st.queue && st.queue.length ? '<button type="button" class="secondary" data-mp-skip>Skip</button>' : '') + '<button type="button" class="secondary" data-mp-close>' + (st.queue && st.queue.length ? 'Stop' : 'Cancel') + '</button><button type="button" data-mp-keep' + (sm ? '' : ' disabled') + '>Save market price</button></span></footer>');
 }
 function startSearch(pid){
   var p = prod(pid); if (!p) return;
@@ -174,14 +175,26 @@ function orderCard(o){
   var s = store(), set = settings(), ok = editable(o), rows = [];
   if (st.conn == null && !st.asked) { st.asked = true; status().then(redraw); }
   (o.lines || []).forEach(function(l, i){ if (!l || !l.productId || l.lineType === 'shipping' || /^SHIP/i.test(l.productId)) return; var p = prod(l.productId); if (!p || /^CUSTOM/i.test(String(p.sku || ''))) return; var mk = s.byProduct[l.productId];
-    if (!mk) { rows.push('<tr class="mp-none"><td><b>' + esc(p.name || l.description || 'Item') + '</b><small>' + esc(p.sku || '') + '</small></td><td class="num">' + gbp(linePrice(o, l)) + '</td><td class="num">—</td><td><span class="mp-tag">' + LABEL.none + '</span></td><td></td><td><span class="mp-acts">' + checkBtn(p.id) + '<a href="' + esc(shopLink(queryFor(p))) + '" target="_blank" rel="noopener noreferrer">Google Shopping</a></span></td></tr>'); return; }
+    if (!mk) { rows.push('<tr class="mp-none"><td><b>' + esc(p.name || l.description || 'Item') + '</b><small>' + esc(p.sku || '') + '</small></td><td class="num">' + gbp(linePrice(o, l)) + '</td><td class="num">—</td><td><span class="mp-tag">' + LABEL.none + '</span></td><td class="num"><span class="mp-acts">' + checkBtn(p.id) + '<a href="' + esc(shopLink(queryFor(p))) + '" target="_blank" rel="noopener noreferrer">Google Shopping</a></span></td></tr>'); return; }
     var a = advise(linePrice(o, l), costOf(p), mk.b, set);
     rows.push('<tr class="mp-' + a.state + '"><td><b>' + esc(p.name || l.description || 'Item') + '</b><small>' + esc(p.sku || '') + '</small></td><td class="num">' + gbp(a.our) + '</td><td class="num">' + gbp(mk.b) + '<small>' + esc(sourceNote(mk)) + '</small></td><td><span class="mp-tag">' + esc(LABEL[a.state]) + (a.diff != null ? ' ' + pct(a.diff) : '') + '</span>' + (a.limited ? '<small>Matching it would go under your ' + set.minMargin + '% minimum margin</small>' : '') + '</td>' +
-      '<td class="num">' + (a.state === 'in-line' ? '—' : gbp(a.suggested) + (a.margin != null ? '<small>' + Math.round(a.margin) + '% margin</small>' : '')) + '</td><td><span class="mp-acts">' + (ok && a.state !== 'in-line' && a.change ? '<button type="button" class="secondary" data-mp-use="' + esc(o.id) + '|' + i + '|' + a.suggested + '">Use ' + gbp(a.suggested) + '</button>' : '') + (mk.src === 'search' ? '<button type="button" class="secondary" data-mp-check="' + esc(p.id) + '">Check again</button>' : '') + '</span></td></tr>'); });
-  var head = '<header><h3>Market prices</h3><small>Google Shopping (UK) · prices before VAT</small></header>';
+      '<td class="num">' + (a.state === 'in-line' ? '—' : gbp(a.suggested) + (a.margin != null ? '<small>' + Math.round(a.margin) + '% margin</small>' : '')) + '<span class="mp-acts">' + (ok && a.state !== 'in-line' && a.change ? '<button type="button" class="secondary" data-mp-use="' + esc(o.id) + '|' + i + '|' + a.suggested + '">Use ' + gbp(a.suggested) + '</button>' : '') + (mk.src === 'search' ? '<button type="button" class="secondary" data-mp-check="' + esc(p.id) + '">Check again</button>' : '') + '</span></td></tr>' + topThree(mk, set)); });
+  var todo = unpriced(o), head = '<header><h3>Market prices</h3><span class="mp-acts">' + (todo.length > 1 ? '<button type="button" class="secondary" data-mp-checkall="' + esc(o.id) + '">Check all ' + todo.length + ' not yet priced</button>' : '') + '</span><small>Google Shopping (UK) · prices before VAT</small></header>';
   if (!rows.length) return '';
-  return '<section class="mp-card">' + head + '<div class="mp-scroll"><table class="mp-table"><thead><tr><th>Item</th><th class="num">Our price</th><th class="num">Market</th><th>Compared</th><th class="num">Recommended</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
+  return '<section class="mp-card">' + head + '<div class="mp-scroll"><table class="mp-table"><thead><tr><th>Item</th><th class="num">Our price</th><th class="num">Market</th><th>Compared</th><th class="num">Recommended</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>';
 }
+// the 3 cheapest matching sellers you ticked, with their links: listed price (with VAT) and before VAT to compare
+function topThree(mk, set){
+  var list = (mk && mk.offers || []).slice().sort(function(a, b){ return a.price - b.price; }).slice(0, 3); if (!list.length) return '';
+  return '<tr class="mp-top"><td colspan="5"><span class="mp-top-h">Best prices</span><ol>' + list.map(function(o){ var name = esc(o.seller || 'Seller');
+    return '<li><b>' + (/^https:\/\//.test(o.link || '') ? '<a href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">' + name + '</a>' : name) + '</b> <span class="mp-top-p">' + gbp(exVat(o.price, set)) + ' before VAT</span> <small>' + gbp(o.price) + ' listed' + (o.title ? ' · ' + esc(String(o.title).slice(0, 90)) : '') + '</small></li>'; }).join('') + '</ol></td></tr>';
+}
+function unpriced(o){ var s = store(), seen = {};
+  return (o.lines || []).map(function(l){ return l && l.productId; }).filter(function(pid){ var p = pid && prod(pid); if (!p || seen[pid] || /^CUSTOM/i.test(String(p.sku || '')) || /^SHIP/i.test(pid) || s.byProduct[pid]) return false; seen[pid] = true; return true; }); }
+function checkAll(orderId){ var o = (D().salesOrders || []).find(function(x){ return x && x.id === orderId; }); if (!o) return;
+  var list = unpriced(o); if (!list.length) return toast2('Every item on this order has a market price.');
+  st.queue = list.slice(1); st.queueTotal = list.length; startSearch(list[0]); }
+function next(){ if (st.queue && st.queue.length) { var pid = st.queue.shift(); return startSearch(pid); } st.queue = null; st.queueTotal = 0; }
 function useOnLine(orderId, i, price){
   var o = (D().salesOrders || []).find(function(x){ return x && x.id === orderId; }), l = o && (o.lines || [])[i];
   if (!o || !l || !editable(o)) return toast2('This order can no longer be changed.');
@@ -249,10 +262,21 @@ function csv(){
 // ---------- wiring ----------
 if (typeof document !== 'undefined' && document.addEventListener) {
   var wrap = function(){
+    // v1.113: the Market prices card sits on the order's Items & Pricing and Cost & Margin tabs. Items & Pricing is
+    // drawn by the order screen itself (below the items, above the Timeline); Cost & Margin through the tab content.
     if (typeof global.salesOrderDetail === 'function' && !global.salesOrderDetail._mp) {
       var baseD = global.salesOrderDetail;
-      global.salesOrderDetail = function(o){ var h = baseD.apply(this, arguments); try { if (o && o.id) { var c = orderCard(o), i = h.lastIndexOf('<section class="op-tl'); h = c && i >= 0 ? h.slice(0, i) + c + h.slice(i) : h + c; } } catch (e) { console.warn('Market prices card skipped', e); } return h; }; // above the order history
+      global.salesOrderDetail = function(o){ var h = baseD.apply(this, arguments);
+        try { var tab = typeof salesOrderTab !== 'undefined' ? salesOrderTab : ''; if (o && o.id && tab === 'products' && h.indexOf('class="mp-card') < 0) { var c = orderCard(o), i = h.lastIndexOf('<section class="op-tl'); h = c && i >= 0 ? h.slice(0, i) + c + h.slice(i) : h + c; } } catch (e) { console.warn('Market prices card skipped', e); }
+        return h; };
       global.salesOrderDetail._mp = true; try { salesOrderDetail = global.salesOrderDetail; } catch (_) {}
+    }
+    if (typeof global.salesOrderTabContent === 'function' && !global.salesOrderTabContent._mp) {
+      var baseT = global.salesOrderTabContent;
+      global.salesOrderTabContent = function(o){ var h = baseT.apply(this, arguments);
+        try { var tab = typeof salesOrderTab !== 'undefined' ? salesOrderTab : ''; if (o && o.id && tab === 'cost') h = orderCard(o) + h; } catch (e) { console.warn('Market prices card skipped', e); }
+        return h; };
+      global.salesOrderTabContent._mp = true; try { salesOrderTabContent = global.salesOrderTabContent; } catch (_) {}
     }
     if (typeof global.productPricesTab === 'function' && !global.productPricesTab._mp) {
       var baseP = global.productPricesTab;
@@ -281,12 +305,14 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   };
   if (document.readyState === 'complete') wrap(); else document.addEventListener('DOMContentLoaded', wrap);
   document.addEventListener('click', function(e){
-    var t = e.target.closest && e.target.closest('[data-mp-use],[data-mp-refresh],[data-mp-filter],[data-mp-csv],[data-mp-rrp],[data-mp-link],[data-mp-check],[data-mp-close],[data-mp-search],[data-mp-keep]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-mp-use],[data-mp-refresh],[data-mp-filter],[data-mp-csv],[data-mp-rrp],[data-mp-link],[data-mp-check],[data-mp-close],[data-mp-search],[data-mp-keep],[data-mp-checkall],[data-mp-skip]'); if (!t) return;
     e.preventDefault(); e.stopPropagation(); var d = t.dataset;
-    if (d.mpCheck) return startSearch(d.mpCheck);
-    if (t.hasAttribute('data-mp-close')) { st.res = null; return overlay(''); }
+    if (d.mpCheck) { st.queue = null; st.queueTotal = 0; return startSearch(d.mpCheck); }
+    if (d.mpCheckall) return checkAll(d.mpCheckall);
+    if (t.hasAttribute('data-mp-skip')) { st.res = null; overlay(''); return next(); }
+    if (t.hasAttribute('data-mp-close')) { st.res = null; st.queue = null; st.queueTotal = 0; overlay(''); return redraw(); }
     if (t.hasAttribute('data-mp-search')) return runSearch();
-    if (t.hasAttribute('data-mp-keep')) { var rs = st.res; if (!rs) return; var kept = saveSearch(rs.pid, rs.q, rs.offers, rs.pick); st.res = null; overlay(''); if (kept) toast2('Market price saved: typical ' + gbp(kept.b) + ' before VAT from ' + kept.n + ' seller' + (kept.n === 1 ? '' : 's') + '.'); return redraw(); }
+    if (t.hasAttribute('data-mp-keep')) { var rs = st.res; if (!rs) return; var kept = saveSearch(rs.pid, rs.q, rs.offers, rs.pick); st.res = null; overlay(''); if (kept) toast2('Market price saved: typical ' + gbp(kept.b) + ' before VAT from ' + kept.n + ' seller' + (kept.n === 1 ? '' : 's') + '.'); redraw(); return next(); }
     if (d.mpUse) { var u = d.mpUse.split('|'); return useOnLine(u[0], Number(u[1]), Number(u[2])); }
     if (t.hasAttribute('data-mp-refresh')) return refresh(false);
     if (d.mpFilter) { st.filter = d.mpFilter; return redraw(); }
@@ -312,11 +338,11 @@ if (typeof document !== 'undefined' && document.addEventListener) {
     if (!p) return toast2('No product with that SKU.'); startSearch(p.id);
   }, true);
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && st.res) { st.res = null; overlay(''); return; }
+    if (e.key === 'Escape' && st.res) { st.res = null; st.queue = null; st.queueTotal = 0; overlay(''); return; }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-mp-q]')) { e.preventDefault(); runSearch(); }
   }, true);
   // once a day, a little after Pool Shed opens
   global.addEventListener('pool-shed:app-visible', function(){ setTimeout(function(){ try { if (!on()) return; var at = Date.parse(store().at || 0) || 0; if (Date.now() - at < 20 * 36e5) return; status().then(function(c){ if (c && c.connected) refresh(true); }); } catch (_) {} }, 9000); });
 }
-global.PoolShedMarketPrices = { queryFor: queryFor, preselect: preselect, summarise: summarise, saveSearch: saveSearch, productCard: productCard, startSearch: startSearch, settings: settings, store: store, match: match, advise: advise, exVat: exVat, orderCard: orderCard, page: page, applyRows: applyRows, rematch: rematch, leftHtml: leftHtml, useOnLine: useOnLine, rowsAll: rowsAll, state: st };
+global.PoolShedMarketPrices = { topThree: topThree, unpriced: unpriced, checkAll: checkAll, queryFor: queryFor, preselect: preselect, summarise: summarise, saveSearch: saveSearch, productCard: productCard, startSearch: startSearch, settings: settings, store: store, match: match, advise: advise, exVat: exVat, orderCard: orderCard, page: page, applyRows: applyRows, rematch: rematch, leftHtml: leftHtml, useOnLine: useOnLine, rowsAll: rowsAll, state: st };
 })(typeof window !== 'undefined' ? window : globalThis);
