@@ -245,7 +245,7 @@ Owner request (with a screenshot of the order's Customer, Order details and Stoc
 | # | Change | Status | Evidence |
 |---|---|---|---|
 | OS1 | The three order summary cards in Pool Shed teal: soft teal background, 4px teal top bar, teal headings; fields white with a teal edge and a teal focus ring | **New · Unit tested · Checked on staging (light and dark)** | SO-2067: all three cards teal in light mode; dark mode shows deep teal cards with a bright teal bar. The page kit forces these cards white with an id-level !important rule, so the new rule is one step stronger and only touches these three cards |
-| OS2 | App release | **Built · not yet released** | — |
+| OS2 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.114.0-colour-r1`) | All 23 changed public files identical to the tested build; live app.css has the teal card rules; data unchanged |
 
 ---
 
