@@ -3,10 +3,12 @@
 // website can sign the same way (X-PoolShed-Signature) or send the secret as a Bearer token. Prices are worked out
 // before VAT per line after discounts, so the sales order matches what the customer paid.
 import crypto from 'node:crypto';
+import { plain } from './plain-text.js';
 
 const n = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
 const r2 = v => Math.round(n(v) * 100) / 100;
-const s = v => (v == null ? '' : String(v)).trim();
+// every text value from a web shop is plain text (no HTML): see plain-text.js
+const s = v => plain(v);
 function same(a, b){ const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length > 0 && x.length === y.length && crypto.timingSafeEqual(x, y); }
 export function sign(secret, raw){ return crypto.createHmac('sha256', String(secret)).update(raw).digest('base64'); }
 

@@ -7,6 +7,7 @@ import {db,eq} from './accounting.js';
 import {supabaseServerKey} from './supabase-keys.js';
 import {appOriginAllowed} from './origin-policy.js';
 import {signedInUser} from './auth.js';
+import {plain} from './plain-text.js';
 const W=()=>process.env.FINANCE_WORKSPACE_ID||'pool-bros-main';
 const send=(res,status,value)=>res.status(status).json(value);
 const hash=v=>createHash('sha256').update(String(v||'')).digest('hex');
@@ -56,7 +57,7 @@ export default async function supplierPortal(req,res){
     if(action==='reply'){ if(req.method!=='POST')return send(res,405,{error:'POST required'});
       const link=await linkByToken(req),b=await body(req),snap=await snapshot(),open=supplierView(snap,link.supplier_name),po=open.find(x=>x.id===String(b.poId||''));
       if(!po)throw fail(400,'That order is not open on this link.');
-      const kind=b.kind==='confirm'?'confirm':'note',note=String(b.note||'').trim().slice(0,1000),date=String(b.date||'').slice(0,10);
+      const kind=b.kind==='confirm'?'confirm':'note',note=plain(b.note).slice(0,1000),date=String(b.date||'').slice(0,10);
       if(kind==='confirm'){const d=Date.parse(date+'T12:00:00Z'),now=Date.now();if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!isFinite(d)||d<now-30*864e5||d>now+730*864e5)throw fail(400,'Choose a delivery date.');}
       else if(!note)throw fail(400,'Write a note first.');
       const since=new Date(Date.now()-864e5).toISOString(),recent=await db('ps_supplier_replies?link_id=eq.'+eq(link.id)+'&created_at=gte.'+eq(since)+'&select=id');

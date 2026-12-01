@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Outsiders' text can never run on staff screens · v1.121.0 · branch `safe-names`
+
+Second code audit (ponytail method). Must-fix before proposals or the web shop go live: customer and product names were pasted into staff screens as raw HTML, and a proposal signer's typed name (or a web-shop buyer's) becomes a customer name. Not exploitable on live yet (0 proposal links, web shop not set up).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SN1 | Outsider text stored as plain text on arrival (`server/plain-text.js`: "<" ">" become "‹" "›"): proposal signer, contact and address, questions, decline reasons; every web-shop text field (Shopify, WooCommerce, other sites); supplier link notes | **Changed · Unit tested** | `scripts/test-safe-names-v1121.mjs`: an `<img onerror>` name from each web-shop platform comes out with no < or > |
+| SN2 | Staff screens: 163 raw insertions of customer, product, supplier, location and address fields in the main screen script now go through `escapeHtml` | **Changed · Unit tested · Checked on staging** | Test fails if any such field is pasted in unescaped (checked by adding one) |
+| SN3 | Project Labour module: release version tag (was stuck on 1.45.1) and in the offline copy | **Fixed** | Test |
+| SN4 | Unused 80 KB `public/quote-studio.css` (copy of module 59) removed from the app and the offline copy; four Quote Studio tests now read the real module | **Removed** | Tests pass |
+| SN5 | App release | **Built · not yet released** | — |
+
+---
+
 ## Tidy-up: every test runs, old notes archived · v1.120.0 · branch `tidy-up`
 
 Audit findings 5 and 6, the last of the v1.115 code audit.

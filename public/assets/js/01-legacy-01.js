@@ -2598,11 +2598,11 @@ const seed = {
         const address = orderAddressObject(order, c, "delivery");
         const base = order.id + "|delivery|";
         return '<div class="field ship-address-field"><span>Ship To / Delivery Address</span><div class="compact-address-grid">' +
-          '<label>Address line 1<input data-address-field="' + base + 'line1" value="' + address.line1 + '"></label>' +
-          '<label>Address line 2<input data-address-field="' + base + 'line2" value="' + address.line2 + '"></label>' +
-          '<label>City<input data-address-field="' + base + 'city" value="' + address.city + '"></label>' +
-          '<label>Postcode<input data-address-field="' + base + 'postcode" value="' + address.postcode + '"></label>' +
-          '<label>Phone number<input data-address-field="' + base + 'phone" value="' + address.phone + '"></label>' +
+          '<label>Address line 1<input data-address-field="' + base + 'line1" value="' + escapeHtml(address.line1) + '"></label>' +
+          '<label>Address line 2<input data-address-field="' + base + 'line2" value="' + escapeHtml(address.line2) + '"></label>' +
+          '<label>City<input data-address-field="' + base + 'city" value="' + escapeHtml(address.city) + '"></label>' +
+          '<label>Postcode<input data-address-field="' + base + 'postcode" value="' + escapeHtml(address.postcode) + '"></label>' +
+          '<label>Phone number<input data-address-field="' + base + 'phone" value="' + escapeHtml(address.phone) + '"></label>' +
         '</div></div>';
       }
 
@@ -3131,7 +3131,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.120.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.121.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -3722,7 +3722,7 @@ const seed = {
       function genericWorkspaceConfig(moduleName, pageName, suggestion) {
         const sampleRows = data.movements.slice(-5).reverse().map(function(move) {
           const p = product(move.productId);
-          return '<tr><td>' + move.date + '</td><td>' + move.type + '</td><td>' + p.sku + '</td><td>' + move.qty + '</td><td>' + (move.note || suggestion || "Operational record") + '</td><td><button class="secondary" data-workspace-refresh="' + moduleName + '|' + pageName + '">Review</button></td></tr>';
+          return '<tr><td>' + move.date + '</td><td>' + move.type + '</td><td>' + escapeHtml(p.sku) + '</td><td>' + move.qty + '</td><td>' + (move.note || suggestion || "Operational record") + '</td><td><button class="secondary" data-workspace-refresh="' + moduleName + '|' + pageName + '">Review</button></td></tr>';
         }).join("") || '<tr><td colspan="6" class="muted">No records yet. This page is ready for live data.</td></tr>';
         return {
           intro: suggestion || (pageName + " now has a working operations page for review, filters, audit and action controls."),
@@ -3750,7 +3750,7 @@ const seed = {
           const onPo = data.purchaseOrders.reduce(function(total, po) {
             return total + po.lines.filter(function(line) { return line.productId === p.id; }).reduce(function(sum, line) { return sum + Math.max(0, line.qty - line.received); }, 0);
           }, 0);
-          return '<tr><td>' + p.supplier + '</td><td><button class="link-button" data-open-product="' + p.id + '">' + p.sku + '</button><br><span class="muted">' + p.name + '</span></td><td>' + loc.name + '</td><td>' + alert.qty + '</td><td>' + onPo + '</td><td><span class="pill warn">Raise to threshold</span></td></tr>';
+          return '<tr><td>' + escapeHtml(p.supplier) + '</td><td><button class="link-button" data-open-product="' + p.id + '">' + escapeHtml(p.sku) + '</button><br><span class="muted">' + escapeHtml(p.name) + '</span></td><td>' + escapeHtml(loc.name) + '</td><td>' + alert.qty + '</td><td>' + onPo + '</td><td><span class="pill warn">Raise to threshold</span></td></tr>';
         }).join("");
         return rows || '<tr><td colspan="6" class="muted">No forecast actions. Stock and PO coverage are currently healthy.</td></tr>';
       }
@@ -3760,14 +3760,14 @@ const seed = {
           return po.lines.map(function(line) {
             const p = product(line.productId);
             const pending = Math.max(0, line.qty - line.received);
-            return '<tr><td><button class="ghost" data-receive-po="' + po.id + '">' + po.id + '</button></td><td>' + po.supplier + '</td><td>' + p.sku + '<br><span class="muted">' + p.name + '</span></td><td><span class="pill ' + (pending ? 'warn' : 'good') + '">' + (pending ? 'Awaiting QC' : 'Complete') + '</span></td><td><button class="secondary" data-receive-po="' + po.id + '">Open goods-in</button></td><td>Check shortage, damage and wrong item before release.</td></tr>';
+            return '<tr><td><button class="ghost" data-receive-po="' + po.id + '">' + po.id + '</button></td><td>' + escapeHtml(po.supplier) + '</td><td>' + escapeHtml(p.sku) + '<br><span class="muted">' + escapeHtml(p.name) + '</span></td><td><span class="pill ' + (pending ? 'warn' : 'good') + '">' + (pending ? 'Awaiting QC' : 'Complete') + '</span></td><td><button class="secondary" data-receive-po="' + po.id + '">Open goods-in</button></td><td>Check shortage, damage and wrong item before release.</td></tr>';
           });
         }).join("");
       }
 
       function labelPrintRows() {
-        const productRows = data.products.slice(0, 8).map(function(p) { return '<tr><td>Product</td><td>' + p.sku + '</td><td>' + p.name + '</td><td>' + p.barcode + '</td><td><button class="secondary" data-open-product="' + p.id + '">Open product</button></td></tr>'; }).join("");
-        const locationRows = data.locations.slice(0, 6).map(function(loc) { return '<tr><td>Location</td><td>' + loc.name + '</td><td>' + loc.type + ' · ' + loc.owner + '</td><td>' + loc.barcode + '</td><td><button class="secondary" data-inventory-location="' + loc.id + '">Open stock</button></td></tr>'; }).join("");
+        const productRows = data.products.slice(0, 8).map(function(p) { return '<tr><td>Product</td><td>' + escapeHtml(p.sku) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.barcode) + '</td><td><button class="secondary" data-open-product="' + p.id + '">Open product</button></td></tr>'; }).join("");
+        const locationRows = data.locations.slice(0, 6).map(function(loc) { return '<tr><td>Location</td><td>' + escapeHtml(loc.name) + '</td><td>' + loc.type + ' · ' + escapeHtml(loc.owner) + '</td><td>' + escapeHtml(loc.barcode) + '</td><td><button class="secondary" data-inventory-location="' + loc.id + '">Open stock</button></td></tr>'; }).join("");
         return productRows + locationRows;
       }
 
@@ -3788,7 +3788,7 @@ const seed = {
           const c = customer(credit.customerId || (credit.salesOrderId && data.salesOrders.find(function(o) { return o.id === credit.salesOrderId; }) || {}).customerId);
           return (credit.lines || []).map(function(line) {
             const p = product(line.productId);
-            return '<tr><td>' + credit.id + '</td><td>' + (c ? c.name : 'Customer') + '</td><td>' + p.sku + '<br><span class="muted">' + p.name + '</span></td><td>' + line.qty + '</td><td><span class="pill blue">Inspect</span></td><td><button class="secondary" data-open-sales-credit="' + credit.id + '">Open credit</button></td></tr>';
+            return '<tr><td>' + credit.id + '</td><td>' + (c ? c.name : 'Customer') + '</td><td>' + escapeHtml(p.sku) + '<br><span class="muted">' + escapeHtml(p.name) + '</span></td><td>' + line.qty + '</td><td><span class="pill blue">Inspect</span></td><td><button class="secondary" data-open-sales-credit="' + credit.id + '">Open credit</button></td></tr>';
           });
         }).join("") || '<tr><td colspan="6" class="muted">No open returns. Customer credits and restock decisions will appear here.</td></tr>';
       }
@@ -3797,7 +3797,7 @@ const seed = {
         const quarantine = stockRowsForLocation("L-QUARANTINE");
         return quarantine.map(function(row) {
           const p = product(row.productId);
-          return '<tr><td>' + p.sku + '<br><span class="muted">' + p.name + '</span></td><td>Quarantine Hold</td><td>' + row.qty + '</td><td>Damage or inspection hold</td><td><span class="pill warn">Admin approval</span></td><td><button class="secondary" data-inventory-location="L-QUARANTINE">Review</button></td></tr>';
+          return '<tr><td>' + escapeHtml(p.sku) + '<br><span class="muted">' + escapeHtml(p.name) + '</span></td><td>Quarantine Hold</td><td>' + row.qty + '</td><td>Damage or inspection hold</td><td><span class="pill warn">Admin approval</span></td><td><button class="secondary" data-inventory-location="L-QUARANTINE">Review</button></td></tr>';
         }).join("") || '<tr><td colspan="6" class="muted">No damaged or quarantined stock currently held.</td></tr>';
       }
 
@@ -3806,7 +3806,7 @@ const seed = {
           const order = data.salesOrders.find(function(o) { return o.id === note.salesOrderId; });
           const c = order ? customer(order.customerId) : null;
           const status = note.shipped ? "Shipped" : note.packed ? "Packed" : note.picked ? "Picked" : note.printed ? "Printed" : "Issued";
-          return '<tr><td><button class="ghost" data-open-goods-note="' + note.id + '">' + note.id + '</button></td><td>' + (c ? c.name : 'Customer') + '</td><td>' + (note.courier || 'Not set') + '</td><td>' + (note.tracking || 'Tracking pending') + '</td><td><span class="pill ' + (note.shipped ? 'good' : 'warn') + '">' + status + '</span></td><td><button class="secondary" data-open-goods-note="' + note.id + '">Open</button></td></tr>';
+          return '<tr><td><button class="ghost" data-open-goods-note="' + note.id + '">' + note.id + '</button></td><td>' + (c ? c.name : 'Customer') + '</td><td>' + (note.courier || 'Not set') + '</td><td>' + escapeHtml(note.tracking || 'Tracking pending') + '</td><td><span class="pill ' + (note.shipped ? 'good' : 'warn') + '">' + status + '</span></td><td><button class="secondary" data-open-goods-note="' + note.id + '">Open</button></td></tr>';
         }).join("");
       }
 
@@ -4631,9 +4631,9 @@ const seed = {
           const allocated = rows.reduce(function(total, row) { return total + row.allocated; }, 0);
           const availableUnits = Math.max(0, units - allocated);
           const healthClass = units === 0 ? "bad" : (allocated / Math.max(units, 1) > 0.75 ? "warn" : "good");
-          return '<div class="mini-card location-card ' + (selectedInventoryLocationId === loc.id ? "active" : "") + '" data-inventory-location="' + loc.id + '"><div class="action-row" style="justify-content:space-between"><h3>' + loc.name + '</h3><span class="pill ' + healthClass + '">' + (units === 0 ? "Empty" : availableUnits + " free") + '</span></div><p>' + loc.type + ' owned by ' + loc.owner + '</p><p><span class="pill blue">' + loc.barcode + '</span></p><div class="profile-stat-grid"><div class="profile-stat"><span>Units</span><strong>' + units + '</strong></div><div class="profile-stat"><span>Allocated</span><strong>' + allocated + '</strong></div><div class="profile-stat"><span>Cost</span><strong>' + money(locationValue(loc.id, "cost")) + '</strong></div><div class="profile-stat"><span>RRP</span><strong>' + money(locationValue(loc.id, "rrp")) + '</strong></div></div><div class="action-row" style="margin-top:.8rem"><button class="secondary" data-open-inventory-location="' + loc.id + '">Open stock list</button></div></div>';
+          return '<div class="mini-card location-card ' + (selectedInventoryLocationId === loc.id ? "active" : "") + '" data-inventory-location="' + loc.id + '"><div class="action-row" style="justify-content:space-between"><h3>' + escapeHtml(loc.name) + '</h3><span class="pill ' + healthClass + '">' + (units === 0 ? "Empty" : availableUnits + " free") + '</span></div><p>' + loc.type + ' owned by ' + escapeHtml(loc.owner) + '</p><p><span class="pill blue">' + escapeHtml(loc.barcode) + '</span></p><div class="profile-stat-grid"><div class="profile-stat"><span>Units</span><strong>' + units + '</strong></div><div class="profile-stat"><span>Allocated</span><strong>' + allocated + '</strong></div><div class="profile-stat"><span>Cost</span><strong>' + money(locationValue(loc.id, "cost")) + '</strong></div><div class="profile-stat"><span>RRP</span><strong>' + money(locationValue(loc.id, "rrp")) + '</strong></div></div><div class="action-row" style="margin-top:.8rem"><button class="secondary" data-open-inventory-location="' + loc.id + '">Open stock list</button></div></div>';
         }).join("");
-        const options = data.locations.map(function(loc) { return '<option value="' + loc.id + '">' + loc.name + '</option>'; }).join("");
+        const options = data.locations.map(function(loc) { return '<option value="' + loc.id + '">' + escapeHtml(loc.name) + '</option>'; }).join("");
         const hero = panel("Inventory Control Centre", "Each submenu is now a focused working page: locations, transfers, van top-ups, stock take and audit trail.", '<div class="hero-grid">' +
             '<div class="hero-metric"><span>Total stock</span><strong>' + totalUnits + ' units</strong><small>' + money(totalStockValue("cost")) + ' cost value</small></div>' +
             '<div class="hero-metric"><span>Available</span><strong>' + availableUnits + ' units</strong><small>' + allocatedUnits + ' allocated</small></div>' +
@@ -4853,7 +4853,7 @@ const seed = {
           const line = stockTakeLine(stockTake, row.productId, row);
           const diff = Number(line.countedQty || 0) - Number(line.systemQty || row.qty);
           const varianceValue = Math.abs(diff) * cost;
-          return '<tr><td><strong>' + p.sku + '</strong><br><span class="muted">' + p.name + '</span></td><td data-system-qty="' + key + '">' + line.systemQty + '</td><td>' + line.allocated + '</td><td>' + Math.max(0, line.systemQty - line.allocated) + '</td><td>' + (rule ? rule.min + ' / ' + rule.max + ' / ' + rule.restockTo : "Not set") + '</td><td><span class="pill ' + (status.label === "Restock" ? "warn" : status.label === "Overstocked" ? "bad" : "good") + '">' + status.label + '</span></td><td><input class="qty-input" data-location-counted="' + key + '" data-unit-cost="' + cost + '" type="number" min="' + line.allocated + '" value="' + line.countedQty + '"' + (locked ? " disabled" : "") + '></td><td data-location-variance="' + key + '" class="' + (diff > 0 ? "variance-up" : diff < 0 ? "variance-down" : "") + '">' + (diff > 0 ? "+" + diff : diff) + '</td><td data-location-variance-value="' + key + '" class="' + (diff ? "variance-down" : "") + '">' + money(varianceValue) + '</td><td><select data-location-adjust-reason="' + key + '"' + (locked ? " disabled" : "") + '>' + optionList(stockTakeReasonOptions(), line.reason || "") + '</select></td><td class="right"><button class="secondary" data-location-stock-adjust="' + key + '"' + (locked ? " disabled" : "") + '>Adjust</button></td></tr>';
+          return '<tr><td><strong>' + escapeHtml(p.sku) + '</strong><br><span class="muted">' + escapeHtml(p.name) + '</span></td><td data-system-qty="' + key + '">' + line.systemQty + '</td><td>' + line.allocated + '</td><td>' + Math.max(0, line.systemQty - line.allocated) + '</td><td>' + (rule ? rule.min + ' / ' + rule.max + ' / ' + rule.restockTo : "Not set") + '</td><td><span class="pill ' + (status.label === "Restock" ? "warn" : status.label === "Overstocked" ? "bad" : "good") + '">' + status.label + '</span></td><td><input class="qty-input" data-location-counted="' + key + '" data-unit-cost="' + cost + '" type="number" min="' + line.allocated + '" value="' + line.countedQty + '"' + (locked ? " disabled" : "") + '></td><td data-location-variance="' + key + '" class="' + (diff > 0 ? "variance-up" : diff < 0 ? "variance-down" : "") + '">' + (diff > 0 ? "+" + diff : diff) + '</td><td data-location-variance-value="' + key + '" class="' + (diff ? "variance-down" : "") + '">' + money(varianceValue) + '</td><td><select data-location-adjust-reason="' + key + '"' + (locked ? " disabled" : "") + '>' + optionList(stockTakeReasonOptions(), line.reason || "") + '</select></td><td class="right"><button class="secondary" data-location-stock-adjust="' + key + '"' + (locked ? " disabled" : "") + '>Adjust</button></td></tr>';
         }).join("") || '<tr><td colspan="11" class="muted">No stock currently held at this location.</td></tr>';
         return '<table><thead><tr><th>Product</th><th>System Qty</th><th>Allocated</th><th>Available</th><th>Min / Max / To</th><th>Status</th><th>Counted Qty</th><th>Difference</th><th>Variance Value</th><th>Reason</th><th class="right">Action</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -4970,13 +4970,13 @@ const seed = {
           const p = product(row.productId);
           const rule = restockRuleFor(row.productId, locationId);
           const threshold = rule ? rule.min + " / " + rule.max + " / " + rule.restockTo : "Not set";
-          return '<tr><td>' + p.sku + '</td><td>' + p.name + '</td><td>' + (blankSheet ? "" : row.qty) + '</td><td>' + (blankSheet ? "" : row.allocated) + '</td><td>' + (blankSheet ? "" : available(row)) + '</td><td>' + threshold + '</td><td class="write"></td><td class="write"></td></tr>';
+          return '<tr><td>' + escapeHtml(p.sku) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + (blankSheet ? "" : row.qty) + '</td><td>' + (blankSheet ? "" : row.allocated) + '</td><td>' + (blankSheet ? "" : available(row)) + '</td><td>' + threshold + '</td><td class="write"></td><td class="write"></td></tr>';
         }).join("") || '<tr><td colspan="8">No stock currently held at this location.</td></tr>';
         const generated = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
         const popup = window.open("", "_blank");
         if (!popup) return toast("Pop-up blocked. Allow pop-ups to print the stock take.");
-        popup.document.write('<!doctype html><html><head><title>' + loc.name + ' Stock Take</title><link rel="stylesheet" href="./assets/css/04-legacy-04.css"></head><body><div class="head"><div><h1>' + loc.name + (blankSheet ? ' Blank Count Sheet' : ' Stock Take') + '</h1><div class="muted">' + loc.type + ' · ' + loc.owner + ' · ' + loc.barcode + '</div></div><div class="muted">Generated ' + generated + '</div></div>' +
-          '<div class="meta"><div class="box">Location<strong>' + loc.name + '</strong></div><div class="box">Type<strong>' + loc.type + '</strong></div><div class="box">Owner<strong>' + loc.owner + '</strong></div><div class="box">Rows<strong>' + stockRowsForLocation(locationId).length + '</strong></div></div>' +
+        popup.document.write('<!doctype html><html><head><title>' + escapeHtml(loc.name) + ' Stock Take</title><link rel="stylesheet" href="./assets/css/04-legacy-04.css"></head><body><div class="head"><div><h1>' + escapeHtml(loc.name) + (blankSheet ? ' Blank Count Sheet' : ' Stock Take') + '</h1><div class="muted">' + loc.type + ' · ' + escapeHtml(loc.owner) + ' · ' + escapeHtml(loc.barcode) + '</div></div><div class="muted">Generated ' + generated + '</div></div>' +
+          '<div class="meta"><div class="box">Location<strong>' + escapeHtml(loc.name) + '</strong></div><div class="box">Type<strong>' + loc.type + '</strong></div><div class="box">Owner<strong>' + escapeHtml(loc.owner) + '</strong></div><div class="box">Rows<strong>' + stockRowsForLocation(locationId).length + '</strong></div></div>' +
           '<p class="muted">' + (blankSheet ? 'Blank sheet: system quantities are hidden so the count is independent.' : 'Enter the counted quantity and reason for any variance. Reductions must be reviewed by admin before the stock file is accepted.') + '</p>' +
           '<table><thead><tr><th>SKU</th><th>Item</th><th>System Qty</th><th>Allocated</th><th>Available</th><th>Min / Max / To</th><th>Counted Qty</th><th>Variance Reason</th></tr></thead><tbody>' + rows + '</tbody></table>' +
           '<div class="sign"><div>Counted by</div><div>Checked by admin</div><div>Date</div></div><scr' + 'ipt>window.print();</scr' + 'ipt></body></html>');
@@ -5051,7 +5051,7 @@ const seed = {
           const source = bestWarehouseSource(rule.productId);
           const status = restockStatus(rule);
           const topUp = Math.min(status.needed, source ? available(source) : 0);
-          return '<tr><td><strong>' + loc.name + '</strong><br><span class="muted">' + loc.owner + '</span></td><td>' + p.name + '<br><span class="muted">' + p.sku + '</span></td><td>' + status.current + '</td><td>' + rule.restockTo + '</td><td>' + (source ? locationById(source.locationId).name : "No warehouse stock") + '</td><td><strong>' + topUp + '</strong></td><td class="right"><button class="secondary" data-van-top-up="' + rule.productId + '|' + rule.locationId + '|' + (source ? source.locationId : "") + '|' + topUp + '"' + (!topUp ? " disabled" : "") + '>Transfer to van</button></td></tr>';
+          return '<tr><td><strong>' + escapeHtml(loc.name) + '</strong><br><span class="muted">' + escapeHtml(loc.owner) + '</span></td><td>' + escapeHtml(p.name) + '<br><span class="muted">' + escapeHtml(p.sku) + '</span></td><td>' + status.current + '</td><td>' + rule.restockTo + '</td><td>' + (source ? locationById(source.locationId).name : "No warehouse stock") + '</td><td><strong>' + topUp + '</strong></td><td class="right"><button class="secondary" data-van-top-up="' + rule.productId + '|' + rule.locationId + '|' + (source ? source.locationId : "") + '|' + topUp + '"' + (!topUp ? " disabled" : "") + '>Transfer to van</button></td></tr>';
         }).join("") || '<tr><td colspan="7" class="muted">No van top-ups needed. Van thresholds are currently covered.</td></tr>';
         return '<table><thead><tr><th>Van</th><th>Product</th><th>Now</th><th>Restock To</th><th>From</th><th>Move</th><th class="right">Action</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -5068,7 +5068,7 @@ const seed = {
           const excess = rule ? Math.max(0, row.qty - row.allocated - rule.max) : Math.max(0, row.qty - row.allocated);
           const suggested = !common ? Math.max(0, row.qty - row.allocated) : excess;
           if (!suggested) return "";
-          return '<tr><td><strong>' + loc.name + '</strong></td><td>' + p.name + '<br><span class="muted">' + p.sku + '</span></td><td><span class="pill ' + (common ? "warn" : "bad") + '">' + (common ? "Over max" : "Not common van stock") + '</span></td><td>' + row.qty + '</td><td>' + (rule ? rule.max : 0) + '</td><td><strong>' + suggested + '</strong></td><td class="right"><button class="secondary" data-van-return="' + row.productId + '|' + row.locationId + '|L-WH-A1|' + suggested + '">Return stock</button></td></tr>';
+          return '<tr><td><strong>' + escapeHtml(loc.name) + '</strong></td><td>' + escapeHtml(p.name) + '<br><span class="muted">' + escapeHtml(p.sku) + '</span></td><td><span class="pill ' + (common ? "warn" : "bad") + '">' + (common ? "Over max" : "Not common van stock") + '</span></td><td>' + row.qty + '</td><td>' + (rule ? rule.max : 0) + '</td><td><strong>' + suggested + '</strong></td><td class="right"><button class="secondary" data-van-return="' + row.productId + '|' + row.locationId + '|L-WH-A1|' + suggested + '">Return stock</button></td></tr>';
         }).filter(Boolean).join("") || '<tr><td colspan="7" class="muted">No van returns suggested. Non-common and overstocked van items are clear.</td></tr>';
         return '<table><thead><tr><th>Van</th><th>Product</th><th>Reason</th><th>Qty</th><th>Max</th><th>Return</th><th class="right">Action</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -5112,7 +5112,7 @@ const seed = {
 
       function locationThresholdsPage() {
         const rules = thresholdFilteredRules();
-        const locOptions = '<option value="">All locations</option>' + data.locations.map(function(loc) { return '<option value="' + loc.id + '"' + (thresholdFilters.location === loc.id ? ' selected' : '') + '>' + loc.name + '</option>'; }).join("");
+        const locOptions = '<option value="">All locations</option>' + data.locations.map(function(loc) { return '<option value="' + loc.id + '"' + (thresholdFilters.location === loc.id ? ' selected' : '') + '>' + escapeHtml(loc.name) + '</option>'; }).join("");
         const types = Array.from(new Set(data.locations.map(function(loc) { return loc.type; }))).sort();
         const typeOptions = '<option value="">All location types</option>' + types.map(function(type) { return '<option value="' + type + '"' + (thresholdFilters.type === type ? ' selected' : '') + '>' + type + '</option>'; }).join("");
         const priorityOptions = '<option value="">All priorities</option>' + ["Critical", "Normal", "Low"].map(function(item) { return '<option value="' + item + '"' + (thresholdFilters.priority === item ? ' selected' : '') + '>' + item + '</option>'; }).join("");
@@ -5147,7 +5147,7 @@ const seed = {
           const loc = locationById(rule.locationId);
           const stockRow = data.stock.find(function(row) { return row.productId === rule.productId && row.locationId === rule.locationId; }) || { qty: 0, allocated: 0 };
           const state = thresholdStatusFor(rule);
-          return '<tr class="threshold-row ' + (state.cls === "bad" ? "line-row-bad" : (state.cls === "warn" ? "line-row-warn" : "line-row-ok")) + '"><td><strong>' + loc.name + '</strong><br><span class="muted">' + loc.type + ' · ' + loc.owner + '</span></td><td><button class="link-button" data-open-product="' + p.id + '">' + p.sku + '</button><br><strong>' + p.name + '</strong><br><span class="muted">' + p.category + ' · ' + p.supplier + '</span></td><td>' + stockRow.qty + '<br><span class="muted">' + Math.max(0, stockRow.qty - stockRow.allocated) + ' free</span></td><td><input class="qty-input" data-threshold-min="' + rule.productId + '|' + rule.locationId + '" type="number" min="0" value="' + rule.min + '"></td><td><input class="qty-input" data-threshold-max="' + rule.productId + '|' + rule.locationId + '" type="number" min="0" value="' + rule.max + '"></td><td><input class="qty-input" data-threshold-restock="' + rule.productId + '|' + rule.locationId + '" type="number" min="0" value="' + rule.restockTo + '"></td><td><select data-threshold-priority="' + rule.productId + '|' + rule.locationId + '">' + optionList(["Critical", "Normal", "Low"], rule.priority || "Normal") + '</select></td><td><span class="pill ' + state.cls + '">' + state.label + '</span><br><span class="muted">' + state.action + '</span></td><td class="right"><button class="secondary" data-save-threshold="' + rule.productId + '|' + rule.locationId + '">Save</button></td></tr>';
+          return '<tr class="threshold-row ' + (state.cls === "bad" ? "line-row-bad" : (state.cls === "warn" ? "line-row-warn" : "line-row-ok")) + '"><td><strong>' + escapeHtml(loc.name) + '</strong><br><span class="muted">' + loc.type + ' · ' + escapeHtml(loc.owner) + '</span></td><td><button class="link-button" data-open-product="' + p.id + '">' + escapeHtml(p.sku) + '</button><br><strong>' + escapeHtml(p.name) + '</strong><br><span class="muted">' + p.category + ' · ' + escapeHtml(p.supplier) + '</span></td><td>' + stockRow.qty + '<br><span class="muted">' + Math.max(0, stockRow.qty - stockRow.allocated) + ' free</span></td><td><input class="qty-input" data-threshold-min="' + rule.productId + '|' + rule.locationId + '" type="number" min="0" value="' + rule.min + '"></td><td><input class="qty-input" data-threshold-max="' + rule.productId + '|' + rule.locationId + '" type="number" min="0" value="' + rule.max + '"></td><td><input class="qty-input" data-threshold-restock="' + rule.productId + '|' + rule.locationId + '" type="number" min="0" value="' + rule.restockTo + '"></td><td><select data-threshold-priority="' + rule.productId + '|' + rule.locationId + '">' + optionList(["Critical", "Normal", "Low"], rule.priority || "Normal") + '</select></td><td><span class="pill ' + state.cls + '">' + state.label + '</span><br><span class="muted">' + state.action + '</span></td><td class="right"><button class="secondary" data-save-threshold="' + rule.productId + '|' + rule.locationId + '">Save</button></td></tr>';
         }).join("") || '<tr><td colspan="9" class="muted">No threshold rules match the current filters.</td></tr>';
         return '<table><thead><tr><th>Location</th><th>Product</th><th>Current</th><th>Min</th><th>Max</th><th>Restock To</th><th>Priority</th><th>Status</th><th class="right">Action</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -5181,7 +5181,7 @@ const seed = {
       function inventoryAuditTrail() {
         const rows = data.movements.slice().reverse().slice(0, 12).map(function(move) {
           const p = product(move.productId);
-          return '<tr><td>' + move.date + '</td><td><span class="pill blue">' + move.type + '</span></td><td>' + (p ? p.sku : move.productId) + '</td><td>' + move.qty + '</td><td>' + move.from + '</td><td>' + move.to + '</td><td>' + move.user + '</td><td>' + (move.note || "") + '</td></tr>';
+          return '<tr><td>' + move.date + '</td><td><span class="pill blue">' + move.type + '</span></td><td>' + (p ? p.sku : move.productId) + '</td><td>' + move.qty + '</td><td>' + move.from + '</td><td>' + move.to + '</td><td>' + move.user + '</td><td>' + escapeHtml(move.note || "") + '</td></tr>';
         }).join("");
         return '<div class="action-row" style="margin-bottom:.75rem"><button class="secondary" data-export-audit="movements">Export audit CSV</button><button class="secondary" data-export-audit="thresholds">Export thresholds CSV</button></div><table><thead><tr><th>Date</th><th>Type</th><th>SKU</th><th>Qty</th><th>From</th><th>To</th><th>User</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -5192,7 +5192,7 @@ const seed = {
         }).map(function(row) {
           const p = product(row.productId);
           const loc = locationById(row.locationId);
-          return '<tr><td><strong>' + loc.name + '</strong><br><span class="muted">' + loc.type + '</span></td><td>' + p.name + '<br><span class="muted">' + p.sku + '</span></td><td>' + row.qty + '</td><td>' + row.allocated + '</td><td class="right">' + money(row.qty * p.cost) + '</td><td class="right">' + money(row.qty * p.rrp) + '</td></tr>';
+          return '<tr><td><strong>' + escapeHtml(loc.name) + '</strong><br><span class="muted">' + loc.type + '</span></td><td>' + escapeHtml(p.name) + '<br><span class="muted">' + escapeHtml(p.sku) + '</span></td><td>' + row.qty + '</td><td>' + row.allocated + '</td><td class="right">' + money(row.qty * p.cost) + '</td><td class="right">' + money(row.qty * p.rrp) + '</td></tr>';
         }).join("") || '<tr><td colspan="6" class="muted">No stock found for this location.</td></tr>';
         const clear = selectedInventoryLocationId ? '<div class="action-row" style="margin-bottom:.75rem"><button class="secondary" data-clear-inventory-location="true">Show all locations</button></div>' : "";
         return clear + '<table><thead><tr><th>Location</th><th>Product</th><th>Qty</th><th>Allocated</th><th class="right">Cost</th><th class="right">RRP</th></tr></thead><tbody>' + rows + '</tbody></table>';
@@ -5205,7 +5205,7 @@ const seed = {
           const status = restockStatus(rule);
           const cls = status.belowMin ? "warn" : (status.overMax ? "bad" : "good");
           const topUp = status.belowMin ? status.needed : 0;
-          return '<tr><td><strong>' + loc.name + '</strong><br><span class="muted">' + loc.type + '</span></td><td>' + p.name + '<br><span class="muted">' + p.sku + '</span></td><td>' + status.current + '</td><td>' + rule.min + '</td><td>' + rule.max + '</td><td>' + rule.restockTo + '</td><td>' + topUp + '</td><td><span class="pill ' + cls + '">' + status.label + '</span></td></tr>';
+          return '<tr><td><strong>' + escapeHtml(loc.name) + '</strong><br><span class="muted">' + loc.type + '</span></td><td>' + escapeHtml(p.name) + '<br><span class="muted">' + escapeHtml(p.sku) + '</span></td><td>' + status.current + '</td><td>' + rule.min + '</td><td>' + rule.max + '</td><td>' + rule.restockTo + '</td><td>' + topUp + '</td><td><span class="pill ' + cls + '">' + status.label + '</span></td></tr>';
         }).join("");
         return '<table><thead><tr><th>Location</th><th>Product</th><th>Current</th><th>Min</th><th>Max</th><th>Restock To</th><th>Top Up</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -5224,9 +5224,9 @@ const seed = {
           const loc = locationById(locationId);
           const rows = byLocation[locationId].map(function(rule) {
             const p = product(rule.productId);
-            return '<tr><td>' + p.name + '</td><td>' + rule.current + '</td><td>' + rule.restockTo + '</td><td><strong>' + rule.needed + '</strong></td></tr>';
+            return '<tr><td>' + escapeHtml(p.name) + '</td><td>' + rule.current + '</td><td>' + rule.restockTo + '</td><td><strong>' + rule.needed + '</strong></td></tr>';
           }).join("");
-          return '<div class="mini-card"><h3>' + loc.name + '</h3><p>' + loc.type + ' restock list</p><table><thead><tr><th>Item</th><th>Now</th><th>To</th><th>Add</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+          return '<div class="mini-card"><h3>' + escapeHtml(loc.name) + '</h3><p>' + loc.type + ' restock list</p><table><thead><tr><th>Item</th><th>Now</th><th>To</th><th>Add</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
         }).join("") + '</div>';
       }
 
@@ -5279,7 +5279,7 @@ const seed = {
         }).filter(function(item) {
           return item.stock > 0 && item.movements <= 1;
         }).slice(0, 5).map(function(item) {
-          return '<p><strong>' + item.product.sku + '</strong><br><span class="muted">' + item.stock + ' units · ' + item.movements + ' movement(s)</span></p>';
+          return '<p><strong>' + escapeHtml(item.product.sku) + '</strong><br><span class="muted">' + item.stock + ' units · ' + item.movements + ' movement(s)</span></p>';
         }).join("");
         return rows || '<p class="muted">No slow movers flagged.</p>';
       }
@@ -5288,7 +5288,7 @@ const seed = {
         const rows = data.products.filter(function(p) { return !p.deleted; }).map(function(p) {
           return { product: p, moves: productMovementCount(p.id, "Sale") + productMovementCount(p.id, "Goods Out") + productMovementCount(p.id, "Transfer") };
         }).sort(function(a, b) { return b.moves - a.moves; }).slice(0, 5).map(function(item) {
-          return '<p><strong>' + item.product.sku + '</strong><br><span class="muted">' + item.moves + ' demand movement(s)</span></p>';
+          return '<p><strong>' + escapeHtml(item.product.sku) + '</strong><br><span class="muted">' + item.moves + ' demand movement(s)</span></p>';
         }).join("");
         return rows || '<p class="muted">No fast movers yet.</p>';
       }
@@ -5314,7 +5314,7 @@ const seed = {
           const rows = stockRowsForLocation(loc.id);
           const qty = rows.reduce(function(total, row) { return total + row.qty; }, 0);
           const cls = qty === 0 ? "bad" : (qty < 10 ? "warn" : "good");
-          return '<p><span class="pill ' + cls + '">' + qty + '</span> <strong>' + loc.name + '</strong></p>';
+          return '<p><span class="pill ' + cls + '">' + qty + '</span> <strong>' + escapeHtml(loc.name) + '</strong></p>';
         }).join("");
       }
 
@@ -5337,7 +5337,7 @@ const seed = {
           const stock = productStockSummary(p.id);
           const totalQty = stock.onHand;
           const status = totalQty <= p.reorder ? '<span class="pill warn">Reorder</span>' : '<span class="pill good">Healthy</span>';
-          return '<tr><td><input type="checkbox" data-product-select="' + p.id + '" aria-label="Select ' + p.sku + '"></td><td><button class="ghost" data-product-profile="' + p.id + '"><strong>' + p.sku + '</strong></button></td><td><strong>' + p.name + '</strong><br><span class="muted">Supplier SKU ' + p.supplierSku + ' · ' + p.category + '</span></td><td class="right">' + totalQty + '</td><td class="right">' + stock.allocated + '</td><td class="right">' + stock.available + '</td><td>' + status + '</td><td class="right">' + money(p.rrp) + '</td><td class="right"><button class="secondary" data-product-profile="' + p.id + '">Actions</button></td></tr>';
+          return '<tr><td><input type="checkbox" data-product-select="' + p.id + '" aria-label="Select ' + escapeHtml(p.sku) + '"></td><td><button class="ghost" data-product-profile="' + p.id + '"><strong>' + escapeHtml(p.sku) + '</strong></button></td><td><strong>' + escapeHtml(p.name) + '</strong><br><span class="muted">Supplier SKU ' + escapeHtml(p.supplierSku) + ' · ' + p.category + '</span></td><td class="right">' + totalQty + '</td><td class="right">' + stock.allocated + '</td><td class="right">' + stock.available + '</td><td>' + status + '</td><td class="right">' + money(p.rrp) + '</td><td class="right"><button class="secondary" data-product-profile="' + p.id + '">Actions</button></td></tr>';
         }).join(""); };
         let content = null;
         const listContent = function() { if (!activeProducts.length) {
@@ -5478,7 +5478,7 @@ const seed = {
         const score = products.length ? Math.max(0, Math.round((corrected / Math.max(1, products.length * 5)) * 100)) : 100;
         const issueTypes = Array.from(new Set(issues.map(function(row) { return row.type; })));
         const rows = issues.map(function(row, rowIndex) {
-          return '<tr class="health-issue-row"' + (rowIndex >= 100 ? ' hidden' : '') + ' data-health-row="' + escapeHtml(row.productId + ':' + row.field) + '" data-health-search="' + escapeHtml((row.product + ' ' + row.sku + ' ' + row.issue + ' ' + row.type).toLowerCase()) + '" data-health-type="' + escapeHtml(row.type) + '"><td><div class="health-product-cell"><div class="health-product-mark">PB</div><div><strong>' + escapeHtml(row.product) + '</strong><span>' + escapeHtml(row.sku || 'SKU not set') + '</span></div></div></td><td><span class="health-status health-status-warning"><span aria-hidden="true">!</span>' + escapeHtml(row.issue) + '</span></td><td><label class="health-field-label"><span>' + escapeHtml(catalogueHealthFieldLabel(row.field)) + '</span>' + catalogueHealthInput(row) + '</label></td><td class="health-row-actions"><button type="button" class="icon-button health-profile-button" data-product-profile="' + escapeHtml(row.productId) + '" title="Open full product profile" aria-label="Open full product profile">↗</button></td></tr>';
+          return '<tr class="health-issue-row"' + (rowIndex >= 100 ? ' hidden' : '') + ' data-health-row="' + escapeHtml(row.productId + ':' + row.field) + '" data-health-search="' + escapeHtml((row.product + ' ' + escapeHtml(row.sku) + ' ' + row.issue + ' ' + row.type).toLowerCase()) + '" data-health-type="' + escapeHtml(row.type) + '"><td><div class="health-product-cell"><div class="health-product-mark">PB</div><div><strong>' + escapeHtml(row.product) + '</strong><span>' + escapeHtml(row.sku || 'SKU not set') + '</span></div></div></td><td><span class="health-status health-status-warning"><span aria-hidden="true">!</span>' + escapeHtml(row.issue) + '</span></td><td><label class="health-field-label"><span>' + escapeHtml(catalogueHealthFieldLabel(row.field)) + '</span>' + catalogueHealthInput(row) + '</label></td><td class="health-row-actions"><button type="button" class="icon-button health-profile-button" data-product-profile="' + escapeHtml(row.productId) + '" title="Open full product profile" aria-label="Open full product profile">↗</button></td></tr>';
         }).join("") || '<tr><td colspan="4"><div class="health-clear-state"><div class="health-clear-icon">✓</div><div><strong>Catalogue health is clear</strong><p>Every active product has the core identity, supplier, category and pricing information required across Pool Shed.</p></div></div></td></tr>';
         const filterOptions = '<option value="">All issue types</option>' + issueTypes.map(function(type) { return '<option value="' + escapeHtml(type) + '">' + escapeHtml(type.charAt(0).toUpperCase() + type.slice(1)) + '</option>'; }).join('');
         return panel("Catalogue Health", "Correct catalogue issues inline or export them for controlled bulk amendment. Saved corrections update the product profile, Sales Orders, Purchase Orders and reporting from the same product record.",
@@ -5773,7 +5773,7 @@ const seed = {
       function productInfoTab(p) {
         const selectedBrand = p.brand || p.supplier || "";
         return '<form class="forms product-profile-form" data-product-edit-form="' + p.id + '">' +
-          '<label>Item name<input data-product-field="' + p.id + '|name" value="' + p.name + '"></label>' +
+          '<label>Item name<input data-product-field="' + p.id + '|name" value="' + escapeHtml(p.name) + '"></label>' +
           '<div class="form-grid two"><div class="forms">' +
             '<label>Product type<select data-product-field="' + p.id + '|productType">' + optionList(["Default", "Stock tracked", "Service", "Bundle", "Drop ship"], p.productType || "Default") + '</select></label>' +
             '<label>Brand<div class="input-action"><select data-product-field="' + p.id + '|brand">' + brandOptions(selectedBrand) + '</select><button class="secondary compact-button" type="button" data-add-brand="' + p.id + '">+</button></div></label>' +
@@ -5781,11 +5781,11 @@ const seed = {
             '<label>Category(s)<select data-product-field="' + p.id + '|category" size="9">' + optionList(["Pipework", "Chemicals", "Heating", "Filtration", "Robots", "Accessories", "Services", "Other"], p.category) + '</select></label>' +
           '</div><div class="forms">' +
             '<label>Featured<select data-product-field="' + p.id + '|featured">' + optionList(["No", "Yes"], p.featured || "No") + '</select></label>' +
-            '<label>Model / SKU<input data-product-field="' + p.id + '|sku" value="' + p.sku + '"></label>' +
+            '<label>Model / SKU<input data-product-field="' + p.id + '|sku" value="' + escapeHtml(p.sku) + '"></label>' +
             '<label>UPC<input data-product-field="' + p.id + '|upc" value="' + (p.upc || "") + '"></label>' +
             '<label>ISBN<input data-product-field="' + p.id + '|isbn" value="' + (p.isbn || "") + '"></label>' +
             '<label>EAN<input data-product-field="' + p.id + '|ean" value="' + (p.ean || "") + '"></label>' +
-            '<label>Barcode<input data-product-field="' + p.id + '|barcode" value="' + p.barcode + '"></label>' +
+            '<label>Barcode<input data-product-field="' + p.id + '|barcode" value="' + escapeHtml(p.barcode) + '"></label>' +
             '<label>Season(s)<input data-product-field="' + p.id + '|season" value="' + (p.season || "") + '"></label>' +
             '<label>Condition<select data-product-field="' + p.id + '|condition">' + optionList(["New", "Used", "Refurbished", "Damaged"], p.condition || "New") + '</select></label>' +
             '<label>Sales popup message<textarea data-product-field="' + p.id + '|salesPopupMessage" rows="5">' + (p.salesPopupMessage || "") + '</textarea></label>' +
@@ -5818,8 +5818,8 @@ const seed = {
         const rows = products.map(function(p) {
           const basis = productMarginBasis(p);
           return '<tr data-price-row="' + p.id + '">' +
-            '<td class="price-product-cell"><button class="ghost" data-product-profile="' + p.id + '"><strong>' + p.sku + '</strong></button><br><span class="muted">' + p.name + '</span></td>' +
-            '<td>' + (p.supplier || "") + '<br><span class="muted">' + (p.category || "") + '</span></td>' +
+            '<td class="price-product-cell"><button class="ghost" data-product-profile="' + p.id + '"><strong>' + escapeHtml(p.sku) + '</strong></button><br><span class="muted">' + escapeHtml(p.name) + '</span></td>' +
+            '<td>' + escapeHtml(p.supplier || "") + '<br><span class="muted">' + (p.category || "") + '</span></td>' +
             '<td class="price-number-cell"><input class="compact-input" data-product-number-field="' + p.id + '|cost" type="number" inputmode="decimal" step="0.01" value="' + priceValue(p.cost) + '"></td>' +
             '<td class="price-number-cell"><input class="compact-input" data-product-number-field="' + p.id + '|trade" type="number" inputmode="decimal" step="0.01" value="' + priceValue(p.trade) + '"></td>' +
             '<td class="price-wide-cell"><input class="compact-input" data-product-number-field="' + p.id + '|wholesale" type="number" inputmode="decimal" step="0.01" value="' + priceValue(p.wholesale) + '"></td>' +
@@ -5850,7 +5850,7 @@ const seed = {
         const rows = stockRowsForProduct(productId);
         return rows.map(function(row) {
           const loc = locationById(row.locationId);
-          return '<span class="pill blue">' + loc.name + ': ' + row.qty + '</span>';
+          return '<span class="pill blue">' + escapeHtml(loc.name) + ': ' + row.qty + '</span>';
         }).join(" ") || '<span class="muted">No stock locations</span>';
       }
 
@@ -5863,8 +5863,8 @@ const seed = {
           const statusText = stock.onHand <= 0 ? "Out of stock" : (stock.onHand <= Number(p.reorder || 0) ? "Reorder" : "Healthy");
           const tracking = (p.trackBatch ? '<span class="pill warn">Batch</span>' : '<span class="pill dark">No batch</span>') + ' ' + (p.trackSerial ? '<span class="pill purple">Serial</span>' : '<span class="pill dark">No serial</span>');
           return '<tr>' +
-            '<td><button class="ghost" data-product-profile="' + p.id + '"><strong>' + p.sku + '</strong></button><br><span class="muted">' + p.name + '</span></td>' +
-            '<td>' + (p.supplier || "") + '<br><span class="muted">' + (p.category || "") + '</span></td>' +
+            '<td><button class="ghost" data-product-profile="' + p.id + '"><strong>' + escapeHtml(p.sku) + '</strong></button><br><span class="muted">' + escapeHtml(p.name) + '</span></td>' +
+            '<td>' + escapeHtml(p.supplier || "") + '<br><span class="muted">' + (p.category || "") + '</span></td>' +
             '<td class="right"><strong>' + stock.onHand + '</strong></td>' +
             '<td class="right">' + stock.allocated + '</td>' +
             '<td class="right">' + stock.available + '</td>' +
@@ -5895,9 +5895,9 @@ const seed = {
         const batch = p.trackBatch ? '<span class="pill warn">Batch tracked</span>' : '<span class="pill dark">No batch</span>';
         const serial = p.trackSerial ? '<span class="pill purple">Serial tracked</span>' : '<span class="pill dark">No serial</span>';
         return '<div class="profile-card">' +
-          '<h3>' + p.name + '</h3>' +
-          '<p class="muted">' + p.category + ' · ' + p.supplier + ' · ' + p.unit + '</p>' +
-          '<p><span class="pill blue">' + p.sku + '</span> <span class="pill blue">' + p.barcode + '</span></p>' +
+          '<h3>' + escapeHtml(p.name) + '</h3>' +
+          '<p class="muted">' + p.category + ' · ' + escapeHtml(p.supplier) + ' · ' + p.unit + '</p>' +
+          '<p><span class="pill blue">' + escapeHtml(p.sku) + '</span> <span class="pill blue">' + escapeHtml(p.barcode) + '</span></p>' +
           '<p>' + batch + ' ' + serial + '</p>' +
           '<div class="profile-stat-grid">' +
             '<div class="profile-stat"><span>On Hand</span><strong>' + summary.onHand + '</strong></div>' +
@@ -5907,18 +5907,18 @@ const seed = {
             '<div class="profile-stat"><span>Cost</span><strong>' + money(p.cost) + '</strong></div>' +
             '<div class="profile-stat"><span>RRP</span><strong>' + money(p.rrp) + '</strong></div>' +
           '</div>' +
-          '<p class="muted">' + p.notes + '</p>' +
+          '<p class="muted">' + escapeHtml(p.notes) + '</p>' +
         '</div>';
       }
 
       function productMovementTimeline(productId) {
         const moves = productMovements(productId);
         const rows = moves.map(function(move) {
-          return '<div class="timeline-item"><div class="timeline-date">' + move.date + '</div><div class="timeline-card"><strong>' + move.type + ' · Qty ' + move.qty + '</strong><span class="muted">' + move.ref + ' · ' + move.user + '</span><p class="muted">' + (move.note || "Movement logged.") + '</p></div></div>';
+          return '<div class="timeline-item"><div class="timeline-date">' + move.date + '</div><div class="timeline-card"><strong>' + move.type + ' · Qty ' + move.qty + '</strong><span class="muted">' + escapeHtml(move.ref) + ' · ' + move.user + '</span><p class="muted">' + escapeHtml(move.note || "Movement logged.") + '</p></div></div>';
         }).join("") || '<p class="muted">No product movement history yet.</p>';
         const stockRows = stockRowsForProduct(productId).map(function(row) {
           const loc = locationById(row.locationId);
-          return '<tr><td><strong>' + loc.name + '</strong><br><span class="muted">' + loc.type + '</span></td><td><input class="qty-input" data-stock-adjust-qty="' + productId + '|' + row.locationId + '" type="number" min="' + row.allocated + '" value="' + row.qty + '"><br><span class="muted">Current ' + row.qty + '</span></td><td>' + row.allocated + '</td><td>' + available(row) + '</td><td><input data-stock-adjust-reason="' + productId + '|' + row.locationId + '" placeholder="Reason required"></td><td class="right"><button class="secondary" data-stock-adjust="' + productId + '|' + row.locationId + '">Adjust</button></td></tr>';
+          return '<tr><td><strong>' + escapeHtml(loc.name) + '</strong><br><span class="muted">' + loc.type + '</span></td><td><input class="qty-input" data-stock-adjust-qty="' + productId + '|' + row.locationId + '" type="number" min="' + row.allocated + '" value="' + row.qty + '"><br><span class="muted">Current ' + row.qty + '</span></td><td>' + row.allocated + '</td><td>' + available(row) + '</td><td><input data-stock-adjust-reason="' + productId + '|' + row.locationId + '" placeholder="Reason required"></td><td class="right"><button class="secondary" data-stock-adjust="' + productId + '|' + row.locationId + '">Adjust</button></td></tr>';
         }).join("");
         return '<div class="grid">' +
           '<div class="profile-card"><h3>Location Stock</h3><p class="muted">Edit stock by location. Reductions require a reason and are flagged to admin for review.</p><table><thead><tr><th>Location</th><th>On Hand</th><th>Allocated</th><th>Available</th><th>Reason</th><th class="right">Action</th></tr></thead><tbody>' + stockRows + '</tbody></table></div>' +
@@ -7618,8 +7618,8 @@ const seed = {
           }).slice(-1)[0];
           return '<tr><td><button class="ghost order-link" title="Open sales order ' + order.id + '" data-open-so="' + order.id + '"><strong>' + order.id + '</strong></button></td>' +
             '<td>' + statusPill(order.status) + '</td>' +
-            '<td><strong>' + c.name + '</strong><br><span class="muted">' + c.email + '</span></td>' +
-            '<td><span class="pill ' + (invoiceState === "Invoiced" ? "good" : invoiceState === "Need To Invoice" ? "warn" : "blue") + '">' + invoiceState + '</span><br><span class="muted">' + (order.xeroRef || "Draft") + '</span></td>' +
+            '<td><strong>' + escapeHtml(c.name) + '</strong><br><span class="muted">' + escapeHtml(c.email) + '</span></td>' +
+            '<td><span class="pill ' + (invoiceState === "Invoiced" ? "good" : invoiceState === "Need To Invoice" ? "warn" : "blue") + '">' + invoiceState + '</span><br><span class="muted">' + escapeHtml(order.xeroRef || "Draft") + '</span></td>' +
             '<td class="right">' + money(orderTotals.net) + '</td><td class="right">' + money(orderTotals.vat) + '</td><td class="right">' + money(orderTotals.gross) + '</td>' +
             '<td><span class="pill ' + (paymentState === "Paid" ? "good" : paymentState === "Part Paid" ? "warn" : "bad") + '">' + paymentState + '</span><br><span class="muted">Paid ' + money(orderTotals.paid) + '</span></td>' +
             '<td>' + (lastInvoiceEvent ? lastInvoiceEvent.date + '<br><span class="muted">' + lastInvoiceEvent.subject + '</span>' : '<span class="muted">No invoice email yet</span>') + '</td>' +
@@ -7678,8 +7678,8 @@ const seed = {
           const latestPayment = (order.payments || []).slice(-1)[0];
           const receipt = data.notifications.filter(function(note) { return note.salesOrderId === order.id && note.trigger === "Payment"; }).slice(-1)[0];
           const refundNote = (order.refundNotes || []).slice(-1)[0];
-          return '<tr><td><button class="ghost order-link" data-open-so="' + order.id + '"><strong>' + order.id + '</strong></button><br><span class="muted">' + (order.xeroRef || "Draft") + '</span></td>' +
-            '<td><strong>' + c.name + '</strong><br><span class="muted">' + c.email + '</span></td>' +
+          return '<tr><td><button class="ghost order-link" data-open-so="' + order.id + '"><strong>' + order.id + '</strong></button><br><span class="muted">' + escapeHtml(order.xeroRef || "Draft") + '</span></td>' +
+            '<td><strong>' + escapeHtml(c.name) + '</strong><br><span class="muted">' + escapeHtml(c.email) + '</span></td>' +
             '<td>' + statusPill(order.status) + '</td>' +
             '<td><span class="pill ' + (paymentState === "Paid" ? "good" : paymentState === "Part Paid" ? "warn" : "bad") + '">' + paymentState + '</span></td>' +
             '<td class="right">' + money(t.gross) + '</td><td class="right">' + money(t.paid) + '</td><td class="right">' + money(balance) + '</td>' +
@@ -7709,7 +7709,7 @@ const seed = {
         const rows = data.salesCredits.map(function(credit) {
           const c = customer(credit.customerId);
           const summary = salesCreditSummary(credit);
-          return '<tr><td><button class="ghost" data-open-sales-credit="' + credit.id + '"><strong>' + credit.id + '</strong></button><br><span class="muted">From ' + credit.originalSalesOrderId + '</span></td><td>' + c.name + '<br><span class="muted">' + (c.companyName || c.name) + '</span></td><td><span class="pill ' + statusClass(credit.status) + '">' + credit.status + '</span></td><td>' + summary.received + '/' + summary.qty + '</td><td class="right">' + money(summary.net) + '</td><td>' + credit.reason + '</td><td class="right"><button class="secondary" data-open-sales-credit="' + credit.id + '">Open credit</button></td></tr>';
+          return '<tr><td><button class="ghost" data-open-sales-credit="' + credit.id + '"><strong>' + credit.id + '</strong></button><br><span class="muted">From ' + credit.originalSalesOrderId + '</span></td><td>' + escapeHtml(c.name) + '<br><span class="muted">' + (c.companyName || c.name) + '</span></td><td><span class="pill ' + statusClass(credit.status) + '">' + credit.status + '</span></td><td>' + summary.received + '/' + summary.qty + '</td><td class="right">' + money(summary.net) + '</td><td>' + escapeHtml(credit.reason) + '</td><td class="right"><button class="secondary" data-open-sales-credit="' + credit.id + '">Open credit</button></td></tr>';
         }).join("") || '<tr><td colspan="7" class="muted">No sales credits yet. Tick product lines on a sales order and use Clone to Sales Credit.</td></tr>';
         return panel("Sales Credits", "Process customer returns, damaged goods, restocking and credit completion.", '<table><thead><tr><th>Credit</th><th>Customer</th><th>Status</th><th>Received</th><th class="right">Credit Net</th><th>Reason</th><th class="right">Action</th></tr></thead><tbody>' + rows + '</tbody></table>');
       }
@@ -7722,12 +7722,12 @@ const seed = {
         const rows = credit.lines.map(function(line) {
           const p = product(line.productId);
           const pending = Math.max(0, line.qty - line.received);
-          return '<tr class="' + (line.damaged ? "line-row-bad" : line.restock ? "line-row-ok" : "line-row-warn") + '"><td><strong>' + p.sku + '</strong><br><span class="muted">' + p.name + '</span></td><td>' + line.qty + '</td><td><input class="qty-input" data-credit-line-qty="' + credit.id + '|' + line.productId + '" type="number" min="0" max="' + line.qty + '" value="' + pending + '"><br><span class="muted">' + line.received + ' received</span></td><td><select class="inline-edit" data-credit-line-condition="' + credit.id + '|' + line.productId + '">' + optionList(["Pending", "Good", "Damaged", "Wrong item", "Warranty"], line.condition || "Pending") + '</select></td><td class="right">' + money(line.unitPrice) + '</td><td class="right">' + money(line.unitPrice * line.qty) + '</td><td><span class="pill ' + (line.restock ? "good" : line.damaged ? "bad" : "warn") + '">' + (line.restock ? "Restocked" : line.damaged ? "Quarantine" : "Pending") + '</span></td><td class="compact-actions"><div class="line-actions"><button class="secondary" data-credit-line-action="' + credit.id + '|' + line.productId + '|restock">Book in & QC pass</button><button class="secondary" data-credit-line-action="' + credit.id + '|' + line.productId + '|quarantine">Book in to Quarantine</button></div></td></tr>';
+          return '<tr class="' + (line.damaged ? "line-row-bad" : line.restock ? "line-row-ok" : "line-row-warn") + '"><td><strong>' + escapeHtml(p.sku) + '</strong><br><span class="muted">' + escapeHtml(p.name) + '</span></td><td>' + line.qty + '</td><td><input class="qty-input" data-credit-line-qty="' + credit.id + '|' + line.productId + '" type="number" min="0" max="' + line.qty + '" value="' + pending + '"><br><span class="muted">' + line.received + ' received</span></td><td><select class="inline-edit" data-credit-line-condition="' + credit.id + '|' + line.productId + '">' + optionList(["Pending", "Good", "Damaged", "Wrong item", "Warranty"], line.condition || "Pending") + '</select></td><td class="right">' + money(line.unitPrice) + '</td><td class="right">' + money(line.unitPrice * line.qty) + '</td><td><span class="pill ' + (line.restock ? "good" : line.damaged ? "bad" : "warn") + '">' + (line.restock ? "Restocked" : line.damaged ? "Quarantine" : "Pending") + '</span></td><td class="compact-actions"><div class="line-actions"><button class="secondary" data-credit-line-action="' + credit.id + '|' + line.productId + '|restock">Book in & QC pass</button><button class="secondary" data-credit-line-action="' + credit.id + '|' + line.productId + '|quarantine">Book in to Quarantine</button></div></td></tr>';
         }).join("");
         return '<div class="record-card sales-order-compact">' +
           '<div class="record-top"><div class="record-id"><button class="secondary" data-sales-subview="credits">Back to credits</button><strong>' + credit.id + '</strong><span class="pill ' + statusClass(credit.status) + '">' + credit.status + '</span></div><div class="detail-actions"><button data-complete-sales-credit="' + credit.id + '">Complete sales credit</button></div></div>' +
           '<div class="record-card-body">' +
-            '<div class="profile-stat-grid"><div class="profile-stat"><span>Customer</span><strong>' + c.name + '</strong></div><div class="profile-stat"><span>Original SO</span><strong>' + (order ? order.id : credit.originalSalesOrderId) + '</strong></div><div class="profile-stat"><span>Received</span><strong>' + summary.received + '/' + summary.qty + '</strong></div><div class="profile-stat"><span>Credit Net</span><strong>' + money(summary.net) + '</strong></div></div>' +
+            '<div class="profile-stat-grid"><div class="profile-stat"><span>Customer</span><strong>' + escapeHtml(c.name) + '</strong></div><div class="profile-stat"><span>Original SO</span><strong>' + (order ? order.id : credit.originalSalesOrderId) + '</strong></div><div class="profile-stat"><span>Received</span><strong>' + summary.received + '/' + summary.qty + '</strong></div><div class="profile-stat"><span>Credit Net</span><strong>' + money(summary.net) + '</strong></div></div>' +
             '<div class="action-row" style="margin:1rem 0"><label>QC passed restock location<select class="inline-edit" data-credit-location="' + credit.id + '">' + locationOptionsWithSelected(credit.restockLocationId || "L-WH-A1") + '</select></label><span class="pill warn">Damaged goods go to Quarantine Hold</span></div>' +
             '<table><thead><tr><th>Item</th><th>Credit Qty</th><th>Receive Now</th><th>Condition</th><th class="right">Unit Net</th><th class="right">Line Net</th><th>Status</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table>' +
           '</div></div>';
@@ -9097,7 +9097,7 @@ const seed = {
 
       function productSearchOptions() {
         return data.products.map(function(p) {
-          return '<option value="' + p.sku + ' - ' + p.name + '"></option>';
+          return '<option value="' + escapeHtml(p.sku) + ' - ' + escapeHtml(p.name) + '"></option>';
         }).join("");
       }
 
@@ -9392,7 +9392,7 @@ const seed = {
           const variantMeta = salesOrderVariantMeta(p);
           const familyMeta = p.parentName && p.parentName !== p.name ? p.parentName : p.category;
           const noteCount = goodsNotesForOrder(order.id).filter(function(note){ return note.lines.some(function(noteLine){ return noteLine.productId === line.productId; }); }).length;
-          return '<tr class="' + health.className + '"><td><input type="checkbox" data-sales-line-select="' + order.id + '|' + line.productId + '" aria-label="Select ' + p.sku + '"></td><td class="stock-status-cell"><span class="pill ' + health.pillClass + '">' + health.label + '</span><span class="status-reason">' + health.reason + '</span></td><td><strong>' + p.sku + '</strong><br><span class="muted">Item code: ' + p.id + '</span></td><td><strong>' + p.name + '</strong>' + (variantMeta ? '<div class="so-variant-chips">' + variantMeta.split(" · ").map(function(v){return '<span>'+escapeHtml(v)+'</span>';}).join("") + '</div>' : '') + '<br><span class="muted">' + escapeHtml(familyMeta || "") + (noteCount ? ' · ' + noteCount + ' goods note' + (noteCount===1?'':'s') : '') + '</span></td><td><select class="inline-edit" data-line-select-field="' + order.id + '|' + line.productId + '|accountCode">' + optionList(["4000 Merchandise Sales", "4010 Service Upsell", "4020 Trade Sales"], line.accountCode || "4000 Merchandise Sales") + '</select></td><td><select class="inline-edit" data-line-select-field="' + order.id + '|' + line.productId + '|taxCode">' + optionList(["20% VAT", "Not rated", "Zero rated"], line.taxCode || "20% VAT") + '</select></td><td><input class="qty-input" data-line-field="' + order.id + '|' + line.productId + '|qty" type="number" min="0" value="' + line.qty + '"><br><span class="muted">' + allocationText + '</span></td><td>' + allocationCell + '</td><td>' + line.picked + '</td><td>' + line.packed + '</td><td class="right">' + money(unitPrice) + priceFlag + '</td><td class="right">' + money(unitPrice * line.qty) + '</td><td class="compact-actions">' + actionCell + '</td></tr>';
+          return '<tr class="' + health.className + '"><td><input type="checkbox" data-sales-line-select="' + order.id + '|' + line.productId + '" aria-label="Select ' + escapeHtml(p.sku) + '"></td><td class="stock-status-cell"><span class="pill ' + health.pillClass + '">' + health.label + '</span><span class="status-reason">' + health.reason + '</span></td><td><strong>' + escapeHtml(p.sku) + '</strong><br><span class="muted">Item code: ' + p.id + '</span></td><td><strong>' + escapeHtml(p.name) + '</strong>' + (variantMeta ? '<div class="so-variant-chips">' + variantMeta.split(" · ").map(function(v){return '<span>'+escapeHtml(v)+'</span>';}).join("") + '</div>' : '') + '<br><span class="muted">' + escapeHtml(familyMeta || "") + (noteCount ? ' · ' + noteCount + ' goods note' + (noteCount===1?'':'s') : '') + '</span></td><td><select class="inline-edit" data-line-select-field="' + order.id + '|' + line.productId + '|accountCode">' + optionList(["4000 Merchandise Sales", "4010 Service Upsell", "4020 Trade Sales"], line.accountCode || "4000 Merchandise Sales") + '</select></td><td><select class="inline-edit" data-line-select-field="' + order.id + '|' + line.productId + '|taxCode">' + optionList(["20% VAT", "Not rated", "Zero rated"], line.taxCode || "20% VAT") + '</select></td><td><input class="qty-input" data-line-field="' + order.id + '|' + line.productId + '|qty" type="number" min="0" value="' + line.qty + '"><br><span class="muted">' + allocationText + '</span></td><td>' + allocationCell + '</td><td>' + line.picked + '</td><td>' + line.packed + '</td><td class="right">' + money(unitPrice) + priceFlag + '</td><td class="right">' + money(unitPrice * line.qty) + '</td><td class="compact-actions">' + actionCell + '</td></tr>';
         }).join("");
         ensureSalesOrderAddresses(order, c);
         const bothLinked = order.addressCopy.billing && order.addressCopy.delivery;
@@ -9417,14 +9417,14 @@ const seed = {
           const lineMargin = lineSell - lineCost;
           const marginPercentLine = marginPercentValue(lineCost, lineSell);
           const band = marginBand(marginPercentLine);
-          return '<tr class="' + band.row + '"><td><strong>' + p.sku + '</strong><br><span class="muted">' + p.name + '</span></td><td><strong>' + p.category + '</strong><br><span class="muted">Supplier: ' + p.supplier + '<br>Barcode: ' + p.barcode + '</span></td><td>' + line.qty + '</td><td class="right">' + money(lineUnitCost) + '<br><span class="muted">' + (line.bundleRole === "component" ? "Bundle stock component" : "Net cost") + '</span></td><td class="right">' + money(actualUnitSell) + '<br><span class="muted">Net</span><br>' + money(actualUnitSell + actualUnitVat) + '<br><span class="muted">Inc VAT</span></td><td class="right"><input class="qty-input" data-line-field="' + order.id + '|' + line.productId + '|unitSell" type="number" min="0" step="0.01" value="' + unitSell.toFixed(2) + '"><br><span class="muted">Net reference</span><br><strong>' + money(unitSell + referenceUnitVat) + '</strong><br><span class="muted">Inc VAT</span></td><td class="right">' + Math.round(vatRate * 100) + '%<br><span class="muted">' + money(lineVat) + '</span></td><td class="right">' + money(lineCost) + '</td><td class="right">' + money(lineSell) + '<br><span class="muted">Net</span><br><strong>' + money(lineGross) + '</strong><br><span class="muted">Inc VAT</span></td><td class="right"><strong>' + money(lineMargin) + '</strong><br><span class="muted">Net margin</span></td><td><span class="pill margin-pill ' + band.pill + '">' + formatPercent(marginPercentLine) + '</span><br><span class="muted">' + band.label + '</span></td><td>' + (line.marginCheckPrice ? "Margin check only" : (line.specialPrice ? (line.priceNote || "Special price") : "Price list")) + '<br><button class="secondary" data-apply-margin-price="' + order.id + '|' + line.productId + '">Apply to order</button></td></tr>';
+          return '<tr class="' + band.row + '"><td><strong>' + escapeHtml(p.sku) + '</strong><br><span class="muted">' + escapeHtml(p.name) + '</span></td><td><strong>' + p.category + '</strong><br><span class="muted">Supplier: ' + escapeHtml(p.supplier) + '<br>Barcode: ' + escapeHtml(p.barcode) + '</span></td><td>' + line.qty + '</td><td class="right">' + money(lineUnitCost) + '<br><span class="muted">' + (line.bundleRole === "component" ? "Bundle stock component" : "Net cost") + '</span></td><td class="right">' + money(actualUnitSell) + '<br><span class="muted">Net</span><br>' + money(actualUnitSell + actualUnitVat) + '<br><span class="muted">Inc VAT</span></td><td class="right"><input class="qty-input" data-line-field="' + order.id + '|' + line.productId + '|unitSell" type="number" min="0" step="0.01" value="' + unitSell.toFixed(2) + '"><br><span class="muted">Net reference</span><br><strong>' + money(unitSell + referenceUnitVat) + '</strong><br><span class="muted">Inc VAT</span></td><td class="right">' + Math.round(vatRate * 100) + '%<br><span class="muted">' + money(lineVat) + '</span></td><td class="right">' + money(lineCost) + '</td><td class="right">' + money(lineSell) + '<br><span class="muted">Net</span><br><strong>' + money(lineGross) + '</strong><br><span class="muted">Inc VAT</span></td><td class="right"><strong>' + money(lineMargin) + '</strong><br><span class="muted">Net margin</span></td><td><span class="pill margin-pill ' + band.pill + '">' + formatPercent(marginPercentLine) + '</span><br><span class="muted">' + band.label + '</span></td><td>' + (line.marginCheckPrice ? "Margin check only" : (line.specialPrice ? (line.priceNote || "Special price") : "Price list")) + '<br><button class="secondary" data-apply-margin-price="' + order.id + '|' + line.productId + '">Apply to order</button></td></tr>';
         }).join("");
         const poRows = linkedPOs.map(function(po) {
           const lines = po.linkedLines.map(function(line) {
             const p = product(line.productId);
             return p.sku + ' x ' + line.qty + ' (' + line.received + ' received)';
           }).join("<br>");
-          return '<tr><td><strong>' + po.id + '</strong><br><span class="muted">' + po.supplier + '</span></td><td>' + purchaseOrderStatusPicker(po, "table") + '<br><span class="muted">' + escapeHtml(po.supplierEmailStatus || "Email not prepared") + '</span></td><td>' + po.due + '</td><td>' + lines + '</td><td class="compact-actions"><div class="line-actions">' + purchaseOrderActionButtons(po) + '</div></td></tr>';
+          return '<tr><td><strong>' + po.id + '</strong><br><span class="muted">' + escapeHtml(po.supplier) + '</span></td><td>' + purchaseOrderStatusPicker(po, "table") + '<br><span class="muted">' + escapeHtml(po.supplierEmailStatus || "Email not prepared") + '</span></td><td>' + po.due + '</td><td>' + lines + '</td><td class="compact-actions"><div class="line-actions">' + purchaseOrderActionButtons(po) + '</div></td></tr>';
         }).join("") || '<tr><td colspan="5" class="muted">No purchase orders linked to this sales order yet.</td></tr>';
         return '<div class="record-card sales-order-compact">' +
           '<div class="record-top"><div class="record-id"><strong>' + order.id + '</strong>' + salesOrderStatusPicker(order) + '' + processIcons(order) + tagList(order.tags) + '</div><div class="detail-actions"><button class="so-action-print" data-email-print-order="' + order.id + '">Email/Print</button><button class="so-action-allocate" data-allocate-order="' + order.id + '">Allocate all</button><button class="so-action-fulfil" data-fulfil-order="' + order.id + '">Fulfil order</button><button class="so-action-invoice" data-open-invoice-confirm="' + order.id + '">Invoice</button><button class="so-action-save" data-save-order="' + order.id + '">Save changes</button></div></div>' +
@@ -9469,7 +9469,7 @@ const seed = {
           });
           const invoiceState = item.status === "Invoiced" || item.tags.includes("Invoiced") ? "Sent" : (item.xeroRef === "Draft" ? "Draft" : "Linked");
           const lastEvent = invoiceEvents[invoiceEvents.length - 1];
-          return '<tr><td><button class="ghost" data-open-so="' + item.id + '"><strong>' + item.id + '</strong></button><br><span class="muted">' + item.quoteRef + ' · ' + item.source + '</span></td><td>' + item.xeroRef + '</td><td><span class="pill ' + (invoiceState === "Sent" ? "good" : invoiceState === "Draft" ? "warn" : "blue") + '">' + invoiceState + '</span></td><td class="right">' + money(salesOrderValue(item)) + '</td><td>' + (lastEvent ? lastEvent.date : item.created) + '</td><td>' + (lastEvent ? lastEvent.subject : "No invoice email sent yet") + '</td></tr>';
+          return '<tr><td><button class="ghost" data-open-so="' + item.id + '"><strong>' + item.id + '</strong></button><br><span class="muted">' + item.quoteRef + ' · ' + item.source + '</span></td><td>' + escapeHtml(item.xeroRef) + '</td><td><span class="pill ' + (invoiceState === "Sent" ? "good" : invoiceState === "Draft" ? "warn" : "blue") + '">' + invoiceState + '</span></td><td class="right">' + money(salesOrderValue(item)) + '</td><td>' + (lastEvent ? lastEvent.date : item.created) + '</td><td>' + (lastEvent ? lastEvent.subject : "No invoice email sent yet") + '</td></tr>';
         }).join("");
         const history = data.notifications.filter(function(item) {
           return item.customerId === c.id && (item.trigger === "Invoice" || item.trigger === "Manual note" || item.trigger === "Pack" || item.trigger === "Ship");
@@ -9477,7 +9477,7 @@ const seed = {
           return '<div class="notice-item"><strong>' + item.trigger + ': ' + item.subject + '</strong><p class="muted">' + item.salesOrderId + ' · ' + item.channel + ' · ' + item.status + ' · ' + item.date + '</p></div>';
         }).join("") || '<p class="muted">No accounting history yet.</p>';
         return '<div class="record-card sales-order-compact">' +
-          '<div class="record-top"><div class="record-id"><button class="secondary" data-back-so-detail="' + order.id + '">Back to order</button><strong>' + c.name + ' accounting</strong></div></div>' +
+          '<div class="record-top"><div class="record-id"><button class="secondary" data-back-so-detail="' + order.id + '">Back to order</button><strong>' + escapeHtml(c.name) + ' accounting</strong></div></div>' +
           '<div class="record-card-body customer-page-grid">' +
             customerProfileCard(order, c, activePriceList, costSummary, "accounting") +
             '<div class="grid">' +
@@ -10106,7 +10106,7 @@ const seed = {
           const statusMeta = data.statuses.find(function(item) { return item.name === status; }) || { color: "#5C6971" };
           const cards = data.salesOrders.filter(function(order) { return order.status === status || (status === "Invoice Ready" && order.tags.includes("Invoice Ready")); }).map(function(order) {
             const c = customer(order.customerId);
-            return '<div class="order-tile"><strong>' + order.id + '</strong><span class="muted">' + c.name + ' · ' + order.source + '</span><p>' + tagList(order.tags.slice(0, 3)) + '</p><p class="muted">' + money(salesOrderValue(order)) + ' · Due ' + order.due + '</p></div>';
+            return '<div class="order-tile"><strong>' + order.id + '</strong><span class="muted">' + escapeHtml(c.name) + ' · ' + order.source + '</span><p>' + tagList(order.tags.slice(0, 3)) + '</p><p class="muted">' + money(salesOrderValue(order)) + ' · Due ' + order.due + '</p></div>';
           }).join("") || '<p class="muted">No orders</p>';
           return '<div class="lane"><div class="lane-head"><strong><span class="tag-dot" style="--tag:' + statusMeta.color + '"></span>' + status + '</strong><span class="pill dark">' + (cards.match(/order-tile/g) || []).length + '</span></div><div class="lane-body">' + cards + '</div></div>';
         }).join("") + '</div>';
@@ -10193,7 +10193,7 @@ const seed = {
           const split = po.splitFromPoId ? '<br><span class="muted">Split from ' + po.splitFromPoId + ' · Original ' + (po.originalPoId || po.splitFromPoId) + '</span>' : (po.splitToPoId ? '<br><span class="muted">Remaining moved to ' + po.splitToPoId + '</span>' : "");
           const linkedOrders = Array.from(new Set(po.lines.map(function(line) { return line.salesOrderId; }).filter(Boolean))).join(", ") || "None";
           const shipTo = po.customerShipTo || linkedPurchaseOrderCustomerAddress(po);
-          return '<tr><td><button class="ghost" data-open-goods-in-po="' + po.id + '"><strong>' + po.id + '</strong></button>' + split + '</td><td>' + po.supplier + '<br><span class="muted">' + jobName + '</span></td><td><span class="pill ' + statusClass(po.status) + '">' + po.status + '</span></td><td>' + summary.received + '/' + summary.ordered + '</td><td>' + pending + '</td><td>' + po.due + '</td><td>' + linkedOrders + (shipTo ? '<br><span class="muted">' + escapeHtml(shipTo) + '</span>' : '') + '</td><td class="right"><button data-open-goods-in-po="' + po.id + '">Open goods-in</button></td></tr>';
+          return '<tr><td><button class="ghost" data-open-goods-in-po="' + po.id + '"><strong>' + po.id + '</strong></button>' + split + '</td><td>' + escapeHtml(po.supplier) + '<br><span class="muted">' + jobName + '</span></td><td><span class="pill ' + statusClass(po.status) + '">' + po.status + '</span></td><td>' + summary.received + '/' + summary.ordered + '</td><td>' + pending + '</td><td>' + po.due + '</td><td>' + linkedOrders + (shipTo ? '<br><span class="muted">' + escapeHtml(shipTo) + '</span>' : '') + '</td><td class="right"><button data-open-goods-in-po="' + po.id + '">Open goods-in</button></td></tr>';
         }).join("");
         return '<table><thead><tr><th>PO</th><th>Supplier / Job</th><th>Status</th><th>Received</th><th>Pending</th><th>Due</th><th>Linked SO</th><th class="right">Action</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -10201,7 +10201,7 @@ const seed = {
       function goodsInWorkbench(po) {
         if (!po) return '<p class="muted">No purchase orders available for receiving.</p>';
         const poOptions = data.purchaseOrders.map(function(item) {
-          return '<option value="' + item.id + '"' + (item.id === po.id ? " selected" : "") + '>' + item.id + ' · ' + item.supplier + ' · ' + item.status + '</option>';
+          return '<option value="' + item.id + '"' + (item.id === po.id ? " selected" : "") + '>' + item.id + ' · ' + escapeHtml(item.supplier) + ' · ' + item.status + '</option>';
         }).join("");
         const rows = po.lines.map(function(line) {
           const p = product(line.productId);
@@ -10216,7 +10216,7 @@ const seed = {
           const matchSelect = matches.length ? '<div class="goods-in-match"><label>Matching sales order<select data-goods-in-match="' + po.id + '|' + line.receiptLineId + '">' + matches.map(function(match) { return '<option value="' + match.order.id + '">' + match.order.id + ' · ' + customer(match.order.customerId).name + ' · needs ' + match.need + '</option>'; }).join("") + '</select></label></div>' : '<span class="muted">General stock</span>';
           const linkedAction = line.salesOrderId ? '<button class="secondary" data-allocate-linked-line="' + po.id + '|' + line.receiptLineId + '">Allocate to SO</button>' : "";
           const matchAction = matches.length ? '<button class="secondary" data-allocate-matched-line="' + po.id + '|' + line.receiptLineId + '">Allocate match</button>' : "";
-          return '<tr><td><input type="checkbox" data-goods-in-select="' + po.id + '|' + line.receiptLineId + '" ' + (pending > 0 ? "checked" : "disabled") + '></td><td>' + damaged + '</td><td><strong>' + p.sku + '</strong><br><span class="muted">' + p.name + '</span>' + linked + matchNote + '</td><td>' + line.qty + '</td><td>' + line.received + '</td><td>' + pending + '</td><td><input class="qty-input" data-goods-in-qty="' + po.id + '|' + line.receiptLineId + '" data-expected-received="' + line.received + '" type="number" min="0" max="' + pending + '" value="' + receiveQty + '"></td><td><select class="inline-edit" data-goods-in-bin="' + po.id + '|' + line.receiptLineId + '">' + locationOptionsWithSelected(targetLocation) + '</select><br><span class="muted">' + putawaySuggestion(line) + '</span>' + matchSelect + '</td><td class="compact-actions"><div class="line-actions"><button class="secondary" data-receive-line="' + po.id + '|' + line.receiptLineId + '">Receive</button><button class="secondary" data-damage-line="' + po.id + '|' + line.receiptLineId + '">Mark damaged</button><button class="secondary" data-quarantine-line="' + po.id + '|' + line.receiptLineId + '">Send to quarantine</button>' + linkedAction + matchAction + '</div></td></tr>';
+          return '<tr><td><input type="checkbox" data-goods-in-select="' + po.id + '|' + line.receiptLineId + '" ' + (pending > 0 ? "checked" : "disabled") + '></td><td>' + damaged + '</td><td><strong>' + escapeHtml(p.sku) + '</strong><br><span class="muted">' + escapeHtml(p.name) + '</span>' + linked + matchNote + '</td><td>' + line.qty + '</td><td>' + line.received + '</td><td>' + pending + '</td><td><input class="qty-input" data-goods-in-qty="' + po.id + '|' + line.receiptLineId + '" data-expected-received="' + line.received + '" type="number" min="0" max="' + pending + '" value="' + receiveQty + '"></td><td><select class="inline-edit" data-goods-in-bin="' + po.id + '|' + line.receiptLineId + '">' + locationOptionsWithSelected(targetLocation) + '</select><br><span class="muted">' + putawaySuggestion(line) + '</span>' + matchSelect + '</td><td class="compact-actions"><div class="line-actions"><button class="secondary" data-receive-line="' + po.id + '|' + line.receiptLineId + '">Receive</button><button class="secondary" data-damage-line="' + po.id + '|' + line.receiptLineId + '">Mark damaged</button><button class="secondary" data-quarantine-line="' + po.id + '|' + line.receiptLineId + '">Send to quarantine</button>' + linkedAction + matchAction + '</div></td></tr>';
         }).join("");
         const summary = goodsInSummary(po);
         const pendingLines = po.lines.filter(function(line) { return poLinePending(line) > 0; }).length;
@@ -10227,7 +10227,7 @@ const seed = {
         return goodsInWizardSteps(po) + receiptHistory(po) +
           '<div class="action-row" style="margin-bottom:.8rem"><label style="min-width:260px">Purchase order<select id="goodsInPoSelect">' + poOptions + '</select></label><label style="min-width:260px">Scan SKU, barcode or PO<input id="goodsInScan" placeholder="Scan or type, then press Scan item"></label><button data-scan-goods-in="' + po.id + '">Scan item</button><button data-receive-selected="' + po.id + '">Receive selected lines</button><button class="secondary" data-receive-clean="' + po.id + '">Receive entered clean quantities</button><button class="secondary" data-receive-all="' + po.id + '">Receive entered quantities</button><button class="secondary" data-quarantine-damaged="' + po.id + '">Send damaged to quarantine</button><button class="secondary" data-split-po="' + po.id + '">Split remaining to new PO</button><button class="secondary" data-complete-goods-in="' + po.id + '">Complete goods-in</button></div>' +
           splitInfo +
-          '<div class="profile-stat-grid" style="margin-bottom:1rem"><div class="profile-stat"><span>PO</span><strong>' + po.id + '</strong></div><div class="profile-stat"><span>Supplier</span><strong>' + po.supplier + '</strong></div><div class="profile-stat"><span>Received</span><strong>' + summary.received + '/' + summary.ordered + '</strong></div><div class="profile-stat"><span>Pending lines</span><strong>' + pendingLines + '</strong></div><div class="profile-stat"><span>Damaged/QC</span><strong>' + damagedLines + '</strong></div><div class="profile-stat"><span>Linked SO lines</span><strong>' + linkedLines + '</strong></div><div class="profile-stat"><span>Customer delivery</span><strong>' + (shipTo ? escapeHtml(shipTo) : "General stock") + '</strong></div></div>' +
+          '<div class="profile-stat-grid" style="margin-bottom:1rem"><div class="profile-stat"><span>PO</span><strong>' + po.id + '</strong></div><div class="profile-stat"><span>Supplier</span><strong>' + escapeHtml(po.supplier) + '</strong></div><div class="profile-stat"><span>Received</span><strong>' + summary.received + '/' + summary.ordered + '</strong></div><div class="profile-stat"><span>Pending lines</span><strong>' + pendingLines + '</strong></div><div class="profile-stat"><span>Damaged/QC</span><strong>' + damagedLines + '</strong></div><div class="profile-stat"><span>Linked SO lines</span><strong>' + linkedLines + '</strong></div><div class="profile-stat"><span>Customer delivery</span><strong>' + (shipTo ? escapeHtml(shipTo) : "General stock") + '</strong></div></div>' +
           '<div class="notice-row" style="margin-bottom:1rem"><div class="notice-item"><strong>Simple process</strong><p class="muted">1. Scan or select lines. 2. Mark damage or shortages. 3. Confirm bin/customer allocation. 4. If the PO is not linked, choose a matching sales order by SKU and allocate received stock. 5. Complete goods-in when all lines are received.</p></div></div>' +
           '<div class="table-scroll"><table><thead><tr><th></th><th>Status</th><th>Product</th><th>Ordered</th><th>Received</th><th>Pending</th><th>Receive now</th><th>Putaway / allocation</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
       }
@@ -10308,7 +10308,7 @@ const seed = {
 
       function locationOptionsWithSelected(selected) {
         return data.locations.map(function(loc) {
-          return '<option value="' + loc.id + '"' + (loc.id === selected ? " selected" : "") + '>' + loc.name + '</option>';
+          return '<option value="' + loc.id + '"' + (loc.id === selected ? " selected" : "") + '>' + escapeHtml(loc.name) + '</option>';
         }).join("");
       }
 
@@ -12191,7 +12191,7 @@ const seed = {
           return '<tr><td><span class="tag-dot" style="--tag:' + t.color + '"></span><strong>' + t.name + '</strong></td><td>' + t.group + '</td><td><span class="code">' + t.color + '</span></td></tr>';
         }).join("");
         const integrations = data.integrations.map(function(i) {
-          return '<tr><td><strong>' + i.name + '</strong></td><td>' + i.purpose + '</td><td><span class="pill ' + (i.status.includes("Connected") ? "good" : "warn") + '">' + i.status + '</span></td></tr>';
+          return '<tr><td><strong>' + escapeHtml(i.name) + '</strong></td><td>' + i.purpose + '</td><td><span class="pill ' + (i.status.includes("Connected") ? "good" : "warn") + '">' + i.status + '</span></td></tr>';
         }).join("");
         let settingsContent =
           settingsPanel("01", "Team Users", "Create and manage team profiles, roles and access permissions. Authentication remains securely controlled by Supabase.", usersSettingsPanel()) +
@@ -12229,15 +12229,15 @@ const seed = {
         const logoPreview = c.emailLogo ? '<img src="' + c.emailLogo + '" alt="Email logo preview">' : 'No logo uploaded yet';
         return '<form id="companySettingsForm" class="forms">' +
           '<div class="form-grid three">' +
-            '<label>Company name<input name="name" value="' + c.name + '"></label>' +
-            '<label>Phone<input name="phone" value="' + c.phone + '"></label>' +
-            '<label>Email<input name="email" value="' + c.email + '"></label>' +
+            '<label>Company name<input name="name" value="' + escapeHtml(c.name) + '"></label>' +
+            '<label>Phone<input name="phone" value="' + escapeHtml(c.phone) + '"></label>' +
+            '<label>Email<input name="email" value="' + escapeHtml(c.email) + '"></label>' +
           '</div>' +
           '<div class="form-grid">' +
             '<label>Website<input name="website" value="' + c.website + '"></label>' +
             '<label>VAT / company ref<input name="vat" value="' + c.vat + '"></label>' +
           '</div>' +
-          '<label>Address<textarea name="address">' + c.address + '</textarea></label>' +
+          '<label>Address<textarea name="address">' + escapeHtml(c.address) + '</textarea></label>' +
           '<label>Delivery note footer<textarea name="deliveryNoteFooter">' + c.deliveryNoteFooter + '</textarea></label>' +
           '<div class="logo-upload-row">' +
             '<label>System logo upload<input id="emailLogoUpload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span class="muted">Used in the sidebar brand mark, email previews and future customer email templates.</span></label>' +
@@ -12825,7 +12825,7 @@ const seed = {
         const c = customer(order.customerId);
         return '<div class="record-card">' +
           '<div class="record-top"><div class="record-id"><button class="secondary" data-back-so-detail="' + order.id + '">Back to order</button><strong>' + order.id + ' fulfilment</strong><span class="pill ' + statusClass(goodsNoteStatus(note)) + '">' + goodsNoteStatus(note) + '</span></div><div class="detail-actions"><button class="secondary" data-open-invoice-confirm="' + order.id + '">Invoice after check</button></div></div>' +
-          '<div class="record-card-body"><div class="notice-row"><div class="notice-item"><strong>' + note.id + ' is linked to ' + order.id + '</strong><p class="muted">Customer: ' + c.name + '. This goods note controls print, pick, pack and ship for the allocated products only.</p></div></div></div>' +
+          '<div class="record-card-body"><div class="notice-row"><div class="notice-item"><strong>' + note.id + ' is linked to ' + order.id + '</strong><p class="muted">Customer: ' + escapeHtml(c.name) + '. This goods note controls print, pick, pack and ship for the allocated products only.</p></div></div></div>' +
           goodsNoteWorkspace(note) +
           '<div class="record-card-body grid two">' +
             panel("Customer Notification Control", "Every stage logs the customer email event that would be sent by the live system.", '<div class="notice-row">' + notificationLogForOrder(order.id) + '</div>') +
@@ -12952,7 +12952,7 @@ const seed = {
           const order = salesOrder(note.salesOrderId);
           const c = customer(order.customerId);
           const warehouse = goodsNoteWarehouseName(note);
-          return '<tr><td><input type="checkbox" data-goods-out-select="' + note.id + '" aria-label="Select ' + note.id + '"></td><td><button class="ghost" data-open-note="' + note.id + '"><strong>' + note.id + '</strong></button></td><td>' + statusPill(order.status) + '</td><td><strong>' + c.name + '</strong><br><span class="muted">' + order.id + '</span></td><td>' + warehouse + '</td><td class="right">' + stageMark(note.printed) + '</td><td class="right">' + stageMark(note.picked) + '</td><td class="right">' + stageMark(note.packed) + '</td><td class="right">' + stageMark(note.shipped) + '</td><td>' + note.shippingMethod + '</td><td>' + (note.trackingRef || '<span class="muted">Not set</span>') + '</td><td class="compact-actions"><button class="secondary" data-print-note="' + note.id + '">Pick list</button><button class="secondary" data-print-delivery-note="' + note.id + '"' + (note.packed ? '' : ' disabled') + '>Delivery note</button><button class="secondary" data-open-note="' + note.id + '">Open</button></td></tr>';
+          return '<tr><td><input type="checkbox" data-goods-out-select="' + note.id + '" aria-label="Select ' + note.id + '"></td><td><button class="ghost" data-open-note="' + note.id + '"><strong>' + note.id + '</strong></button></td><td>' + statusPill(order.status) + '</td><td><strong>' + escapeHtml(c.name) + '</strong><br><span class="muted">' + order.id + '</span></td><td>' + warehouse + '</td><td class="right">' + stageMark(note.printed) + '</td><td class="right">' + stageMark(note.picked) + '</td><td class="right">' + stageMark(note.packed) + '</td><td class="right">' + stageMark(note.shipped) + '</td><td>' + note.shippingMethod + '</td><td>' + escapeHtml(note.trackingRef || '<span class="muted">Not set</span>') + '</td><td class="compact-actions"><button class="secondary" data-print-note="' + note.id + '">Pick list</button><button class="secondary" data-print-delivery-note="' + note.id + '"' + (note.packed ? '' : ' disabled') + '>Delivery note</button><button class="secondary" data-open-note="' + note.id + '">Open</button></td></tr>';
         }).join("") || '<tr><td colspan="12" class="muted">No goods notes match this filter.</td></tr>';
         return '<table class="goods-notes-table"><thead><tr><th><input type="checkbox" id="selectAllGoodsOut" aria-label="Select all goods notes"></th><th>Reference</th><th>Order status</th><th>Deliver to</th><th>Warehouse</th><th class="right">Printed</th><th class="right">Picked</th><th class="right">Packed</th><th class="right">Shipped</th><th>Shipping method</th><th>Tracking reference</th><th>Actions</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
@@ -12994,11 +12994,11 @@ const seed = {
           const orderLine = order.lines.find(function(item) { return item.productId === line.productId; }) || { allocated: 0 };
           const health = salesLineHealth(orderLine, order.id);
           const source = bestSourceLocation(line.productId);
-          return '<tr class="' + health.className + '"><td><span class="pill ' + health.pillClass + '">' + health.label + '</span></td><td><strong>' + p.name + '</strong><br><span class="muted">' + p.sku + '</span></td><td>' + line.qty + '</td><td>' + line.picked + '</td><td>' + line.packed + '</td><td>' + line.shipped + '</td><td>' + source + '</td></tr>';
+          return '<tr class="' + health.className + '"><td><span class="pill ' + health.pillClass + '">' + health.label + '</span></td><td><strong>' + escapeHtml(p.name) + '</strong><br><span class="muted">' + escapeHtml(p.sku) + '</span></td><td>' + line.qty + '</td><td>' + line.picked + '</td><td>' + line.packed + '</td><td>' + line.shipped + '</td><td>' + source + '</td></tr>';
         }).join("");
         return '<div class="goods-note">' +
           '<div class="goods-toolbar"><div class="action-row"><button class="secondary" data-print-note="' + note.id + '">Print picking list</button><button class="secondary" data-print-delivery-note="' + note.id + '"' + (note.packed ? '' : ' disabled') + '>Print Parcel Goods Note</button><button class="secondary" data-email-note="' + note.id + '">Email</button><button class="ghost" data-change-note-template="' + note.id + '">Change template</button><button class="ghost" data-edit-note-template="' + note.id + '">Edit template</button></div><button class="ghost" data-close-goods-note="' + note.id + '">Close</button></div>' +
-          '<div class="goods-titlebar"><div><h2>Goods Out Note ' + note.id + '</h2><div class="goods-meta"><span>Sales order: <strong>' + order.id + '</strong></span><span>Customer: <strong>' + c.name + '</strong></span><span>Tracking ref: <strong>' + (note.trackingRef || "Not set") + '</strong></span><span>Shipping method: <strong>' + note.shippingMethod + '</strong></span><span>Boxes: <strong>' + note.boxes + '</strong></span><span>Weight: <strong>' + note.weight + '</strong></span></div></div><div class="action-row"><button class="secondary" data-open-pack="' + note.id + '">Update shipping details</button><button class="secondary" data-priority-note="' + note.id + '">' + (note.priority ? "Priority on" : "Upgrade to priority") + '</button><button class="secondary" data-export-goods-note="' + note.id + '">Export as CSV</button></div></div>' +
+          '<div class="goods-titlebar"><div><h2>Goods Out Note ' + note.id + '</h2><div class="goods-meta"><span>Sales order: <strong>' + order.id + '</strong></span><span>Customer: <strong>' + escapeHtml(c.name) + '</strong></span><span>Tracking ref: <strong>' + escapeHtml(note.trackingRef || "Not set") + '</strong></span><span>Shipping method: <strong>' + note.shippingMethod + '</strong></span><span>Boxes: <strong>' + note.boxes + '</strong></span><span>Weight: <strong>' + note.weight + '</strong></span></div></div><div class="action-row"><button class="secondary" data-open-pack="' + note.id + '">Update shipping details</button><button class="secondary" data-priority-note="' + note.id + '">' + (note.priority ? "Priority on" : "Upgrade to priority") + '</button><button class="secondary" data-export-goods-note="' + note.id + '">Export as CSV</button></div></div>' +
           '<div class="stage-grid">' +
             stageCard("Print", note.printed, "Print", "Picking list printed with ordered and allocated quantities.", "data-print-note", note.id) +
             stageCard("Pick", note.picked, "Pick", "Items picked from the suggested stock locations.", "data-pick-note", note.id) +
@@ -13006,7 +13006,7 @@ const seed = {
             stageCard("Ship", note.shipped, "Ship", "Goods leave stock and customer is notified.", "data-ship-note", note.id) +
           '</div>' +
           '<div class="document-preview">' +
-            '<header><div><strong>Delivery note ' + note.id + '</strong><br><span class="muted">' + data.companySettings.name + '</span><br><span class="muted">Sales order: ' + order.id + ' from ' + order.source + '</span></div><div class="right"><span class="pill ' + statusClass(goodsNoteStatus(note)) + '">' + goodsNoteStatus(note) + '</span><br><strong>' + c.name + '</strong><br><span class="muted">' + progress.shipped + '/' + progress.required + ' shipped</span></div></header>' +
+            '<header><div><strong>Delivery note ' + note.id + '</strong><br><span class="muted">' + data.companySettings.name + '</span><br><span class="muted">Sales order: ' + order.id + ' from ' + order.source + '</span></div><div class="right"><span class="pill ' + statusClass(goodsNoteStatus(note)) + '">' + goodsNoteStatus(note) + '</span><br><strong>' + escapeHtml(c.name) + '</strong><br><span class="muted">' + progress.shipped + '/' + progress.required + ' shipped</span></div></header>' +
             '<div class="doc-body"><p><strong>Deliver to:</strong> ' + orderAddressText(order, c, "delivery") + '</p><table><thead><tr><th>Stock</th><th>Item</th><th>Qty</th><th>Picked</th><th>Packed</th><th>Shipped</th><th>Source</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted">Customer notification template: order update email. Courier and tracking are only sent once pack details are saved.</p></div>' +
           '</div>' +
         '</div>';
@@ -13025,7 +13025,7 @@ const seed = {
         const c = customer(order.customerId);
         const progress = goodsNoteProgress(note);
         const selected = note.id === selectedGoodsNoteId ? " style=\"border-color:var(--color-action-primary);\"" : "";
-        return '<div class="mini-card"' + selected + '><h3><label class="inline-check"><input type="checkbox" data-goods-out-select="' + note.id + '"> ' + note.id + '</label> <span class="pill ' + statusClass(goodsNoteStatus(note)) + '">' + goodsNoteStatus(note) + '</span></h3><p><strong>' + order.id + '</strong> for ' + c.name + '</p><p>' + progress.picked + '/' + progress.required + ' picked, ' + progress.packed + '/' + progress.required + ' packed, ' + progress.shipped + '/' + progress.required + ' shipped</p><p><span class="pill dark">' + note.shippingMethod + '</span> <span class="pill blue">' + order.channel + '</span> <span class="pill ' + (note.priority ? "warn" : "blue") + '">' + (note.priority ? "Priority" : "Normal") + '</span></p><button class="secondary" data-open-note="' + note.id + '">Open goods note</button></div>';
+        return '<div class="mini-card"' + selected + '><h3><label class="inline-check"><input type="checkbox" data-goods-out-select="' + note.id + '"> ' + note.id + '</label> <span class="pill ' + statusClass(goodsNoteStatus(note)) + '">' + goodsNoteStatus(note) + '</span></h3><p><strong>' + order.id + '</strong> for ' + escapeHtml(c.name) + '</p><p>' + progress.picked + '/' + progress.required + ' picked, ' + progress.packed + '/' + progress.required + ' packed, ' + progress.shipped + '/' + progress.required + ' shipped</p><p><span class="pill dark">' + note.shippingMethod + '</span> <span class="pill blue">' + order.channel + '</span> <span class="pill ' + (note.priority ? "warn" : "blue") + '">' + (note.priority ? "Priority" : "Normal") + '</span></p><button class="secondary" data-open-note="' + note.id + '">Open goods note</button></div>';
       }
 
       function printablePickSheet(order) {
@@ -13033,9 +13033,9 @@ const seed = {
         const c = customer(order.customerId);
         const rows = order.lines.map(function(line) {
           const p = product(line.productId);
-          return '<tr><td>' + p.sku + '</td><td>' + p.name + '</td><td>' + line.qty + '</td><td>' + bestSourceLocation(line.productId) + '</td><td>[ ]</td></tr>';
+          return '<tr><td>' + escapeHtml(p.sku) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + line.qty + '</td><td>' + bestSourceLocation(line.productId) + '</td><td>[ ]</td></tr>';
         }).join("");
-        return '<div class="print-sheet"><div class="print-header"><div><strong>Pool Bros Pick Sheet</strong><br><span class="muted">' + order.id + ' · ' + c.name + '</span></div><div class="right"><strong>Due ' + order.due + '</strong><br><span class="muted">' + order.carrier + '</span></div></div><p><strong>Ship to:</strong> ' + order.shipTo + '</p><table><thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Location</th><th>Picked</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted">Picked by: __________ Checked by: __________ Packed by: __________</p></div>';
+        return '<div class="print-sheet"><div class="print-header"><div><strong>Pool Bros Pick Sheet</strong><br><span class="muted">' + order.id + ' · ' + escapeHtml(c.name) + '</span></div><div class="right"><strong>Due ' + order.due + '</strong><br><span class="muted">' + escapeHtml(order.carrier) + '</span></div></div><p><strong>Ship to:</strong> ' + order.shipTo + '</p><table><thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Location</th><th>Picked</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted">Picked by: __________ Checked by: __________ Packed by: __________</p></div>';
       }
 
       function printDeliveryNote(note) {
@@ -13050,12 +13050,12 @@ const seed = {
         const poolBrosAddress = "The Hive, Stretford Bridge, Leominster HR6 9DQ";
         const rows = note.lines.map(function(line) {
           const p = product(line.productId);
-          return '<tr><td>' + p.sku + '</td><td>' + p.name + '</td><td>' + line.qty + '</td></tr>';
+          return '<tr><td>' + escapeHtml(p.sku) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + line.qty + '</td></tr>';
         }).join("");
         const pickedBy = note.pickedBy || currentUser().name || "Pool Bros staff";
-        const html = '<!doctype html><html><head><title>Parcel Goods Note ' + note.id + '</title><link rel="stylesheet" href="./assets/css/06-legacy-06.css"></head><body><div class="head"><div><h1>Parcel Goods Note</h1><strong class="brand">Pool Bros</strong><p class="muted">' + poolBrosAddress + '<br>' + (company.phone || '') + (company.email ? ' · ' + company.email : '') + '</p></div><div class="right"><h2>' + note.id + '</h2><p>Sales order: <strong>' + order.id + '</strong><br>Date: ' + new Date().toISOString().slice(0, 10) + '</p></div></div>' +
-          '<div class="box"><strong>Deliver to</strong><p>' + c.name + '<br>' + [delivery.line1, delivery.line2, delivery.city, delivery.postcode, delivery.country].filter(Boolean).join('<br>') + (delivery.phone ? '<br>Phone: ' + delivery.phone : '') + '</p></div>' +
-          '<div class="shipping"><div class="box"><strong>Courier</strong><p>' + (note.courier || note.shippingMethod || 'Not set') + '</p></div><div class="box"><strong>Tracking reference</strong><p>' + (note.trackingRef || 'Not set') + '</p></div></div>' +
+        const html = '<!doctype html><html><head><title>Parcel Goods Note ' + note.id + '</title><link rel="stylesheet" href="./assets/css/06-legacy-06.css"></head><body><div class="head"><div><h1>Parcel Goods Note</h1><strong class="brand">Pool Bros</strong><p class="muted">' + poolBrosAddress + '<br>' + escapeHtml(company.phone || '') + (company.email ? ' · ' + company.email : '') + '</p></div><div class="right"><h2>' + note.id + '</h2><p>Sales order: <strong>' + order.id + '</strong><br>Date: ' + new Date().toISOString().slice(0, 10) + '</p></div></div>' +
+          '<div class="box"><strong>Deliver to</strong><p>' + escapeHtml(c.name) + '<br>' + [delivery.line1, delivery.line2, delivery.city, delivery.postcode, delivery.country].filter(Boolean).join('<br>') + (delivery.phone ? '<br>Phone: ' + delivery.phone : '') + '</p></div>' +
+          '<div class="shipping"><div class="box"><strong>Courier</strong><p>' + (note.courier || note.shippingMethod || 'Not set') + '</p></div><div class="box"><strong>Tracking reference</strong><p>' + escapeHtml(note.trackingRef || 'Not set') + '</p></div></div>' +
           '<div class="box"><strong>Goods in this shipment</strong><table><thead><tr><th>SKU</th><th>Product</th><th>Quantity</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
           '<p class="muted">' + company.deliveryNoteFooter + '</p><div class="sig"><strong>Picked and signed by Pool Bros</strong><p>' + pickedBy + ' &nbsp; Signature: ______________________________</p></div><scr' + 'ipt>window.print();</scr' + 'ipt></body></html>';
         const win = window.open("", "_blank");
@@ -13104,7 +13104,7 @@ const seed = {
           return grouped[a].source.localeCompare(grouped[b].source) || grouped[a].sku.localeCompare(grouped[b].sku);
         }).map(function(key) {
           const row = grouped[key];
-          return '<tr><td>' + row.source + '</td><td>' + row.sku + '</td><td>' + row.name + '</td><td>' + row.qty + '</td><td>' + row.allocated + '</td><td class="check">☐</td></tr>';
+          return '<tr><td>' + row.source + '</td><td>' + escapeHtml(row.sku) + '</td><td>' + escapeHtml(row.name) + '</td><td>' + row.qty + '</td><td>' + row.allocated + '</td><td class="check">☐</td></tr>';
         }).join("");
         const generated = new Date().toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "");
         const html = '<!doctype html><html><head><title>Picking List</title><link rel="stylesheet" href="./assets/css/07-legacy-07.css"></head><body><div class="head"><div><h1>Picking List</h1><strong>Pool Bros</strong><div class="muted">The Hive, Stretford Bridge, Leominster HR6 9DQ</div></div><div class="right"><strong>Generated</strong><br>' + generated + '<br><span class="muted">' + selected.length + ' goods note' + (selected.length === 1 ? '' : 's') + '</span></div></div><table><thead><tr><th>Location</th><th>SKU</th><th>Item</th><th>Qty ordered</th><th>Allocated</th><th>Picked</th></tr></thead><tbody>' + groupedRows + '</tbody></table><div class="sign"><strong>Picked by Pool Bros staff</strong><p>Name: ______________________________ &nbsp; Signature: ______________________________</p></div><scr' + 'ipt>window.print();</scr' + 'ipt></body></html>';
@@ -13131,7 +13131,7 @@ const seed = {
         const rows = order.lines.map(function(line) {
           const p = product(line.productId);
           const health = salesLineHealth(line, order.id);
-          return '<tr class="' + health.className + '"><td><span class="pill ' + health.pillClass + '">' + health.label + '</span></td><td>' + p.name + '</td><td>' + line.qty + '</td><td>' + line.allocated + '</td><td>' + Math.max(0, line.qty - line.allocated) + '</td></tr>';
+          return '<tr class="' + health.className + '"><td><span class="pill ' + health.pillClass + '">' + health.label + '</span></td><td>' + escapeHtml(p.name) + '</td><td>' + line.qty + '</td><td>' + line.allocated + '</td><td>' + Math.max(0, line.qty - line.allocated) + '</td></tr>';
         }).join("");
         return '<p class="muted">A goods note can only be created when allocated products are available to put on it. This prevents empty goods notes.</p><table><thead><tr><th>Stock</th><th>Item</th><th>Ordered</th><th>Allocated</th><th>Backorder</th></tr></thead><tbody>' + rows + '</tbody></table><div class="action-row" style="margin-top:1rem"><button data-split-note="' + note.id + '">Split available stock now</button><button class="secondary" data-create-note="' + order.id + '">Create goods note from allocated stock</button></div>';
       }
@@ -13575,10 +13575,10 @@ const seed = {
         const c = customer(order.customerId);
         modal.classList.add("show");
         modal.innerHTML =
-          '<div class="modal"><header><div><strong>Pack and shipping details</strong><p class="muted">' + note.id + ' for ' + c.name + '</p></div><button class="ghost" id="closeShippingModal">Close</button></header>' +
+          '<div class="modal"><header><div><strong>Pack and shipping details</strong><p class="muted">' + note.id + ' for ' + escapeHtml(c.name) + '</p></div><button class="ghost" id="closeShippingModal">Close</button></header>' +
           '<form id="shippingForm"><div class="modal-body"><div class="form-grid">' +
             '<label>Courier name<input name="courier" value="' + (note.courier || "DPD Local") + '"></label>' +
-            '<label>Tracking reference<input name="trackingRef" value="' + (note.trackingRef || "") + '" placeholder="Example: DPD123456789"></label>' +
+            '<label>Tracking reference<input name="trackingRef" value="' + escapeHtml(note.trackingRef || "") + '" placeholder="Example: DPD123456789"></label>' +
             '<label>Shipping method<input name="shippingMethod" value="' + note.shippingMethod + '"></label>' +
             '<label>Boxes<input name="boxes" type="number" min="1" value="' + note.boxes + '"></label>' +
             '<label>Weight<input name="weight" value="' + note.weight + '"></label>' +
@@ -13643,14 +13643,14 @@ const seed = {
         const total = salesOrderValue(order);
         const lines = order.lines.map(function(line) {
           const p = product(line.productId);
-          return '<tr><td>' + p.sku + '<br><span class="muted">' + p.name + '</span></td><td>' + line.qty + '</td><td>' + line.allocated + '</td><td>' + line.picked + '</td><td>' + line.packed + '</td><td class="right">' + money(salesOrderLinePrice(order, line) * line.qty) + '</td></tr>';
+          return '<tr><td>' + escapeHtml(p.sku) + '<br><span class="muted">' + escapeHtml(p.name) + '</span></td><td>' + line.qty + '</td><td>' + line.allocated + '</td><td>' + line.picked + '</td><td>' + line.packed + '</td><td class="right">' + money(salesOrderLinePrice(order, line) * line.qty) + '</td></tr>';
         }).join("");
         modal.classList.add("show");
         modal.innerHTML =
-          '<div class="modal"><header><div><strong>Record invoice</strong><p class="muted">' + order.id + ' for ' + c.name + '</p></div><button class="ghost" id="closeInvoiceModal">Close</button></header>' +
+          '<div class="modal"><header><div><strong>Record invoice</strong><p class="muted">' + order.id + ' for ' + escapeHtml(c.name) + '</p></div><button class="ghost" id="closeInvoiceModal">Close</button></header>' +
           '<form id="invoiceForm"><div class="modal-body">' +
             '<div class="notice-row"><div class="notice-item"><strong>Check these details before invoicing</strong><p class="muted">This records the invoice locally. Send it through your accounting or email system separately.</p></div></div>' +
-            '<div class="field-grid"><div class="field"><span>Customer</span><strong>' + c.name + '</strong></div><div class="field"><span>Email</span><strong>' + c.email + '</strong></div><div class="field"><span>Delivery address</span><strong>' + addressText(c, "delivery") + '</strong></div><div class="field"><span>Goods notes</span><strong>' + shipped + '/' + notes.length + ' shipped</strong></div><div class="field"><span>Current invoice ref</span><strong>' + order.xeroRef + '</strong></div><div class="field"><span>Total</span><strong>' + money(total) + '</strong></div></div>' +
+            '<div class="field-grid"><div class="field"><span>Customer</span><strong>' + escapeHtml(c.name) + '</strong></div><div class="field"><span>Email</span><strong>' + escapeHtml(c.email) + '</strong></div><div class="field"><span>Delivery address</span><strong>' + addressText(c, "delivery") + '</strong></div><div class="field"><span>Goods notes</span><strong>' + shipped + '/' + notes.length + ' shipped</strong></div><div class="field"><span>Current invoice ref</span><strong>' + escapeHtml(order.xeroRef) + '</strong></div><div class="field"><span>Total</span><strong>' + money(total) + '</strong></div></div>' +
             '<table><thead><tr><th>Item</th><th>Qty</th><th>Allocated</th><th>Picked</th><th>Packed</th><th class="right">Line total</th></tr></thead><tbody>' + lines + '</tbody></table>' +
             '<label class="stage-check" style="margin-top:1rem"><input type="checkbox" id="invoiceConfirmCheck"><span>I confirm the customer, email, address, order lines and total are correct.</span></label>' +
           '</div><footer><button class="secondary" type="button" id="cancelInvoiceModal">Cancel</button><button type="submit">Record invoice</button></footer></form></div>';
@@ -13780,7 +13780,7 @@ const seed = {
         }).join("") || '<tr><td colspan="5" class="muted">No payments recorded yet.</td></tr>';
         modal.classList.add("show");
         modal.innerHTML =
-          '<div class="modal"><header><div><strong>Add payment</strong><p class="muted">' + order.id + ' for ' + c.name + '</p></div><button class="ghost" id="closePaymentModal">Close</button></header>' +
+          '<div class="modal"><header><div><strong>Add payment</strong><p class="muted">' + order.id + ' for ' + escapeHtml(c.name) + '</p></div><button class="ghost" id="closePaymentModal">Close</button></header>' +
           '<form id="paymentForm"><div class="modal-body">' +
             '<div class="field-grid"><div class="field"><span>Total inc VAT</span><strong>' + money(totals.gross) + '</strong></div><div class="field"><span>Paid</span><strong>' + money(totals.paid) + '</strong></div><div class="field"><span>Balance due</span><strong>' + money(balance) + '</strong></div></div>' +
             '<div class="form-grid three" style="margin-top:1rem">' +
@@ -13859,7 +13859,7 @@ const seed = {
           const p = product(sale.productId);
           const c = customer(sale.customerId);
           const loc = locationById(sale.locationId);
-          return '<tr><td>' + c.name + '</td><td>' + p.name + '</td><td>' + loc.name + '</td><td>' + sale.qty + '</td><td>' + sale.priceList.toUpperCase() + '</td><td class="right">' + money(sale.total) + '</td></tr>';
+          return '<tr><td>' + escapeHtml(c.name) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(loc.name) + '</td><td>' + sale.qty + '</td><td>' + sale.priceList.toUpperCase() + '</td><td class="right">' + money(sale.total) + '</td></tr>';
         }).join("") || '<tr><td colspan="6" class="muted">No engineer sales yet. Use the form above to create one.</td></tr>';
 
         document.getElementById("screen-sales").innerHTML =
@@ -13909,15 +13909,15 @@ const seed = {
       }
 
       function productOptions() {
-        return data.products.map(function(p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join("");
+        return data.products.map(function(p) { return '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>'; }).join("");
       }
 
       function locationOptions() {
-        return data.locations.map(function(loc) { return '<option value="' + loc.id + '">' + loc.name + '</option>'; }).join("");
+        return data.locations.map(function(loc) { return '<option value="' + loc.id + '">' + escapeHtml(loc.name) + '</option>'; }).join("");
       }
 
       function customerOptions() {
-        return data.customers.map(function(c) { return '<option value="' + c.id + '">' + c.name + ' (' + c.priceList.toUpperCase() + ')</option>'; }).join("");
+        return data.customers.map(function(c) { return '<option value="' + c.id + '">' + escapeHtml(c.name) + ' (' + c.priceList.toUpperCase() + ')</option>'; }).join("");
       }
 
       function optionList(values, selected) {
@@ -13971,7 +13971,7 @@ const seed = {
         const hasSelected = data.locations.some(function(loc) { return loc.name === selected; });
         const custom = selected && !hasSelected ? '<option value="' + selected + '" selected>' + selected + '</option>' : "";
         return custom + data.locations.map(function(loc) {
-          return '<option value="' + loc.name + '"' + (loc.name === selected ? " selected" : "") + '>' + loc.name + '</option>';
+          return '<option value="' + escapeHtml(loc.name) + '"' + (loc.name === selected ? " selected" : "") + '>' + escapeHtml(loc.name) + '</option>';
         }).join("");
       }
 
@@ -14056,7 +14056,7 @@ const seed = {
       }
 
       function jobOptions() {
-        return data.jobs.map(function(j) { return '<option value="' + j.id + '">' + j.name + '</option>'; }).join("");
+        return data.jobs.map(function(j) { return '<option value="' + j.id + '">' + escapeHtml(j.name) + '</option>'; }).join("");
       }
 
       function bindTransferForm() {
@@ -16635,9 +16635,9 @@ const seed = {
         const rows = order.lines.map(function(line) {
           const p = product(line.productId);
           const sell = salesOrderLinePrice(line, p);
-          return '<tr><td>' + p.sku + '</td><td>' + p.name + '</td><td>' + line.qty + '</td><td>' + money(sell) + '</td><td>' + money(sell * line.qty) + '</td></tr>';
+          return '<tr><td>' + escapeHtml(p.sku) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + line.qty + '</td><td>' + money(sell) + '</td><td>' + money(sell * line.qty) + '</td></tr>';
         }).join("");
-        const html = '<!doctype html><html><head><title>' + order.id + '</title><link rel="stylesheet" href="./assets/css/09-legacy-09.css"></head><body><div class="head"><div><h1>Sales Order</h1><strong>' + data.companySettings.name + '</strong><p class="muted">' + data.companySettings.email + ' · ' + data.companySettings.phone + '</p></div><div class="right"><h2>' + order.id + '</h2><p>Status: ' + order.status + '<br>Due: ' + order.due + '</p></div></div><p><strong>Customer:</strong> ' + c.name + '<br><strong>Deliver to:</strong> ' + order.shipTo + '</p><table><thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Unit net</th><th>Line net</th></tr></thead><tbody>' + rows + '</tbody></table><div class="totals"><div><span>Net</span><strong>' + money(totals.net) + '</strong></div><div><span>VAT</span><strong>' + money(totals.vat) + '</strong></div><div><span>Total</span><strong>' + money(totals.gross) + '</strong></div></div><scr' + 'ipt>window.print();</scr' + 'ipt></body></html>';
+        const html = '<!doctype html><html><head><title>' + order.id + '</title><link rel="stylesheet" href="./assets/css/09-legacy-09.css"></head><body><div class="head"><div><h1>Sales Order</h1><strong>' + data.companySettings.name + '</strong><p class="muted">' + data.companySettings.email + ' · ' + data.companySettings.phone + '</p></div><div class="right"><h2>' + order.id + '</h2><p>Status: ' + order.status + '<br>Due: ' + order.due + '</p></div></div><p><strong>Customer:</strong> ' + escapeHtml(c.name) + '<br><strong>Deliver to:</strong> ' + order.shipTo + '</p><table><thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Unit net</th><th>Line net</th></tr></thead><tbody>' + rows + '</tbody></table><div class="totals"><div><span>Net</span><strong>' + money(totals.net) + '</strong></div><div><span>VAT</span><strong>' + money(totals.vat) + '</strong></div><div><span>Total</span><strong>' + money(totals.gross) + '</strong></div></div><scr' + 'ipt>window.print();</scr' + 'ipt></body></html>';
         const win = window.open("", "_blank");
         if (!win) return toast("Pop-up blocked. Allow pop-ups to print the sales order.");
         win.document.open();
@@ -17060,5 +17060,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.120.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.121.0", { updateViaCache:"none" }).catch(function() {});
       });
