@@ -72,6 +72,14 @@ assert.ok(/Print returns note/.test(ctx.salesCreditDetailPage(data.salesCredits[
 assert.ok(X.timeline(o).some(e => /Return SC-0001 booked/.test(e.title)));
 
 // order page tools
-const tools = X.toolsHtml(o); assert.ok(/Book a return/.test(tools) && /Change payment before release/.test(tools) && /Deposit paid/.test(tools));
-const idx = read('public/index.html'); assert.ok(idx.includes('order-plus.js?v=1.114.0') && read('public/service-worker.js').includes('./order-plus.js?v=1.114.0') && read('scripts/css-modules.mjs').includes('system/90-orders-plus.css'));
+const tools = X.toolsHtml(o); assert.ok(/Book a return/.test(tools) && /Deposit paid/.test(tools) && !/data-op-pay=/.test(tools), 'v1.115: payment buttons moved to the Activity & Payments tab');
+assert.ok(/data-op-pay=/.test(X.payHtml(o)) && /Payment before goods go out/.test(X.payHtml(o)));
+// v1.115: Timeline only on the More tab, payment box only on Activity & Payments
+const page = tab => { ctx.salesOrderTab = tab; return ctx.salesOrderDetail(o); };
+assert.ok(!/class="op-tl/.test(page('products')) && !/op-paybox/.test(page('products')), 'Items & Pricing: no Timeline, no payment box');
+assert.ok(/class="op-tl/.test(page('custom')) && !/op-paybox/.test(page('custom')), 'More: the Timeline');
+assert.ok(/op-paybox/.test(page('notes')) && !/class="op-tl/.test(page('notes')), 'Activity & Payments: the payment box');
+assert.ok(/op-pay (met|wait)/.test(page('products')), 'the deposit warning still shows on every tab');
+delete ctx.salesOrderTab;
+const idx = read('public/index.html'); assert.ok(idx.includes('order-plus.js?v=1.115.0') && read('public/service-worker.js').includes('./order-plus.js?v=1.115.0') && read('scripts/css-modules.mjs').includes('system/90-orders-plus.css'));
 console.log('v1.106 orders test passed');

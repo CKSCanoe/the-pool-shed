@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## A tidier sales order · v1.115.0 · branch `order-tidy`
+
+Owner request (with a screenshot of the loose "Ask for payment first" and "Proforma invoice" buttons): they look odd and do not make sense; put the Timeline in the order's More tab to keep it tidy.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OT1 | Timeline on the More tab only (was under every order) | **Changed · Unit tested · Checked on staging** | SO-2067: Items & Pricing and Activity & Payments have no Timeline; More shows it with its filters |
+| OT2 | Payment before goods go out and Proforma invoice moved into a Payment box on Activity & Payments, each explained (Set up / Change, Print proforma); hidden once invoiced or closed | **Changed · Unit tested · Checked on staging** | SO-2067 Activity & Payments: “Off. Turn it on to hold this order…” with Set up, and Proforma invoice with Print proforma. No loose buttons above the order |
+| OT3 | Deposit warning (waiting for / paid) still at the top on every tab | **Kept · Unit tested** | — |
+| OT4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Order details stand out · v1.114.0 · branch `order-summary-colour`
 
 Owner request (with a screenshot of the order's Customer, Order details and Stock & fulfilment cards): a different, professional colour that catches the eye, so the details are checked.

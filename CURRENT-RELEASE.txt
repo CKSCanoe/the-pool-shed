@@ -1,3 +1,7 @@
+Pool Shed v1.115.0 - A tidier sales order
+
+The order's Timeline (everything that happened to it) has moved from the bottom of every order to the More tab. "Ask for payment first" and "Proforma invoice" no longer sit as loose buttons above the order: they are on the Activity & Payments tab, in a Payment box that says what each does. Payment before goods go out holds the order until the customer has paid a deposit or in full (picking, packing and shipping wait); Proforma invoice prints a payment request to send before they pay (not a VAT invoice). When an order is waiting for a deposit, that warning still shows at the top on every tab. No database change.
+
 Pool Shed v1.114.0 - Order details stand out
 
 On a sales order, the Customer, Order details and Stock & fulfilment cards now stand out in Pool Shed teal: a soft teal background, a teal bar along the top and teal headings, with the boxes you type in kept white so the customer, dates, channel and customer PO read clearly and are easy to check. Works in light and dark mode. No database change.
