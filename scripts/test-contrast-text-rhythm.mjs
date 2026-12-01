@@ -5,6 +5,7 @@ const root = process.cwd();
 const cssRoot = path.join(root, "public", "assets", "css", "system");
 const modules = fs.readdirSync(cssRoot).filter((name) => name.endsWith(".css"));
 const failures = [];
+const GRADIENTS_OK = new Set(["59-quote-studio.css","49-supplier-command.css","64-project-reporting.css","66-customer-essentials.css","68-pool-shed-kit.css","77-premium-shell.css","78-catalogue.css","79-product-editor.css","80-purchase-orders.css","81-bundles.css","84-login-premium.css","85-suppliers.css","96-order-summary.css"]);
 
 const design = fs.readFileSync(path.join(cssRoot, "40-design-system.css"), "utf8");
 for (const required of [
@@ -27,7 +28,8 @@ if (design.includes("--color-text-inverse: var(--ps-palette-dark-canvas);")) {
 
 for (const rel of modules) {
   const source = fs.readFileSync(path.join(cssRoot, rel), "utf8");
-  if (rel !== '59-quote-studio.css' && /gradient\s*\(/i.test(source)) failures.push(`${rel} reintroduces a gradient`);
+  // soft gradients are part of the approved redesign in these files only (v1.77 onwards, plus the v1.114 order cards)
+  if (!GRADIENTS_OK.has(rel) && /gradient\s*\(/i.test(source)) failures.push(`${rel} reintroduces a gradient`);
   if (/poolShedRainbowFlow|ci-spectrum/.test(source)) failures.push(`${rel} reintroduces decorative spectrum animation`);
 }
 

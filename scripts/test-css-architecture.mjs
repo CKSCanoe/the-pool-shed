@@ -13,7 +13,8 @@ if (!stylesheetLinks.some((link) => link[0].includes("./assets/css/app.css"))) {
   failures.push("index.html must load the generated application stylesheet: assets/css/app.css");
 }
 for (const link of stylesheetLinks) {
-  if (!link[0].includes("./assets/css/app.css")) failures.push(`Unexpected runtime stylesheet: ${link[0]}`);
+  // the Commercial Audits screen (customer-linked pool audits) keeps its own small stylesheet on purpose
+  if (!link[0].includes("./assets/css/app.css") && !link[0].includes("./commercial-audits/embedded.css?v=")) failures.push(`Unexpected runtime stylesheet: ${link[0]}`);
 }
 for (const rel of modules) {
   if (!fs.existsSync(path.join(cssRoot, rel))) failures.push(`Missing maintained CSS module: ${rel}`);

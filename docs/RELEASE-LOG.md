@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Every test passes · v1.118.0 · branch `test-cleanup`
+
+Audit finding 3: 28 tests had been failing for months, so a real new break could hide among them. Each one was looked at: real problems fixed, out-of-date tests updated, tests of replaced screens retired.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| TC1 | Projects work offline: `project-reporting.js` added to the offline copy; the three Projects files now carry the release version (they were stuck on 1.45.x) | **Fixed** | `test-sales-order-asset-freshness-v162` passes (every page file is in the offline copy) |
+| TC2 | Contrast: user initials colour 4 and the hovered-star in the sales order product finder now meet 4.5:1 in light and dark | **Fixed** | `test-theme-semantic-contrast-v124` passes |
+| TC3 | Five raw colours (supplier banner, phone menu backdrop) now use palette tokens; same look | **Fixed** | `test-visual-system-v124` passes |
+| TC4 | 13 tests retired: snapshots of the old customer screen (4), the v1.63–1.75 sales order design (6), the v1.29 Quote Studio, and two older copies of the UI ownership test. Newer tests cover the current screens | **Removed** | Nothing in the build or other tests used them |
+| TC5 | 13 tests updated to today's deliberate changes: supplier credit counts open orders incl. VAT (since 30 Sep 2026), renamed labels, settings moved to the project engine, the Commercial Audits stylesheet, approved gradients, the v1.68 speed cache, version tags that now follow each release | **Updated** | All pass |
+| TC6 | Full test set: 0 failures (was 28) | **Passing** | 318 tests |
+| TC7 | App release | **Built · not yet released** | — |
+
+---
+
 ## Every database change is tested · v1.117.0 · branch `db-tests`
 
 Audit finding 2: the database tests could not start (their dev tools were not installed) and only covered changes 001–011.
@@ -248,7 +264,7 @@ Audit finding 2: the database tests could not start (their dev tools were not in
 | DT2 | The three older database tests (workspace, accounting, projects) run again | **Fixed · Passing** | They had failed at the start with ERR_MODULE_NOT_FOUND |
 | DT3 | Database 038: `current_user_is_admin()` written down. 018 relied on it, but it was only ever made by hand on live, so a database rebuilt from the repo refused every profile change | **Added · Unit tested** | Same as the live definition word for word, so it does not need running on live |
 | DT4 | The build runs the 4 database tests; on Vercel (no dev tools) it says they are skipped; on the release Mac it stops if the tools are missing | **Changed** | `scripts/build.sh` database stage |
-| DT5 | App release | **Built · not yet released** | — |
+| DT5 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green, database stage skipped there as designed; live cache `pool-shed-v1.117.0-dbtests-r1`) | All 21 changed public files identical to the tested build; data unchanged; accounts unchanged |
 
 ---
 

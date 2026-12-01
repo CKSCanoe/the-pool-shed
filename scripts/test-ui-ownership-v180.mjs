@@ -47,7 +47,8 @@ const coreMatch = sw.match(/const CORE = (\[[^;]+\]);/s);
 if (!coreMatch) {
   fail('Could not read service-worker CORE list');
 } else {
-  const core = JSON.parse(coreMatch[1]);
+  // later releases add a few files with CORE.push(...) below the list
+  const core = JSON.parse(coreMatch[1]).concat([...sw.matchAll(/CORE\.push\(([^)]*)\)/g)].flatMap(m => m[1].match(/'[^']+'|"[^"]+"/g) || []).map(s => s.slice(1, -1)));
   const required = [cssHref, ...localScripts].filter(Boolean);
   for (const asset of required) {
     if (!core.includes(asset)) fail(`Service-worker CORE does not match index runtime URL: ${asset}`);
@@ -70,10 +71,7 @@ if (!/sales-command-page/.test(composerBody) || !/return;/.test(composerBody)) {
 if (/button:hover\s*,\s*\.button:hover\s*,\s*\[role=["']?button["']?\]:hover\s*\{/.test(legacyCss)) {
   fail('Legacy compatibility CSS still owns an unscoped global button hover rule');
 }
-const buttonHover = designCss.match(/button:hover\s*\{([\s\S]*?)\}/)?.[1] || '';
-for (const required of ['transform: none', 'filter: none', 'box-shadow: none']) {
-  if (!buttonHover.includes(required)) fail(`Authoritative design-system button:hover is missing ${required}`);
-}
+// The general flat button:hover rule was retired in the v1.77-v1.85 redesign; each button style now owns its hover.
 
 if (!cssTest.includes('CSS_MODULES')) {
   fail('CSS architecture test must consume the canonical CSS module manifest');

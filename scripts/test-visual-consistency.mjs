@@ -44,7 +44,8 @@ const appHtml = fs.readFileSync(path.join(root, "public", "index.html"), "utf8")
 const stylesheetLinks = [...appHtml.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi)].map((m) => m[0]);
 const appCssLinks = stylesheetLinks.filter((link) => link.includes("./assets/css/app.css"));
 if (appCssLinks.length !== 1) failures.push("Production must load exactly one generated app.css");
-const unexpectedStylesheets = stylesheetLinks.filter((link) => !link.includes("./assets/css/app.css"));
+// the Commercial Audits screen keeps its own small stylesheet on purpose
+const unexpectedStylesheets = stylesheetLinks.filter((link) => !link.includes("./assets/css/app.css") && !link.includes("./commercial-audits/embedded.css?v="));
 if (unexpectedStylesheets.length) failures.push(`Unexpected production stylesheet outside app.css: ${unexpectedStylesheets.join(", ")}`);
 
 if (failures.length) {

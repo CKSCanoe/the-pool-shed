@@ -3,7 +3,7 @@
 .ps-av-1{background:var(--color-action-soft);color:var(--color-action-ink)}
 .ps-av-2{background:var(--color-status-success-bg);color:var(--color-status-success-text)}
 .ps-av-3{background:var(--color-status-attention-bg);color:var(--color-status-attention-text)}
-.ps-av-4{background:var(--color-accent-secondary-soft);color:var(--color-accent-secondary)}
+.ps-av-4{background:var(--color-accent-secondary-soft);color:var(--color-accent-secondary-hover)}
 .ps-av-5{background:var(--color-surface-subtle);color:var(--color-text-secondary)}
 /* v1.102: the avatar column stays a real table cell, so its bottom line meets the rest of the row (a flex cell
    was shorter than the row and its line sat halfway up) */

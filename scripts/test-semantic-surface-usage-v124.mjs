@@ -14,7 +14,7 @@ for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.css')&&f!=='40-desi
   const sel=compact(m[1]);const props=new Map([...m[2].matchAll(propRe)].map(x=>[x[1],x[2].trim()]));
   const bg=props.get('background-color')||props.get('background');if(!bg)continue;
   if(/^var\(--color-status-(success|attention|danger|info)\)(?:\s*!important)?$/.test(bg.replace(/\s+/g,'')) && !statusIndicator.test(sel)) forbiddenStatus.push(`${file}: ${sel} -> ${bg}`);
-  if(/^var\(--color-action-primary\)(?:\s*!important)?$/.test(bg.replace(/\s+/g,'')) && /(nav|tab|subnav|metric|card|select|input|quick-list|rail-alert|role-picker)/i.test(sel) && !/(primary|save|submit|invoice|approve|step-number|finder-select|azzy-input|picker-check|selected-product|:before|checked\+span)/i.test(sel)) forbiddenAction.push(`${file}: ${sel} -> ${bg}`);
+  if(/^var\(--color-action-primary\)(?:\s*!important)?$/.test(bg.replace(/\s+/g,'')) && /(nav|tab|subnav|metric|card|select|input|quick-list|rail-alert|role-picker)/i.test(sel) && !/(primary|save|submit|commit|invoice|approve|step-number|finder-select|azzy-input|picker-check|selected-product|:before|checked\+span)/i.test(sel)) forbiddenAction.push(`${file}: ${sel} -> ${bg}`);
  }
 }
 assert.equal(forbiddenStatus.length,0,`Structural surfaces may not use saturated status fills:\n${forbiddenStatus.join('\n')}`);

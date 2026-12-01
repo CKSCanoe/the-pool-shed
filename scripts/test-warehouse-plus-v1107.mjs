@@ -60,5 +60,5 @@ assert.ok(/if \(ok === false\) return toast2/.test(js), 'a refused pick or pack 
 assert.ok(/'pool-shed:app-visible'/.test(js) && !/setTimeout\(function\(\)\{ try \{ if \(D\(\)\.products && D\(\)\.products\.length\) remindCount/.test(js), 'reminder waits for the app to load');
 assert.ok(/\['warehouse', 'Phone Picking', 'Phone picking'\]/.test(frame) && /'bins', 'Bins: where products live'/.test(read('public/jump-to.js')) && /'forecast', 'Forecast: what to buy/.test(read('public/jump-to.js')) && /data-wp-go="products\|Forecast"|wpGo = 'products\|Forecast'/.test(js));
 assert.ok(/fieldRow\('Bin', input\(p, 'bin'\)\)/.test(read('public/product-editor.js')));
-assert.ok(read('public/index.html').includes('warehouse-plus.js?v=1.117.0') && read('public/service-worker.js').includes('./warehouse-plus.js?v=1.117.0') && read('scripts/css-modules.mjs').includes('system/91-warehouse-plus.css'));
+assert.ok(read('public/index.html').includes('warehouse-plus.js?v=1.118.0') && read('public/service-worker.js').includes('./warehouse-plus.js?v=1.118.0') && read('scripts/css-modules.mjs').includes('system/91-warehouse-plus.css'));
 console.log('v1.107 warehouse test passed');
