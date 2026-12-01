@@ -248,7 +248,7 @@ Owner request: see a product's market price quickly while pricing the customer; 
 | MT2 | Check all not yet priced: steps through each stocked item without a market price (item 1 of N), Skip and Stop; CUSTOM and already-priced items left out | **New · Unit tested · Checked on staging (search answer simulated)** | Check all 2: item 1 of 2 saved, item 2 of 2 opened, Stop left it unpriced; card then showed £27.50, Above the market +8.9%, Use £27.50 |
 | MT5 | Best prices: the 3 cheapest ticked sellers under each checked item, with listing link, price before VAT and listed price; only https links become links | **New · Unit tested · Checked on staging (search answer simulated)** | Cost & Margin, Pool Starter Kit: Pool Supplies B £26.25, Pool Shop A £28.29, Hot Tub C £29.17 before VAT, each linked; typical £28.73 kept the recommendation at In line (+4.2%) rather than following the cheapest |
 | MT3 | Card fits narrow tabs: buttons under the recommended price, notes wrap | **Fixed · Checked on staging** | Cost & Margin first cut the buttons off (table 954 wide in 763); now 763 in 763 with every button visible |
-| MT4 | App release | **Built · not yet released** | — |
+| MT4 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.113.0-mtabs-r1`) | All 24 changed public files identical to the tested build; server code unchanged (market search answers “Sign in first” without a sign-in; key stays in Vercel); data unchanged. Market price check still switched off on live: an Admin ticks it in Reports › Market check |
 
 ---
 
