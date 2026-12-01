@@ -246,7 +246,7 @@ Found while checking v1.111 on live: the browser pane was still running v1.109 a
 |---|---|---|---|
 | UN1 | Bar "A new version of Pool Shed is ready" with Reload and Later when a new version takes over an open page, or when the saved copy is newer than the page; never reloads by itself; no bar on a first install | **New · Unit tested · Checked on staging** | Staging: v1.112 open from its saved copy, then a pretend v1.113 offline helper put on staging only; the bar appeared on its own as the page finished loading; Reload reloaded the page. Staging put back afterwards |
 | UN2 | Checks for a new version when Pool Shed opens, every 30 minutes and when you come back to the tab | **New · Unit tested** | — |
-| UN3 | App release | **Built · not yet released** | Works from v1.112 on: everyone needs one more reload to get v1.112 itself |
+| UN3 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.112.0-notice-r1`) | All 24 changed public files identical to the tested build; live page loads update-notice.js; data unchanged. Works from v1.112 on: everyone needs one more reload to get v1.112 itself |
 
 ---
 
