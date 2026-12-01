@@ -240,12 +240,13 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ## Market prices on the order tabs · v1.113.0 · branch `market-on-tabs`
 
-Owner request: see a product's market price quickly while pricing the customer; put the tool on the sales order's prices and costs tabs (Items & Pricing, Cost & Margin).
+Owner request: see a product's market price quickly while pricing the customer; put the tool on the sales order's prices and costs tabs (Items & Pricing, Cost & Margin); then show the 3 best prices with links, without racing to the bottom.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
 | MT1 | Market prices card on Items & Pricing (under the items, above the Timeline) and at the top of Cost & Margin; not on other tabs; drawn once | **New · Unit tested · Checked on staging** | SO-2067: one card on each of the two tabs. Items & Pricing is drawn by the order screen directly (not the shared tab function), so it has its own hook |
 | MT2 | Check all not yet priced: steps through each stocked item without a market price (item 1 of N), Skip and Stop; CUSTOM and already-priced items left out | **New · Unit tested · Checked on staging (search answer simulated)** | Check all 2: item 1 of 2 saved, item 2 of 2 opened, Stop left it unpriced; card then showed £27.50, Above the market +8.9%, Use £27.50 |
+| MT5 | Best prices: the 3 cheapest ticked sellers under each checked item, with listing link, price before VAT and listed price; only https links become links | **New · Unit tested · Checked on staging (search answer simulated)** | Cost & Margin, Pool Starter Kit: Pool Supplies B £26.25, Pool Shop A £28.29, Hot Tub C £29.17 before VAT, each linked; typical £28.73 kept the recommendation at In line (+4.2%) rather than following the cheapest |
 | MT3 | Card fits narrow tabs: buttons under the recommended price, notes wrap | **Fixed · Checked on staging** | Cost & Margin first cut the buttons off (table 954 wide in 763); now 763 in 763 with every button visible |
 | MT4 | App release | **Built · not yet released** | — |
 

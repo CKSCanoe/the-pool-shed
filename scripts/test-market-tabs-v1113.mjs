@@ -36,4 +36,13 @@ assert.ok(!/data-mp-checkall/.test(ctx.salesOrderDetail(o)), 'no Check all once 
 const src = read('public/market-prices.js');
 assert.ok(/data-mp-skip/.test(src) && /item ' \+ \(st\.queueTotal/.test(src), 'Skip and "item 2 of 3" while stepping through');
 assert.ok(read('public/index.html').indexOf('sales-workspace.js') < read('public/index.html').indexOf('market-prices.js'));
+// the 3 best prices under each checked item, cheapest first, with links; before VAT next to the listed price
+const offers = [{ seller: 'D', price: 48, link: 'https://shop-d.example/p' }, { seller: 'A', price: 36, link: 'https://shop-a.example/p', title: 'Pump SP1600' }, { seller: 'C', price: 42, link: '' }, { seller: 'B', price: 39.6, link: 'javascript:alert(1)' }];
+const t3 = M.topThree({ offers }, { incVat: true, vatRate: 20 });
+assert.ok(t3.indexOf('>A<') < t3.indexOf('>B<') && t3.indexOf('>B<') < t3.indexOf('>C<') && !/>D</.test(t3), 'three cheapest, in order');
+assert.match(t3, /£30\.00 before VAT/); assert.match(t3, /£36\.00 listed · Pump SP1600/); assert.match(t3, /href="https:\/\/shop-a\.example\/p" target="_blank" rel="noopener noreferrer"/);
+assert.ok(!/javascript:/.test(t3) && /<b>B<\/b>/.test(t3) && /<b>C<\/b>/.test(t3), 'only https links become links');
+assert.equal(M.topThree({ offers: [] }), '', 'nothing when there are no sellers (e.g. Merchant Center prices)');
+data.marketPrices.byProduct.P1.offers = offers;
+ctx.salesOrderTab = 'cost'; assert.match(ctx.salesOrderTabContent(o), /class="mp-top"[\s\S]*Best prices/, 'on the order card');
 console.log('market tabs v1.113: ok');
