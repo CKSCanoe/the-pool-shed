@@ -1,6 +1,6 @@
 import {db,eq} from '../server/accounting.js';
-import {supabaseServerKey} from '../server/supabase-keys.js';
 import {appOriginAllowed} from '../server/origin-policy.js';
+import {activeAdmin} from '../server/auth.js';
 
 const W='pool-bros-main';
 const arr=v=>Array.isArray(v)?v:[];
@@ -8,17 +8,7 @@ const oid=o=>String(o&&(o.id||o.orderNumber)||'');
 const send=(res,status,value)=>res.status(status).json(value);
 
 async function admin(req){
-  const authorization=String(req.headers.authorization||'');
-  if(!authorization.startsWith('Bearer '))throw Object.assign(Error('Sign in first'),{statusCode:401});
-  const key=supabaseServerKey(process.env);
-  if(!process.env.SUPABASE_URL||!key)throw Object.assign(Error('Shared workspace backend is not configured'),{statusCode:503});
-  const r=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:key,Authorization:authorization},signal:AbortSignal.timeout(10000)});
-  if(!r.ok)throw Object.assign(Error('Sign in first'),{statusCode:401});
-  const user=await r.json();
-  const profiles=await db('user_profiles?id=eq.'+eq(user.id)+'&select=id,email,full_name,role,active',{timeout:10000});
-  const profile=profiles[0];
-  if(!profile||profile.active!==true||profile.role!=='Admin')throw Object.assign(Error('Admin access is required'),{statusCode:403});
-  return user;
+  return (await activeAdmin(req,{notConfigured:'Shared workspace backend is not configured'})).user;
 }
 function customerMap(customers){
   const m=new Map();

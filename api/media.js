@@ -2,13 +2,14 @@ import {db,eq,audit} from '../server/accounting.js';
 import {uploadBusinessMedia,listBusinessMedia,signBusinessMedia,signFinanceMedia,fleetMediaRows,signFleetRows,archiveBusinessMedia,parseMediaRef} from '../server/business-media.js';
 import {supabaseServerKey} from '../server/supabase-keys.js';
 import {appOriginAllowed} from '../server/origin-policy.js';
+import {signedInUser} from '../server/auth.js';
 import {invoicePdf,invoiceEmailText,statementPdf} from '../server/invoice-pdf.js';
 import {customerEmail} from '../server/customer-email.js';
 import {verify as verifyShop,normalise as normaliseShop} from '../server/shop-orders.js';
 export const config={api:{bodyParser:false},maxDuration:60};
 const send=(res,status,value)=>res.status(status).json(value);
 async function rawBuffer(req,max=26214400){let chunks=[],n=0;for await(const b of req){n+=b.length;if(n>max)throw Object.assign(Error('Request too large'),{statusCode:413});chunks.push(b)}return Buffer.concat(chunks)}
-async function identity(req,w,write=false){const auth=req.headers.authorization||'';if(!auth.startsWith('Bearer '))throw Object.assign(Error('Sign in first'),{statusCode:401});const key=supabaseServerKey(process.env);if(!key)throw Object.assign(Error('Secure media backend is not configured'),{statusCode:503});const r=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:key,Authorization:auth},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Object.assign(Error('Sign in first'),{statusCode:401});const u=await r.json(),members=await db('ps_workspace_members?workspace_id=eq.'+eq(w)+'&user_id=eq.'+eq(u.id));if(!members.length||(write&&!['admin','operator'].includes(members[0].role)))throw Object.assign(Error('Media access denied'),{statusCode:403});return {...u,workspaceRole:members[0].role}}
+async function identity(req,w,write=false){const u=await signedInUser(req,{notConfigured:'Secure media backend is not configured'}),members=await db('ps_workspace_members?workspace_id=eq.'+eq(w)+'&user_id=eq.'+eq(u.id));if(!members.length||(write&&!['admin','operator'].includes(members[0].role)))throw Object.assign(Error('Media access denied'),{statusCode:403});return {...u,workspaceRole:members[0].role}}
 const validOrigin=req=>appOriginAllowed(req,process.env);
 // v1.51: supplier invoices and receipts are finance documents: Admin, Management and Accounts only.
 const FINANCE_ROLES=new Set(['Admin','Management','Manager','Accounts']);

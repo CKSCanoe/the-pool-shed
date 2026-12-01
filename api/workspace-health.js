@@ -1,6 +1,6 @@
 import {db,eq} from '../server/accounting.js';
-import {supabaseServerKey} from '../server/supabase-keys.js';
 import {appOriginAllowed} from '../server/origin-policy.js';
+import {activeAdmin,syncStaffMemberships} from '../server/auth.js';
 import auditDeviceRecovery from '../server/audit-device-recovery.js';
 import {runFleetReminders,resendEmail} from '../server/fleet-reminders.js';
 import supplierPortal from '../server/supplier-portal.js';
@@ -8,9 +8,7 @@ import marketPrices from '../server/market-prices.js';
 
 const send=(res,status,value)=>res.status(status).json(value);
 const WORKSPACE_ID='pool-bros-main';
-const STAFF_ROLES=new Set(['Admin','Management','Accounts','Sales','Purchasing','Warehouse','Engineer','Office']);
 const REQUIRED_ARRAYS=['jobs','salesOrders','purchaseOrders','customers','products','suppliers','stock','receiptEvents','putawayTransfers'];
-const workspaceRoleFor=role=>role==='Admin'?'admin':'operator';
 const arr=value=>Array.isArray(value)?value:[];
 
 function counts(data){
@@ -29,39 +27,12 @@ function counts(data){
 }
 
 async function authenticatedAdmin(req){
-  const authorization=String(req.headers.authorization||'');
-  if(!authorization.startsWith('Bearer '))throw Object.assign(new Error('Sign in first'),{statusCode:401});
-  const key=supabaseServerKey(process.env);
-  if(!process.env.SUPABASE_URL||!key)throw Object.assign(new Error('Shared workspace backend is not configured'),{statusCode:503});
-  const response=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{
-    headers:{apikey:key,Authorization:authorization},
-    signal:AbortSignal.timeout(10000)
-  });
-  if(!response.ok)throw Object.assign(new Error('Sign in first'),{statusCode:401});
-  const user=await response.json();
-  const profiles=await db('user_profiles?id=eq.'+eq(user.id)+'&select=id,email,full_name,role,active');
-  const profile=profiles[0];
-  if(!profile||profile.active!==true||profile.role!=='Admin')throw Object.assign(new Error('Admin access is required for the shared workspace audit'),{statusCode:403});
+  const {user,profile}=await activeAdmin(req,{denied:'Admin access is required for the shared workspace audit',notConfigured:'Shared workspace backend is not configured'});
   return {user,profile};
 }
 
 async function repairMemberships(){
-  const profiles=await db('user_profiles?select=id,email,full_name,role,active&order=email.asc');
-  const active=profiles.filter(profile=>profile.active===true&&STAFF_ROLES.has(profile.role));
-  if(active.length){
-    await db('ps_workspace_members',{
-      method:'POST',
-      prefer:'resolution=merge-duplicates,return=representation',
-      body:active.map(profile=>({workspace_id:WORKSPACE_ID,user_id:profile.id,role:workspaceRoleFor(profile.role)}))
-    });
-  }
-  const activeIds=new Set(active.map(profile=>String(profile.id)));
-  const members=await db('ps_workspace_members?workspace_id=eq.'+eq(WORKSPACE_ID)+'&select=user_id,role');
-  const stale=members.filter(member=>!activeIds.has(String(member.user_id)));
-  for(const member of stale){
-    await db('ps_workspace_members?workspace_id=eq.'+eq(WORKSPACE_ID)+'&user_id=eq.'+eq(member.user_id),{method:'DELETE',prefer:'return=minimal'});
-  }
-  return {active:active.length,removed:stale.length};
+  return syncStaffMemberships(WORKSPACE_ID);
 }
 
 async function status(){

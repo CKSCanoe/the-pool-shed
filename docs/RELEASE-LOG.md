@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## One sign-in check on the server · v1.119.0 · branch `one-sign-in-check`
+
+Audit finding 4: twelve server files each had their own copy of the sign-in check, with role lists that had drifted apart.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SI1 | New `server/auth.js`: `signedInUser` (who is signed in), `activeAdmin` (signed in and an active Admin), `syncStaffMemberships` and the one `STAFF_ROLES` list (same as the database's `ps_workspace_can_read`) | **Added · Unit tested** | `scripts/test-one-sign-in-v1119.mjs`: no token, forged token, switched-off Admin, non-Admin, not set up, membership sync |
+| SI2 | 11 functions switched over: finance, media, quotes, project email, project review, workspace access, health, integrity audit, order recovery, recovery publish, sales audit; plus the supplier portal / market prices staff check. Each keeps its own permission rule and messages | **Changed** | Only `server/auth.js` (and Azzy, which has its own key handling) still calls Supabase sign-in directly; test enforces it |
+| SI3 | Three copies of the staff membership sync and three copies of the staff role list replaced by the shared ones | **Removed** | 12 files: about 100 lines fewer |
+| SI4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Every test passes · v1.118.0 · branch `test-cleanup`
 
 Audit finding 3: 28 tests had been failing for months, so a real new break could hide among them. Each one was looked at: real problems fixed, out-of-date tests updated, tests of replaced screens retired.
@@ -250,7 +263,7 @@ Audit finding 3: 28 tests had been failing for months, so a real new break could
 | TC4 | 13 tests retired: snapshots of the old customer screen (4), the v1.63–1.75 sales order design (6), the v1.29 Quote Studio, and two older copies of the UI ownership test. Newer tests cover the current screens | **Removed** | Nothing in the build or other tests used them |
 | TC5 | 13 tests updated to today's deliberate changes: supplier credit counts open orders incl. VAT (since 30 Sep 2026), renamed labels, settings moved to the project engine, the Commercial Audits stylesheet, approved gradients, the v1.68 speed cache, version tags that now follow each release | **Updated** | All pass |
 | TC6 | Full test set: 0 failures (was 28) | **Passing** | 318 tests |
-| TC7 | App release | **Built · not yet released** | — |
+| TC7 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.118.0-tests-r1`) | All 26 changed public files identical to the tested build; all Projects files on 1.118.0 and project-reporting in the live offline copy; data unchanged |
 
 ---
 

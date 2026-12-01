@@ -2,16 +2,14 @@ import {randomUUID,randomBytes} from 'node:crypto';
 import {hash,seal,unseal,validSignature,validateInvoice,db,eq,audit,tokenRequest,xero,applyRemote,XERO_SCOPES,xeroIntegrationReadiness,requireXeroLive} from '../server/accounting.js';import {pushLedgerOutbox} from '../server/xero-ledger-push.js';
 import {supabaseServerKey} from '../server/supabase-keys.js';
 import {appOriginAllowed} from '../server/origin-policy.js';
+import {signedInUser} from '../server/auth.js';
 export const config={api:{bodyParser:false},maxDuration:60};
 const scopes=XERO_SCOPES.join(' ');
 const coreConfigured=()=>Boolean(process.env.SUPABASE_URL&&supabaseServerKey(process.env)&&process.env.APP_ORIGIN);
 const send=(res,status,value)=>res.status(status).json(value);
 async function rawBody(req){let chunks=[],n=0;for await(const b of req){n+=b.length;if(n>256000)throw Error('Request too large');chunks.push(b);}return Buffer.concat(chunks);}
 async function identity(req,w,write=false){
- const authorization=req.headers.authorization||'';if(!authorization.startsWith('Bearer '))throw Error('Sign in to continue');
- const key=supabaseServerKey(process.env);if(!key)throw Error('Accounting platform is not configured');
- const r=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:key,Authorization:authorization},signal:AbortSignal.timeout(10000)});
- if(!r.ok)throw Error('Sign in to continue');const u=await r.json();
+ const u=await signedInUser(req,{message:'Sign in to continue',notConfigured:'Accounting platform is not configured'});
  const members=await db('ps_finance_members?workspace_id=eq.'+eq(w)+'&user_id=eq.'+eq(u.id));
  if(!members.length||(write&&!['accountant','admin'].includes(members[0].role)))throw Error('Finance access has not been granted');return {...u,financeRole:members[0].role};
 }
