@@ -251,7 +251,7 @@ Owner request: when an item is added to a sales order, check prices on the web f
 | MP5 | Reports › Market check: searches left, check any product by SKU, filters, margin, Set RRP, CSV, settings (Admin) | **New · Unit tested · Checked on staging** | Showed 248 of 250 left (simulated), the searched product under Above the market |
 | MP6 | Google Merchant Center benchmark (for later, needs a web shop): reader, matching by barcode, SKU or supplier part number, name or a manual link; daily check and bell | **Built · off** | Unit tested; staging sample rows matched and a manual link was remembered. Staging products have no barcodes (0 of 6,839) |
 | MP7 | Setup guides: docs/MARKET-SEARCH-SETUP.md, docs/GOOGLE-MERCHANT-SETUP.md (optional, later) | **New** | — |
-| MP8 | App release | **Built · not yet released** | — |
+| MP8 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.111.0-market-r1`) | All 24 changed public files identical to the tested build; live market-prices status, usage and search answer “Sign in first” (401) without a sign-in; supplier portal unchanged; data unchanged. Off until an Admin switches it on; searches need SERPAPI_KEY in Vercel |
 
 ---
 
