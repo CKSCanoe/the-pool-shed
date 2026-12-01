@@ -4,6 +4,7 @@ import {appOriginAllowed} from '../server/origin-policy.js';
 import auditDeviceRecovery from '../server/audit-device-recovery.js';
 import {runFleetReminders,resendEmail} from '../server/fleet-reminders.js';
 import supplierPortal from '../server/supplier-portal.js';
+import marketPrices from '../server/market-prices.js';
 
 const send=(res,status,value)=>res.status(status).json(value);
 const WORKSPACE_ID='pool-bros-main';
@@ -118,6 +119,8 @@ export default async function handler(req,res){
   if(req.method==='GET'&&new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.get('device-recovery')==='1')return auditDeviceRecovery(req,res);
   // v1.109: supplier portal (links, supplier view and replies) shares this function so the function count stays the same
   if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('supplier-portal'))return supplierPortal(req,res);
+  // v1.111: Google Merchant Center market prices, same function
+  if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('market-prices'))return marketPrices(req,res);
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   try{

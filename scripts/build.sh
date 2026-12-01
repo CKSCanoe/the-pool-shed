@@ -103,6 +103,7 @@ run_node_stage "workspace and sales safety" \
   test-scan-and-rules-v1108.mjs \
   test-supplier-portal-v1109.mjs \
   test-supplier-links-v1110.mjs \
+  test-market-prices-v1111.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \

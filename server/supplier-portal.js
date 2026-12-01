@@ -18,12 +18,12 @@ export async function body(req,max=20000){
   if(typeof pre==='string'||Buffer.isBuffer(pre)){const t=String(pre);if(t.length>max)throw fail(413,'Request too large');return t?JSON.parse(t):{};}
   if(req.readableEnded)return {};
   let n=0,chunks=[];for await(const b of req){n+=b.length;if(n>max)throw fail(413,'Request too large');chunks.push(b);}const t=Buffer.concat(chunks).toString();return t?JSON.parse(t):{};}
-async function staff(req){
+export async function staff(req,roles=STAFF,denied='Only Admin, Management, Purchasing or Accounts can manage supplier links'){
   const auth=req.headers.authorization||'';if(!auth.startsWith('Bearer '))throw fail(401,'Sign in first');
   const r=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:supabaseServerKey(process.env),Authorization:auth},signal:AbortSignal.timeout(10000)});if(!r.ok)throw fail(401,'Sign in first');
   const u=await r.json(),[member]=await db('ps_workspace_members?workspace_id=eq.'+eq(W())+'&user_id=eq.'+eq(u.id));
   const [prof]=await db('user_profiles?id=eq.'+eq(u.id)+'&select=role,active,full_name');
-  if(!member||!prof||prof.active===false||!STAFF.has(prof.role))throw fail(403,'Only Admin, Management, Purchasing or Accounts can manage supplier links');
+  if(!member||!prof||prof.active===false||!roles.has(prof.role))throw fail(403,denied);
   return {id:u.id,name:prof.full_name||u.email||'Staff',role:prof.role};
 }
 async function snapshot(){const [row]=await db('workspace_snapshots?workspace_id=eq.'+eq(W())+'&select=pos:data->purchaseOrders,suppliers:data->suppliers,company:data->companySettings,products:data->products');if(!row)throw fail(503,'Workspace not ready');return row;}

@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Market price check (Google Merchant Center, free) · v1.111.0 · branch `market-prices`
+
+Owner request: when an item is added to a sales order, check prices on the web for the same item and recommend a competitive price with the right balance. Owner chose the free route: Google Merchant Center's price competitiveness report (benchmark price by GTIN) and price insights (suggested price), read through the Merchant API (reports v1) with a service account. Google's free web search API is closed to new customers and ends on 1 Jan 2027; scraping Google is against its terms; paid Shopping search services were declined.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| MP1 | Server reader (server/market-prices.js, routed through workspace-health; still 12 functions): signed-in staff only, reads three Google reports, writes nothing | **New · Unit tested · Checked on staging** | Staging answers "not connected" (no key): status 200 connected false, Check prices 503. Live Google call not tested: needs the owner's Merchant Center and key |
+| MP2 | Matching: barcode, SKU or supplier part number as Google's ID, exact name, manual link, never-match | **New · Unit tested · Checked on staging** | Staging products have no barcodes (0 of 6,839), so SKU, name and manual links were added. Sample Google rows matched 8 products; an unmatched listing was linked by hand and remembered |
+| MP3 | Sales order Market prices card with recommended price and Use | **New · Unit tested · Checked on staging** | SO-2067: Pool Starter Kit above market +25% → Use £23.96 set the line's special price with a note; card then showed In line. Card sits above the order Timeline. Not offered on invoiced or finished orders |
+| MP4 | Reports › Market check: settings (Admin), filters, Google suggests, margin, Set RRP, CSV, unmatched listings to link | **New · Unit tested · Checked on staging** | Link from Reports › Overview; filters 4 above, 2 below, 2 in line with sample prices; Check prices disabled while not connected |
+| MP5 | Daily check when Pool Shed opens; bell notice when products are above the market | **New · Unit tested** | Only when switched on and connected |
+| MP6 | Setup guide docs/GOOGLE-MERCHANT-SETUP.md | **New** | Owner steps: Merchant Center, products with barcodes (Shopify Google & YouTube app), Cloud project, Merchant API, service account, Vercel settings |
+| MP7 | App release | **Built · not yet released** | — |
+
+---
+
 ## Delete supplier links · v1.110.0 · branch `supplier-portal-fix`
 
 Owner request after trying the portal on live: links must be deletable. Also the owner's first try at making a link showed "Failed to fetch"; later tries on live made links normally (two AquaFlex Ltd test links, both switched off), so the first failure could not be reproduced.
