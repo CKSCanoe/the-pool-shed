@@ -39,12 +39,15 @@ assert(!save.includes('.from("workspace_snapshots").update('),'direct snapshot u
 assert(!save.includes('.from("workspace_snapshots").insert('),'direct snapshot insert fallback must not exist');
 assert(save.includes('Another user saved Pool Shed first'),'stale save conflict must preserve local work');
 
-assert(access.includes("role=>role==='Admin'?'admin':'operator'"),'Admin must map to shared admin access');
+// v1.119: the sign-in, Admin and membership rules live in server/auth.js, shared by every server function
+const shared=fs.readFileSync('server/auth.js','utf8');
+assert(shared.includes("role=>role==='Admin'?'admin':'operator'"),'Admin must map to shared admin access');
+assert(access.includes("from '../server/auth.js'")&&publish.includes("from '../server/auth.js'"),'workspace access and recovery publish use the shared checks');
 assert(access.includes('ps_workspace_members'),'staff membership must be server-provisioned');
 assert(access.includes('syncActiveStaffMemberships'),'Admin sign-in must connect every active staff profile to the shared workspace');
-assert(access.includes("method:'DELETE'"),'inactive/stale workspace memberships must be removed');
+assert(shared.includes("method:'DELETE'")&&access.includes('syncStaffMemberships('),'inactive/stale workspace memberships must be removed');
 
-assert(publish.includes("profile.role!=='Admin'"),'only Admin can promote recovered workspace');
+assert(shared.includes("profile.role!=='Admin'")&&publish.includes('activeAdmin('),'only Admin can promote recovered workspace');
 assert(publish.includes("ps_workspace_save"),'recovery publish must use versioned RPC');
 assert(publish.includes('mergeImmutableLedger'),'recovery publish must preserve immutable receipt/putaway ledgers');
 assert(!publish.includes("workspace_snapshots?workspace_id=eq.'+eq(WORKSPACE_ID),{method:'PATCH'"),'recovery publish must not directly overwrite snapshot');
@@ -58,7 +61,7 @@ assert(recovery.includes('previous server revision'),'confirmation must explain 
 assert(recovery.includes("localStorage.removeItem(HOLD_KEY)"),'sync hold may be removed only after successful publish');
 assert(recovery.includes('/api/workspace-recovery-publish?workspace=pool-bros-main'),'publish must go through protected server endpoint');
 assert(recovery.includes('/api/workspace-health?action='),'recovery page must expose a live shared-workspace audit');
-assert(health.includes("profile.role!=='Admin'"),'workspace health audit must be Admin only');
+assert(health.includes('activeAdmin(req')&&shared.includes("profile.role!=='Admin'"),'workspace health audit must be Admin only');
 assert(health.includes('allActiveConnected'),'health audit must prove all active users are connected');
 assert(health.includes("action==='repair-members'"),'health audit must support safe membership repair');
 assert(health.includes("workspace_snapshots?workspace_id=eq."),'health audit must inspect the server master, not browser data');

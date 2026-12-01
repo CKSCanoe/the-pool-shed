@@ -1,6 +1,7 @@
 import {db,eq} from '../server/accounting.js';
 import {supabaseServerKey,elevatedSupabaseHeaders} from '../server/supabase-keys.js';
 import {appOriginAllowed} from '../server/origin-policy.js';
+import {activeAdmin} from '../server/auth.js';
 
 const WORKSPACE_ID='pool-bros-main';
 const arr=v=>Array.isArray(v)?v:[];
@@ -8,16 +9,7 @@ const send=(res,status,value)=>res.status(status).json(value);
 const clone=v=>JSON.parse(JSON.stringify(v));
 
 async function admin(req){
-  const authorization=String(req.headers.authorization||'');
-  if(!authorization.startsWith('Bearer '))throw Object.assign(new Error('Sign in first'),{statusCode:401});
-  const key=supabaseServerKey(process.env);
-  const response=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:key,Authorization:authorization}});
-  if(!response.ok)throw Object.assign(new Error('Sign in first'),{statusCode:401});
-  const user=await response.json();
-  const profiles=await db('user_profiles?id=eq.'+eq(user.id)+'&select=id,email,full_name,role,active');
-  const profile=profiles[0];
-  if(!profile||profile.active!==true||profile.role!=='Admin')throw Object.assign(new Error('Admin access is required'),{statusCode:403});
-  return user;
+  return (await activeAdmin(req)).user;
 }
 function orderId(o){return String(o&&((o.id||o.orderNumber))||'')}
 function compactRedundantImportAfterSnapshots(snapshot){

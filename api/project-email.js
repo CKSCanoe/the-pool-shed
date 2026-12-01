@@ -1,14 +1,13 @@
 import '../public/project-engine.js';
 import {db,eq,audit,hash} from '../server/accounting.js';
-import {supabaseServerKey} from '../server/supabase-keys.js';
 import {appOriginAllowed} from '../server/origin-policy.js';
+import {signedInUser} from '../server/auth.js';
 export const config={api:{bodyParser:false}};
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');if(req.method!=='POST')return res.status(405).json({error:'POST required'});
  if(!process.env.APP_ORIGIN||!appOriginAllowed(req,process.env))return res.status(403).json({error:'Invalid origin'});
  try{
-  const auth=req.headers.authorization||'';if(!auth.startsWith('Bearer '))throw Error('Sign in first');
-  const supabaseKey=supabaseServerKey(process.env);if(!supabaseKey)return res.status(503).json({error:'Project email backend is not configured'});const ur=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:supabaseKey,Authorization:auth},signal:AbortSignal.timeout(10000)});if(!ur.ok)return res.status(401).json({error:'Sign in first'});const user=await ur.json();
+  const user=await signedInUser(req,{notConfigured:'Project email backend is not configured'});
   let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>24000)return res.status(413).json({error:'Request too large'});chunks.push(chunk)}const body=JSON.parse(Buffer.concat(chunks).toString()||'{}'),w=String(body.workspace||'pool-bros-main');
   const members=await db('ps_workspace_members?workspace_id=eq.'+eq(w)+'&user_id=eq.'+eq(user.id));if(!members.some(m=>m.role==='admin'))return res.status(403).json({error:'Project administrator access required'});
   const [snapshot]=await db('workspace_snapshots?workspace_id=eq.'+eq(w)),source=snapshot?.data,job=source?.jobs?.find(j=>j.id===body.jobId),extra=job?.project?.variations?.find(v=>v.id===body.extraId);if(!extra||extra.status!=='Proposed')throw Error('Sync the current proposed extra before sending.');
@@ -21,5 +20,5 @@ export default async function handler(req,res){
   const text=`Hello ${customer.name||''},\n\nFollowing your request, please review this extra for ${message.projectName}.\n\n${message.title}\n${message.scope}\n\nAdditional selling price: ${cash(message.sellNet)} excluding VAT\nVAT (${message.vatRate}%): ${cash(vat)}\nTotal: ${cash(message.sellNet+vat)}\n\nProgramme impact: ${message.programmeImpact}\n${message.approvalDue?'Please reply by '+message.approvalDue+'.\n':''}\nThis is additional to ${message.quoteRef||'your original agreement'}. Please reply to confirm approval or ask any questions, quoting ${message.extraId}, version ${message.version}. We will record your agreement before proceeding with this extra. Payment will follow the agreed billing schedule.\n\nKind regards,\nPool Bros`;
   const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'project-extra-'+key},body:JSON.stringify({from:process.env.QUOTE_FROM_EMAIL,to:[recipient],subject:'Pool Bros · Extra for approval · '+message.projectName,text}),signal:AbortSignal.timeout(15000)});const result=await sent.json();if(!sent.ok)throw Error(result.message||'Email provider rejected the request.');
   const response={sent:true,status:'provider_accepted',messageId:result.id,recipient,sentAt:new Date().toISOString()};await audit(w,user.id,'project_extra_email',{key,jobId:job.id,extraId:extra.id,version:message.version,result:response});return res.status(200).json(response);
- }catch(e){return res.status(400).json({error:e.message||'Project email failed'})}
+ }catch(e){return res.status(e.statusCode||400).json({error:e.message||'Project email failed'})}
 }
