@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Market prices on the order tabs · v1.113.0 · branch `market-on-tabs`
+
+Owner request: see a product's market price quickly while pricing the customer; put the tool on the sales order's prices and costs tabs (Items & Pricing, Cost & Margin).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| MT1 | Market prices card on Items & Pricing (under the items, above the Timeline) and at the top of Cost & Margin; not on other tabs; drawn once | **New · Unit tested · Checked on staging** | SO-2067: one card on each of the two tabs. Items & Pricing is drawn by the order screen directly (not the shared tab function), so it has its own hook |
+| MT2 | Check all not yet priced: steps through each stocked item without a market price (item 1 of N), Skip and Stop; CUSTOM and already-priced items left out | **New · Unit tested · Checked on staging (search answer simulated)** | Check all 2: item 1 of 2 saved, item 2 of 2 opened, Stop left it unpriced; card then showed £27.50, Above the market +8.9%, Use £27.50 |
+| MT3 | Card fits narrow tabs: buttons under the recommended price, notes wrap | **Fixed · Checked on staging** | Cost & Margin first cut the buttons off (table 954 wide in 763); now 763 in 763 with every button visible |
+| MT4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Update notice · v1.112.0 · branch `update-notice`
 
 Found while checking v1.111 on live: the browser pane was still running v1.109 after v1.111 was live (the offline helper opens Pool Shed from its saved copy and swaps in a new version in the background, so new parts only appear after the next reload). This has caught us several times. Owner approved a notice.
