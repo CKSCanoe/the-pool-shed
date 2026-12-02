@@ -1,4 +1,8 @@
-Pool Shed v1.122.0 - Outsiders' text can never run on staff screens
+Pool Shed v1.122.0 - Orders move by actions, like Brightpearl
+
+An order's progress now comes only from what was done, never from a status chosen in a menu. The order shows four indicators: Stock, Shipping, Invoice and Payment. Each goods-out note shows Printed, Picked, Packed and Shipped with when and who, and the main button runs the real next step (Mark picked, Mark packed, Ship…). Statuses set by those actions (Picking, Ready To Ship, Shipped, Invoice Ready, Invoiced and the rest) still show in the status menu but are greyed out "(set by actions)", including for bulk changes. Your own statuses such as On Hold stay free to use. Older orders marked by hand keep their place and say "marked by hand"; nothing in them was changed. Orders with only services or custom items say "Nothing to ship" and offer "Work done: ready to invoice". The orders list has a new Progress filter: not shipped yet, packed but not shipped, shipped but not invoiced, invoiced but not paid.
+
+Pool Shed v1.121.0 - Outsiders' text can never run on staff screens
 
 Nothing changes in how Pool Shed looks or works. Before you start sending proposals or switch on a web shop: names, addresses, questions and notes typed by people outside Pool Bros (customers on a proposal, web-shop buyers, suppliers on their link) are now stored as plain text, so they can never act as code on a staff screen. As a second guard, 163 places on staff screens that showed customer, product, supplier and address details now display them safely. Also: the project Labour section now opens offline (it was missing from the saved offline copy), and an unused 80 KB copy of the Quote Studio styles was removed, so devices download less. From the second code audit (findings 1, 2 and 3).
 
