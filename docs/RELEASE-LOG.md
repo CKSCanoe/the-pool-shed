@@ -248,7 +248,7 @@ Owner: "To order needs looking at as it's really bad and can't read it". Cause: 
 | TO2 | Custom items to check: custom lines with no supplier, grouped by order with the customer and due date; "Buy from…" keeps the supplier on the order line and moves it to To buy; "Not bought in" per line or "None of these are bought in" per order | **New · Unit tested** | Test checks the order line is updated and nothing else on it changes; breaking the split makes the test fail |
 | TO3 | Tiles that filter: waiting customer orders, below reorder point, custom items to check | **New · Unit tested** | Test |
 | TO4 | Phone layout: each line stacks; group headers no longer stick over rows | **Checked** | Mock page with made-up data at desktop and phone width |
-| TO5 | App release | **Built · not yet released** | — |
+| TO5 | App release | **Deployed · verified on live** 2 Dec 2026 (PR #125 merged; production deploy green; live cache `pool-shed-v1.123.0-toorder-r1`) | All 25 changed public files identical to the tested build; live still refuses unsigned requests (401); no records changed since before the merge |
 
 ---
 
