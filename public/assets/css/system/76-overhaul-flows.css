@@ -101,3 +101,14 @@
 .ft-note-more { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .ft-note-msg { color: var(--color-text-secondary); font-size: .93rem; }
 .ft-note-msg.good { color: var(--color-status-success-text); }
+
+/* v1.124: Admin sets an action status by hand, with a reason */
+dialog.ps-override { width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 14px; background: var(--color-surface-default); color: var(--color-text-primary); box-shadow: var(--shadow-dialog), 0 0 0 1px var(--card-ring); }
+dialog.ps-override::backdrop { background: var(--color-overlay-scrim); }
+dialog.ps-override form { display: grid; gap: 10px; padding: 20px; }
+dialog.ps-override h3 { margin: 0; font-size: 1.1rem; }
+dialog.ps-override p { margin: 0; color: var(--color-text-secondary); font-size: .93rem; line-height: 1.45; }
+dialog.ps-override label { font-weight: 600; font-size: .93rem; }
+dialog.ps-override textarea { width: 100%; box-sizing: border-box; min-height: 76px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--color-border-default, var(--color-border-subtle)); background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; resize: vertical; }
+dialog.ps-override .ps-override-error { color: var(--color-status-danger-text); }
+dialog.ps-override .ps-override-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }

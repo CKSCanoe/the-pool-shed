@@ -64,7 +64,7 @@ const legacy = read('public/assets/js/01-legacy-01.js');
 const sys = ['Part Stock', 'Ready To Pick', 'Picking', 'Ready To Ship', 'Part Shipped', 'Shipped', 'Invoice Ready', 'Invoiced', 'Completed'];
 assert.ok(legacy.includes('const SYSTEM_SALES_STATUSES = ' + JSON.stringify(sys).replace(/,/g, ', ') + ';'));
 const opts = vm.runInNewContext('(function(){ const data = { statuses: [{ name: "New Order" }, { name: "Shipped" }, { name: "On Hold" }, { name: "Invoiced", hidden: true }] }; const escapeHtml = s => s; '
-  + legacy.match(/const SYSTEM_SALES_STATUSES[\s\S]*?\n      function salesStatusOptions[\s\S]*?\n      \}/)[0].replace('window.PoolShedSystemSalesStatuses = SYSTEM_SALES_STATUSES;', '') + ' return [salesStatusOptions("New Order"), salesStatusOptions("Shipped")]; })()', {});
+  + legacy.match(/const SYSTEM_SALES_STATUSES[\s\S]*?\n      function salesStatusOptions[\s\S]*?\n      \}/)[0].replace('window.PoolShedSystemSalesStatuses = SYSTEM_SALES_STATUSES;', '') + ' return [salesStatusOptions("New Order"), salesStatusOptions("Shipped")]; })()', { window: {}, currentUser: () => ({ role: 'Sales' }), isAdminUser: u => u.role === 'Admin' });
 assert.match(opts[0], /value="Shipped" disabled>Shipped \(set by actions\)/); assert.match(opts[0], /value="On Hold">On Hold</);
 assert.match(opts[1], /value="Shipped" selected>Shipped</, 'the current status still shows');
 assert.match(legacy, /if \(field\.dataset\.field === "status" && previous !== field\.value && isSystemSalesStatus\(field\.value\)\) \{\s*const chosen = field\.value;\s*field\.value = previous/, 'the status change refuses them');

@@ -1,4 +1,4 @@
-/* Pool Shed v1.123.0 — sales order flow (blueprint step 2).
+/* Pool Shed v1.124.0 — sales order flow (blueprint step 2).
    Adds to the existing order page, without replacing it:
    - v1.122: four indicators like Brightpearl's (stock, shipping, invoice, payment), each set only by what was done,
      and every goods-out note as Printed → Picked → Packed → Shipped with when and who, plus its next action;
@@ -63,8 +63,11 @@
   function units(n){ return n + ' unit' + (n === 1 ? '' : 's'); }
   function indicators(order, fx, totals, k){
     var need = fx.need, covered = fx.shipped + fx.reserved, gross = Number(totals.gross || 0), paidAmt = Number(totals.paid || 0);
+    // v1.124: an Admin may set a status by hand; the order then says who and why instead of "before tracking"
+    var bh = order.statusByHand && order.statusByHand.status === order.status ? order.statusByHand : null;
+    var why = bh ? 'Set by hand by ' + (bh.by || 'an Admin') + (bh.reason ? ': ' + String(bh.reason).slice(0, 90) + (String(bh.reason).length > 90 ? '…' : '') : '') : '';
     var stock = !need ? { state: 'na', label: 'No stock items', sub: 'Services or custom items' }
-      : k.handShipped ? { state: 'hand', label: 'Not tracked', sub: 'Marked shipped by hand' }
+      : k.handShipped ? { state: 'hand', label: 'Not tracked', sub: bh ? 'Shipping set by hand' : 'Marked shipped by hand' }
       : k.shippedAll ? { state: 'done', label: 'All shipped', sub: units(need) }
       : covered >= need ? { state: 'done', label: 'All allocated', sub: units(need) }
       : covered > 0 ? { state: 'part', label: 'Part allocated', sub: covered + ' of ' + need + (fx.onPo ? ' · ' + fx.onPo + ' on order' : '') }
@@ -72,12 +75,12 @@
     var furthest = fx.open.reduce(function(best, g){ var s = g.packed ? 3 : g.picked ? 2 : g.printed ? 1 : 0; return Math.max(best, s); }, -1);
     var shipping = !need ? { state: 'na', label: 'Nothing to ship', sub: 'No stock items' }
       : k.shippedAll ? { state: 'done', label: 'Shipped', sub: (order.dropShipments || []).length ? 'Delivered by the supplier' : units(need) }
-      : k.handShipped ? { state: 'hand', label: 'Shipped', sub: 'Marked by hand, before tracking' }
+      : k.handShipped ? { state: 'hand', label: 'Shipped', sub: why || 'Marked by hand, before tracking' }
       : fx.shipped > 0 ? { state: 'part', label: 'Part shipped', sub: fx.shipped + ' of ' + need }
       : furthest >= 0 ? { state: 'part', label: ['On goods-out note', 'Picking list printed', 'Picked', 'Packed'][furthest] + ', not shipped', sub: fx.open.length + ' goods-out note' + (fx.open.length === 1 ? '' : 's') }
       : { state: 'none', label: 'Not shipped', sub: units(need) };
     var invoice = k.realInvoice ? { state: 'done', label: 'Invoiced', sub: k.ref || (order.invoiceSource === 'Ledger' ? 'In the ledger' : 'Invoice raised') }
-      : k.handInvoice ? { state: 'hand', label: 'Invoiced', sub: 'Marked by hand: no invoice record' }
+      : k.handInvoice ? { state: 'hand', label: 'Invoiced', sub: why ? why + ' (no invoice record)' : 'Marked by hand: no invoice record' }
       : { state: 'none', label: 'Not invoiced', sub: gross > 0 ? cash(gross) : '' };
     var payment = gross <= 0 ? { state: 'na', label: 'Nothing to pay', sub: '' }
       : paidAmt >= gross - 0.005 ? { state: 'done', label: 'Paid', sub: cash(paidAmt) }

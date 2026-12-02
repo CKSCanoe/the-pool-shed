@@ -3132,7 +3132,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.123.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.124.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -8085,10 +8085,17 @@ const seed = {
             const order = salesOrder(field.dataset.orderField);
             if (!order) return;
             const previous = order[field.dataset.field];
+            let byHand = null;
             if (field.dataset.field === "status" && previous !== field.value && isSystemSalesStatus(field.value)) {
               const chosen = field.value;
               field.value = previous || "";
-              return toast('"' + chosen + '" is set by doing the work (allocate, pick, pack, ship, invoice), not from this menu.');
+              if (!canOverrideSalesStatus()) return toast('"' + chosen + '" is set by doing the work (allocate, pick, pack, ship, invoice), not from this menu. An Admin can set it by hand.');
+              // v1.124: an Admin may set it by hand, with a reason; the order and its timeline say so
+              const reason = await askStatusOverrideReason(order, previous, chosen);
+              if (!reason) return;
+              const who = currentUser();
+              field.value = chosen;
+              byHand = { status: chosen, from: previous || "", by: who ? (who.name || who.email || who.id) : "Admin", at: new Date().toISOString(), reason: reason };
             }
             order[field.dataset.field] = field.value;
             order.updatedAt = new Date().toISOString();
@@ -8096,7 +8103,8 @@ const seed = {
               const user = typeof currentUser === "function" ? currentUser() : null;
               order.statusUpdatedAt = order.updatedAt;
               order.statusUpdatedBy = user ? (user.name || user.email || user.id) : "Pool Shed user";
-              addSalesOrderNotification(order, "Status changed", "Sales order moved from " + previous + " to " + field.value + " by " + order.statusUpdatedBy, "Internal note");
+              if (byHand) { order.statusByHand = byHand; addSalesOrderNotification(order, "Status set by hand", "Sales order moved from " + previous + " to " + field.value + " by " + byHand.by + " (Admin, by hand). Reason: " + byHand.reason, "Internal note"); }
+              else addSalesOrderNotification(order, "Status changed", "Sales order moved from " + previous + " to " + field.value + " by " + order.statusUpdatedBy, "Internal note");
             }
             saveAppData();
             render();
@@ -13964,12 +13972,41 @@ const seed = {
       const SYSTEM_SALES_STATUSES = ["Part Stock", "Ready To Pick", "Picking", "Ready To Ship", "Part Shipped", "Shipped", "Invoice Ready", "Invoiced", "Completed"];
       window.PoolShedSystemSalesStatuses = SYSTEM_SALES_STATUSES;
       function isSystemSalesStatus(name) { return SYSTEM_SALES_STATUSES.includes(String(name || "")); }
+      // v1.124: Admins may still set these by hand (old orders, one-off cases), giving a reason; everyone else uses the actions.
+      function canOverrideSalesStatus() { try { return isAdminUser(currentUser()); } catch (error) { return false; } }
+      window.PoolShedCanOverrideSalesStatus = canOverrideSalesStatus;
+      function askStatusOverrideReason(order, from, to) {
+        return new Promise(function(resolve) {
+          const box = document.createElement("dialog");
+          box.className = "ps-override";
+          box.setAttribute("aria-labelledby", "psOverrideTitle");
+          box.innerHTML = '<form method="dialog"><h3 id="psOverrideTitle">Set ' + escapeHtml(order.id) + ' to ' + escapeHtml(to) + ' by hand?</h3>'
+            + '<p>' + escapeHtml(to) + ' is normally set by doing the work. Setting it by hand skips that, so the order will show it was set by hand, by you, with your reason. It moves from ' + escapeHtml(from || "no status") + '.</p>'
+            + '<label for="psOverrideReason">Reason</label><textarea id="psOverrideReason" rows="3" maxlength="300" placeholder="For example: delivered by our engineer, no goods-out note" required></textarea>'
+            + '<p class="ps-override-error" role="alert" hidden>Give a short reason.</p>'
+            + '<div class="ps-override-actions"><button type="button" class="secondary" data-override-cancel>Cancel</button><button type="submit" class="primary">Set ' + escapeHtml(to) + '</button></div></form>';
+          document.body.appendChild(box);
+          const area = box.querySelector("textarea"), err = box.querySelector(".ps-override-error");
+          let done = false;
+          const finish = function(value) { if (done) return; done = true; try { box.close(); } catch (error) { void error; } box.remove(); resolve(value); };
+          box.querySelector("[data-override-cancel]").addEventListener("click", function() { finish(null); });
+          box.addEventListener("cancel", function(event) { event.preventDefault(); finish(null); });
+          box.querySelector("form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const reason = String(area.value || "").replace(/[<>]/g, "").trim();
+            if (reason.length < 3) { err.hidden = false; area.focus(); return; }
+            finish(reason);
+          });
+          if (typeof box.showModal === "function") box.showModal(); else box.setAttribute("open", "");
+          area.focus();
+        });
+      }
       function salesStatusOptions(selected) {
         const values = data.statuses.filter(function(status) { return !status.hidden; }).map(function(status) { return status.name; });
         if (selected && !values.includes(selected)) values.unshift(selected);
         return values.map(function(name) {
-          const locked = isSystemSalesStatus(name) && name !== selected;
-          return '<option value="' + escapeHtml(name) + '"' + (name === selected ? " selected" : "") + (locked ? " disabled" : "") + '>' + escapeHtml(name) + (locked ? " (set by actions)" : "") + '</option>';
+          const system = isSystemSalesStatus(name) && name !== selected, admin = system && canOverrideSalesStatus(), locked = system && !admin;
+          return '<option value="' + escapeHtml(name) + '"' + (name === selected ? " selected" : "") + (locked ? " disabled" : "") + '>' + escapeHtml(name) + (locked ? " (set by actions)" : admin ? " (Admin: set by hand)" : "") + '</option>';
         }).join("");
       }
 
@@ -17102,5 +17139,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.123.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.124.0", { updateViaCache:"none" }).catch(function() {});
       });

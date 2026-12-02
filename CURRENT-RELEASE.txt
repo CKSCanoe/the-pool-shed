@@ -1,3 +1,7 @@
+Pool Shed v1.124.0 - Admins can set an order status by hand
+
+Statuses that actions set (Picking, Ready To Ship, Shipped, Invoice Ready, Invoiced and the rest) stay locked in the sales order status menu for everyone except Admins. An Admin sees them as "(Admin: set by hand)"; choosing one asks for a short reason, then sets it. The order's Shipping or Invoice box then says "Set by hand by <name>: <reason>", and the timeline records who, when, the old and new status, and why. Everyone else still moves orders by doing the work, and is told an Admin can set it by hand. Changing the status of many orders at once still cannot choose these statuses.
+
 Pool Shed v1.123.0 - To order is easy to read
 
 Purchasing › To order now lists only what you really buy. Typed-in custom lines on customer orders (mostly work and services such as groundworks, labour or crane hire) no longer pile up as purchases at £0: they wait in their own part, "Custom items to check", grouped by order. For each one choose "Buy from…" a supplier (it moves to To buy and the choice is kept on the order line) or "Not bought in"; "None of these are bought in" clears a whole order in one click. To buy is one table with a header row per supplier (lead time, total and Create PO), the item name in a wide column, and the reason and due date underneath. Lines without a cost say "No cost yet" instead of £0.00. Three tiles at the top (waiting customer orders, below reorder point, custom items to check) filter the list. On a phone each line stacks so nothing is squashed.
