@@ -183,6 +183,7 @@ const seed = {
       let salesOrderListStatus = "";
       let salesOrderListDue = "all";
       let salesOrderListStock = "all";
+      let salesOrderListStage = "all";   // v1.122: where the work is, from the order indicators
       let salesOrderListSource = "";
       let salesOrderListChannel = "";
       let salesOrderListMoreFiltersOpen = false;
@@ -3131,7 +3132,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.121.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.122.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -7426,11 +7427,27 @@ const seed = {
           if (salesOrderListStock === "short" && stock.shortageUnits <= 0) return false;
           if (salesOrderListStock === "full" && !stock.fullyAllocated) return false;
           if (salesOrderListStock === "unallocated" && !stock.unallocated) return false;
+          if (salesOrderListStage !== "all" && !salesOrderStageMatches(order, salesOrderListStage)) return false;
           if (salesOrderListSource && String(order.source || "") !== salesOrderListSource) return false;
           if (salesOrderListChannel && String(order.channel || "") !== salesOrderListChannel) return false;
           if (query && salesOrderSearchText(order).indexOf(query) === -1) return false;
           return true;
         });
+      }
+
+      // v1.122: the order's four indicators (stock, shipping, invoice, payment) come from sales-order-flow.js
+      function salesOrderIndicators(order) {
+        return window.PoolShedSalesFlow && typeof window.PoolShedSalesFlow.indicators === "function" ? window.PoolShedSalesFlow.indicators(order) : null;
+      }
+      function salesOrderStageMatches(order, stage) {
+        const ind = salesOrderIndicators(order);
+        if (!ind) return true;
+        const shipped = ["done", "hand", "na"].includes(ind.shipping.state), invoiced = ["done", "hand"].includes(ind.invoice.state);
+        if (stage === "to_ship") return !shipped;
+        if (stage === "packed") return /^Packed/.test(ind.shipping.label);
+        if (stage === "to_invoice") return shipped && !invoiced && ind.shipping.state !== "na";
+        if (stage === "to_pay") return invoiced && ["none", "part"].includes(ind.payment.state);
+        return true;
       }
 
       function salesOrderListView() {
@@ -7468,7 +7485,7 @@ const seed = {
         const statusOptions = ['<option value="">All statuses</option>'].concat(statusNames.map(function(name) {
           return '<option value="' + escapeHtml(name) + '"' + (selectedStatus === name ? ' selected' : '') + '>' + escapeHtml(name) + '</option>';
         })).join("");
-        const bulkStatusOptions = ['<option value="">Choose status</option>'].concat(statusNames.map(function(name) {
+        const bulkStatusOptions = ['<option value="">Choose status</option>'].concat(statusNames.filter(function(name) { return !isSystemSalesStatus(name); }).map(function(name) {
           return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + '</option>';
         })).join("");
         const sourceNames = Array.from(new Set(data.salesOrders.map(function(order) { return String(order.source || ""); }).filter(Boolean))).sort();
@@ -7497,6 +7514,8 @@ const seed = {
           else if (Number(progress.shipped || 0) > 0) fulfilmentLabel = progress.shipped + " of " + stock.required + " shipped";
           else if (Number(progress.packed || 0) > 0) fulfilmentLabel = progress.packed + " packed";
           else if (Number(progress.picked || 0) > 0) fulfilmentLabel = progress.picked + " picked";
+          const ind = salesOrderIndicators(order);
+          if (ind) fulfilmentLabel = ind.shipping.label;
 
           let stockMeta = "No stock-tracked lines";
           if (stock.required > 0 && stock.shortageUnits > 0) stockMeta = stock.shortageUnits + " unit" + (stock.shortageUnits === 1 ? "" : "s") + " short · purchasing available";
@@ -7526,7 +7545,7 @@ const seed = {
           '</tr>';
         }).join("") || '<tr><td colspan="9"><div class="so-list-empty"><strong>No sales orders match this view.</strong><span>Change the queue, search or filters to broaden the results.</span></div></td></tr>';
 
-        const hasFilters = !!(salesOrderListSearch || selectedStatus || salesOrderListDue !== "all" || salesOrderListStock !== "all" || salesOrderListSource || salesOrderListChannel);
+        const hasFilters = !!(salesOrderListSearch || selectedStatus || salesOrderListDue !== "all" || salesOrderListStock !== "all" || salesOrderListStage !== "all" || salesOrderListSource || salesOrderListChannel);
 
         return '<section class="so-list-page" aria-label="Sales order queue">' +
           '<div class="so-list-commandbar">' +
@@ -7547,6 +7566,7 @@ const seed = {
               '<label><span>Status</span><select data-so-list-status>' + statusOptions + '</select></label>' +
               '<label><span>Due</span><select data-so-list-due><option value="all"' + (salesOrderListDue === "all" ? " selected" : "") + '>Any due date</option><option value="today"' + (salesOrderListDue === "today" ? " selected" : "") + '>Due today</option><option value="overdue"' + (salesOrderListDue === "overdue" ? " selected" : "") + '>Overdue</option><option value="next7"' + (salesOrderListDue === "next7" ? " selected" : "") + '>Next 7 days</option></select></label>' +
               '<label><span>Stock</span><select data-so-list-stock><option value="all"' + (salesOrderListStock === "all" ? " selected" : "") + '>Any stock state</option><option value="short"' + (salesOrderListStock === "short" ? " selected" : "") + '>Short stock</option><option value="full"' + (salesOrderListStock === "full" ? " selected" : "") + '>Fully allocated</option><option value="unallocated"' + (salesOrderListStock === "unallocated" ? " selected" : "") + '>Not allocated</option></select></label>' +
+              '<label><span>Progress</span><select data-so-list-stage><option value="all"' + (salesOrderListStage === "all" ? " selected" : "") + '>Any progress</option><option value="to_ship"' + (salesOrderListStage === "to_ship" ? " selected" : "") + '>Not shipped yet</option><option value="packed"' + (salesOrderListStage === "packed" ? " selected" : "") + '>Packed, not shipped</option><option value="to_invoice"' + (salesOrderListStage === "to_invoice" ? " selected" : "") + '>Shipped, not invoiced</option><option value="to_pay"' + (salesOrderListStage === "to_pay" ? " selected" : "") + '>Invoiced, not paid</option></select></label>' +
               '<button type="button" class="secondary so-list-more-filter" data-so-list-more aria-expanded="' + (salesOrderListMoreFiltersOpen ? "true" : "false") + '">More filters</button>' +
             '</div>' +
             '<div class="so-list-extra-filters' + (salesOrderListMoreFiltersOpen ? ' open' : '') + '"' + (salesOrderListMoreFiltersOpen ? '' : ' hidden') + '>' +
@@ -7848,6 +7868,12 @@ const seed = {
           });
         });
 
+        document.querySelectorAll("[data-so-list-stage]").forEach(function(select) {
+          select.addEventListener("change", function() {
+            salesOrderListStage = select.value || "all";
+            render();
+          });
+        });
         document.querySelectorAll("[data-so-list-stock]").forEach(function(select) {
           select.addEventListener("change", function() {
             salesOrderListStock = select.value || "all";
@@ -7882,6 +7908,7 @@ const seed = {
             salesOrderListStatus = "";
             salesOrderListDue = "all";
             salesOrderListStock = "all";
+            salesOrderListStage = "all";
             salesOrderListSource = "";
             salesOrderListChannel = "";
             if (salesOrderFilter.indexOf("status:") === 0) salesOrderFilter = "active";
@@ -8058,6 +8085,11 @@ const seed = {
             const order = salesOrder(field.dataset.orderField);
             if (!order) return;
             const previous = order[field.dataset.field];
+            if (field.dataset.field === "status" && previous !== field.value && isSystemSalesStatus(field.value)) {
+              const chosen = field.value;
+              field.value = previous || "";
+              return toast('"' + chosen + '" is set by doing the work (allocate, pick, pack, ship, invoice), not from this menu.');
+            }
             order[field.dataset.field] = field.value;
             order.updatedAt = new Date().toISOString();
             if (field.dataset.field === "status" && previous !== field.value) {
@@ -13160,6 +13192,7 @@ const seed = {
         if (note.shipped || note.hold) return false;
         note.printed = printed;
         note.printedAt = printed ? new Date().toISOString() : "";
+        note.printedBy = printed ? (currentUser() || {}).name || "" : "";
         syncSalesOrderStatusFromGoodsNotes(salesOrder(note.salesOrderId));
         if (printed && notify) addNotification(note, "Print", "Warehouse picking list printed", "Internal only");
         if (printed && openPrintWindow) printBulkPickingList([note]);
@@ -13926,10 +13959,18 @@ const seed = {
         }).join("");
       }
 
+      // v1.122: like Brightpearl, these statuses follow what was done (allocating, goods-out notes, invoicing), so only
+      // those actions set them; the status menu shows them but cannot choose them. The rest are free workflow labels.
+      const SYSTEM_SALES_STATUSES = ["Part Stock", "Ready To Pick", "Picking", "Ready To Ship", "Part Shipped", "Shipped", "Invoice Ready", "Invoiced", "Completed"];
+      window.PoolShedSystemSalesStatuses = SYSTEM_SALES_STATUSES;
+      function isSystemSalesStatus(name) { return SYSTEM_SALES_STATUSES.includes(String(name || "")); }
       function salesStatusOptions(selected) {
         const values = data.statuses.filter(function(status) { return !status.hidden; }).map(function(status) { return status.name; });
         if (selected && !values.includes(selected)) values.unshift(selected);
-        return optionList(values, selected);
+        return values.map(function(name) {
+          const locked = isSystemSalesStatus(name) && name !== selected;
+          return '<option value="' + escapeHtml(name) + '"' + (name === selected ? " selected" : "") + (locked ? " disabled" : "") + '>' + escapeHtml(name) + (locked ? " (set by actions)" : "") + '</option>';
+        }).join("");
       }
 
       function purchaseStatusOptions(selected) {
@@ -16584,6 +16625,7 @@ const seed = {
           const bulkStatus = document.querySelector("[data-so-list-bulk-status]");
           const nextStatus = bulkStatus ? bulkStatus.value : "";
           if (!nextStatus) return toast("Choose a status for the selected sales orders.");
+          if (isSystemSalesStatus(nextStatus)) return toast('"' + nextStatus + '" is set by doing the work, not by changing the status.');
           const user = typeof currentUser === "function" ? currentUser() : null;
           const changedBy = user ? (user.name || user.email || user.id) : "Pool Shed user";
           ids.forEach(function(id) {
@@ -17060,5 +17102,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.121.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.122.0", { updateViaCache:"none" }).catch(function() {});
       });

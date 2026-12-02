@@ -15452,6 +15452,7 @@ td.finance-row-actions > *{margin:2px 0 2px 6px;vertical-align:middle}
 .ft-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .ft-steps li { padding: 4px 2px; border-radius: 6px; background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: .86rem; font-weight: 600; text-align: center; }
 .ft-steps li.done { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+.ft-steps .ft-when { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* v1.122: when and who */
 .ft-note-lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .93rem; }
 .ft-note-lines li { display: flex; justify-content: space-between; gap: 10px; }
 .ft-note-lines small { color: var(--color-text-secondary); }
@@ -16580,12 +16581,15 @@ body.ps-kit .main { background: var(--k-page) !important; }
   background: var(--k-surface) !important; color: var(--k-ink) !important; border: 1px solid var(--k-line) !important; box-shadow: none !important; }
 .ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .so3-back { border: 0 !important; padding: 0 8px 0 0 !important; color: var(--k-brand) !important; background: transparent !important; }
 
-/* Progress line: done = green tint, current = brand, not needed = faded, still to do = plain. */
+/* v1.122 order indicators (stock, shipping, invoice, payment) and goods-out steps: done = green tint, part = amber text, not needed = faded. */
 .ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-bar { background: var(--k-surface) !important; border: 1px solid var(--k-line) !important; border-radius: var(--k-radius-card) !important; padding: 12px 16px !important; margin: 0 0 var(--k-gap) !important; box-shadow: none !important; }
-.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-rail li { background: var(--color-surface-subtle, var(--k-page)) !important; color: var(--k-muted) !important; border: 0 !important; border-radius: var(--k-radius) !important; font-weight: 600 !important; font-size: var(--k-text-sm) !important; }
-.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-rail li.done { background: var(--k-good-soft) !important; color: var(--k-good) !important; }
-.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-rail li.now { background: var(--k-brand) !important; color: var(--k-brand-ink) !important; }
-.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-rail li.na { opacity: .55 !important; }
+.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-ind li { background: var(--k-surface) !important; border: 1px solid var(--k-line) !important; border-radius: var(--k-radius) !important; }
+.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-ind li.done { background: var(--k-good-soft) !important; border-color: transparent !important; }
+.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-ind li.done strong { color: var(--k-good) !important; }
+.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-ind li.part strong { color: var(--k-warn) !important; }
+.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-ind li.na { opacity: .6 !important; }
+.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-gon-steps li { background: var(--color-surface-subtle, var(--k-page)) !important; color: var(--k-muted) !important; border-radius: var(--k-radius) !important; font-size: var(--k-text-sm) !important; }
+.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-gon-steps li.done { background: var(--k-good-soft) !important; color: var(--k-good) !important; }
 .ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root)) .sof-next { min-height: 40px !important; padding: 8px 18px !important; font-size: 15px !important; }
 
 /* Two columns: lines and tabs on the left, customer / details / stock cards on the right (stacked on narrow screens). */

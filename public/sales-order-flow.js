@@ -1,8 +1,9 @@
-/* Pool Shed v1.121.0 — sales order flow (blueprint step 2).
+/* Pool Shed v1.122.0 — sales order flow (blueprint step 2).
    Adds to the existing order page, without replacing it:
-   - a status rail showing where the order is: Ordered → Allocated → Picked & packed → Delivered → Invoiced → Paid;
-   - one highlighted next-step button that runs the existing action (allocate, fulfil, mark delivered, invoice, payment);
-   - a money summary: order total, invoiced, paid, balance and margin;
+   - v1.122: four indicators like Brightpearl's (stock, shipping, invoice, payment), each set only by what was done,
+     and every goods-out note as Printed → Picked → Packed → Shipped with when and who, plus its next action;
+   - one highlighted next-step button that runs the existing action (allocate, goods-out step, invoice, payment);
+   - a money summary: order total, balance and margin;
    - "Copy order" to start a new order from this one.
    Invoice and payment open in place on the order (sales-invoicing-workspace.js). Every rule stays where it was. */
 (function(global){
@@ -29,13 +30,23 @@
     (d.purchaseOrders || []).forEach(function(po){ if (!po || po.status === 'Cancelled') return; (po.lines || []).forEach(function(l){ if (l.salesOrderId === order.id) { var p = Math.max(0, n(l.qty) - n(l.received)); if (p > 0) { onPo += p; poIds[po.id] = 1; } } }); });
     return { need: need, shipped: shipped, reserved: reserved, packedLines: packedLines, onNotes: Math.min(onNotes, reserved), freeReserved: Math.max(0, reserved - onNotes), short: short, onPo: Math.min(onPo, short), poIds: Object.keys(poIds), open: open };
   }
+  // v1.122: like Brightpearl, where an order is comes from what has been done (allocated, goods-out notes printed,
+  // picked, packed and shipped, invoices raised, payments taken), never from the status menu. Four separate
+  // indicators: stock, shipping, invoice and payment. Older orders whose status was chosen by hand before v1.122
+  // (the menu no longer offers those statuses) keep their place and say "marked by hand".
   function flow(order){
-    var fx = facts(order), need = fx.need;
+    var fx = facts(order), need = fx.need, tags = Array.isArray(order.tags) ? order.tags : [];
     var totals = typeof salesOrderTotals === 'function' ? salesOrderTotals(order) : { gross: 0, paid: 0, net: 0 };
-    var delivered = DELIVERED.indexOf(order.status) >= 0 || order.isCompleted === true || (need > 0 && fx.shipped >= need);
-    var invoiced = order.invoiceSource === 'Ledger' || /^INV-/.test(String(order.xeroRef || '')) || order.status === 'Invoiced';
-    if (invoiced) delivered = true;   // an order is only fully invoiced once delivered
+    var ref = /^INV-/.test(String(order.xeroRef || '')) ? String(order.xeroRef) : '';
+    var realInvoice = order.invoiceSource === 'Ledger' || order.invoiceSource === 'Local' || !!ref;
+    var handInvoice = !realInvoice && (order.status === 'Invoiced' || order.status === 'Completed');
+    var invoiced = realInvoice || handInvoice;
+    var outstanding = tags.indexOf('Invoice complete - fulfilment outstanding') >= 0;   // invoiced first, goods still to go
+    var shippedAll = need > 0 && fx.shipped >= need;
+    var handShipped = need > 0 && !shippedAll && !outstanding && (DELIVERED.indexOf(order.status) >= 0 || order.isCompleted === true);
+    var delivered = need === 0 ? (DELIVERED.indexOf(order.status) >= 0 || order.isCompleted === true || invoiced) : (shippedAll || handShipped);
     var paid = totals.gross > 0 && Number(totals.paid || 0) >= totals.gross - 0.005;
+    var ind = indicators(order, fx, totals, { ref: ref, realInvoice: realInvoice, handInvoice: handInvoice, shippedAll: shippedAll, handShipped: handShipped });
     var packedAll = fx.open.length && fx.open.every(function(g){ return g.packed; }) && fx.freeReserved === 0;
     var steps = [
       { key: 'ordered', label: 'Ordered', done: (order.lines || []).length > 0 },
@@ -47,7 +58,61 @@
     ];
     // the rail shows the first step not done; with stock still missing, the warehouse can still move what is reserved
     var current = steps.filter(function(x){ return !x.done; })[0] || null;
-    return { steps: steps, current: current, need: need, fx: fx, totals: totals, delivered: delivered, invoiced: invoiced, paid: paid };
+    return { steps: steps, current: current, need: need, fx: fx, totals: totals, delivered: delivered, invoiced: invoiced, paid: paid, ind: ind };
+  }
+  function units(n){ return n + ' unit' + (n === 1 ? '' : 's'); }
+  function indicators(order, fx, totals, k){
+    var need = fx.need, covered = fx.shipped + fx.reserved, gross = Number(totals.gross || 0), paidAmt = Number(totals.paid || 0);
+    var stock = !need ? { state: 'na', label: 'No stock items', sub: 'Services or custom items' }
+      : k.handShipped ? { state: 'hand', label: 'Not tracked', sub: 'Marked shipped by hand' }
+      : k.shippedAll ? { state: 'done', label: 'All shipped', sub: units(need) }
+      : covered >= need ? { state: 'done', label: 'All allocated', sub: units(need) }
+      : covered > 0 ? { state: 'part', label: 'Part allocated', sub: covered + ' of ' + need + (fx.onPo ? ' · ' + fx.onPo + ' on order' : '') }
+      : { state: 'none', label: 'Not allocated', sub: units(need) + (fx.onPo ? ' · ' + fx.onPo + ' on order' : '') };
+    var furthest = fx.open.reduce(function(best, g){ var s = g.packed ? 3 : g.picked ? 2 : g.printed ? 1 : 0; return Math.max(best, s); }, -1);
+    var shipping = !need ? { state: 'na', label: 'Nothing to ship', sub: 'No stock items' }
+      : k.shippedAll ? { state: 'done', label: 'Shipped', sub: (order.dropShipments || []).length ? 'Delivered by the supplier' : units(need) }
+      : k.handShipped ? { state: 'hand', label: 'Shipped', sub: 'Marked by hand, before tracking' }
+      : fx.shipped > 0 ? { state: 'part', label: 'Part shipped', sub: fx.shipped + ' of ' + need }
+      : furthest >= 0 ? { state: 'part', label: ['On goods-out note', 'Picking list printed', 'Picked', 'Packed'][furthest] + ', not shipped', sub: fx.open.length + ' goods-out note' + (fx.open.length === 1 ? '' : 's') }
+      : { state: 'none', label: 'Not shipped', sub: units(need) };
+    var invoice = k.realInvoice ? { state: 'done', label: 'Invoiced', sub: k.ref || (order.invoiceSource === 'Ledger' ? 'In the ledger' : 'Invoice raised') }
+      : k.handInvoice ? { state: 'hand', label: 'Invoiced', sub: 'Marked by hand: no invoice record' }
+      : { state: 'none', label: 'Not invoiced', sub: gross > 0 ? cash(gross) : '' };
+    var payment = gross <= 0 ? { state: 'na', label: 'Nothing to pay', sub: '' }
+      : paidAmt >= gross - 0.005 ? { state: 'done', label: 'Paid', sub: cash(paidAmt) }
+      : paidAmt > 0 ? { state: 'part', label: 'Part paid', sub: cash(gross - paidAmt) + ' to pay' }
+      : { state: 'none', label: 'Unpaid', sub: cash(gross) + (k.realInvoice || k.handInvoice ? ' due' : '') };
+    return { stock: stock, shipping: shipping, invoice: invoice, payment: payment };
+  }
+  // a short "when · who" for each goods-out step
+  function stamp(at, by){
+    var d = at ? new Date(at) : null, t = d && !isNaN(d) ? d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+    return [t, by || ''].filter(Boolean).join(' · ');
+  }
+  var GON_STEPS = [['printed', 'Printed', 'printedAt', 'printedBy'], ['picked', 'Picked', 'pickedAt', 'pickedBy'], ['packed', 'Packed', 'packedAt', 'packedBy'], ['shipped', 'Shipped', 'shippedAt', 'shippedBy']];
+  // the goods-out note's next action: the same buttons as the Fulfilment tab (fulfilment-tab.js runs them)
+  function noteAction(g){
+    var id = esc(g.id);
+    if (g.hold) return '<button type="button" class="secondary sof-gon-act" data-sof-tab="fulfilment">On hold: open</button>';
+    if (g.shipped) return '';
+    if (!g.printed && !g.picked) return '<button type="button" class="secondary sof-gon-act" data-ft-print="' + id + '">Print picking list</button>';
+    if (!g.picked) return '<button type="button" class="secondary sof-gon-act" data-ft-pick="' + id + '">Mark picked</button>';
+    if (!g.packed) return '<button type="button" class="secondary sof-gon-act" data-ft-pack="' + id + '">Mark packed</button>';
+    return '<button type="button" class="secondary sof-gon-act" data-ft-ship="' + id + '">Ship…</button>';
+  }
+  function notesHtml(order, f){
+    var all = (D().goodsNotes || []).filter(function(g){ return g && (g.salesOrderId === order.id || g.orderId === order.id) && !g.cancelled && String(g.status || '') !== 'Cancelled'; })
+      .sort(function(a, b){ return (a.shipped ? 1 : 0) - (b.shipped ? 1 : 0) || String(b.createdAt || b.id).localeCompare(String(a.createdAt || a.id)); });
+    if (!all.length) return '';
+    var shown = all.slice(0, 3);
+    return '<ul class="sof-gons" aria-label="Goods-out notes">' + shown.map(function(g){
+      var n = (g.lines || []).reduce(function(t, l){ return t + Number(l.qty || 0); }, 0);
+      var how = g.shipped ? [g.courier || g.dispatchMode || '', g.trackingRef || ''].filter(Boolean).join(' ') : '';
+      var steps = GON_STEPS.map(function(s){ var on = !!g[s[0]], st = on ? stamp(g[s[2]], g[s[3]]) : '';
+        return '<li class="' + (on ? 'done' : '') + '"><span>' + s[1] + '</span><small>' + esc(on ? (s[0] === 'shipped' && how ? how : st || 'done') : 'not yet') + '</small></li>'; }).join('');
+      return '<li class="sof-gon"><div class="sof-gon-id"><strong>' + esc(g.id) + '</strong><small>' + units(n) + (g.hold ? ' · on hold' : '') + '</small></div><ol class="sof-gon-steps">' + steps + '</ol>' + (f && !f.delivered && f.fx.open[0] === g ? '' : noteAction(g)) + '</li>';   // the main button already offers the first note's step
+    }).join('') + (all.length > shown.length ? '<li class="sof-gon-more"><button type="button" class="link" data-sof-tab="fulfilment">All ' + all.length + ' goods-out notes</button></li>' : '') + '</ul>';
   }
   function shortNote(f){
     var x = f.fx; if (!x.short) return '';
@@ -63,14 +128,14 @@
     var invoiceNow = x.short ? '' : '<button type="button" class="link sof-alt" data-sof-invoice="' + id + '">Or invoice now: the goods ship with it</button>';
     if (!f.delivered && f.need > 0) {
       var g = x.open[0];
-      if (g) { var step = !g.printed && !g.picked ? 'Print the picking list' : !g.picked ? 'Mark picked' : !g.packed ? 'Mark packed' : 'Ship';
-        return '<button type="button" class="primary sof-next" title="Ctrl+Enter" data-sof-tab="fulfilment">' + esc(g.id) + ': ' + step + '</button>' + shortNote(f) + invoiceNow; }
+      if (g) { var gid = esc(g.id), step = g.hold ? ['data-sof-tab', 'fulfilment', 'on hold'] : !g.printed && !g.picked ? ['data-ft-print', gid, 'Print the picking list'] : !g.picked ? ['data-ft-pick', gid, 'Mark picked'] : !g.packed ? ['data-ft-pack', gid, 'Mark packed'] : ['data-ft-ship', gid, 'Ship…'];
+        return '<button type="button" class="primary sof-next" title="Ctrl+Enter" ' + step[0] + '="' + step[1] + '">' + gid + ': ' + step[2] + '</button>' + shortNote(f) + invoiceNow; }
       if (x.freeReserved > 0) return btn('data-fulfil-order', 'Create goods-out note (' + x.freeReserved + ' unit' + (x.freeReserved === 1 ? '' : 's') + ')') + shortNote(f) + invoiceNow;
       // nothing reserved yet, or free stock now there: offer Allocate (it reports what is short)
       if (x.short > 0) return (canAllocate(order) || (x.reserved + x.shipped === 0) ? btn('data-allocate-order', 'Allocate stock') : '') + shortNote(f);
       return btn('data-fulfil-order', 'Ship remaining items') + invoiceNow;
     }
-    if (cur === 'allocated' || cur === 'packed' || cur === 'delivered') return f.need > 0 ? btn('data-fulfil-order', 'Ship remaining items') + invoiceNow : btn('data-sof-delivered', 'Mark as done');
+    if (cur === 'allocated' || cur === 'packed' || cur === 'delivered') return f.need > 0 ? btn('data-fulfil-order', 'Ship remaining items') + invoiceNow : btn('data-sof-delivered', 'Work done: ready to invoice');
     if (cur === 'invoiced') return btn('data-sof-invoice', 'Invoice ' + esc(cash(f.totals.gross)));
     if (cur === 'paid') return btn('data-sof-pay', 'Record payment ' + esc(cash(f.totals.gross - Number(f.totals.paid || 0))));
     return '';
@@ -91,19 +156,18 @@
       .map(function(id){ var p = typeof product === 'function' ? product(id) : null; return p ? { id: id, name: p.name || p.sku || id, sku: p.sku || '' } : null; }).filter(Boolean);
     oftenCache.at = Date.now(); return oftenCache.list;
   }
+  var TILES = [['stock', 'Stock'], ['shipping', 'Shipping'], ['invoice', 'Invoice'], ['payment', 'Payment']];
   function bar(order){
     var f = flow(order), t = f.totals;
     var cost = typeof salesOrderCostSummary === 'function' ? salesOrderCostSummary(order) : null;
     var margin = cost && cost.sell > 0 ? Math.round((cost.margin / cost.sell) * 100) : null;
-    var rail = f.steps.map(function(x){ var cls = x.done ? (x.na ? 'na' : 'done') : (f.current && f.current.key === x.key ? 'now' : '');
-      return '<li class="' + cls + '"><span>' + esc(x.label) + (x.na ? ' <small>n/a</small>' : '') + '</span></li>'; }).join('');
-    var invoiceRef = /^INV-/.test(String(order.xeroRef || '')) ? order.xeroRef : '';
+    var tiles = TILES.map(function(x){ var i = f.ind[x[0]];
+      return '<li class="sof-ind-' + x[0] + ' ' + i.state + '"><span class="sof-ind-k">' + x[1] + '</span><strong>' + esc(i.label) + '</strong>' + (i.sub ? '<small>' + esc(i.sub) + '</small>' : '') + '</li>'; }).join('');
     return '<section class="sof-bar" aria-label="Where this order is">' +
-      '<ol class="sof-rail">' + rail + '</ol>' +
+      '<ul class="sof-ind" aria-label="Stock, shipping, invoice and payment">' + tiles + '</ul>' +
+      notesHtml(order, f) +
       '<div class="sof-row"><div class="sof-next-wrap">' + nextButton(order, f) + '</div>' +
       '<dl class="sof-money"><div><dt>Order total</dt><dd>' + esc(cash(t.gross)) + '</dd></div>' +
-      '<div><dt>Invoiced</dt><dd>' + (f.invoiced ? esc(invoiceRef || 'Yes') : '—') + '</dd></div>' +
-      '<div><dt>Paid</dt><dd>' + esc(cash(t.paid)) + '</dd></div>' +
       '<div><dt>Balance</dt><dd class="' + (t.gross - Number(t.paid || 0) > 0.005 ? 'owed' : '') + '">' + esc(cash(Math.max(0, t.gross - Number(t.paid || 0)))) + '</dd></div>' +
       (margin == null ? '' : '<div><dt>Margin</dt><dd class="' + (margin < 20 ? 'low' : '') + '">' + margin + '%</dd></div>') + '</dl>' +
       '<button type="button" class="secondary sof-copy" data-sof-copy="' + esc(order.id) + '">Copy order</button></div></section>';
@@ -122,7 +186,7 @@
     return html;
   };
   global.salesOrderDetail = salesOrderDetail;
-  global.PoolShedSalesFlow = { flow: flow, facts: facts };
+  global.PoolShedSalesFlow = { flow: flow, facts: facts, indicators: function(o){ return flow(o).ind; } };
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('click', function(e){
@@ -140,15 +204,19 @@
         if (o && o.invoiceSource !== 'Ledger') { var b = document.querySelector('[data-open-payment="' + o.id + '"]'); if (b) { b.click(); return; } }
         if (o && global.PoolShedSalesUI && global.PoolShedSalesUI.inlinePayment) global.PoolShedSalesUI.inlinePayment(o); return; }
       if (cp) { e.preventDefault(); if (typeof global.__POOL_SHED_COPY_SALES_ORDER__ === 'function') global.__POOL_SHED_COPY_SALES_ORDER__(cp.dataset.sofCopy); return; }
-      if (dl) { e.preventDefault(); if (typeof global.__POOL_SHED_SET_ORDER_STATUS__ === 'function') global.__POOL_SHED_SET_ORDER_STATUS__(dl.dataset.sofDelivered, 'Invoice Ready', 'Marked as done: ready to invoice'); return; }
+      if (dl) { e.preventDefault(); if (typeof global.__POOL_SHED_SET_ORDER_STATUS__ === 'function') global.__POOL_SHED_SET_ORDER_STATUS__(dl.dataset.sofDelivered, 'Invoice Ready', 'Work done: nothing to ship, ready to invoice'); return; }
     }, true);
   }
   if (typeof document !== 'undefined' && document.head && !document.getElementById('sof-styles')) {
     var st = document.createElement('style'); st.id = 'sof-styles';
     st.textContent =
       '.sof-bar{margin:12px 0 4px;padding:14px 16px;border:1px solid var(--color-border-default);border-radius:12px;background:var(--color-surface-default)}' +
-      '.sof-rail{display:flex;gap:4px;list-style:none;margin:0 0 12px;padding:0;flex-wrap:wrap}.sof-rail li{flex:1 1 100px;text-align:center;font-size:13px;font-weight:700;padding:8px 4px;border-radius:8px;background:var(--color-surface-subtle);color:var(--color-text-secondary)}' +
-      '.sof-rail li.done{background:var(--color-status-success-bg);color:var(--color-status-success-text)}.sof-rail li.na{background:var(--color-surface-subtle);color:var(--color-text-muted)}.sof-rail li.now{background:var(--color-action-primary);color:var(--color-action-contrast)}.sof-rail small{font-weight:500}' +
+      '.sof-ind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 12px;padding:0}.sof-ind li{border:1px solid var(--color-border-default);border-radius:10px;padding:9px 12px;background:var(--color-surface-default);min-width:0}' +
+      '.sof-ind-k{display:block;font-size:12px;color:var(--color-text-secondary)}.sof-ind strong{display:block;font-size:15px}.sof-ind small{display:block;font-size:12.5px;color:var(--color-text-secondary)}' +
+      '.sof-ind li.done{background:var(--color-status-success-bg);border-color:transparent}.sof-ind li.done strong{color:var(--color-status-success-text)}.sof-ind li.part strong{color:var(--color-status-attention-text)}.sof-ind li.none strong{color:var(--color-text-primary)}.sof-ind li.na strong{color:var(--color-text-muted)}.sof-ind li.hand strong{color:var(--color-text-secondary)}' +
+      '.sof-gons{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.sof-gon{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sof-gon-id{min-width:110px}.sof-gon-id small{display:block;font-size:12px;color:var(--color-text-secondary)}' +
+      '.sof-gon-steps{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex:1;min-width:280px}.sof-gon-steps li{flex:1;padding:5px 8px;border-radius:8px;background:var(--color-surface-subtle);font-size:13px;font-weight:600;color:var(--color-text-secondary)}.sof-gon-steps li small{display:block;font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sof-gon-steps li.done{background:var(--color-status-success-bg);color:var(--color-status-success-text)}' +
+      '@media (max-width:720px){.sof-ind{grid-template-columns:repeat(2,minmax(0,1fr))}.sof-gon-steps{min-width:0;flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}' +
       '.sof-row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}.sof-next-wrap{min-width:200px}.sof-next{font-size:15px!important;padding:10px 18px!important}' +
       '.sof-note,.sof-done{font-weight:600;opacity:.8}.sof-done{color:var(--color-status-success-text);opacity:1}' +
       '.sof-money{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;flex:1}.sof-money div{min-width:84px}.sof-money dt{font-size:12.5px;opacity:.7}.sof-money dd{margin:0;font-weight:700;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.sof-money dd.owed{color:var(--color-status-danger-text)}.sof-money dd.low{color:var(--color-status-attention-text)}' +

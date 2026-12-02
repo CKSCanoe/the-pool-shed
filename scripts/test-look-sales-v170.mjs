@@ -9,7 +9,7 @@ assert(/var KIT_TABS = \{ salesorders: 1, quotes: 1,/.test(frame), 'whole Sales 
 assert(/screen\.querySelector\('\.qs-studio-root'\)\) kitOn = false/.test(frame) && /\.ps-kit-scope:not\(:has\(> \.qs-studio-root\)\)/.test(kit), 'quote editor excluded');
 assert(/body\.ps-kit:has\(#screen-quotes\.ps-kit-scope:not\(\.hidden\) > \.qs-root:not\(\.qs-studio-root\)\) \.sidebar \{ display: flex !important; \}/.test(kit), 'quotes list keeps the menu');
 assert(kit.includes('.ps-kit-scope:not(#ps-kit-none):not(:has(> .qs-studio-root))'), 'kit rules carry id-level strength (v1.77 short form)');
-for (const [re, why] of [[/\.so3-command-actions \.so3-invoice \{ display: none/, 'duplicate Invoice button removed'], [/\.sof-rail li\.now \{ background: var\(--k-brand\)/, 'current step in brand colour, not alarm red'],
+for (const [re, why] of [[/\.so3-command-actions \.so3-invoice \{ display: none/, 'duplicate Invoice button removed'], [/\.sof-ind li\.done \{ background: var\(--k-good-soft\)/, 'v1.122: done indicators in the calm green, not alarm red'],
   [/@media \(min-width: 1680px\)/, 'side panel only on wide screens'], [/@media \(max-width: 1679px\)/, 'cards in a row above the tabs on laptops'],
   [/\.tabs-row \.tab-chip\.active \{ color: var\(--k-brand\)/, 'underline tabs'], [/details\.so4-tool-card > summary strong::before \{ content: "\+ "/, 'compact add row'],
   [/\.so4-commercial-check \{ display: none/, 'commercial check card hidden'], [/\.so2-lines-table th:nth-child\(4\)[^{]*\{ width: 150px !important; max-width: 170px !important; min-width: 0/, 'lines table columns fit'],

@@ -46,10 +46,15 @@ function lineAction(order, line, s){
   return '';
 }
 
-var STEPS = [['printed', 'Printed'], ['picked', 'Picked'], ['packed', 'Packed'], ['shipped', 'Shipped']];
+// v1.122: each step shows when it was done and by whom
+var STEPS = [['printed', 'Printed', 'printedAt', 'printedBy'], ['picked', 'Picked', 'pickedAt', 'pickedBy'], ['packed', 'Packed', 'packedAt', 'packedBy'], ['shipped', 'Shipped', 'shippedAt', 'shippedBy']];
+function stamp(at, by){
+  var d = at ? new Date(at) : null, t = d && !isNaN(d) ? d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+  return [t, by || ''].filter(Boolean).join(' · ');
+}
 function noteCard(order, note){
   var id = esc(note.id), units = (note.lines || []).reduce(function(t, l){ return t + num(l.qty); }, 0);
-  var rail = STEPS.map(function(s){ return '<li class="' + (note[s[0]] ? 'done' : '') + '">' + s[1] + '</li>'; }).join('');
+  var rail = STEPS.map(function(s){ var when = note[s[0]] ? stamp(note[s[2]], note[s[3]]) : ''; return '<li class="' + (note[s[0]] ? 'done' : '') + '">' + s[1] + (when ? '<small class="ft-when">' + esc(when) + '</small>' : '') + '</li>'; }).join('');
   var lines = (note.lines || []).map(function(l){ var p = prod(l.productId) || {}; return '<li><span>' + esc(p.name || l.productId) + (p.sku ? ' <small>' + esc(p.sku) + '</small>' : '') + '</span><b>× ' + num(l.qty) + '</b></li>'; }).join('');
   var next = '', more = '';
   if (note.hold) next = '<span class="ft-note-msg">On hold' + (note.holdReason ? ': ' + esc(note.holdReason) : '') + '</span>';
