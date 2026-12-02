@@ -1,4 +1,4 @@
-Pool Shed v1.121.0 - Outsiders' text can never run on staff screens
+Pool Shed v1.122.0 - Outsiders' text can never run on staff screens
 
 Nothing changes in how Pool Shed looks or works. Before you start sending proposals or switch on a web shop: names, addresses, questions and notes typed by people outside Pool Bros (customers on a proposal, web-shop buyers, suppliers on their link) are now stored as plain text, so they can never act as code on a staff screen. As a second guard, 163 places on staff screens that showed customer, product, supplier and address details now display them safely. Also: the project Labour section now opens offline (it was missing from the saved offline copy), and an unused 80 KB copy of the Quote Studio styles was removed, so devices download less. From the second code audit (findings 1, 2 and 3).
 

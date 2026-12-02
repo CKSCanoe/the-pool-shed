@@ -19,7 +19,7 @@ function poList(){ try { return typeof purchaseOrderView === 'undefined' || purc
 // One entry per list: where it lives, which controls make up a view, the tab buttons, and rows for bulk selection.
 var LISTS = [
   { id: 'salesorders', label: 'sales orders', screen: 'screen-salesorders', when: function(){ return cur('salesorders') && (sub('salesorders') || 'Sales Orders') === 'Sales Orders' && soList(); },
-    anchor: '.so-list-tabs', controls: '[data-so-list-search],[data-so-list-status],[data-so-list-due],[data-so-list-stock],[data-so-list-source],[data-so-list-channel]', tab: 'data-so-filter', bulk: false },
+    anchor: '.so-list-tabs', controls: '[data-so-list-search],[data-so-list-status],[data-so-list-due],[data-so-list-stock],[data-so-list-stage],[data-so-list-source],[data-so-list-channel]', tab: 'data-so-filter', bulk: false },
   { id: 'purchase', label: 'purchase orders', screen: 'screen-purchase', when: function(){ return cur('purchase') && (sub('purchase') || 'Purchase Orders') === 'Purchase Orders' && poList(); },
     anchor: '#poListFilterSearch', controls: '#poListFilterSearch,[data-po-list-filter]', tab: '', bulk: { row: '[data-open-po-detail]', idAttr: 'data-open-po-detail', noun: 'purchase order', exportRows: exportPos } },
   { id: 'catalogue', label: 'catalogue', screen: 'screen-products', when: function(){ return cur('products') && sub('products') === 'Catalogue'; },

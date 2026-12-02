@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Outsiders' text can never run on staff screens · v1.121.0 · branch `safe-names`
+## Outsiders' text can never run on staff screens · v1.122.0 · branch `safe-names`
 
 Second code audit (ponytail method). Must-fix before proposals or the web shop go live: customer and product names were pasted into staff screens as raw HTML, and a proposal signer's typed name (or a web-shop buyer's) becomes a customer name. Not exploitable on live yet (0 proposal links, web shop not set up).
 
@@ -248,7 +248,7 @@ Second code audit (ponytail method). Must-fix before proposals or the web shop g
 | SN2 | Staff screens: 163 raw insertions of customer, product, supplier, location and address fields in the main screen script now go through `escapeHtml` | **Changed · Unit tested · Checked on staging** | Test fails if any such field is pasted in unescaped (checked by adding one) |
 | SN3 | Project Labour module: release version tag (was stuck on 1.45.1) and in the offline copy | **Fixed** | Test |
 | SN4 | Unused 80 KB `public/quote-studio.css` (copy of module 59) removed from the app and the offline copy; four Quote Studio tests now read the real module | **Removed** | Tests pass |
-| SN5 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; production deploy green; live cache `pool-shed-v1.121.0-safenames-r1`) | All 22 changed public files identical to the tested build; the removed quote-studio.css is gone from live (404); live still refuses unsigned requests; data unchanged |
+| SN5 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; production deploy green; live cache `pool-shed-v1.122.0-safenames-r1`) | All 22 changed public files identical to the tested build; the removed quote-studio.css is gone from live (404); live still refuses unsigned requests; data unchanged |
 
 ---
 

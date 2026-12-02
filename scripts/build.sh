@@ -112,6 +112,7 @@ run_node_stage "workspace and sales safety" \
   test-order-tidy-v1115.mjs \
   test-new-accounts-off-v1116.mjs \
   test-one-sign-in-v1119.mjs \
+  test-action-tracker-v1122.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \

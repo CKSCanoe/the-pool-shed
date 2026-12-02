@@ -93,6 +93,7 @@
 .ft-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .ft-steps li { padding: 4px 2px; border-radius: 6px; background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: .86rem; font-weight: 600; text-align: center; }
 .ft-steps li.done { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+.ft-steps .ft-when { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* v1.122: when and who */
 .ft-note-lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .93rem; }
 .ft-note-lines li { display: flex; justify-content: space-between; gap: 10px; }
 .ft-note-lines small { color: var(--color-text-secondary); }

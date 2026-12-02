@@ -51,7 +51,7 @@ function ensureStatusDefinitions(kind){const data=d();if(kind==='purchase'){
 }
 function statusDefinition(kind,key){return ensureStatusDefinitions(kind).find(x=>x.name===String(key))||null;}
 function statusDisplay(kind,key){const row=statusDefinition(kind,key);return row?(row.label||row.name):String(key||'');}
-function statusOptions(kind,selected){const list=ensureStatusDefinitions(kind),current=String(selected||''),keys=list.map(x=>x.name);let html='';if(current&&!keys.includes(current))html+='<option value="'+esc(current)+'" selected>'+esc(current)+'</option>';html+=list.filter(x=>!x.hidden||x.name===current).map(x=>'<option value="'+esc(x.name)+'"'+(x.name===current?' selected':'')+'>'+esc(x.label||x.name)+'</option>').join('');return html;}
+function statusOptions(kind,selected){const list=ensureStatusDefinitions(kind),current=String(selected||''),keys=list.map(x=>x.name);let html='';if(current&&!keys.includes(current))html+='<option value="'+esc(current)+'" selected>'+esc(current)+'</option>';const locked=x=>kind==='sales'&&x.name!==current&&(global.PoolShedSystemSalesStatuses||[]).includes(x.name);html+=list.filter(x=>!x.hidden||x.name===current).map(x=>'<option value="'+esc(x.name)+'"'+(x.name===current?' selected':'')+(locked(x)?' disabled':'')+'>'+esc(x.label||x.name)+(locked(x)?' (set by actions)':'')+'</option>').join('');return html;} // v1.122: statuses set by actions cannot be chosen
 function installSharedStatusAuthority(){
  const api={
   list(kind){return ensureStatusDefinitions(kind).map(x=>({key:x.name,name:x.label||x.name,color:statusColour(x.color),group:x.group||'Other',hidden:!!x.hidden,remindDays:Number(x.remindDays||0)}));},
