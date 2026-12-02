@@ -238,7 +238,24 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Outsiders' text can never run on staff screens · v1.122.0 · branch `safe-names`
+## Orders move by actions, like Brightpearl · v1.122.0 · branch `action-tracker`
+
+Owner asked for the order's progress to come from what was done (print, pick, pack, ship, then invoice) rather than from a status picked in a menu.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| AT1 | Order header: four indicators (Stock, Shipping, Invoice, Payment) worked out only from allocations, goods-out notes, invoices and payments; the old single line of stages is gone | **New · Unit tested** | `test-action-tracker-v1122`: setting the status alone does not move shipping |
+| AT2 | Goods-out notes on the order: Printed, Picked, Packed, Shipped, each with when and who (who printed is now kept); the main button runs the real next action (Mark picked, Mark packed, Ship…) | **New · Unit tested** | Same test; Fulfilment tab cards show the same stamps |
+| AT3 | Statuses set by actions (Part Stock to Completed) are shown but greyed out "(set by actions)" in the order menu, bulk status and the shared status picker; a choice is refused with a message | **Changed · Unit tested** | Test checks each place; the ledger's ready-to-invoice rule still sees these statuses, now set only by actions |
+| AT4 | Orders marked by hand before v1.122 keep their place and show "marked by hand"; orders invoiced with goods still to go show Not shipped with Ship as the next step | **New · Unit tested** | No records changed |
+| AT5 | Service or custom-only orders: "Nothing to ship" and one action, "Work done: ready to invoice", which records itself | **New · Unit tested** | Test |
+| AT6 | Orders list: Fulfilment column uses the same rules; new Progress filter (not shipped, packed not shipped, shipped not invoiced, invoiced not paid), kept by saved views | **New · Unit tested** | Test |
+| AT7 | Layout checked on a mock page built from the real order-header code with made-up orders, desktop and phone width (staging not used: it holds real customers) | **Checked** | Phone steps wrapped 2×2 after the check |
+| AT8 | App release | **Deployed · verified on live** 2 Dec 2026 (PR #123 merged; production deploy green; live cache `pool-shed-v1.122.0-actions-r1`) | All 28 changed public files identical to the tested build; live still refuses unsigned requests (401); no order or goods-out note changed since before the merge |
+
+---
+
+## Outsiders' text can never run on staff screens · v1.121.0 · branch `safe-names`
 
 Second code audit (ponytail method). Must-fix before proposals or the web shop go live: customer and product names were pasted into staff screens as raw HTML, and a proposal signer's typed name (or a web-shop buyer's) becomes a customer name. Not exploitable on live yet (0 proposal links, web shop not set up).
 
@@ -248,7 +265,7 @@ Second code audit (ponytail method). Must-fix before proposals or the web shop g
 | SN2 | Staff screens: 163 raw insertions of customer, product, supplier, location and address fields in the main screen script now go through `escapeHtml` | **Changed · Unit tested · Checked on staging** | Test fails if any such field is pasted in unescaped (checked by adding one) |
 | SN3 | Project Labour module: release version tag (was stuck on 1.45.1) and in the offline copy | **Fixed** | Test |
 | SN4 | Unused 80 KB `public/quote-studio.css` (copy of module 59) removed from the app and the offline copy; four Quote Studio tests now read the real module | **Removed** | Tests pass |
-| SN5 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; production deploy green; live cache `pool-shed-v1.122.0-safenames-r1`) | All 22 changed public files identical to the tested build; the removed quote-studio.css is gone from live (404); live still refuses unsigned requests; data unchanged |
+| SN5 | App release | **Deployed · verified on live** 1 Dec 2026 (PR merged; production deploy green; live cache `pool-shed-v1.121.0-safenames-r1`) | All 22 changed public files identical to the tested build; the removed quote-studio.css is gone from live (404); live still refuses unsigned requests; data unchanged |
 
 ---
 
