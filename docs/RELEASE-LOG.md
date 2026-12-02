@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Admins can set an order status by hand · v1.124.0 · branch `status-override`
+
+Owner wanted to set an order to Invoice Ready directly (v1.122 had locked the statuses that actions set). Agreed: an Admin-only override with a reason, shown on the order as set by hand.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SO1 | Sales order status menu and status picker: action statuses open to Admins, labelled "(Admin: set by hand)"; still locked "(set by actions)" for everyone else, who are told an Admin can set it | **Changed · Unit tested** | `test-status-override-v1124`; making everyone allowed makes the test fail |
+| SO2 | Reason box before the change (Cancel sets nothing; a reason is required; < and > dropped); the order keeps who, when, from, to and why; timeline note "Status set by hand" | **New · Unit tested** | Test drives the box |
+| SO3 | Order header: Shipping or Invoice box says "Set by hand by <name>: <reason>" while that status stands | **New · Unit tested** | Test; an old reason is not shown after the status changes again |
+| SO4 | Bulk status changes still refuse action statuses | **Unchanged · Tested** | Test |
+| SO5 | App release | **Built · not yet released** | — |
+
+---
+
 ## To order is easy to read · v1.123.0 · branch `to-order-tidy`
 
 Owner: "To order needs looking at as it's really bad and can't read it". Cause: nearly every line was a typed-in custom line on an open order (work and services, no supplier, no cost), each shown as a purchase at £0 with its own supplier menu, which squeezed item names into a narrow column.
