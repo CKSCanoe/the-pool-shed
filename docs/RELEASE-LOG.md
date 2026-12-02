@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## To order is easy to read · v1.123.0 · branch `to-order-tidy`
+
+Owner: "To order needs looking at as it's really bad and can't read it". Cause: nearly every line was a typed-in custom line on an open order (work and services, no supplier, no cost), each shown as a purchase at £0 with its own supplier menu, which squeezed item names into a narrow column.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| TO1 | To buy: only what is really bought, one table with a header row per supplier (contact, lead time, total, Create PO); reason and due date under the item name; "No cost yet" instead of £0.00 | **Changed · Unit tested** | `test-to-order-v1123` |
+| TO2 | Custom items to check: custom lines with no supplier, grouped by order with the customer and due date; "Buy from…" keeps the supplier on the order line and moves it to To buy; "Not bought in" per line or "None of these are bought in" per order | **New · Unit tested** | Test checks the order line is updated and nothing else on it changes; breaking the split makes the test fail |
+| TO3 | Tiles that filter: waiting customer orders, below reorder point, custom items to check | **New · Unit tested** | Test |
+| TO4 | Phone layout: each line stacks; group headers no longer stick over rows | **Checked** | Mock page with made-up data at desktop and phone width |
+| TO5 | App release | **Built · not yet released** | — |
+
+---
+
 ## Orders move by actions, like Brightpearl · v1.122.0 · branch `action-tracker`
 
 Owner asked for the order's progress to come from what was done (print, pick, pack, ship, then invoice) rather than from a status picked in a menu.

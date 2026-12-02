@@ -59,7 +59,7 @@ R.damageAction('writeoff', 0); assert.equal(removed.filter(x => x === 'A@L-QUARA
 const rows = R.toOrderRows(), by = rows.map(r => r.why + ':' + r.productId + ':' + r.qty + ':' + (r.soId || '')).sort();
 assert.deepEqual(by, ['custom:CUST-1:1:SO-1', 'customer:E:3:SO-1', 'reorder:K:9:'], 'kept stock below reorder, customer shortfall (after free and on order), custom item not on a PO; invoiced orders, shipping and covered lines left out');
 let page = R.toOrderPage();
-assert(/Choose a supplier/.test(page) && /data-to-create="CPC"/.test(page) && /data-to-create="Certikin"/.test(page) && /Not bought in/.test(page), 'grouped by supplier; custom items pick a supplier or are marked not bought in');
+assert(/data-to-create="CPC"/.test(page) && /data-to-create="Certikin"/.test(page) && /Custom items to check/.test(page) && /data-to-buy="c\|SO-1\|CUST-1"/.test(page) && /Not bought in/.test(page), 'grouped by supplier; custom items pick a supplier or are marked not bought in (v1.123: in their own part)');
 st.sup['c|SO-1|CUST-1'] = 'Certikin'; st.qty['s|SO-1|E'] = 5;
 R.createFrom('Certikin');
 const po2 = data.purchaseOrders.find(p => p.id === 'PO-2');

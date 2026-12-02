@@ -138,7 +138,7 @@ function toOrderRows(){
   var hub = global.PoolShedProductHub, out = [], kept = {};
   // 1. kept in stock, below the reorder point (already allows for orders waiting and stock on order)
   try { (hub ? hub.replenishmentRows({ needsOrder: true }) : []).forEach(function(r){ kept[r.productId] = 1;
-    out.push({ key: 'k|' + r.productId, productId: r.productId, name: r.product.name, sku: r.product.sku, supplier: r.supplier, why: 'reorder', label: 'Below reorder point ' + r.projectedAvailable + ' ≤ ' + r.reorderPoint, free: r.available, onOrder: r.inbound, needed: r.suggestedQty, qty: r.suggestedQty, cost: num(r.unitCost) }); }); } catch (_) {}
+    out.push({ key: 'k|' + r.productId, productId: r.productId, name: r.product.name, sku: r.product.sku, supplier: r.supplier, why: 'reorder', label: 'Kept in stock: ' + r.projectedAvailable + ' left after orders, reorder at ' + r.reorderPoint, free: r.available, onOrder: r.inbound, needed: r.suggestedQty, qty: r.suggestedQty, cost: num(r.unitCost) }); }); } catch (_) {}
   // 2. customer orders waiting on stock (products not kept in stock)
   var cover = {};
   (D().salesOrders || []).filter(openOrder).sort(function(a, b){ return String(a.due || '9').localeCompare(String(b.due || '9')); }).forEach(function(o){
@@ -174,27 +174,64 @@ function cheapest(r){
   return { supplier: best.supplier, cost: num(best.cost), save: cur > 0 ? Math.round((cur - num(best.cost)) * r.qty * 100) / 100 : 0, lead: num(best.leadTimeDays) };
 }
 function suppliersList(){ var s = {}; (D().suppliers || []).forEach(function(x){ var n = x && (x.name || x.supplier); if (n) s[n] = 1; }); return Object.keys(s).sort(); }
+// v1.123: To order in two parts, like Brightpearl's purchasing list. "To buy" holds only what is really bought (stock short
+// for customer orders, kept-in-stock items below their reorder point, custom items given a supplier), in one table grouped
+// by supplier. Custom lines without a supplier are mostly work or services, so they wait in "Custom items to check" until
+// someone chooses a supplier (kept on the sales order line) or marks them not bought in, one at a time or a whole order.
+function toCheck(r){ return r.why === 'custom' && !r.supplier; }
+function shortDate(v){ var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[3]) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m[2]) - 1] : ''; }
+function orderOf(id){ return (D().salesOrders || []).find(function(o){ return o && o.id === id; }) || null; }
+function customerOf(o){ try { var c = o && typeof customer === 'function' ? customer(o.customerId) : null; return (c && (c.name || c.companyName)) || (o && o.customerName) || ''; } catch (_) { return (o && o.customerName) || ''; } }
+function reasonText(r){
+  var o = r.soId ? orderOf(r.soId) : null, due = o && shortDate(o.due);
+  if (r.why === 'reorder') return r.label;
+  return r.label + (due ? ' · due ' + due : '');
+}
+function costCell(r){ return r.cost > 0 ? gbp(r.qty * r.cost) + (r.qty > 1 ? '<small>' + gbp(r.cost) + ' each</small>' : '') : '<span class="to-nocost">No cost yet</span>'; }
 function toOrderPage(){
-  var rows = toOrderRows(), groups = {}, order = [];
-  rows.forEach(function(r){ var g = r.supplier || ''; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(r); });
-  order.sort(function(a, b){ return (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b); });
-  var total = rows.reduce(function(t, r){ return t + r.qty * r.cost; }, 0), sups = suppliersList();
-  var chip = { reorder: 'to-s2', customer: 'to-s1', damage: 'to-s3', custom: 'to-s4' };
-  var body = order.map(function(g){
-    var list = groups[g], sum = list.reduce(function(t, r){ return t + r.qty * r.cost; }, 0);
-    var sup = (D().suppliers || []).find(function(s){ return s && (s.name === g || s.supplier === g); }) || {};
-    return '<section class="to-sup"><header><b>' + (g ? esc(g) : 'Choose a supplier') + '</b><small>' + esc(g ? [sup.ordersEmail || sup.email || '', sup.leadTimeDays ? sup.leadTimeDays + ' days' : ''].filter(Boolean).join(' · ') : 'Pick the supplier on each line, then create the order') + '</small><span class="to-total">' + list.length + ' line' + (list.length === 1 ? '' : 's') + ' · ' + gbp(sum) + '</span>' +
-      (g ? '<button type="button" class="primary" data-to-create="' + esc(g) + '">Create PO</button>' : '') + '</header>' +
-      '<div class="to-wrap"><table class="to-table"><thead><tr><th>Item</th><th>Why</th><th class="num">Free</th><th class="num">On order</th><th class="num">Needed</th><th class="num">Order qty</th><th class="num">Cost</th>' + (g ? '' : '<th>Supplier</th>') + '<th></th></tr></thead><tbody>' +
-      list.map(function(r){ return '<tr><td><strong>' + esc(r.name) + '</strong>' + (r.sku && !/^CUSTOM/i.test(r.sku) ? '<small>' + esc(r.sku) + '</small>' : '') + '</td><td><span class="to-why ' + chip[r.why] + '">' + esc(r.label) + '</span>' + (r.best ? '<button type="button" class="link to-cheaper" data-to-switch="' + esc(r.key) + '::' + esc(r.best.supplier) + '">Cheaper at ' + esc(r.best.supplier) + ': ' + gbp(r.best.cost) + ' each' + (r.best.save > 0 ? ', save ' + gbp(r.best.save) : '') + (r.best.lead ? ' · ' + r.best.lead + ' days' : '') + '</button>' : '') + '</td><td class="num">' + (r.custom ? '—' : r.free) + '</td><td class="num">' + (r.custom ? '—' : r.onOrder) + '</td><td class="num">' + r.needed + '</td>' +
-        '<td class="num"><input type="number" min="0" step="1" class="to-qty" data-to-qty="' + esc(r.key) + '" value="' + r.qty + '" aria-label="Order quantity"></td><td class="num">' + gbp(r.qty * r.cost) + '</td>' +
-        (g ? '' : '<td><select class="to-sel" data-to-sup="' + esc(r.key) + '"><option value="">Choose…</option>' + sups.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + '</select></td>') +
-        '<td>' + (r.custom ? '<button type="button" class="link to-link" data-to-skip="' + esc(r.key) + '">Not bought in</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+  var rows = toOrderRows(), view = rs.view || 'all', sups = suppliersList();
+  var buy = rows.filter(function(r){ return !toCheck(r); }), check = rows.filter(toCheck);
+  var sum = function(list){ return list.reduce(function(t, r){ return t + r.qty * r.cost; }, 0); };
+  var waiting = buy.filter(function(r){ return r.why === 'customer' || r.why === 'damage' || r.why === 'custom'; }), reorder = buy.filter(function(r){ return r.why === 'reorder'; });
+  var shown = view === 'customer' ? waiting : view === 'reorder' ? reorder : view === 'check' ? [] : buy;
+  var tile = function(key, title, list, sub){ return '<button type="button" class="to-tile' + (view === key ? ' on' : '') + '" data-to-view="' + key + '" aria-pressed="' + (view === key) + '"><span>' + title + '</span><strong>' + list.length + '</strong><small>' + sub + '</small></button>'; };
+  var tiles = '<div class="to-tiles">' + tile('customer', 'Waiting customer orders', waiting, waiting.length ? gbp(sum(waiting)) : 'Nothing waiting') + tile('reorder', 'Below reorder point', reorder, reorder.length ? gbp(sum(reorder)) : 'All stocked') + tile('check', 'Custom items to check', check, check.length ? 'Buy or not bought in?' : 'All decided') + '</div>';
+  // To buy: one table, a header row per supplier
+  var groups = {}, order = [];
+  shown.forEach(function(r){ var g = r.supplier || ''; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(r); });
+  order.sort(function(a, b){ return (a ? 1 : 0) - (b ? 1 : 0) || a.localeCompare(b); });
+  var cols = 6;
+  var buyBody = order.map(function(g){
+    var list = groups[g], s = (D().suppliers || []).find(function(x){ return x && (x.name === g || x.supplier === g); }) || {}, costed = list.filter(function(r){ return r.cost > 0; }).length;
+    var meta = g ? [s.ordersEmail || s.email || '', s.leadTimeDays ? s.leadTimeDays + ' days' : ''].filter(Boolean).join(' · ') : 'Choose the supplier on each line';
+    return '<tbody class="to-grp"><tr class="to-grp-head"><th colspan="' + cols + '"><div><b>' + (g ? esc(g) : 'No supplier yet') + '</b><small>' + esc(meta) + '</small><span class="to-total">' + list.length + ' line' + (list.length === 1 ? '' : 's') + ' · ' + gbp(sum(list)) + (costed < list.length ? ' + ' + (list.length - costed) + ' not costed' : '') + '</span>' +
+      (g ? '<button type="button" class="primary" data-to-create="' + esc(g) + '">Create PO</button>' : '') + '</div></th></tr>' +
+      list.map(function(r){
+        return '<tr><td class="to-item"><strong>' + esc(r.name) + '</strong><small>' + (r.sku && !/^CUSTOM/i.test(r.sku) ? esc(r.sku) + ' · ' : '') + esc(reasonText(r)) + '</small>' +
+          (r.best ? '<button type="button" class="link to-cheaper" data-to-switch="' + esc(r.key) + '::' + esc(r.best.supplier) + '">Cheaper at ' + esc(r.best.supplier) + ': ' + gbp(r.best.cost) + ' each' + (r.best.save > 0 ? ', save ' + gbp(r.best.save) : '') + (r.best.lead ? ' · ' + r.best.lead + ' days' : '') + '</button>' : '') + '</td>' +
+          '<td class="num to-opt">' + (r.custom ? '' : r.free) + '</td><td class="num to-opt">' + (r.custom ? '' : r.onOrder) + '</td>' +
+          '<td class="num"><input type="number" min="0" step="1" class="to-qty" data-to-qty="' + esc(r.key) + '" value="' + r.qty + '" aria-label="Order quantity for ' + esc(r.name) + '"></td><td class="num to-cost">' + costCell(r) + '</td><td class="to-act">' +
+          (g ? '' : '<select class="to-sel" data-to-sup="' + esc(r.key) + '" aria-label="Supplier for ' + esc(r.name) + '"><option value="">Choose supplier…</option>' + sups.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + '</select>') +
+          (r.custom ? '<button type="button" class="link to-link" data-to-skip="' + esc(r.key) + '">Not bought in</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody>';
   }).join('');
-  var named = order.filter(Boolean).length;
-  return '<div class="to-page"><header class="pl-head"><div><h2>To order</h2><p>' + rows.length + ' line' + (rows.length === 1 ? '' : 's') + ' · ' + named + ' supplier' + (named === 1 ? '' : 's') + ' · ' + gbp(total) + ' · updated as orders, deliveries and damage come in</p></div>' +
+  var buyCard = view === 'check' ? '' : '<section class="pl-card to-card"><header class="to-card-head"><h3>To buy</h3><small>' + shown.length + ' line' + (shown.length === 1 ? '' : 's') + ' · ' + gbp(sum(shown)) + '</small>' + (view !== 'all' ? '<button type="button" class="link to-link" data-to-view="all">Show everything</button>' : '') + '</header>' +
+    (shown.length ? '<div class="to-wrap"><table class="to-table"><colgroup><col class="to-c-item"><col class="to-c-n to-opt"><col class="to-c-n to-opt"><col class="to-c-qty"><col class="to-c-cost"><col class="to-c-act"></colgroup><thead><tr><th>Item</th><th class="num to-opt">Free</th><th class="num to-opt">On order</th><th class="num">Order qty</th><th class="num">Cost</th><th></th></tr></thead>' + buyBody + '</table></div>'
+      : '<div class="to-empty"><strong>Nothing to buy' + (view === 'all' ? ' right now' : ' here') + '</strong><span>Customer orders short of stock, ◆ kept-in-stock products below their reorder point and custom items you choose a supplier for appear here.</span></div>') + '</section>';
+  // Custom items to check, by sales order
+  var byOrder = {}, oids = [];
+  check.forEach(function(r){ if (!byOrder[r.soId]) { byOrder[r.soId] = []; oids.push(r.soId); } byOrder[r.soId].push(r); });
+  var checkCard = !check.length || view === 'customer' || view === 'reorder' ? '' : '<section class="pl-card to-card to-check"><header class="to-card-head"><h3>Custom items to check</h3><small>Typed-in lines on customer orders. Most are work or services you don’t buy: choose a supplier for anything you need to order.</small></header>' +
+    '<div class="to-wrap"><table class="to-table"><colgroup><col class="to-c-item"><col class="to-c-qty"><col class="to-c-act2"></colgroup>' + oids.map(function(id){
+      var o = orderOf(id) || {}, list = byOrder[id], due = shortDate(o.due), who = customerOf(o);
+      return '<tbody class="to-grp"><tr class="to-grp-head"><th colspan="3"><div><b>' + esc(id) + '</b><small>' + esc([who, due ? 'due ' + due : '', list.length + ' item' + (list.length === 1 ? '' : 's')].filter(Boolean).join(' · ')) + '</small>' +
+        '<button type="button" class="secondary" data-to-skip-order="' + esc(id) + '">None of these are bought in</button></div></th></tr>' +
+        list.map(function(r){ return '<tr><td class="to-item"><strong>' + esc(r.name) + '</strong>' + (r.cost > 0 ? '<small>Cost ' + gbp(r.cost) + ' each</small>' : '') + '</td><td class="num">× ' + r.qty + '</td><td class="to-act"><select class="to-sel" data-to-buy="' + esc(r.key) + '" aria-label="Buy ' + esc(r.name) + ' from"><option value="">Buy from…</option>' + sups.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join('') + '</select><button type="button" class="link to-link" data-to-skip="' + esc(r.key) + '">Not bought in</button></td></tr>'; }).join('') + '</tbody>';
+    }).join('') + '</table></div></section>';
+  var named = buy.map(function(r){ return r.supplier; }).filter(function(s, i, a){ return s && a.indexOf(s) === i; }).length;
+  return '<div class="to-page"><header class="pl-head"><div><h2>To order</h2><p>Updated as orders, deliveries and damage come in</p></div>' +
     '<div class="pl-head-actions"><label class="to-auto"><input type="checkbox" data-to-auto' + (autoSettings().on ? ' checked' : '') + '> Make draft POs every morning</label><button type="button" class="secondary" data-to-export>Export report</button>' + (named ? '<button type="button" class="primary" data-to-create="*">Create ' + named + ' purchase order' + (named === 1 ? '' : 's') + '</button>' : '') + '</div></header>' +
-    (rows.length ? '<section class="pl-card">' + body + '</section>' : '<section class="pl-card to-empty"><strong>Nothing to order right now</strong><span>Customer orders waiting on stock, ◆ kept-in-stock products below their reorder point and custom items not yet on a PO appear here.</span></section>') +
+    tiles + buyCard + checkCard +
     '<p class="pl-foot">Customer orders count stock that is free or already on order first, so only what is really short shows. Kept-in-stock products use their reorder levels.</p></div>';
 }
 function nextPoId(){ var d = D(); if (typeof nextPurchaseOrderId === 'function') return nextPurchaseOrderId(); var n = (d.purchaseOrders || []).map(function(p){ var m = String(p.id || '').match(/(\d+)/g); return m ? Number(m[m.length - 1]) : 0; }); return 'PO-' + String(Math.max.apply(null, [1000].concat(n)) + 1).padStart(4, '0'); }
@@ -260,7 +297,7 @@ if (typeof sidebarSubGroups === 'function') { var baseSubs = sidebarSubGroups; s
 
 if (typeof document !== 'undefined') {
   document.addEventListener('click', function(e){
-    var t = e.target.closest && e.target.closest('[data-po-open-receiving],[data-rx-close],[data-rx-confirm],[data-rx-damage],[data-to-create],[data-to-export],[data-to-skip],[data-to-switch]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-po-open-receiving],[data-rx-close],[data-rx-confirm],[data-rx-damage],[data-to-create],[data-to-export],[data-to-skip],[data-to-switch],[data-to-view],[data-to-skip-order]'); if (!t) return;
     var ds = t.dataset;
     if (ds.poOpenReceiving !== undefined) { var po = poById(ds.poOpenReceiving); if (!po) return; e.preventDefault(); e.stopImmediatePropagation();
       rs.open = po.id; rs.rows = {}; try { active = 'purchase'; selectedPurchaseOrderId = po.id; purchaseOrderView = 'detail'; } catch (_) {} draw();
@@ -272,6 +309,10 @@ if (typeof document !== 'undefined') {
     if (ds.toCreate) return createFrom(ds.toCreate);
     if (ds.toExport !== undefined) { var n = exportToOrder(); return toast2(n + ' line' + (n === 1 ? '' : 's') + ' exported.'); }
     if (ds.toSwitch) { e.preventDefault(); var cut = ds.toSwitch.lastIndexOf('::'), swKey = ds.toSwitch.slice(0, cut), swSup = ds.toSwitch.slice(cut + 2); rs.sup[swKey] = swSup; toast2('Line moved to ' + swSup + '.'); return draw(); }
+    if (ds.toView) { rs.view = rs.view === ds.toView ? 'all' : ds.toView; return draw(); }
+    if (ds.toSkipOrder) { var so = orderOf(ds.toSkipOrder), keys = toOrderRows().filter(function(r){ return toCheck(r) && r.soId === ds.toSkipOrder; }).map(function(r){ return r.productId; }), n2 = 0;
+      (so && so.lines || []).forEach(function(x){ if (keys.indexOf(x.productId) >= 0) { x.noPurchaseNeeded = true; n2++; } });
+      if (n2) { save(); toast2(n2 + ' custom item' + (n2 === 1 ? '' : 's') + ' on ' + ds.toSkipOrder + ' marked as not bought in.'); } return draw(); }
     if (ds.toSkip) { var parts = ds.toSkip.split('|'), o = (D().salesOrders || []).find(function(x){ return x.id === parts[1]; }), l = o && (o.lines || []).find(function(x){ return x.productId === parts.slice(2).join('|'); });
       if (l) { l.noPurchaseNeeded = true; save(); toast2('Marked as not bought in: it won’t show here again.'); } return draw(); }
   }, true);
@@ -285,8 +326,10 @@ if (typeof document !== 'undefined') {
   });
   document.addEventListener('change', function(e){
     if (e.target && e.target.matches && e.target.matches('[data-to-auto]')) { var a = autoSettings(); a.on = e.target.checked; save(); toast2(a.on ? 'Draft POs will be made each morning for kept-in-stock items below their reorder point.' : 'Morning draft POs switched off.'); if (a.on) autoReorder(true); draw(); return; }
-    var t = e.target.closest && e.target.closest('[data-rx],[data-to-qty],[data-to-sup]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-rx],[data-to-qty],[data-to-sup],[data-to-buy]'); if (!t) return;
     if (t.dataset.toQty) { rs.qty[t.dataset.toQty] = Math.max(0, Math.floor(num(t.value))); return draw(); }
+    if (t.dataset.toBuy) { var bp = t.dataset.toBuy.split('|'), bo = orderOf(bp[1]), bl = bo && (bo.lines || []).find(function(x){ return x.productId === bp.slice(2).join('|'); });
+      if (bl && t.value) { bl.supplier = t.value; save(); toast2('Moved to To buy under ' + t.value + '.'); } return draw(); }
     if (t.dataset.toSup) { rs.sup[t.dataset.toSup] = t.value; return draw(); }
     var p = t.dataset.rx.split('|'), field = p.pop(), k = p.join('|'); if (field !== 'wrong') return; var r = rs.rows[k] || (rs.rows[k] = { arrived: 0, damaged: 0, wrong: false }); r.wrong = t.checked; draw();
   });
