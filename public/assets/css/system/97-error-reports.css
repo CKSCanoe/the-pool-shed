@@ -1,0 +1,5 @@
+.er-table td{vertical-align:top}.er-table td:nth-child(2){min-width:320px}.er-table td:last-child{width:1%;white-space:nowrap}
+.er-detail summary{cursor:pointer;overflow-wrap:anywhere}.er-detail p{margin:6px 0 0;font-size:12px;overflow-wrap:anywhere}
+.er-detail pre{margin:6px 0 0;padding:8px;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:12px;background:var(--color-surface-subtle);border-radius:7px}
+.settings-command .settings-btn.danger{background:var(--color-surface-default);color:var(--color-status-danger-text);border-color:currentColor}.settings-panel>header .settings-btn{white-space:nowrap}
+@media(max-width:760px){.settings-panel>header:has([data-er-refresh]){flex-wrap:wrap}.er-table thead{display:none}.er-table tr,.er-table td{display:block}.er-table tr{padding:10px 0;border-bottom:1px solid var(--color-border-default)}.er-table td{border:0;padding:3px 0;height:auto}.er-table td:nth-child(3),.er-table td:nth-child(4){display:inline-block;margin-right:12px;color:var(--color-text-secondary)}.er-table td:nth-child(3)::before{content:'Version '}.er-table td:nth-child(4)::before{content:'Times '}}

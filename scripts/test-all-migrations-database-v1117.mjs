@@ -51,5 +51,27 @@ await pg.exec('reset role');await pg.query("select set_config('request.jwt.claim
 await assert.rejects(()=>pg.query("select public.ps_engineer_job_ids('x','{}'::jsonb)"),/permission denied/,'039: anonymous cannot list job ids');
 await assert.rejects(()=>pg.query("select public.next_document_number('quote')"),/permission denied/,'039: anonymous cannot move a number counter');
 await as(staff);assert.ok(Array.isArray((await pg.query("select public.ps_engineer_job_ids('x','{}'::jsonb) as ids")).rows[0].ids),'039: signed-in staff still can');await as(null);
+// 040: staff can send an error report; the same error is counted, not stored twice; only Admins can read or clear;
+// anonymous callers and the table itself are shut; one person cannot flood it
+const rep=(fp,extra)=>JSON.stringify(Object.assign({fingerprint:fp,version:'1.128.0',kind:'error',message:'TypeError: x is undefined',source:'sales-workspace.js:10:5',stack:'at a (sales-workspace.js:10:5)',page:'/',browser:'test'},extra||{}));
+await as(staff);
+assert.equal((await pg.query('select public.ps_error_report($1,$2::jsonb) as r',[W,rep('fp1')])).rows[0].r.new,true,'040: staff can report an error');
+assert.equal((await pg.query('select public.ps_error_report($1,$2::jsonb) as r',[W,rep('fp1')])).rows[0].r.new,false,'040: the same error is counted');
+await pg.query('select public.ps_error_report($1,$2::jsonb)',[W,rep('fp2',{message:'y'.repeat(2000)})]);
+await assert.rejects(()=>pg.query('select public.ps_error_reports_list($1)',[W]),/Only an Admin/,'040: staff cannot read reports');
+await assert.rejects(()=>pg.query('select public.ps_error_reports_clear($1)',[W]),/Only an Admin/,'040: staff cannot clear reports');
+await assert.rejects(()=>pg.query('select * from public.ps_error_reports'),/permission denied/,'040: nobody reads the table directly');
+for(let i=0;i<40;i+=1)await pg.query('select public.ps_error_report($1,$2::jsonb)',[W,rep('flood'+i,{message:'flood '+i})]);
+await as(admin);
+let list=(await pg.query('select public.ps_error_reports_list($1) as l',[W])).rows[0].l;
+assert.equal(list.length,30,'040: one person adds at most 30 new errors an hour');
+const one=list.find(x=>x.message==='TypeError: x is undefined');
+assert.equal(one.times,2);assert.equal(one.first_user_name,'staff@example.invalid');
+assert.equal(list.find(x=>x.message.startsWith('yyy')).message.length,500,'040: long text is cut short');
+assert.equal((await pg.query('select public.ps_error_reports_clear($1,$2::bigint[]) as n',[W,[one.id]])).rows[0].n,1,'040: an Admin can clear one');
+assert.equal((await pg.query('select public.ps_error_reports_clear($1) as n',[W])).rows[0].n,29,'040: an Admin can clear all');
+await pg.exec('reset role');await pg.query("select set_config('request.jwt.claim.sub','',false)");await pg.exec('set role anon');
+await assert.rejects(()=>pg.query('select public.ps_error_report($1,$2::jsonb)',[W,rep('anon')]),/permission denied/,'040: anonymous cannot send reports');
+await as(null);
 await pg.close();
-console.log('All database changes: fresh install through '+files.at(-1).slice(9,12)+' loads; new accounts start off; no self-activation or self-promotion; Admin can switch accounts on; anonymous callers cannot run owner-rights functions.');
+console.log('All database changes: fresh install through '+files.at(-1).slice(9,12)+' loads; new accounts start off; no self-activation or self-promotion; Admin can switch accounts on; anonymous callers cannot run owner-rights functions; error reports: staff send, Admins read and clear, limited.');
