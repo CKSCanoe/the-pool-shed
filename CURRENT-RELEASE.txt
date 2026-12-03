@@ -1,3 +1,7 @@
+Pool Shed v1.125.0 - Take the CRM discount off a line
+
+When a customer has a CRM discount, every line on their sales order gets it, as before. Now any one line can be left out: on the line's ••• menu, under "Remove line", choose "Remove CRM discount" (for example labour on a product order); "Add 10% CRM discount back" puts it back. The line then says "net each · no CRM discount", the order total and the invoice follow it, and the order's timeline records who changed it. Delivery lines never have the discount. Once an order is invoiced its prices are fixed, so the option is greyed out.
+
 Pool Shed v1.124.0 - Admins can set an order status by hand
 
 Statuses that actions set (Picking, Ready To Ship, Shipped, Invoice Ready, Invoiced and the rest) stay locked in the sales order status menu for everyone except Admins. An Admin sees them as "(Admin: set by hand)"; choosing one asks for a short reason, then sets it. The order's Shipping or Invoice box then says "Set by hand by <name>: <reason>", and the timeline records who, when, the old and new status, and why. Everyone else still moves orders by doing the work, and is told an Admin can set it by hand. Changing the status of many orders at once still cannot choose these statuses.
