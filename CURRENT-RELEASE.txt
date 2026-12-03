@@ -1,6 +1,6 @@
 Pool Shed v1.128.0 - Errors from people's screens
 
-When something goes wrong on anyone's screen, Pool Shed now sends a short report automatically, so problems are found even when nobody mentions them. Admins see them in Settings › Errors: what went wrong, where, which version, how many times and who it happened to, with Clear and Clear all. The same error is counted rather than listed again; email addresses and sign-in tokens are blanked out; reports are kept 90 days. From the v1.126 audit (finding 8). Needs database change 040 on live before reports are stored.
+When something goes wrong on anyone's screen, Pool Shed now sends a short report automatically, so problems are found even when nobody mentions them. Admins see them in Settings › Errors: what went wrong, where, which version, how many times and who it happened to, with Clear and Clear all. The same error is counted rather than listed again; email addresses and sign-in tokens are blanked out; reports are kept 90 days. From the v1.126 audit (finding 8). Database change 040 is on live.
 
 Pool Shed v1.127.0 - Live check after every release
 
