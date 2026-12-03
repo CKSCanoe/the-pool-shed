@@ -1,3 +1,7 @@
+Pool Shed v1.128.0 - Errors from people's screens
+
+When something goes wrong on anyone's screen, Pool Shed now sends a short report automatically, so problems are found even when nobody mentions them. Admins see them in Settings › Errors: what went wrong, where, which version, how many times and who it happened to, with Clear and Clear all. The same error is counted rather than listed again; email addresses and sign-in tokens are blanked out; reports are kept 90 days. From the v1.126 audit (finding 8). Database change 040 is on live.
+
 Pool Shed v1.127.0 - Live check after every release
 
 Nothing changes on screen. After every merge, GitHub now checks that the live site is really running the new release: it waits for Vercel to deploy, compares every file on live with the build, and checks that signed-out requests to private data are still refused. If Vercel misses a deploy or anything on live doesn't match, GitHub emails you. From the v1.126 audit (finding 7).

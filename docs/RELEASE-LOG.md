@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Errors from people's screens · v1.128.0 · branch `error-reports`
+
+From the v1.126 audit, finding 8. Before, an error on a staff member's screen was only found if they mentioned it.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| ER1 | `error-reports.js`, loaded first: catches crashes, failed steps and errors the app logs; blanks email addresses and sign-in tokens; ignores noise (browser extensions, weak signal, offline, failed pictures); sends each error once per page load; reports made before sign-in or offline wait on the device (up to 20) | **New · Unit tested** | `test-error-reports-v1128` runs it in a sandbox: cleaning, deduplication, noise, kept until sign-in then sent, at most 20 waiting, never breaks the app. Removing the email blanking or the deduplication fails the test |
+| ER2 | Database 040: `ps_error_reports` (no direct access) with `ps_error_report` (active staff send; the same error is counted, not stored again; text cut short; 30 new per person per hour; 90 days kept), `ps_error_reports_list` and `ps_error_reports_clear` (Admins only) | **New · Tested on a fresh database** | `test-all-migrations-database-v1117`: staff send, repeats counted, staff cannot read or clear, table shut, flood capped at 30, long text cut to 500, Admin clears one and all, anonymous refused. Rollback: `040-rollback.sql`. **Applied to live** 3 Dec 2026 with owner approval: table has row security on and no direct access (anon and staff: no read); all three functions refused to anonymous callers through the API (401) and available to signed-in staff; no records changed |
+| ER3 | Settings › Errors (Admins): last seen, what went wrong (with file, page and details), version, times, who; Clear and Clear all (asks first). In the Settings list; the top menu keeps its 7 Settings items | **New · Unit tested** | Same test: rows shown, text escaped |
+| ER4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Live check after every release · v1.127.0 · branch `live-check`
 
 From the v1.126 audit, finding 7. Before, the check that live was really running a release was done by hand after each merge, and Vercel has missed a merge deploy more than once.
@@ -246,7 +259,7 @@ From the v1.126 audit, finding 7. Before, the check that live was really running
 |---|---|---|---|
 | LC1 | `scripts/check-live.mjs` (`npm run check:live`): waits for live's offline worker to carry this release's cache name, compares every built file with the live copy byte for byte (config.js skipped; the worker compared with its fingerprinted cache name set aside), and checks a signed-out private API request is still refused (401). Reads public pages only | **New · Unit tested** | `test-live-check-v1127` runs it against a local stand-in for live: a missed deploy, a changed file, a changed worker, a missing file and an open API each fail it; a matching site passes. Making it ignore file differences, or skip the release check, fails the test. Run against live on v1.126: all 228 served files matched |
 | LC2 | GitHub check "Live check" on every merge to main: builds the merged commit, waits up to 15 minutes for Vercel, then runs the live check. If it fails, GitHub emails the owner, so a missed deploy is caught the same day. Needs no secrets | **New · Unit tested** | Same test checks the workflow runs the build and the check and uses no secrets |
-| LC3 | App release | **Built · not yet released** | — |
+| LC3 | App release | **Deployed · verified on live** | Merged 3 Dec 2026 (PR 131); live cache `pool-shed-v1.127.0-livecheck-r1-<fingerprint>`; `check-live.mjs` from the release Mac: all 228 served files match the build, signed-out statement PDF 401; GitHub "Live check" passed on its first run against the merge; no records changed by the release (read-only check) |
 
 ---
 
