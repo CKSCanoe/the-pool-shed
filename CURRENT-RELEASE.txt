@@ -1,3 +1,7 @@
+Pool Shed v1.127.0 - Live check after every release
+
+Nothing changes on screen. After every merge, GitHub now checks that the live site is really running the new release: it waits for Vercel to deploy, compares every file on live with the build, and checks that signed-out requests to private data are still refused. If Vercel misses a deploy or anything on live doesn't match, GitHub emails you. From the v1.126 audit (finding 7).
+
 Pool Shed v1.126.0 - Opens faster; two database functions locked
 
 Nothing changes on screen. Opening Pool Shed no longer downloads all the code again: each device keeps this release's files (about 1 MB compressed, 114 files) and reuses them until the next release, so repeat opens start from the device and still work with a weak signal. Every release, and any change to a file, gives devices a fresh copy automatically. Also: two database functions that anyone could run without signing in are now for signed-in staff only (one unused number counter, and a job-id lookup used by the role rules); nothing in the app uses them from outside. From the v1.126 audit (findings 1 and 6). Shrinking the code (finding 2) was measured and dropped: it saved only about 90 KB after compression.
