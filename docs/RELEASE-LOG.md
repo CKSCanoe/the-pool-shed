@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Take the CRM discount off a line · v1.125.0 · branch `line-discount`
+
+Owner: on orders for customers with a CRM discount, be able to take the discount off one item from the line's ••• menu (for example labour on a product order) without changing the whole order.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| LD1 | Line ••• menu: "No CRM discount on this line" / "Apply N% CRM discount"; only when the customer has a discount; never on delivery; greyed out once invoiced | **New · Unit tested** | `test-line-discount-v1125` |
+| LD2 | Selected lines: "No CRM discount on selected" next to Delete selected | **New · Unit tested** | Test |
+| LD3 | Uses the existing line flag `customerDiscountExempt`, which the app price, the ledger invoice (029 `ps_sales_order_pricing`), the finance screens and order copies already honour; no database change | **Tested** | Test checks each; breaking "put back" makes the test fail |
+| LD4 | Price note "net each · no CRM discount"; timeline note with who and which lines | **New · Unit tested** | Test |
+| LD5 | App release | **Built · not yet released** | — |
+
+---
+
 ## Admins can set an order status by hand · v1.124.0 · branch `status-override`
 
 Owner wanted to set an order to Invoice Ready directly (v1.122 had locked the statuses that actions set). Agreed: an Admin-only override with a reason, shown on the order as set by hand.
@@ -248,7 +262,7 @@ Owner wanted to set an order to Invoice Ready directly (v1.122 had locked the st
 | SO2 | Reason box before the change (Cancel sets nothing; a reason is required; < and > dropped); the order keeps who, when, from, to and why; timeline note "Status set by hand" | **New · Unit tested** | Test drives the box |
 | SO3 | Order header: Shipping or Invoice box says "Set by hand by <name>: <reason>" while that status stands | **New · Unit tested** | Test; an old reason is not shown after the status changes again |
 | SO4 | Bulk status changes still refuse action statuses | **Unchanged · Tested** | Test |
-| SO5 | App release | **Merged** 2 Dec 2026 (PR #127). Vercel did not start a production deploy for the merge; this release-notes PR triggers it. Live check to follow | — |
+| SO5 | App release | **Deployed · verified on live** 3 Dec 2026 (PR #127; Vercel missed the merge, the release-notes PR #128 triggered the production deploy; live cache `pool-shed-v1.124.0-override-r1`) | All 25 changed public files identical to the tested build; live still refuses unsigned requests (401); no records changed by the release |
 
 ---
 

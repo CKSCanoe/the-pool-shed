@@ -115,6 +115,7 @@ run_node_stage "workspace and sales safety" \
   test-action-tracker-v1122.mjs \
   test-to-order-v1123.mjs \
   test-status-override-v1124.mjs \
+  test-line-discount-v1125.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \
