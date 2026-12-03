@@ -116,6 +116,7 @@ run_node_stage "workspace and sales safety" \
   test-to-order-v1123.mjs \
   test-status-override-v1124.mjs \
   test-line-discount-v1125.mjs \
+  test-fast-start-v1126.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \
@@ -229,6 +230,11 @@ path,url,key,secure=sys.argv[1:]
 with open(path,'w',encoding='utf-8') as f:
     f.write('window.POOL_SHED_CONFIG = '+json.dumps({'supabaseUrl':url,'supabasePublishableKey':key,'secureWorkspaceWrites':secure.lower()=='true'})+';\n')
 PY
+
+# v1.126: the offline cache keeps code until the cache name changes, so stamp it with a fingerprint of everything served
+# (config.js included, so new Supabase settings reach devices too).
+# Any change to any file, even without a version bump, gives devices a new cache and they fetch the new files.
+node "$ROOT/scripts/stamp-cache.mjs" "$DIST"
 
 # v1.117: the database tests run every database change in a throwaway PostgreSQL. They need the dev tools
 # (npm install), which Vercel's build skips, so there they are skipped loudly; on the release Mac they must pass.

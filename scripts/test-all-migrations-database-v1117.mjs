@@ -16,7 +16,8 @@ create function auth.jwt() returns jsonb language sql stable as $$select coalesc
 create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,owner uuid,metadata jsonb);
 alter table storage.objects enable row level security; create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;
-grant usage on schema auth, storage to anon, authenticated, service_role;`);
+grant usage on schema auth, storage to anon, authenticated, service_role;
+create function public.next_document_number(p_sequence_key text) returns text language sql security definer as $$select 'X-'||p_sequence_key$$;`); // made by hand on live, like this (039)
 const files=['supabase-setup/Pool-Shed-v1.34-FRESH-SUPABASE-FULL-INSTALL.sql',...(await readdir(new URL('database/',root))).filter(f=>/^\d{3}-.*\.sql$/.test(f)&&!/rollback/.test(f)).sort().map(f=>'database/'+f)];
 assert.ok(files.includes('database/037-new-accounts-start-off.sql'),'every change is loaded');
 for(const f of files){try{await pg.exec(await readFile(new URL(f,root),'utf8'));}catch(e){assert.fail(f+' does not load on a fresh database: '+e.message);}}
@@ -45,5 +46,10 @@ await as(staff);await assert.rejects(()=>pg.query("update public.user_profiles s
 await as(admin);await pg.query('update public.user_profiles set active=true where id=$1',[stranger]);await as(null);
 assert.equal((await prof(stranger)).active,true,'an Admin can switch a new account on');
 assert.equal(await canRead(stranger),true,'once switched on, it can read');
+// 039: anonymous callers cannot run the two owner-rights functions; signed-in staff still can
+await pg.exec('reset role');await pg.query("select set_config('request.jwt.claim.sub','',false)");await pg.exec('set role anon');
+await assert.rejects(()=>pg.query("select public.ps_engineer_job_ids('x','{}'::jsonb)"),/permission denied/,'039: anonymous cannot list job ids');
+await assert.rejects(()=>pg.query("select public.next_document_number('quote')"),/permission denied/,'039: anonymous cannot move a number counter');
+await as(staff);assert.ok(Array.isArray((await pg.query("select public.ps_engineer_job_ids('x','{}'::jsonb) as ids")).rows[0].ids),'039: signed-in staff still can');await as(null);
 await pg.close();
-console.log('All database changes: fresh install through '+files.at(-1).slice(9,12)+' loads; new accounts start off; no self-activation or self-promotion; Admin can switch accounts on.');
+console.log('All database changes: fresh install through '+files.at(-1).slice(9,12)+' loads; new accounts start off; no self-activation or self-promotion; Admin can switch accounts on; anonymous callers cannot run owner-rights functions.');

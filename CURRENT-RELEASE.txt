@@ -1,3 +1,7 @@
+Pool Shed v1.126.0 - Opens faster; two database functions locked
+
+Nothing changes on screen. Opening Pool Shed no longer downloads all the code again: each device keeps this release's files (about 1 MB compressed, 114 files) and reuses them until the next release, so repeat opens start from the device and still work with a weak signal. Every release, and any change to a file, gives devices a fresh copy automatically. Also: two database functions that anyone could run without signing in are now for signed-in staff only (one unused number counter, and a job-id lookup used by the role rules); nothing in the app uses them from outside. From the v1.126 audit (findings 1 and 6). Shrinking the code (finding 2) was measured and dropped: it saved only about 90 KB after compression.
+
 Pool Shed v1.125.0 - Take the CRM discount off a line
 
 When a customer has a CRM discount, every line on their sales order gets it, as before. Now any one line can be left out: on the line's ••• menu, under "Remove line", choose "Remove CRM discount" (for example labour on a product order); "Add 10% CRM discount back" puts it back. The line then says "net each · no CRM discount", the order total and the invoice follow it, and the order's timeline records who changed it. Delivery lines never have the discount. Once an order is invoiced its prices are fixed, so the option is greyed out.
