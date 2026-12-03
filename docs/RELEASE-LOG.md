@@ -248,7 +248,7 @@ Owner wanted to set an order to Invoice Ready directly (v1.122 had locked the st
 | SO2 | Reason box before the change (Cancel sets nothing; a reason is required; < and > dropped); the order keeps who, when, from, to and why; timeline note "Status set by hand" | **New · Unit tested** | Test drives the box |
 | SO3 | Order header: Shipping or Invoice box says "Set by hand by <name>: <reason>" while that status stands | **New · Unit tested** | Test; an old reason is not shown after the status changes again |
 | SO4 | Bulk status changes still refuse action statuses | **Unchanged · Tested** | Test |
-| SO5 | App release | **Built · not yet released** | — |
+| SO5 | App release | **Merged** 2 Dec 2026 (PR #127). Vercel did not start a production deploy for the merge; this release-notes PR triggers it. Live check to follow | — |
 
 ---
 
