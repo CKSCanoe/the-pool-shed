@@ -246,7 +246,7 @@ From the v1.126 audit, finding 7. Before, the check that live was really running
 |---|---|---|---|
 | LC1 | `scripts/check-live.mjs` (`npm run check:live`): waits for live's offline worker to carry this release's cache name, compares every built file with the live copy byte for byte (config.js skipped; the worker compared with its fingerprinted cache name set aside), and checks a signed-out private API request is still refused (401). Reads public pages only | **New · Unit tested** | `test-live-check-v1127` runs it against a local stand-in for live: a missed deploy, a changed file, a changed worker, a missing file and an open API each fail it; a matching site passes. Making it ignore file differences, or skip the release check, fails the test. Run against live on v1.126: all 228 served files matched |
 | LC2 | GitHub check "Live check" on every merge to main: builds the merged commit, waits up to 15 minutes for Vercel, then runs the live check. If it fails, GitHub emails the owner, so a missed deploy is caught the same day. Needs no secrets | **New · Unit tested** | Same test checks the workflow runs the build and the check and uses no secrets |
-| LC3 | App release | **Built · not yet released** | — |
+| LC3 | App release | **Deployed · verified on live** | Merged 3 Dec 2026 (PR 131); live cache `pool-shed-v1.127.0-livecheck-r1-<fingerprint>`; `check-live.mjs` from the release Mac: all 228 served files match the build, signed-out statement PDF 401; GitHub "Live check" passed on its first run against the merge; no records changed by the release (read-only check) |
 
 ---
 
