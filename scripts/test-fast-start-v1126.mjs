@@ -15,12 +15,12 @@ const ctx = { self: { addEventListener: (t, f) => { listeners[t] = f; }, skipWai
   location: { origin: 'https://app.example' }, fetch: async r => { fetches++; return { ok: true, clone() { return this; }, body: 'code ' + (r.url || r) }; }, Response: { error: () => ({ error: true }) }, console, Promise, setTimeout };
 vm.createContext(ctx); vm.runInContext(sw, ctx);
 const ask = async (url, destination = 'script') => { let p; const waits = []; listeners.fetch({ request: { method: 'GET', url, mode: 'no-cors', destination, headers: { has: () => false } }, respondWith: x => { p = x; }, waitUntil: x => waits.push(x) }); const r = await p; await Promise.all(waits); return r; };
-let r = await ask('https://app.example/sales-workspace.js?v=1.126.0');
-assert.equal(fetches, 1, 'first open fetches it once'); assert.equal(r.body, 'code https://app.example/sales-workspace.js?v=1.126.0');
-r = await ask('https://app.example/sales-workspace.js?v=1.126.0');
-assert.equal(fetches, 1, 'the next open uses the stored copy: no download'); assert.equal(r.body, 'code https://app.example/sales-workspace.js?v=1.126.0');
-await ask('https://app.example/sales-workspace.js?v=1.127.0'); assert.equal(fetches, 2, 'a new release is a new address, so it downloads');
-await ask('https://app.example/assets/css/app.css?v=1.126.0', 'style'); await ask('https://app.example/assets/css/app.css?v=1.126.0', 'style'); assert.equal(fetches, 3, 'styles too');
+let r = await ask('https://app.example/sales-workspace.js?v=9.1.0');
+assert.equal(fetches, 1, 'first open fetches it once'); assert.equal(r.body, 'code https://app.example/sales-workspace.js?v=9.1.0');
+r = await ask('https://app.example/sales-workspace.js?v=9.1.0');
+assert.equal(fetches, 1, 'the next open uses the stored copy: no download'); assert.equal(r.body, 'code https://app.example/sales-workspace.js?v=9.1.0');
+await ask('https://app.example/sales-workspace.js?v=9.2.0'); assert.equal(fetches, 2, 'a new release is a new address, so it downloads');
+await ask('https://app.example/assets/css/app.css?v=9.1.0', 'style'); await ask('https://app.example/assets/css/app.css?v=9.1.0', 'style'); assert.equal(fetches, 3, 'styles too');
 assert.ok(!/isVersionedRuntimeAsset\) \{\s*event\.respondWith\(\s*fetch\(request, \{ cache: 'no-store' \}\)/.test(sw), 'the old download-every-time rule is gone');
 assert.match(sw, /if \(url\.pathname\.startsWith\('\/api\/'\) \|\| request\.headers\.has\('Authorization'\)\) return;/, 'signed-in and money responses still never cached');
 

@@ -1,0 +1,33 @@
+name: Live check
+
+# v1.127: after every merge to main, wait for Vercel to deploy it, then prove live serves exactly this build.
+# If Vercel misses the deploy, or any file on live differs, this fails and GitHub emails the owner.
+# It only reads public pages: no secrets, no sign-in, no writes.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pnpm
+        run: npm install --global pnpm@10
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build this commit
+        run: npm run build
+      - name: Wait for live and compare
+        run: node scripts/check-live.mjs --wait 900
