@@ -1,18 +1,18 @@
-const CACHE = 'pool-shed-v1.125.0-linediscount-r1';
-const CORE = ["./","./index.html","./commercial-audits/index.html","./commercial-audits/embedded.css?v=1.125.0","./assets/img/pb-logo.png","./assets/css/app.css?v=1.125.0","./project-reporting.js?v=1.125.0","./project-labour.js?v=1.125.0","./config.js?v=1.125.0","./identity-authority.js?v=1.125.0","./audit-authority.js?v=1.125.0","./assets/js/01-legacy-01.js?v=1.125.0","./shared-one-truth-authority.js?v=1.125.0","./assets/js/02-legacy-02.js?v=1.125.0","./assets/js/03-pb-import-governance-v192.js?v=1.125.0","./assets/js/04-pb-product-profile-v196-fix.js?v=1.125.0","./assets/js/05-pb-v1100-inventory-product-hub.js?v=1.125.0","./business-media.js?v=1.125.0","./product-images.js?v=1.125.0","./sales-order-search.js?v=1.125.0","./catalogue-intelligence.js?v=1.125.0","./partial-fulfilment.js?v=1.125.0","./assets/js/06-pb-product-title-persistence-v115-fix.js?v=1.125.0","./bundle-engine.js?v=1.125.0","./bundle-system.js?v=1.125.0","./bundle-studio.js?v=1.125.0","./pool-shed-overhaul.js?v=1.125.0","./sales-order-customer-picker.js?v=1.125.0","./professional-workspace.js?v=1.125.0","./accounting-workspace.js?v=1.125.0","./finance-command-engine.js?v=1.125.0","./fleet-workspace.js?v=1.125.0","./van-stock.js?v=1.125.0","./purchases-ledger-workspace.js?v=1.125.0","./sales-invoicing-workspace.js?v=1.125.0","./customer-account.js?v=1.125.0","./accounts-home.js?v=1.125.0","./finance-command-workspace.js?v=1.125.0","./analytics-command-engine.js?v=1.125.0","./analytics-command-workspace.js?v=1.125.0","./settings-permissions-engine.js?v=1.125.0","./ps-icons.js?v=1.125.0","./ps-dialog.js?v=1.125.0","./ps-shortcuts.js?v=1.125.0","./back-office-frame.js?v=1.125.0","./jump-to.js?v=1.125.0","./saved-views.js?v=1.125.0","./record-router.js?v=1.125.0","./notifications-command-engine.js?v=1.125.0","./action-authority.js?v=1.125.0","./approval-authority.js?v=1.125.0","./action-approval-integrations.js?v=1.125.0","./action-source-adapters.js?v=1.125.0","./my-work-workspace.js?v=1.125.0","./notifications-command-workspace.js?v=1.125.0","./automation-command-engine.js?v=1.125.0","./automation-command-workspace.js?v=1.125.0","./azzy-guide.js?v=1.125.0","./azzy-jarvis-host.js?v=1.125.0","./azzy-jarvis.css?v=1.125.0-startup-v1","./assets/img/azzy-jarvis-64.png","./assets/img/azzy-jarvis-192.png","./production-readiness-engine.js?v=1.125.0","./settings-command-workspace.js?v=1.125.0","./project-engine.js?v=1.125.0","./project-documents.js?v=1.125.0","./project-billing.js?v=1.125.0","./project-workspace.js?v=1.125.0","./project-design-parity.js?v=1.125.0","./project-setup-tools.js?v=1.125.0","./sales-workspace.js?v=1.125.0","./sales-order-flow.js?v=1.125.0","./stock-flow.js?v=1.125.0","./fulfilment-tab.js?v=1.125.0","./warehouse-workspace.js?v=1.125.0","./purchase-workspace.js?v=1.125.0","./purchase-order-flow.js?v=1.125.0","./supplier-command-engine.js?v=1.125.0","./supplier-command-workspace.js?v=1.125.0","./product-hub-engine.js?v=1.125.0","./product-hub-workspace.js?v=1.125.0","./core-stock.js?v=1.125.0","./catalogue-list.js?v=1.125.0","./product-editor.js?v=1.125.0","./po-receive.js?v=1.125.0","./bundles.js?v=1.125.0","./stock-import.js?v=1.125.0","./product-data.js?v=1.125.0","./smart-search.js?v=1.125.0","./customer-search.js?v=1.125.0","./supplier-account.js?v=1.125.0","./suppliers.js?v=1.125.0","./order-start.js?v=1.125.0","./bulk-fulfilment.js?v=1.125.0","./stock-insights.js?v=1.125.0","./customer-credit.js?v=1.125.0","./po-paste-lines.js?v=1.125.0","./list-columns.js?v=1.125.0","./customer-plus.js?v=1.125.0","./order-plus.js?v=1.125.0","./warehouse-plus.js?v=1.125.0","./ops-plus.js?v=1.125.0","./supplier-portal.js?v=1.125.0","./market-prices.js?v=1.125.0","./update-notice.js?v=1.125.0","./stock-costing.js?v=1.125.0","./profit-report.js?v=1.125.0","./contracts.js?v=1.125.0","./monthly-pack.js?v=1.125.0","./web-shop.js?v=1.125.0","./inventory-control-engine.js?v=1.125.0","./inventory-workspace.js?v=1.125.0","./fulfilment-control-engine.js?v=1.125.0","./fulfilment-workspace.js?v=1.125.0","./customer-emails.js?v=1.125.0","./dashboard-review-engine.js?v=1.125.0","./business-review.js?v=1.125.0","./quarterly-review.js?v=1.125.0","./quote-html-safe.js?v=1.125.0","./quote-studio-engine.js?v=1.125.0","./quote-studio-workspace.js?v=1.125.0","./quote-brochure-editor.js?v=1.125.0","./proposal.html","./quote-customer-portal.css?v=1.125.0","./quote-customer-portal.js?v=1.125.0"];
+const CACHE = 'pool-shed-v1.126.0-faststart-r1';
+const CORE = ["./","./index.html","./commercial-audits/index.html","./commercial-audits/embedded.css?v=1.126.0","./assets/img/pb-logo.png","./assets/css/app.css?v=1.126.0","./project-reporting.js?v=1.126.0","./project-labour.js?v=1.126.0","./config.js?v=1.126.0","./identity-authority.js?v=1.126.0","./audit-authority.js?v=1.126.0","./assets/js/01-legacy-01.js?v=1.126.0","./shared-one-truth-authority.js?v=1.126.0","./assets/js/02-legacy-02.js?v=1.126.0","./assets/js/03-pb-import-governance-v192.js?v=1.126.0","./assets/js/04-pb-product-profile-v196-fix.js?v=1.126.0","./assets/js/05-pb-v1100-inventory-product-hub.js?v=1.126.0","./business-media.js?v=1.126.0","./product-images.js?v=1.126.0","./sales-order-search.js?v=1.126.0","./catalogue-intelligence.js?v=1.126.0","./partial-fulfilment.js?v=1.126.0","./assets/js/06-pb-product-title-persistence-v115-fix.js?v=1.126.0","./bundle-engine.js?v=1.126.0","./bundle-system.js?v=1.126.0","./bundle-studio.js?v=1.126.0","./pool-shed-overhaul.js?v=1.126.0","./sales-order-customer-picker.js?v=1.126.0","./professional-workspace.js?v=1.126.0","./accounting-workspace.js?v=1.126.0","./finance-command-engine.js?v=1.126.0","./fleet-workspace.js?v=1.126.0","./van-stock.js?v=1.126.0","./purchases-ledger-workspace.js?v=1.126.0","./sales-invoicing-workspace.js?v=1.126.0","./customer-account.js?v=1.126.0","./accounts-home.js?v=1.126.0","./finance-command-workspace.js?v=1.126.0","./analytics-command-engine.js?v=1.126.0","./analytics-command-workspace.js?v=1.126.0","./settings-permissions-engine.js?v=1.126.0","./ps-icons.js?v=1.126.0","./ps-dialog.js?v=1.126.0","./ps-shortcuts.js?v=1.126.0","./back-office-frame.js?v=1.126.0","./jump-to.js?v=1.126.0","./saved-views.js?v=1.126.0","./record-router.js?v=1.126.0","./notifications-command-engine.js?v=1.126.0","./action-authority.js?v=1.126.0","./approval-authority.js?v=1.126.0","./action-approval-integrations.js?v=1.126.0","./action-source-adapters.js?v=1.126.0","./my-work-workspace.js?v=1.126.0","./notifications-command-workspace.js?v=1.126.0","./automation-command-engine.js?v=1.126.0","./automation-command-workspace.js?v=1.126.0","./azzy-guide.js?v=1.126.0","./azzy-jarvis-host.js?v=1.126.0","./azzy-jarvis.css?v=1.126.0-startup-v1","./assets/img/azzy-jarvis-64.png","./assets/img/azzy-jarvis-192.png","./production-readiness-engine.js?v=1.126.0","./settings-command-workspace.js?v=1.126.0","./project-engine.js?v=1.126.0","./project-documents.js?v=1.126.0","./project-billing.js?v=1.126.0","./project-workspace.js?v=1.126.0","./project-design-parity.js?v=1.126.0","./project-setup-tools.js?v=1.126.0","./sales-workspace.js?v=1.126.0","./sales-order-flow.js?v=1.126.0","./stock-flow.js?v=1.126.0","./fulfilment-tab.js?v=1.126.0","./warehouse-workspace.js?v=1.126.0","./purchase-workspace.js?v=1.126.0","./purchase-order-flow.js?v=1.126.0","./supplier-command-engine.js?v=1.126.0","./supplier-command-workspace.js?v=1.126.0","./product-hub-engine.js?v=1.126.0","./product-hub-workspace.js?v=1.126.0","./core-stock.js?v=1.126.0","./catalogue-list.js?v=1.126.0","./product-editor.js?v=1.126.0","./po-receive.js?v=1.126.0","./bundles.js?v=1.126.0","./stock-import.js?v=1.126.0","./product-data.js?v=1.126.0","./smart-search.js?v=1.126.0","./customer-search.js?v=1.126.0","./supplier-account.js?v=1.126.0","./suppliers.js?v=1.126.0","./order-start.js?v=1.126.0","./bulk-fulfilment.js?v=1.126.0","./stock-insights.js?v=1.126.0","./customer-credit.js?v=1.126.0","./po-paste-lines.js?v=1.126.0","./list-columns.js?v=1.126.0","./customer-plus.js?v=1.126.0","./order-plus.js?v=1.126.0","./warehouse-plus.js?v=1.126.0","./ops-plus.js?v=1.126.0","./supplier-portal.js?v=1.126.0","./market-prices.js?v=1.126.0","./update-notice.js?v=1.126.0","./stock-costing.js?v=1.126.0","./profit-report.js?v=1.126.0","./contracts.js?v=1.126.0","./monthly-pack.js?v=1.126.0","./web-shop.js?v=1.126.0","./inventory-control-engine.js?v=1.126.0","./inventory-workspace.js?v=1.126.0","./fulfilment-control-engine.js?v=1.126.0","./fulfilment-workspace.js?v=1.126.0","./customer-emails.js?v=1.126.0","./dashboard-review-engine.js?v=1.126.0","./business-review.js?v=1.126.0","./quarterly-review.js?v=1.126.0","./quote-html-safe.js?v=1.126.0","./quote-studio-engine.js?v=1.126.0","./quote-studio-workspace.js?v=1.126.0","./quote-brochure-editor.js?v=1.126.0","./proposal.html","./quote-customer-portal.css?v=1.126.0","./quote-customer-portal.js?v=1.126.0"];
 const BOOT_CORE = [
   './',
   './index.html',
   './assets/img/pb-logo.png',
-  './assets/css/app.css?v=1.125.0',
-  './config.js?v=1.125.0',
-  './identity-authority.js?v=1.125.0',
-  './settings-permissions-engine.js?v=1.125.0',
-  './azzy-jarvis-host.js?v=1.125.0',
-  './azzy-jarvis.css?v=1.125.0-startup-v1',
+  './assets/css/app.css?v=1.126.0',
+  './config.js?v=1.126.0',
+  './identity-authority.js?v=1.126.0',
+  './settings-permissions-engine.js?v=1.126.0',
+  './azzy-jarvis-host.js?v=1.126.0',
+  './azzy-jarvis.css?v=1.126.0-startup-v1',
   './assets/img/azzy-jarvis-192.png'
 ];
-CORE.push('./audit-offline-media.js?v=1.125.0');
+CORE.push('./audit-offline-media.js?v=1.126.0');
 CORE.push(...[
   './commercial-audits/assets/pb-logo.png',
   './commercial-audits/src/theme.css',
@@ -148,20 +148,15 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Versioned runtime CSS/JS is network-first. This prevents an installed client
-  // from pinning an older stylesheet when a deployment changes an asset without
-  // changing the public release query string. Cached copies remain the offline fallback.
+  // v1.126: versioned runtime CSS/JS is cache-first. Every release changes the ?v= on every file and the cache name, and
+  // the old cache is deleted when the new worker takes over, so a stored copy can never be from another release.
+  // (Before v1.126 these were network-first with no-store: every app open downloaded all 116 files again.)
   if (isVersionedRuntimeAsset) {
     event.respondWith(
-      fetch(request, { cache: 'no-store' })
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then(match => match || Response.error()))
+      caches.open(CACHE).then(cache => cache.match(request).then(cached => cached || fetch(request).then(response => {
+        if (response.ok) event.waitUntil(cache.put(request, response.clone()));
+        return response;
+      })))
     );
     return;
   }

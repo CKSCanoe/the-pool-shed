@@ -40,8 +40,8 @@ if (!sw.includes(`const CACHE = 'pool-shed-v${release}-`)) {
 if (!sw.includes("CORE.map(url => new Request(url, { cache: 'reload' }))")) {
   fail('Service-worker install must revalidate core assets instead of trusting stale HTTP cache entries');
 }
-if (!sw.includes('isVersionedRuntimeAsset') || !sw.includes("fetch(request, { cache: 'no-store' })")) {
-  fail('Versioned runtime CSS/JS must use network-first delivery with cache fallback');
+if (!sw.includes('isVersionedRuntimeAsset') || !/if \(isVersionedRuntimeAsset\) \{\s*event\.respondWith\(\s*caches\.open\(CACHE\)\.then\(cache => cache\.match\(request\)\.then\(cached => cached \|\| fetch\(request\)/.test(sw)) {
+  fail('Versioned runtime CSS/JS must come from this release\'s cache first (v1.126), then the network');
 }
 const coreMatch = sw.match(/const CORE = (\[[^;]+\]);/s);
 if (!coreMatch) {

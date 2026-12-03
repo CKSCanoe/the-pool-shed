@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Opens faster; two database functions locked · v1.126.0 · branch `fast-start`
+
+From the v1.126 audit. Owner approved findings 1, 2 and 6.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| FS1 | Offline worker: versioned code (every script and the style sheet, each tagged with the release) comes from this release's cache first, then the network. Before, every app open downloaded all 114 files (about 1 MB compressed) again | **Changed · Unit tested** | `test-fast-start-v1126` runs the worker: the second open makes no download; a new release does; making it download every time fails the test |
+| FS2 | Build stamps the cache name with a fingerprint of every served file, config included, so a change without a version bump still reaches devices | **New · Unit tested** | Same test; `scripts/stamp-cache.mjs` |
+| FS3 | Shrinking the code in the build (finding 2) | **Dropped after measuring** | esbuild on all 114 files: 5.34 MB → 4.70 MB raw, but 1.05 MB → 0.97 MB compressed (8%). Not worth changing the Vercel install step or making live errors harder to read |
+| FS4 | Database 039: `next_document_number` (unused leftover) and `ps_engineer_job_ids` no longer callable without signing in; staff and the role rules unaffected | **New · Tested on a fresh database** | `test-all-migrations-database-v1117` proves anonymous is refused and staff are not; fails without 039. Rollback: `039-rollback.sql`. **Applied to live** 3 Dec 2026 with owner approval: anon execute false for both, staff true; anonymous calls through the API now refused (401) |
+| FS5 | App release | **Built · not yet released** | — |
+
+---
+
 ## Take the CRM discount off a line · v1.125.0 · branch `line-discount`
 
 Owner: on orders for customers with a CRM discount, be able to take the discount off one item from the line's ••• menu (for example labour on a product order) without changing the whole order.
