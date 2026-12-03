@@ -1,6 +1,6 @@
 Pool Shed v1.125.0 - Take the CRM discount off a line
 
-When a customer has a CRM discount, every line on their sales order gets it, as before. Now any one line can be left out: on the line's ••• menu choose "No CRM discount on this line" (for example labour on a product order), and "Apply 10% CRM discount" puts it back. To do several at once, tick the lines and press "No CRM discount on selected". The line then says "net each · no CRM discount", the order total and the invoice follow it, and the order's timeline records who changed it. Delivery lines never have the discount. Once an order is invoiced its prices are fixed, so the option is greyed out.
+When a customer has a CRM discount, every line on their sales order gets it, as before. Now any one line can be left out: on the line's ••• menu, under "Remove line", choose "Remove CRM discount" (for example labour on a product order); "Add 10% CRM discount back" puts it back. The line then says "net each · no CRM discount", the order total and the invoice follow it, and the order's timeline records who changed it. Delivery lines never have the discount. Once an order is invoiced its prices are fixed, so the option is greyed out.
 
 Pool Shed v1.124.0 - Admins can set an order status by hand
 

@@ -244,8 +244,7 @@ Owner: on orders for customers with a CRM discount, be able to take the discount
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| LD1 | Line ••• menu: "No CRM discount on this line" / "Apply N% CRM discount"; only when the customer has a discount; never on delivery; greyed out once invoiced | **New · Unit tested** | `test-line-discount-v1125` |
-| LD2 | Selected lines: "No CRM discount on selected" next to Delete selected | **New · Unit tested** | Test |
+| LD1 | Line ••• menu, under "Remove line": "Remove CRM discount" / "Add N% CRM discount back"; only when the customer has a discount; never on delivery; greyed out once invoiced | **New · Unit tested** | `test-line-discount-v1125` |
 | LD3 | Uses the existing line flag `customerDiscountExempt`, which the app price, the ledger invoice (029 `ps_sales_order_pricing`), the finance screens and order copies already honour; no database change | **Tested** | Test checks each; breaking "put back" makes the test fail |
 | LD4 | Price note "net each · no CRM discount"; timeline note with who and which lines | **New · Unit tested** | Test |
 | LD5 | App release | **Built · not yet released** | — |

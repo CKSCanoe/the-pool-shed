@@ -1,4 +1,4 @@
-// v1.125: a customer's CRM discount can be taken off one line, or the selected lines, from the line's ••• menu
+// v1.125: a customer's CRM discount can be taken off one line from its ••• menu ("Remove CRM discount", under "Remove line")
 // (labour on a product order, say), and put back. The order price and the ledger invoice both follow the line.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,11 +19,11 @@ const order = () => ({ id: 'SO-7', status: 'New Order', xeroRef: 'Draft', custom
 
 // 1. the menu item: only when the customer has a discount, never on delivery, says which way it goes
 let o = order();
-assert.match(L.menuItem(o, o.lines[1]), /data-so-line-discount="SO-7\|LAB" data-discount="off">No CRM discount on this line</);
+assert.match(L.menuItem(o, o.lines[1]), /data-so-line-discount="SO-7\|LAB" data-discount="off">Remove CRM discount</);
 assert.equal(L.menuItem(o, o.lines[2]), '', 'delivery never has the discount anyway');
 assert.equal(L.menuItem(Object.assign(order(), { customerDiscountRate: 0 }), o.lines[0]), '', 'no discount, no menu item');
 o.lines[1].customerDiscountExempt = true;
-assert.match(L.menuItem(o, o.lines[1]), /data-discount="on">Apply 10% CRM discount</);
+assert.match(L.menuItem(o, o.lines[1]), /data-discount="on">Add 10% CRM discount back</);
 assert.match(L.menuItem(Object.assign(order(), { xeroRef: 'INV-2101', invoiceSource: 'Ledger' }), o.lines[0]), /aria-disabled="true" title="The order is invoiced/);
 
 // 2. taking it off one line, then putting it back: recorded, saved, shown
@@ -55,8 +55,8 @@ assert.match(read('database/029-sales-invoicing.sql'), /coalesce\(\(l->>'custome
 assert.match(read('public/finance-command-engine.js'), /line\.customerDiscountExempt\|\|line\.lineType==='shipping'\?0:discount/);
 assert.ok(legacy.includes('"sourceSku","customerDiscountExempt"]'), 'copying an order keeps it');
 
-// 6. wired into the line menu, the price note and the selected-lines toolbar
-assert.ok(sw.includes("so2LineDiscountMenuItem(order, line) +\n            '<button type=\"button\" role=\"menuitem\" class=\"danger\" data-remove-sales-line"));
+// 6. wired into the line menu and the price note
+assert.match(sw, />Remove line<\/button>' \+\n            so2LineDiscountMenuItem\(order, line\) \+/, 'sits under Remove line');
 assert.ok(sw.includes("'net each · no CRM discount'"));
-assert.ok(sw.includes('data-nodiscount-selected-sales-lines="') && sw.includes("so2SetLineDiscount(order,so2SelectedSalesOrderLines(order.id),true)"));
+assert.ok(!sw.includes('data-nodiscount-selected-sales-lines'), 'one place only: the line menu');
 console.log('line discount v1.125: ok');

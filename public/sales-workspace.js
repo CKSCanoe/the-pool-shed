@@ -599,16 +599,17 @@
         '<td class="so2-actions-cell"><button type="button" class="secondary so2-menu-button" data-so2-line-menu="' + menuId + '" aria-haspopup="menu" aria-expanded="false">•••</button>' +
           '<div id="' + menuId + '" class="so2-line-menu" data-so2-menu role="menu" hidden>' +
             (!nonStock ? '<button type="button" role="menuitem" data-allocate-line="' + order.id + '|' + line.productId + '">Allocate</button><button type="button" role="menuitem" data-unallocate-line="' + order.id + '|' + line.productId + '">Unallocate</button><button type="button" role="menuitem" data-open-product="' + escapeHtml(p.id) + '">View product</button><button type="button" role="menuitem" data-so-tab="fulfilment">Fulfilment details</button><div class="so2-menu-separator"></div>' : '') +
-            so2LineDiscountMenuItem(order, line) +
             '<button type="button" role="menuitem" class="danger" data-remove-sales-line="' + order.id + '|' + line.productId + '"' + (removable ? ' title="' + escapeHtml(deleteCheck.reason) + '"' : ' aria-disabled="true" title="' + escapeHtml(deleteCheck.reason) + '"') + '>Remove line</button>' +
+            so2LineDiscountMenuItem(order, line) +
           '</div></td>' +
       '</tr>';
     }).join('') || '<tr><td colspan="10"><div class="so2-empty-lines"><strong>No order lines yet</strong><span>Search the connected catalogue below to add the first exact SKU.</span></div></td></tr>';
   }
 
   // v1.125: the customer's CRM discount applies to every line by default. One line, or the selected lines, can be left
-  // out (labour on a product order, say) from the ••• menu. The price and the ledger invoice both honour the line's
+  // out (labour on a product order, say) from its ••• menu. The price and the ledger invoice both honour the line's
   // customerDiscountExempt flag (database/029 ps_sales_order_pricing). Locked once the order is invoiced.
+  // The menu shows "Remove CRM discount" under "Remove line" (owner's choice), and "Add N% CRM discount back" to undo.
   function so2OrderDiscountRate(order) { try { return typeof salesOrderCustomerDiscountRate === 'function' ? Number(salesOrderCustomerDiscountRate(order)) || 0 : 0; } catch (_) { return 0; } }
   function so2OrderInvoiced(order) { return /^INV-/i.test(String(order && order.xeroRef || '')) || ['Ledger', 'Local'].indexOf(String(order && order.invoiceSource || '')) >= 0 || ['Invoiced', 'Completed'].indexOf(String(order && order.status || '')) >= 0; }
   function so2DiscountableLine(line) { return line && String(line.lineType || '').toLowerCase() !== 'shipping'; }
@@ -617,7 +618,7 @@
     const rate = so2OrderDiscountRate(order);
     if (!(rate > 0) || !so2DiscountableLine(line)) return '';
     const exempt = line.customerDiscountExempt === true, key = escapeHtml(order.id + '|' + line.productId), lock = so2OrderInvoiced(order);
-    return '<button type="button" role="menuitem" data-so-line-discount="' + key + '" data-discount="' + (exempt ? 'on' : 'off') + '"' + (lock ? ' aria-disabled="true" title="The order is invoiced: credit or re-invoice to change prices."' : '') + '>' + (exempt ? 'Apply ' + so2RatePct(rate) + ' CRM discount' : 'No CRM discount on this line') + '</button><div class="so2-menu-separator"></div>';
+    return '<div class="so2-menu-separator"></div><button type="button" role="menuitem" data-so-line-discount="' + key + '" data-discount="' + (exempt ? 'on' : 'off') + '"' + (lock ? ' aria-disabled="true" title="The order is invoiced: credit or re-invoice to change prices."' : '') + '>' + (exempt ? 'Add ' + so2RatePct(rate) + ' CRM discount back' : 'Remove CRM discount') + '</button>';
   }
   function so2SetLineDiscount(order, lines, exempt) {
     const rate = so2OrderDiscountRate(order);
@@ -802,7 +803,6 @@
   function so2UpdateSelectedLineToolbar(orderId) {
     const selected=so2SelectedSalesOrderLines(orderId),button=document.querySelector('[data-delete-selected-sales-lines="'+String(orderId)+'"]'),count=document.querySelector('[data-selected-sales-line-count="'+String(orderId)+'"]');
     if(count)count.textContent=selected.length?selected.length+' selected':'';
-    const nd=document.querySelector('[data-nodiscount-selected-sales-lines="'+String(orderId)+'"]');if(nd){nd.disabled=!selected.length;nd.setAttribute('aria-disabled',selected.length?'false':'true');}
     if(button){
       button.disabled=!selected.length;
       button.textContent=selected.length?'Delete selected ('+selected.length+')':'Delete selected';
@@ -844,7 +844,7 @@
     const shortageCount = stockLines.filter(function(line){ return salesLineCoverage(line,order.id).toRaise > 0; }).length;
     return '<section class="so2-items-workspace">' +
       '<div class="so2-lines-toolbar"><div><span class="so2-kicker">Order lines</span><strong>' + order.lines.length + ' lines · ' + unitCount + ' units</strong><small>' + allocatedCount + ' allocated' + (shortageCount ? ' · ' + shortageCount + ' stock issue' + (shortageCount===1?'':'s') : '') + ' · product descriptions are selectable for Xero</small></div>' +
-        '<div class="so2-toolbar-actions"><span class="so2-selected-count" data-selected-sales-line-count="' + order.id + '"></span>' + (so2OrderDiscountRate(order) > 0 && !so2OrderInvoiced(order) ? '<button type="button" class="secondary so2-nodiscount-selected" data-nodiscount-selected-sales-lines="' + order.id + '" disabled aria-disabled="true">No CRM discount on selected</button>' : '') + '<button type="button" class="danger-button so2-delete-selected" data-delete-selected-sales-lines="' + order.id + '" disabled aria-disabled="true">Delete selected</button><button class="secondary" data-allocate-order="' + order.id + '">Allocate all</button><button class="secondary" data-selected-line-action="purchaseOrder" data-order-id="' + order.id + '">Raise PO</button><button class="secondary" data-selected-line-action="backOrder" data-order-id="' + order.id + '">Back order</button></div></div>' +
+        '<div class="so2-toolbar-actions"><span class="so2-selected-count" data-selected-sales-line-count="' + order.id + '"></span><button type="button" class="danger-button so2-delete-selected" data-delete-selected-sales-lines="' + order.id + '" disabled aria-disabled="true">Delete selected</button><button class="secondary" data-allocate-order="' + order.id + '">Allocate all</button><button class="secondary" data-selected-line-action="purchaseOrder" data-order-id="' + order.id + '">Raise PO</button><button class="secondary" data-selected-line-action="backOrder" data-order-id="' + order.id + '">Back order</button></div></div>' +
       '<div class="sales-table-scroll so2-table-scroll"><table class="order-lines-table so2-lines-table"><thead><tr><th></th><th>Product</th><th class="so2-variant-head">Variant</th><th>Stock</th><th>Qty</th><th>Allocated</th><th class="right">Unit net</th><th>VAT</th><th class="right">Line total</th><th>Actions</th></tr></thead><tbody>' + so2LineRows(order) + '</tbody></table></div>' +
       '<div class="so2-entry-grid"><section class="so2-catalogue-card" aria-label="Add products"><div class="so2-catalogue-body">' + salesOrderAddRow(order) + '</div></section>' +
         '<aside class="so2-totals-card"><div class="so2-section-head"><div><span class="so2-kicker">Order value</span><strong>Live totals</strong><small>Price list, CRM discount, VAT, payments and balance.</small></div></div>' + salesOrderTotalsBox(order) + '</aside></div>' +
@@ -1155,13 +1155,10 @@
   },true);
 
   document.addEventListener('click',function(event){
-    const one=event.target.closest('[data-so-line-discount]'),many=event.target.closest('[data-nodiscount-selected-sales-lines]');
-    if(!one&&!many)return;
+    const one=event.target.closest('[data-so-line-discount]');
+    if(!one)return;
     event.preventDefault();event.stopImmediatePropagation();
-    if(one){const parts=String(one.dataset.soLineDiscount||'').split('|'),order=salesOrder(parts[0]),line=order&&(order.lines||[]).find(function(item){return String(item.productId)===parts.slice(1).join('|');});closeLineMenus();if(!order||!line){if(typeof toast==='function')toast('Sales Order line not found.');return;}so2SetLineDiscount(order,[line],one.dataset.discount==='off');return;}
-    if(many.disabled)return;
-    const order=salesOrder(many.dataset.nodiscountSelectedSalesLines);if(!order)return;
-    so2SetLineDiscount(order,so2SelectedSalesOrderLines(order.id),true);
+    const parts=String(one.dataset.soLineDiscount||'').split('|'),order=salesOrder(parts[0]),line=order&&(order.lines||[]).find(function(item){return String(item.productId)===parts.slice(1).join('|');});closeLineMenus();if(!order||!line){if(typeof toast==='function')toast('Sales Order line not found.');return;}so2SetLineDiscount(order,[line],one.dataset.discount==='off');
   },true);
 
   document.addEventListener('click',function(event){
