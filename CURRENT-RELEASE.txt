@@ -1,3 +1,7 @@
+Pool Shed v1.129.0 - Smaller style sheet
+
+Nothing changes on screen. The style sheet each device downloads is about 100 KB smaller (16% less after compression): the build now leaves out the notes and spacing that only people reading the code need. Checked in the browser: every one of the 9,402 style rules comes out the same. From the v1.126 audit (finding 5).
+
 Pool Shed v1.128.0 - Errors from people's screens
 
 When something goes wrong on anyone's screen, Pool Shed now sends a short report automatically, so problems are found even when nobody mentions them. Admins see them in Settings › Errors: what went wrong, where, which version, how many times and who it happened to, with Clear and Clear all. The same error is counted rather than listed again; email addresses and sign-in tokens are blanked out; reports are kept 90 days. From the v1.126 audit (finding 8). Database change 040 is on live.

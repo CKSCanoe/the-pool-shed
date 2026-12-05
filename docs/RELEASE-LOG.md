@@ -238,6 +238,18 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Smaller style sheet · v1.129.0 · branch `tidy-css`
+
+From the v1.126 audit, finding 5. Measured first: the style sheet (9,402 rules, 72 source files) has almost no waste in its rules (2 duplicate rules and about 20 declarations repeated by the same selector, about 600 bytes), so merging rules would save little and could change how pages look. The waste was comments and spacing.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| TC1 | `scripts/minify-css.mjs`: the build ships the style sheet without comments and extra spacing: 1,199,972 → 1,097,317 bytes (−103 KB), 171 KB → 144 KB compressed (−16%). Text inside quotes and escaped characters are kept exactly. The readable copy in `public/` is unchanged | **New · Unit tested · Browser checked** | `test-css-shrink-v1129`: tricky cases, and the whole sheet is identical once comments and spacing are set aside; breaking word spacing or quoted text fails the test. In the browser, both versions were read into the browser's own style rules: all 9,402 rules the same (3 differ only by a line break versus a space inside a shadow value; the browser works out the same shadow) |
+| TC2 | Style budget measured as shipped (1.2 MB), so notes in the source cost nothing: about 100 KB of room again (it was 28 bytes) | **Changed · Unit tested** | `test-css-hygiene-v177` |
+| TC3 | App release | **Built · not yet released** | — |
+
+---
+
 ## Errors from people's screens · v1.128.0 · branch `error-reports`
 
 From the v1.126 audit, finding 8. Before, an error on a staff member's screen was only found if they mentioned it.
@@ -247,7 +259,7 @@ From the v1.126 audit, finding 8. Before, an error on a staff member's screen wa
 | ER1 | `error-reports.js`, loaded first: catches crashes, failed steps and errors the app logs; blanks email addresses and sign-in tokens; ignores noise (browser extensions, weak signal, offline, failed pictures); sends each error once per page load; reports made before sign-in or offline wait on the device (up to 20) | **New · Unit tested** | `test-error-reports-v1128` runs it in a sandbox: cleaning, deduplication, noise, kept until sign-in then sent, at most 20 waiting, never breaks the app. Removing the email blanking or the deduplication fails the test |
 | ER2 | Database 040: `ps_error_reports` (no direct access) with `ps_error_report` (active staff send; the same error is counted, not stored again; text cut short; 30 new per person per hour; 90 days kept), `ps_error_reports_list` and `ps_error_reports_clear` (Admins only) | **New · Tested on a fresh database** | `test-all-migrations-database-v1117`: staff send, repeats counted, staff cannot read or clear, table shut, flood capped at 30, long text cut to 500, Admin clears one and all, anonymous refused. Rollback: `040-rollback.sql`. **Applied to live** 3 Dec 2026 with owner approval: table has row security on and no direct access (anon and staff: no read); all three functions refused to anonymous callers through the API (401) and available to signed-in staff; no records changed |
 | ER3 | Settings › Errors (Admins): last seen, what went wrong (with file, page and details), version, times, who; Clear and Clear all (asks first). In the Settings list; the top menu keeps its 7 Settings items | **New · Unit tested** | Same test: rows shown, text escaped |
-| ER4 | App release | **Built · not yet released** | — |
+| ER4 | App release | **Deployed · verified on live** | Merged 3 Dec 2026 (PR 132); live cache `pool-shed-v1.128.0-errors-r1-<fingerprint>`; `check-live.mjs`: all 230 served files match the build, signed-out statement PDF 401; GitHub "Live check" passed; no records changed by the release (read-only check); error reports start once people reload into v1.128 |
 
 ---
 

@@ -119,6 +119,7 @@ run_node_stage "workspace and sales safety" \
   test-fast-start-v1126.mjs \
   test-live-check-v1127.mjs \
   test-error-reports-v1128.mjs \
+  test-css-shrink-v1129.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \
@@ -232,6 +233,10 @@ path,url,key,secure=sys.argv[1:]
 with open(path,'w',encoding='utf-8') as f:
     f.write('window.POOL_SHED_CONFIG = '+json.dumps({'supabaseUrl':url,'supabasePublishableKey':key,'secureWorkspaceWrites':secure.lower()=='true'})+';\n')
 PY
+
+# v1.129: ship the style sheet without comments and extra spacing (about 100 KB less). The readable copy stays in public/.
+# Must run before the cache fingerprint below, so the fingerprint covers what is actually served.
+node "$ROOT/scripts/minify-css.mjs" "$DIST/assets/css/app.css"
 
 # v1.126: the offline cache keeps code until the cache name changes, so stamp it with a fingerprint of everything served
 # (config.js included, so new Supabase settings reach devices too).
