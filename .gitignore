@@ -14,3 +14,4 @@ backups/
 
 # Build output: Vercel rebuilds it on every deploy (Phase 2)
 dist/
+qa-browser/

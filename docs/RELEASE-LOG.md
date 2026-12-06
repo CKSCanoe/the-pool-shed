@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Real-browser walk of every page · v1.130.0 · branch `real-browser`
+
+From the v1.126 audit, finding 9. Before, the only browser checks were old scripts that nothing ran; one hung (it tried thousands of combinations against a hand-written page list from v1.28).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| RB1 | `scripts/test-real-browser-v1130.cjs` (`npm run test:real-browser`): opens the built app in real Chrome with sample data (no server; every outside address blocked) and opens every area and every page in it (from the app's own menu), four records through the record links, every area in dark mode and on a phone, and the top bar at 1280 and 1366 px with the longest save message. Fails on a crash, a logged error, an error report, a page that shows nothing, "undefined"/"NaN"/"[object Object]", a phone page wider than the screen, or a top bar off the screen. Saves a picture of each page. About 45 seconds | **New · Run in Chrome** | 143 pages and records pass. With the top bar fix removed, 120 fail ("top bar runs off the screen") |
+| RB2 | GitHub "Build Audit" runs the walk after the build on every pull request and merge, and keeps the pictures for 14 days | **New · Unit tested** | `test-real-browser-wiring-v1130` |
+| RB3 | **Found by the walk:** on every laptop and desktop width (1280 to 1920 px) the top bar's search box, buttons and account menu ran about 45 px off the right edge (the account menu was hidden), and long save messages spilled into the bell button. The actions area now takes the width its buttons need (the page title gives way) and long save messages end in "…" (the full message is on hover) | **Fixed · Run in Chrome** | Pictures at 1280 px before and after; the walk checks it on every page |
+| RB4 | App release | **Built · not yet released** | — |
+
+---
+
 ## Smaller style sheet · v1.129.0 · branch `tidy-css`
 
 From the v1.126 audit, finding 5. Measured first: the style sheet (9,402 rules, 72 source files) has almost no waste in its rules (2 duplicate rules and about 20 declarations repeated by the same selector, about 600 bytes), so merging rules would save little and could change how pages look. The waste was comments and spacing.
@@ -246,7 +259,8 @@ From the v1.126 audit, finding 5. Measured first: the style sheet (9,402 rules, 
 |---|---|---|---|
 | TC1 | `scripts/minify-css.mjs`: the build ships the style sheet without comments and extra spacing: 1,199,972 → 1,097,317 bytes (−103 KB), 171 KB → 144 KB compressed (−16%). Text inside quotes and escaped characters are kept exactly. The readable copy in `public/` is unchanged | **New · Unit tested · Browser checked** | `test-css-shrink-v1129`: tricky cases, and the whole sheet is identical once comments and spacing are set aside; breaking word spacing or quoted text fails the test. In the browser, both versions were read into the browser's own style rules: all 9,402 rules the same (3 differ only by a line break versus a space inside a shadow value; the browser works out the same shadow) |
 | TC2 | Style budget measured as shipped (1.2 MB), so notes in the source cost nothing: about 100 KB of room again (it was 28 bytes) | **Changed · Unit tested** | `test-css-hygiene-v177` |
-| TC3 | App release | **Built · not yet released** | — |
+| TC3 | App release | **Deployed · verified on live** | Merged (PR 133); live cache `pool-shed-v1.129.0-tidycss-r1-<fingerprint>`; live serves the shrunk style sheet (1,097,317 bytes); `check-live.mjs`: all 230 served files match the build, signed-out statement PDF 401; GitHub "Live check" passed; no records changed by the release (read-only check) |
+| TC3 | Five raw colours (supplier banner, phone menu backdrop) now use palette tokens; same look | **Fixed** | `test-visual-system-v124` passes |
 
 ---
 

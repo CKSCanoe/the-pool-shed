@@ -1,3 +1,7 @@
+Pool Shed v1.130.0 - Top bar fits the screen; every page checked in a real browser
+
+On laptops and desktops the top bar's search box, buttons and your account menu ran off the right-hand edge of the screen; they now fit, and a long save message ends in "…" (point at it to read it all). Behind the scenes, every pull request now opens Pool Shed in a real browser and visits every page (143 pages and records, on a desktop, in dark mode and on a phone), failing if anything breaks, shows nothing or runs off the screen. From the v1.126 audit (finding 9).
+
 Pool Shed v1.129.0 - Smaller style sheet
 
 Nothing changes on screen. The style sheet each device downloads is about 100 KB smaller (16% less after compression): the build now leaves out the notes and spacing that only people reading the code need. Checked in the browser: every one of the 9,402 style rules comes out the same. From the v1.126 audit (finding 5).

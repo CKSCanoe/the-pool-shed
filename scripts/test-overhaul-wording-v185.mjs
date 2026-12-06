@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { minifyCss } from './minify-css.mjs';
 const files = []; const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f), st = fs.statSync(p); if (st.isDirectory()) { if (!/vendor|assets\/css/.test(p)) walk(p); } else if (/\.(js|html)$/.test(f)) files.push(p); } };
 walk('public');
 const text = files.map(f => fs.readFileSync(f, 'utf8')).join('\n');
@@ -27,5 +28,5 @@ for (let k = rules.length - 1; k >= 0; k--) { const r = rules[k], ds = r.body.sp
   ds.forEach(d => { const key = r.ctx + '\0' + r.sel + '\0' + d.prop, later = seen.get(key), safe = !/-webkit-|-moz-|-ms-|\b[dsl]v[hw]\b|cq[whib]|color-mix|oklch|:has\(|anchor/i.test(d.val) && !/^-/.test(d.prop);
     seen.set(key, later ? { imp: later.imp || d.imp, safe: later.safe && safe } : { imp: d.imp, safe }); }); }
 assert.ok(dead <= 5, 'always-overridden declarations crept back (' + dead + '): ' + ex.join(' / '));
-const size = fs.statSync('public/assets/css/app.css').size; assert.ok(size < 1200000, 'app.css ' + size + ' bytes (was 1,103,884 before the trim; v1.91 to v1.108 added the shell, catalogue, editor, purchase order, stock import, fill-gaps, sign-in, supplier, fulfilment, insights, customer, order, warehouse and scanning styles; matches the 1.2 MB hygiene budget)');
+const size = Buffer.byteLength(minifyCss(fs.readFileSync('public/assets/css/app.css', 'utf8'))); assert.ok(size < 1200000, 'app.css as shipped ' + size + ' bytes (v1.129: measured as shipped; was 1,103,884 before the trim; v1.91 to v1.108 added the shell, catalogue, editor, purchase order, stock import, fill-gaps, sign-in, supplier, fulfilment, insights, customer, order, warehouse and scanning styles; matches the 1.2 MB hygiene budget)');
 console.log('Overhaul 5 v1.85: plain English on every page, always-overridden styles removed (app.css ' + size + ' bytes).');
