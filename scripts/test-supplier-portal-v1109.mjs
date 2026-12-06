@@ -56,5 +56,5 @@ S.settings().on = true; S.state.replies = [{ id: 'r1', supplier_name: 'Carro Poo
 S.apply('r1'); S.apply('r2');
 const po = data.purchaseOrders[0];
 assert.equal(po.due, '2026-12-08'); assert.equal(po.originalDue, '2026-12-01'); assert.equal(po.status, 'Confirmed'); assert.match(po.supplierNotes, /Carro Pools: Back order/); assert.equal(po.portalReplies.length, 2);
-assert.ok(read('public/index.html').includes('supplier-portal.js?v=1.132.0') && read('scripts/css-modules.mjs').includes('system/93-supplier-portal.css'));
+assert.ok(read('public/index.html').includes('supplier-portal.js?v=1.133.0') && read('scripts/css-modules.mjs').includes('system/93-supplier-portal.css'));
 console.log('v1.109 supplier portal test passed');

@@ -1,3 +1,7 @@
+Pool Shed v1.133.0 - Order page fits with wider fonts
+
+On screens with wider fonts (Windows, for example) the order-line table on a sales order could still run past its card at 1280 px, partly hiding the Actions column. It now fits. Behind the scenes, problems found by the automatic browser walk on GitHub are easier to read.
+
 Pool Shed v1.132.0 - Sales order page fits laptop screens
 
 On laptop-sized screens the sales order page was cramped: the product search was squeezed so "Clear" covered the text, "Change customer" was cut off, the due date and channel were clipped, a stock counter was cut and the order-line buttons wrapped. Each part now uses the room it actually has, so it all fits at 1280 px (and with the sidebar hidden). The top bar's "Comfortable view" and your name no longer wrap onto two lines. The browser walk now checks the order page at laptop widths on every release.
