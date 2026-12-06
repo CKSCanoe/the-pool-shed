@@ -1,3 +1,7 @@
+Pool Shed v1.131.0 - Old code tidy
+
+Nothing changes on screen. 61 pieces of old code and 73 style rules that nothing used any more were removed (about 63 KB less to download), and the Customers page no longer adds up every customer's orders twice each time it redraws. A new build check stops unused code building up again. From the v1.126 audit (finding 10).
+
 Pool Shed v1.130.0 - Top bar fits the screen; every page checked in a real browser
 
 On laptops and desktops the top bar's search box, buttons and your account menu ran off the right-hand edge of the screen; they now fit, and a long save message ends in "…" (point at it to read it all). Behind the scenes, every pull request now opens Pool Shed in a real browser and visits every page (143 pages and records, on a desktop, in dark mode and on a phone), failing if anything breaks, shows nothing or runs off the screen. From the v1.126 audit (finding 9).

@@ -313,7 +313,6 @@
     const image = window.PoolShedProductImages ? window.PoolShedProductImages.markup(p, { mode: 'variant', className: 'ci-result-thumb', size: 'md', alt: parent }) : '<span class="pb-product-image pb-product-image-md is-fallback ci-result-thumb"><span class="pb-product-image-fallback">PB</span></span>';
     return '<button type="button" role="option" aria-selected="false" tabindex="-1" class="ci-result-row' + (row.exact ? ' exact' : '') + '" data-ci-hub-result="' + esc(p.id) + '" data-ci-index="' + index + '">' + image + '<div class="ci-result-main"><strong>' + esc(parent) + '</strong>' + (variant ? '<span class="variant">' + esc(variant) + '</span>' : '') + '<small>' + esc(detail) + '</small></div><div class="ci-result-metric"><span>Availability</span><strong>' + stock.available + ' available</strong><small>' + stock.physical + ' physical · ' + stock.allocated + ' allocated</small></div><div class="ci-result-metric"><span>Pricing</span><strong>' + cash(Number(p.rrp || p.rrpPrice || 0)) + ' RRP</strong><small>' + cash(productPrice(p, 'cost')) + ' cost · ' + esc(stock.location) + '</small></div><span class="ci-result-action">Add</span></button>';
   }
-  function ensureSearchBackdrop() { return null; }
   function setActiveSearchSource(input) {
     document.querySelectorAll('.ci-search-source-active').forEach(function (node) { node.classList.remove('ci-search-source-active'); });
     if (!input || !input.isConnected) return;
@@ -455,12 +454,6 @@
       return a.leadTime - b.leadTime;
     });
     return rows.slice(0, 28);
-  }
-  function selectedOfferHtml(row) {
-    const p = row.product;
-    const credit = creditPosition(row.supplier);
-    const image = window.PoolShedProductImages ? window.PoolShedProductImages.markup(p, { mode: 'variant', className: 'ci-selected-thumb', size: 'md', alt: parentName(p) || p.name }) : '';
-    return image + '<div class="identity"><strong>' + esc(parentName(p) || p.name) + '</strong><span>' + esc([variantName(p), p.sku, row.offer.supplierSku || p.supplierSku].filter(Boolean).join(' · ')) + '</span></div><div class="metric"><span>Supplier</span><strong>' + esc(row.supplier.name) + '</strong></div><div class="metric"><span>Unit cost</span><strong>' + cash(row.cost) + '</strong></div><div class="metric"><span>Lead time</span><strong>' + row.leadTime + ' days</strong></div><button type="button" class="secondary" data-ci-po-change="true">Change</button>';
   }
   function poResultHtml(row, index) {
     const p = row.product;

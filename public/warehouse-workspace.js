@@ -215,10 +215,6 @@
     return typeof escapeHtml === 'function' ? escapeHtml(String(value == null ? '' : value)) : String(value == null ? '' : value);
   }
 
-  function whMoney(value) {
-    return typeof money === 'function' ? money(Number(value || 0)) : '£' + Number(value || 0).toFixed(2);
-  }
-
   function whProduct(id) {
     return typeof product === 'function' ? product(id) : (data.products || []).find(function (item) { return item.id === id; });
   }
@@ -388,17 +384,6 @@
     return po;
   }
   globalThis.ensurePurchaseOrderLineIds = whEnsureLineIds;
-
-  function whInboundLines(po) {
-    whEnsureLineIds(po);
-    if (!po) return '<div class="wh-empty">Select a Purchase Order to receive.</div>';
-    const rows = (po.lines || []).map(function (line) {
-      const p = whLineProduct(line);
-      const pending = whPending(line);
-      return '<tr><td><strong>' + whEsc(p.sku) + '</strong><small>' + whEsc(p.name) + '</small></td><td>' + Number(line.qty || 0) + '</td><td>' + Number(line.received || 0) + '</td><td>' + pending + '</td><td><input class="wh-qty" type="number" min="0" max="' + pending + '" value="' + (pending ? pending : 0) + '" data-wh-receive-qty="' + whEsc(po.id + '|' + (line.receiptLineId || line.productId)) + '" ' + (pending ? '' : 'disabled') + '></td><td><small>' + whEsc(whDemandCopy(line)) + '</small></td><td><div class="wh-row-actions"><button type="button" class="primary" data-wh-receive-line="' + whEsc(po.id + '|' + (line.receiptLineId || line.productId)) + '" ' + (pending ? '' : 'disabled') + '>Book into Receiving</button><button type="button" class="secondary" data-wh-shortage-line="' + whEsc(po.id + '|' + (line.receiptLineId || line.productId)) + '" ' + (pending ? '' : 'disabled') + '>Record shortage</button><button type="button" class="secondary" data-wh-wrong-line="' + whEsc(po.id + '|' + (line.receiptLineId || line.productId)) + '" ' + (pending ? '' : 'disabled') + '>Wrong item</button></div></td></tr>';
-    }).join('');
-    return '<div class="wh-inline-meta"><label>Supplier delivery reference<input id="whSupplierReference" placeholder="Delivery note / parcel ref"></label><label>Receiving note<input id="whReceivingNote" placeholder="Optional receiving note"></label></div><div class="wh-table-wrap"><table class="wh-table"><thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Outstanding</th><th>Book now</th><th>Demand / FIFO</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-  }
 
   function whDestinationOptions(selected) {
     return (data.locations || []).filter(function (loc) { return !['L-RECEIVING','L-QUARANTINE'].includes(loc.id); }).map(function (loc) { return '<option value="' + whEsc(loc.id) + '"' + (loc.id === selected ? ' selected' : '') + '>' + whEsc(loc.name) + '</option>'; }).join('');

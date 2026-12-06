@@ -8,7 +8,6 @@ let psProjectReportChartMode='profit';
 
 function psProjectReportArray(v){return Array.isArray(v)?v:[];}
 function psProjectReportNum(v){v=Number(v);return Number.isFinite(v)?v:0;}
-function psProjectReportRound(v){return Math.round((psProjectReportNum(v)+Number.EPSILON)*100)/100;}
 function psProjectReportPence(v){return Math.round(psProjectReportNum(v)*100);}
 function psProjectReportIso(value){
  if(!value)return '';

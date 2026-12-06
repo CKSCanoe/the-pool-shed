@@ -1,8 +1,4 @@
 /* Read-only guidance; never changes statuses, sends invoices or moves stock. */
-function psMarginMeter(s) {
- const margin=s.margin, value=margin===null?0:Math.max(0,Math.min(100,margin));
- return '<section class="ps-margin-meter"><strong>'+(margin===null?'Set an agreed quote to monitor margin':margin.toFixed(1)+'% forecast margin')+'</strong><span>Target '+s.target+'%</span><div class="ps-margin-track" role="img" aria-label="Forecast margin '+(margin===null?'unavailable':margin.toFixed(1)+' percent')+', target '+s.target+' percent"><i style="width:'+value+'%;background:'+(margin!==null&&margin<s.target?'#C07A20':'#27825B')+'"></i><b style="left:'+Math.max(0,Math.min(100,s.target))+'%"></b></div><small>0% is break-even. Forecast cost headroom at target: '+money(s.headroom/100)+'.</small></section>';
-}
 (function(){
  const esc=v=>escapeHtml(String(v??''));
  function dailyReview(){
@@ -22,10 +18,6 @@ function psMarginMeter(s) {
   return rows;
  }
  window.psDashboardDailyReview = dailyReview;
- function reviewMarkup(){
-  const rows=dailyReview();
-  return '<section class="panel" style="grid-column:1/-1"><h2>Today’s review</h2><p class="muted">Checks recorded information for missing details, overdue work and margin risks. Status changes and invoices always need review.</p>'+(rows.length?'<div class="ps-daily-list">'+rows.map(r=>'<article><div><strong>'+esc(r.id)+'</strong><p>'+esc(r.text)+'</p></div><button class="secondary" data-business-open="'+esc(r.id)+'" data-business-type="'+r.type+'">Review</button></article>').join('')+'</div>':'<p>No issues found by these checks.</p>')+'<p class="muted">Supplier payment deadlines require supplier bills and current accounting data; a purchase-order delivery date is not a payment deadline.</p></section>';
- }
  const training=trainingSettingsPanel;
  trainingSettingsPanel=function(){return training()+'<div class="tool-card-grid"><article class="tool-card"><h3>Daily review and order status</h3><ol><li>Open Today’s review on the dashboard.</li><li>Check overdue orders, missing details and dormant orders against the customer’s instructions.</li><li>Use the actual allocate, pick, pack and ship actions to record progress. A status label alone is not proof of stock movement.</li><li>Review ready invoice stages and current accounting balances before billing.</li></ol></article><article class="tool-card"><h3>Project costs and margin</h3><ol><li>Set the agreed quote and the target margin; the default is 30%.</li><li>Link sales orders and their purchasing to the project.</li><li>Record expenses, labour and supplier invoices. Match costs to the correct PO to avoid counting them twice.</li><li>Review remaining costs and the margin bar regularly. Approve extras before adding them to contract revenue.</li><li>Agree billing stages and complete their required tasks before invoice review.</li></ol></article><article class="tool-card"><h3>Connections and payments</h3><p>Settings contains Accounting &amp; Xero and the administrator’s Operations Review. Xero balances need a configured connection and scheduled sync. Project documents remain on this device until shared upload succeeds. An invoice draft is not proof of payment or delivery.</p></article></div>';};
  const groupBase=sidebarSubGroups;sidebarSubGroups=function(id){const g=groupBase(id).slice();if(id==='crm'&&canAccessTab('purchase'))g.push('Suppliers');return g;};

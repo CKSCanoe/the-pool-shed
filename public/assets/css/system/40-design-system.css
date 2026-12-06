@@ -25,7 +25,6 @@
 }
 .ps-skip-link:focus { transform: translateY(0); }
 
-
 .sidebar { background:var(--color-shell); }
 button:focus-visible,
 input:focus-visible,
@@ -33,7 +32,6 @@ select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
 a:focus-visible { outline-color:var(--color-action-ink); }
-
 
 /* Semantic status defaults used by legacy inline status variables. */
 .pill.good, .success { --status-bg:var(--color-status-success); --status-fg:var(--color-text-inverse); }
@@ -183,8 +181,6 @@ input:not([type="checkbox"]):not([type="radio"]) {
   min-height: var(--ps-control-height);
 }
 
-
-
 button.secondary,
 button.ghost {
   background: var(--color-surface-default);
@@ -240,8 +236,6 @@ textarea:disabled {
   opacity: .42;
   cursor: not-allowed;
 }
-
-
 
 /* Forms */
 
@@ -1709,7 +1703,6 @@ table th {
 #screen-crm .crm-depth-body{
   padding:11px 13px;
 }
-
 
 #screen-crm .crm-section-kicker{
   font-size:12px;

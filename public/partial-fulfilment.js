@@ -298,22 +298,6 @@
     renderPartialFulfilmentModal();
   }
 
-  function releaseShipmentAllocation(order, line, qty) {
-    const releaseQty = Math.min(num(qty), num(line.allocated));
-    if (!releaseQty) return 0;
-    let left = releaseQty;
-    allocationRowsForSalesOrder(line.productId, order.id).slice().sort(function (a, b) {
-      return num(b.allocated) - num(a.allocated);
-    }).forEach(function (row) {
-      if (!left) return;
-      const amount = Math.min(left, num(row.allocated));
-      row.allocated = Math.max(0, num(row.allocated) - amount);
-      left -= amount;
-    });
-    line.allocated = Math.max(0, num(line.allocated) - releaseQty);
-    return releaseQty;
-  }
-
   function shipmentDeductionPlan(order, note) {
     const plans = [];
     const seen = new Set();

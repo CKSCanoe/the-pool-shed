@@ -6,8 +6,6 @@
 /* ===== CONSOLIDATED FROM: workspace-polish.css ===== */
 /* Quiet surfaces, opaque content, one brief glow on active section controls. */
 
-
-
 .main :is(button,input,select,textarea) { border-radius:var(--ps-radius-control); }
 .main :is(.panel-header,.record-top) { gap:16px; }
 
@@ -46,10 +44,3 @@ body[data-theme="dark"] .ps-section-nav button.active { background:var(--color-s
 }
 @media print { .supplier-catalogue-page .table-scroll {max-height:none!important;overflow:visible!important;} .supplier-catalogue-table thead th {position:static!important;} }
 
-.ps-margin-meter {display:grid;gap:8px;margin-bottom:20px;padding:18px;border:1px solid var(--color-border-default);border-radius:12px;}
-.ps-margin-track {height:14px;background:var(--color-border-default);border-radius:8px;position:relative;}
-.ps-margin-track i {display:block;height:100%;border-radius:8px;}
-.ps-margin-track b {position:absolute;top:-4px;height:22px;width:3px;background:var(--color-text-primary);}
-.ps-daily-list {max-height:420px;overflow:auto;overscroll-behavior:contain;}
-.ps-daily-list article {display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--color-border-default);padding:12px 0;}
-.ps-daily-list p {margin:4px 0;}

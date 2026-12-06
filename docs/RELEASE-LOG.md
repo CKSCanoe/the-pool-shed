@@ -238,6 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Old code tidy · v1.131.0 · branch `tidy-legacy`
+
+From the v1.126 audit, finding 10. Item 3 (load rarer areas only when opened) was measured and skipped: about 0.2 s saved, only on the first open after a release; normal opens already take about 0.15 s.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OT1 | 61 functions that nothing in the app called were removed: 37 from the old core file `01-legacy-01.js` (old Sales, Payments, Customer profile, pick-sheet, user-switch and dashboard pieces replaced long ago) and 24 across 15 area files. About 54 KB less script to download. Each one in the core file was cut using Chrome's own copy of its text; each one elsewhere was cut only if the cut piece was exactly one whole function, and every file still had to parse | **Removed · Run in Chrome** | Real-browser walk passes on every page; all build gates pass |
+| OT2 | Two lines worked out totals and threw them away: the Customers page added up every customer's orders on every redraw, and the Projects page counted projects without a bin. Both removed; nothing on screen changes | **Faster · Run in Chrome** | Walk passes |
+| OT3 | `test-no-unused-legacy-v1131` (in the build): fails if any function in the app is never called, or one is declared twice. Proven by adding an unused function: the test fails and names it | **New · Unit tested** | — |
+| OT4 | 73 style rules that only the removed code used were removed too, and a few shared ones shortened (found by the existing style check): about 9 KB less style sheet | **Removed** | `test-css-hygiene-v177` passes |
+| OT5 | Four checks only passed because the unused code still contained the words they looked for. Each now checks what the app really does: `validate-runtime` (shipping releases the order line's allocation: the real line in `shipGoodsNote`, not an unused helper; and an unused dashboard function), `test-purchase-order-filters-v152` (the search, the four filter chips and their options v1.94 put on the purchase-order list), `test-project-extra-quotes-v146` and `test-project-360-workspace-v110` (the project money figures the page shows; four labels were only in a summary bar nothing drew, and profit is shown as "Forecast profit") | **Fixed** | All pass; behaviour unchanged |
+| OT6 | App release | **Built · not yet released** | — |
+
+---
+
 ## Real-browser walk of every page · v1.130.0 · branch `real-browser`
 
 From the v1.126 audit, finding 9. Before, the only browser checks were old scripts that nothing ran; one hung (it tried thousands of combinations against a hand-written page list from v1.28).

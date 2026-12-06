@@ -81,5 +81,5 @@ assert.ok(/class="op-tl/.test(page('custom')) && !/op-paybox/.test(page('custom'
 assert.ok(/op-paybox/.test(page('notes')) && !/class="op-tl/.test(page('notes')), 'Activity & Payments: the payment box');
 assert.ok(/op-pay (met|wait)/.test(page('products')), 'the deposit warning still shows on every tab');
 delete ctx.salesOrderTab;
-const idx = read('public/index.html'); assert.ok(idx.includes('order-plus.js?v=1.130.0') && read('public/service-worker.js').includes('./order-plus.js?v=1.130.0') && read('scripts/css-modules.mjs').includes('system/90-orders-plus.css'));
+const idx = read('public/index.html'); assert.ok(idx.includes('order-plus.js?v=1.131.0') && read('public/service-worker.js').includes('./order-plus.js?v=1.131.0') && read('scripts/css-modules.mjs').includes('system/90-orders-plus.css'));
 console.log('v1.106 orders test passed');

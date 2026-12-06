@@ -64,7 +64,6 @@
 }
 .status-picker-dot {box-shadow: 0 0 0 4px color-mix(in srgb, currentColor, transparent 84%);}
 
-
 .status-picker-chevron-button {
   position:relative;
   z-index:4;
@@ -107,7 +106,6 @@
   outline: 3px solid color-mix(in srgb, var(--status-bg), var(--color-action-primary) 42%);
   outline-offset: 2px;
 }
-
 
 .po-title-row .status-picker-po { flex: 0 0 auto; }
 @media (max-width: 760px) {
@@ -1015,8 +1013,6 @@
 
 .dashboard-project-table-wrap {width: 100%;}
 
-
-
 .dashboard-project-table-wrap th {padding: 7px 8px;background: var(--color-surface-subtle);font-size: 12px;}
 
 .dashboard-project-table-wrap th:nth-child(1),
@@ -1042,8 +1038,6 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
-
-
 
 .dashboard-project-table-wrap td {
   padding: 7px 8px;

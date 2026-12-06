@@ -528,11 +528,6 @@ const seed = {
         return allUsers().find(function(user) { return user.id === activeUserId; }) || allUsers()[0] || defaultUsers[0];
       }
 
-
-      function adminRoles() {
-        try { return (window.PoolShedIdentity && window.PoolShedIdentity.roles ? window.PoolShedIdentity.roles() : [{id:"Admin"}]).filter(function(role){ return role.id === "Admin"; }).map(function(role){ return role.id; }); } catch (error) { return ["Admin"]; }
-      }
-
       function isAdminUser(user) {
         try { if (window.PoolShedIdentity && typeof window.PoolShedIdentity.isAdmin === "function") return window.PoolShedIdentity.isAdmin(user || currentUser()); } catch (error) { void error; }
         return ((user || currentUser()).role || "Office") === "Admin";
@@ -599,19 +594,6 @@ const seed = {
           users[index] = Object.assign({}, users[index], fields);
           saveUsers(users);
         }
-      }
-
-      function switchUser(userId) {
-        const users = allUsers();
-        const user = users.find(function(item) { return item.id === userId; });
-        if (!user) return toast("User not found.");
-        activeUserId = user.id;
-        isAuthenticated = true;
-        localStorage.setItem("poolshed:v169:activeUserId", activeUserId);
-        localStorage.setItem("poolshed:v169:sessionUserId", activeUserId);
-        applyTheme();
-        toast("Logged in as " + user.name + ".");
-        render();
       }
 
       function currentUserPreferenceKey(name) {
@@ -2014,7 +1996,6 @@ const seed = {
         return data.customers.find(function(item) { return item.id === id; });
       }
 
-
       function customerDisplayName(c) {
         if (!c) return "No customer selected";
         return c.name || c.companyName || [c.firstName, c.lastName].filter(Boolean).join(" ") || c.email || c.code || c.id;
@@ -2595,18 +2576,6 @@ const seed = {
         '</section>';
       }
 
-      function compactDeliveryAddressField(order, c) {
-        const address = orderAddressObject(order, c, "delivery");
-        const base = order.id + "|delivery|";
-        return '<div class="field ship-address-field"><span>Ship To / Delivery Address</span><div class="compact-address-grid">' +
-          '<label>Address line 1<input data-address-field="' + base + 'line1" value="' + escapeHtml(address.line1) + '"></label>' +
-          '<label>Address line 2<input data-address-field="' + base + 'line2" value="' + escapeHtml(address.line2) + '"></label>' +
-          '<label>City<input data-address-field="' + base + 'city" value="' + escapeHtml(address.city) + '"></label>' +
-          '<label>Postcode<input data-address-field="' + base + 'postcode" value="' + escapeHtml(address.postcode) + '"></label>' +
-          '<label>Phone number<input data-address-field="' + base + 'phone" value="' + escapeHtml(address.phone) + '"></label>' +
-        '</div></div>';
-      }
-
       function salesOrderProgress(order) {
         const required = order.lines.reduce(function(total, line) { return total + Number(line.qty || 0); }, 0);
         const picked = order.lines.reduce(function(total, line) { return total + Number(line.picked || 0); }, 0);
@@ -2631,10 +2600,6 @@ const seed = {
 
       function selectedGoodsNote() {
         return goodsNote(selectedGoodsNoteId) || data.goodsNotes[0] || null;
-      }
-
-      function goodsNoteStage(note, key) {
-        return note[key] ? "done" : "not";
       }
 
       function goodsNoteStatus(note) {
@@ -3065,7 +3030,6 @@ const seed = {
         }, 0);
       }
 
-
       const DEFAULT_POOL_BROS_LOGO = "./assets/img/pb-logo.png";
 
       function updateShellBrand() {
@@ -3088,13 +3052,6 @@ const seed = {
       function userAvatarHtml(user) {
         if (user && user.avatar) return '<img src="' + user.avatar + '" alt="' + escapeHtml(user.name) + '">';
         return escapeHtml(userInitials(user));
-      }
-
-      function findUserByLogin(value) {
-        const login = String(value || "").trim().toLowerCase();
-        return allUsers().find(function(user) {
-          return user.email.toLowerCase() === login || user.name.toLowerCase() === login || user.id.toLowerCase() === login;
-        });
       }
 
       function renderLoginScreen(mode, message, good) {
@@ -3132,7 +3089,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.130.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.131.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -3693,33 +3650,6 @@ const seed = {
         ];
       }
 
-      function recommendedControls(moduleName, pageName) {
-        const controls = [
-          { title: "Filtered operational queue", text: "Jump to the workbench table and use the current page filters/statuses.", action: "focus-queue", label: "Open queue" },
-          { title: "Audit-first actions", text: "Add a dated admin note against this page so reviews and decisions are traceable.", action: "admin-note", label: "Add note" },
-          { title: "Exception alerts", text: "Open the missing stock/admin alert report for stock loss, variance and exception review.", action: "alerts", label: "Open alerts" },
-          { title: "Bulk actions", text: "Move to the workbench and use the available row actions safely after review.", action: "bulk-actions", label: "Review actions" },
-          { title: "CSV import/export", text: "Export the current operational view or open the closest import page for controlled updates.", action: "csv-tools", label: "Open CSV tools" },
-          { title: "Role permissions", text: "Open user settings so admin can check who can approve, export and adjust stock.", action: "permissions", label: "Open permissions" }
-        ];
-        const cards = controls.map(function(tool) {
-          return '<div class="tool-card"><strong>' + tool.title + '</strong><p class="muted">' + tool.text + '</p><button class="secondary" data-recommended-control="' + tool.action + '" data-recommended-context="' + moduleName + '|' + pageName + '">' + tool.label + '</button></div>';
-        }).join("");
-        const pageNotes = recommendedNewPageNotes(moduleName, pageName);
-        return '<div class="tool-card-grid">' + cards + '</div>';
-      }
-
-      function recommendedNewPageNotes(moduleName, pageName) {
-        const notes = {
-          "Warehouse|Returns": "Warranty returns, supplier claims and customer refund approval would be stronger as separate live pages once this connects to Supabase/Xero.",
-          "Warehouse|Damaged": "Write-off approval and supplier claim recovery should become dedicated approval pages in the live system.",
-          "Accounting|COGS": "COGS reconciliation should have a full report page with date filters, margin checks and export.",
-          "Accounting|Stock Valuation": "Stock valuation ageing should have a dedicated finance report with date snapshots.",
-          "Fulfilment|Tracking": "Delivery issue claims and courier performance would be better as a dedicated report page."
-        };
-        return notes[moduleName + "|" + pageName] || "";
-      }
-
       function genericWorkspaceConfig(moduleName, pageName, suggestion) {
         const sampleRows = data.movements.slice(-5).reverse().map(function(move) {
           const p = product(move.productId);
@@ -3814,18 +3744,6 @@ const seed = {
       function kpi(label, value, note) {
         return '<div class="panel kpi"><span>' + label + '</span><strong>' + value + '</strong><small>' + note + '</small></div>';
       }
-
-      function dashboardHealthSummary() {
-        const stockUnits = (data.stock || []).reduce(function(total, row) { return total + Number(row.qty || 0); }, 0);
-        const locationUnits = (data.locations || []).reduce(function(total, loc) {
-          if (loc.parentId && !loc.isMaster) return total;
-          return total + stockRowsForLocationScope(loc.id).reduce(function(sum, row) { return sum + Number(row.qty || 0); }, 0);
-        }, 0);
-        const orphanStock = (data.stock || []).filter(function(row) { return !locationById(row.locationId) || !product(row.productId); }).length;
-        const liveStatuses = orderedDashboardStatuses();
-        return { stockUnits: stockUnits, locationUnits: locationUnits, orphanStock: orphanStock, liveStatuses: liveStatuses.length };
-      }
-
 
       function dashboardDateValue(value) {
         if (!value) return "";
@@ -4550,7 +4468,6 @@ const seed = {
         return '<div class="panel settings-section"><div class="panel-head"><div><h2><span class="section-badge">' + number + '</span>' + title + '</h2><p>' + sub + '</p></div>' + (right || "") + '</div><div class="panel-body">' + body + '</div></div>';
       }
 
-
       function menuLayoutPanel() {
         const order = readPreference("menuOrder", tabs.map(function(tab) { return tab.id; }));
         const byId = {};
@@ -4818,29 +4735,6 @@ const seed = {
         return '<table><thead><tr><th>Location</th><th>Type</th><th>Owner</th><th>Code</th><th>Qty</th><th>Allocated</th><th>Delete agreement</th><th class="right">Actions</th></tr></thead><tbody>' + rows + '</tbody></table>';
       }
 
-      function inventoryLocationManager() {
-        const rows = data.locations.map(function(loc) {
-          const rows = stockRowsForLocation(loc.id);
-          const qty = rows.reduce(function(total, row) { return total + row.qty; }, 0);
-          const allocated = rows.reduce(function(total, row) { return total + row.allocated; }, 0);
-          const canDelete = qty === 0 && allocated === 0;
-          return '<tr><td><strong>' + escapeHtml(loc.name) + '</strong><br><span class="muted">' + loc.id + '</span></td><td>' + escapeHtml(loc.type) + '</td><td>' + escapeHtml(loc.owner) + '</td><td><span class="pill blue">' + escapeHtml(loc.barcode) + '</span></td><td>' + qty + '</td><td>' + allocated + '</td><td class="right"><button class="secondary" data-open-inventory-location="' + loc.id + '">Open</button><button class="secondary" data-delete-inventory-location="' + loc.id + '"' + (canDelete ? "" : " disabled") + '>Delete</button></td></tr>';
-        }).join("");
-        return '<form id="inventoryLocationForm" class="forms" style="margin-bottom:1rem">' +
-          '<div class="form-grid three">' +
-            '<label>Location name<input name="name" placeholder="Tommy Van or Main Warehouse C3"></label>' +
-            '<label>Type<select name="type">' + optionList(["Warehouse Shelf", "Engineer Van", "Job Bin", "Customer Site", "Quarantine"], "Engineer Van") + '</select></label>' +
-            '<label>Owner<input name="owner" placeholder="Mitch, Dave, Office or customer"></label>' +
-          '</div>' +
-          '<div class="form-grid">' +
-            '<label>Location barcode/code<input name="barcode" placeholder="Leave blank to auto-create"></label>' +
-            '<label>Starting note<input name="note" placeholder="Why this location was created"></label>' +
-          '</div>' +
-          '<button type="submit">Add location</button>' +
-        '</form>' +
-        '<table><thead><tr><th>Location</th><th>Type</th><th>Owner</th><th>Code</th><th>Qty</th><th>Allocated</th><th class="right">Actions</th></tr></thead><tbody>' + rows + '</tbody></table>';
-      }
-
       function locationStockTakeTable(loc) {
         const stockTake = stockTakeForLocation(loc.id);
         ensureStockTakeLines(stockTake, loc.id);
@@ -4983,34 +4877,6 @@ const seed = {
           '<div class="sign"><div>Counted by</div><div>Checked by admin</div><div>Date</div></div><scr' + 'ipt>window.print();</scr' + 'ipt></body></html>');
         popup.document.close();
         toast((blankSheet ? "Blank count sheet" : "Printable stock take") + " opened for " + loc.name + ".");
-      }
-
-      function inventoryImprovementIdeas() {
-        const ideas = [
-          "Cycle count schedule by location",
-          "Stock adjustment approval queue",
-          "Barcode scan transfer between bins",
-          "Bin capacity and overflow warnings",
-          "Dead stock and slow mover report",
-          "Fast mover replenishment suggestions",
-          "Van stock top-up route sheet",
-          "Quarantine release control",
-          "Damaged stock write-off approval",
-          "Serial and batch expiry alerts",
-          "Supplier lead-time forecast",
-          "Seasonal min/max rules",
-          "Stock value ageing report",
-          "Customer allocated stock view",
-          "Goods-in putaway suggestions",
-          "Stocktake variance dashboard",
-          "Low margin stock warning",
-          "Location heat map",
-          "Exportable audit trail",
-          "Admin notification centre"
-        ];
-        return '<ol class="idea-list">' + ideas.map(function(idea) {
-          return '<li>' + idea + '</li>';
-        }).join("") + '</ol>';
       }
 
       function transferForm(locationOptions) {
@@ -5810,7 +5676,6 @@ const seed = {
         '</div></div>';
       }
 
-
       function productPriceListPage(products) {
         function priceValue(value) {
           if (value === "" || value == null) return "";
@@ -5838,7 +5703,6 @@ const seed = {
         return panel("Product Price Lists", "Edit prices across all products. Choose the price list to calculate margin live, such as Trade, Wholesale, Special or RRP. Cost is always the margin base.", table, '<div class="action-row"><button class="secondary" data-product-view="list">Back to catalogue</button><button data-product-view="create">Create new product</button></div>');
       }
 
-
       function productOnOrderQty(productId) {
         return data.purchaseOrders.reduce(function(total, po) {
           return total + po.lines.filter(function(line) { return line.productId === productId; }).reduce(function(sum, line) {
@@ -5847,49 +5711,8 @@ const seed = {
         }, 0);
       }
 
-      function productLocationBreakdown(productId) {
-        const rows = stockRowsForProduct(productId);
-        return rows.map(function(row) {
-          const loc = locationById(row.locationId);
-          return '<span class="pill blue">' + escapeHtml(loc.name) + ': ' + row.qty + '</span>';
-        }).join(" ") || '<span class="muted">No stock locations</span>';
-      }
-
-      function productStockInventoryListPage(products) {
-        const rows = products.map(function(p) {
-          const stock = productStockSummary(p.id);
-          const onOrder = productOnOrderQty(p.id);
-          const totalCoverage = stock.available + onOrder;
-          const statusClass = stock.onHand <= 0 ? "bad" : (stock.onHand <= Number(p.reorder || 0) ? "warn" : "good");
-          const statusText = stock.onHand <= 0 ? "Out of stock" : (stock.onHand <= Number(p.reorder || 0) ? "Reorder" : "Healthy");
-          const tracking = (p.trackBatch ? '<span class="pill warn">Batch</span>' : '<span class="pill dark">No batch</span>') + ' ' + (p.trackSerial ? '<span class="pill purple">Serial</span>' : '<span class="pill dark">No serial</span>');
-          return '<tr>' +
-            '<td><button class="ghost" data-product-profile="' + p.id + '"><strong>' + escapeHtml(p.sku) + '</strong></button><br><span class="muted">' + escapeHtml(p.name) + '</span></td>' +
-            '<td>' + escapeHtml(p.supplier || "") + '<br><span class="muted">' + (p.category || "") + '</span></td>' +
-            '<td class="right"><strong>' + stock.onHand + '</strong></td>' +
-            '<td class="right">' + stock.allocated + '</td>' +
-            '<td class="right">' + stock.available + '</td>' +
-            '<td class="right">' + onOrder + '</td>' +
-            '<td class="right">' + (p.reorder || 0) + '</td>' +
-            '<td>' + tracking + '</td>' +
-            '<td>' + productLocationBreakdown(p.id) + '</td>' +
-            '<td><span class="pill ' + statusClass + '">' + statusText + '</span><br><span class="muted">Free + PO: ' + totalCoverage + '</span></td>' +
-            '<td class="right"><button class="secondary" data-product-profile="' + p.id + '">Open product</button></td>' +
-          '</tr>';
-        }).join("");
-        const table = '<div class="product-toolbar"><label>Vendor<select id="productVendorFilter"><option value="">All vendors</option>' + vendorOptions(productVendorFilter) + '</select></label><button class="secondary" data-product-import="true">Import stock file</button><button class="secondary" data-product-export="true">Export stock</button></div>' +
-          '<table><thead><tr><th>Product</th><th>Vendor / category</th><th class="right">On hand</th><th class="right">Allocated</th><th class="right">Available</th><th class="right">On order</th><th class="right">Reorder</th><th>Tracking</th><th>Locations</th><th>Status</th><th class="right">Action</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-          '<div class="table-footer-count muted">Showing ' + products.length + ' stock rows. Open a product to edit stock by location, adjust quantities with reasons, and review movement history.</div>';
-        return panel("Product Stock / Inventory", "Inventory view across all products. This is the control list for on-hand stock, allocated stock, available stock, purchase-order coverage, tracking and locations.", table, '<div class="action-row"><button class="secondary" data-product-view="list">Back to catalogue</button><button data-product-view="create">Create new product</button></div>');
-      }
-
       function productStockTab(p, summary) {
         return '<div class="profile-stat-grid"><div class="profile-stat"><span>On hand</span><strong>' + summary.onHand + '</strong></div><div class="profile-stat"><span>Allocated</span><strong>' + summary.allocated + '</strong></div><div class="profile-stat"><span>Available</span><strong>' + summary.available + '</strong></div><div class="profile-stat"><span>Reorder level</span><strong>' + p.reorder + '</strong></div></div>' + productMovementTimeline(p.id);
-      }
-
-      function productVendorsTab(p) {
-        const vendors = Array.from(new Set(["Lighthouse", "Certikin", "Bayrol", "Maytronics", "Fairland", p.supplier].filter(Boolean)));
-        return '<div class="form-grid two"><label>Vendors<select data-product-field="' + p.id + '|supplier" size="8">' + optionList(vendors, p.supplier) + '</select></label><div class="notice-row"><div class="notice-item"><strong>Vendor filtering</strong><p class="muted">Vendor is the supplier name. Filtering the product list by Certikin, Lighthouse or any other vendor will use this field.</p></div></div></div>';
       }
 
       function productProfile(p, summary) {
@@ -6372,7 +6195,6 @@ const seed = {
         }).join("");
       }
 
-
       function ensureSupplierCommercialData() {
         ensureSupplierProfiles();
         if (!Array.isArray(data.supplierProducts)) data.supplierProducts = [];
@@ -6665,22 +6487,6 @@ const seed = {
         return byOwner || null;
       }
 
-      function linkedPoReceiveLocationOptions(row) {
-        const customerLocationId = row.customerLocationId || "";
-        const defaults = customerLocationId ? [customerLocationId, "L-WH-A1", "L-WH-B2"] : ["L-WH-A1", "L-WH-B2"];
-        const seen = new Set();
-        return defaults.concat(data.locations.map(function(loc) { return loc.id; })).filter(function(id) {
-          if (!id || seen.has(id)) return false;
-          seen.add(id);
-          return true;
-        }).map(function(id) {
-          const loc = locationById(id);
-          if (!loc) return "";
-          const label = loc.name + (id === customerLocationId ? " · customer/site" : "");
-          return '<option value="' + id + '">' + escapeHtml(label) + '</option>';
-        }).join("");
-      }
-
       function matchesLinkedPoSalesFilters(row) {
         const filters = linkedPoSalesFilters;
         if (filters.supplier && row.po.supplier !== filters.supplier) return false;
@@ -6854,22 +6660,6 @@ const seed = {
         return addDays(dueDate || todayIso(), -Number(leadTimeDays || 0));
       }
 
-      function purchaseForm() {
-        return '<form id="poForm" class="forms">' +
-          '<div class="form-grid three">' +
-            '<label>Supplier<select name="supplier"><option>Lighthouse</option><option>Certikin</option><option>Bayrol</option><option>Maytronics</option><option>Fairland</option></select></label>' +
-            '<label>Product<select name="productId">' + productOptions() + '</select></label>' +
-            '<label>Quantity<input name="qty" type="number" min="1" value="1"></label>' +
-          '</div>' +
-          '<div class="form-grid">' +
-            '<label>Link to job<select name="jobId"><option value="">General stock</option>' + jobOptions() + '</select></label>' +
-            '<label>Due date<input name="due" type="date" value="2026-06-28"></label>' +
-          '</div>' +
-          '<button type="submit">Create PO</button>' +
-        '</form>';
-      }
-
-
       function nextJobId() {
         let index = 1 + data.jobs.length;
         let id = "J-" + String(1000 + index);
@@ -6960,15 +6750,6 @@ const seed = {
         '</form>';
       }
 
-      function jobBinsPanel() {
-        const rows = data.jobs.map(function(j) {
-          const bin = jobBinForJob(j);
-          const stockValue = jobLocationStockValue(j.locationId);
-          return '<tr><td><strong>' + escapeHtml(j.id) + '</strong><br>' + escapeHtml(j.name) + '</td><td>' + (bin ? '<strong>' + escapeHtml(bin.name) + '</strong><br><span class="muted">' + escapeHtml(bin.barcode || '') + '</span>' : '<span class="pill warn">Missing bin</span>') + '</td><td>' + stockValue.units + ' units<br><span class="muted">' + money(stockValue.cost) + ' cost · ' + money(stockValue.sell) + ' RRP</span></td><td><button class="secondary" data-job-create-bin="' + escapeHtml(j.id) + '">' + (bin ? 'Update linked bin' : 'Create linked bin') + '</button></td></tr>';
-        }).join('');
-        return '<div class="table-scroll"><table><thead><tr><th>Job</th><th>Bin / site location</th><th>Current stock</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-      }
-
       function jobCostingPanel(jobId) {
         const jobs = jobId ? data.jobs.filter(function(j) { return j.id === jobId; }) : data.jobs;
         const rows = jobs.map(function(j) {
@@ -6994,7 +6775,6 @@ const seed = {
           return [j.id, j.name, j.status, j.notes, j.customerRef, c.name, c.email, loc.name, loc.barcode].join(' ').toLowerCase().includes(search);
         });
         const openJobs = data.jobs.filter(function(j) { return !["Completed", "Invoiced"].includes(j.status); }).length;
-        const missingBins = data.jobs.filter(function(j) { return !jobBinForJob(j); }).length;
         const linkedOrders = data.jobs.reduce(function(total, j) { return total + jobOrderStats(j.id).orders.length; }, 0);
         const poCommitted = data.jobs.reduce(function(total, j) { return total + jobPoStats(j.id).value; }, 0);
         const poPending = data.jobs.reduce(function(total, j) { return total + jobPoStats(j.id).pending; }, 0);
@@ -7013,7 +6793,6 @@ const seed = {
         screen.innerHTML = kpi("Open projects", openJobs, "Active projects") + kpi("Linked Sales Orders", linkedOrders, "Project demand source") + kpi("PO committed", money(poCommitted), "Committed material cost") + kpi("PO pending", poPending, "Units still outstanding") + body;
         bindJobs();
       }
-
 
       function bindJobs() {
         const form = document.getElementById("jobManagerForm");
@@ -7113,7 +6892,6 @@ const seed = {
         activeSubPage.jobs = "Project Costing";
         render();
       }
-
 
       function salesOrderSubscriptionDate(value) {
         const date = value ? new Date(String(value).slice(0, 10) + "T12:00:00") : new Date();
@@ -7663,68 +7441,6 @@ const seed = {
         '</div>';
       }
 
-
-      function salesPaymentsPage() {
-        const baseOrders = data.salesOrders.filter(function(order) {
-          const totals = salesOrderTotals(order);
-          return totals.gross > 0 || (order.payments || []).length > 0 || invoiceStatusForOrder(order) !== "Not Ready";
-        });
-        const query = paymentSearch.trim().toLowerCase();
-        const paymentOrders = baseOrders.filter(function(order) {
-          const c = customer(order.customerId);
-          const totals = salesOrderTotals(order);
-          const status = paymentStatusForOrder(order);
-          if (paymentListFilter === "unpaid" && status !== "Unpaid") return false;
-          if (paymentListFilter === "part" && status !== "Part Paid") return false;
-          if (paymentListFilter === "paid" && status !== "Paid") return false;
-          if (paymentListFilter === "balance" && Math.max(0, totals.gross - totals.paid) <= 0) return false;
-          if (!query) return true;
-          const paymentRefs = (order.payments || []).map(function(payment) { return [payment.type, payment.reference, payment.date].join(" "); }).join(" ");
-          return [order.id, order.quoteRef, order.xeroRef, order.status, c.name, c.email, c.companyName, paymentRefs].join(" ").toLowerCase().includes(query);
-        });
-        const totals = paymentOrders.reduce(function(summary, order) {
-          const t = salesOrderTotals(order);
-          summary.gross += t.gross;
-          summary.paid += t.paid;
-          summary.balance += Math.max(0, t.gross - t.paid);
-          summary.payments += (order.payments || []).length;
-          return summary;
-        }, { gross: 0, paid: 0, balance: 0, payments: 0 });
-        const rows = paymentOrders.map(function(order) {
-          const c = customer(order.customerId);
-          const t = salesOrderTotals(order);
-          const balance = Math.max(0, t.gross - t.paid);
-          const paymentState = paymentStatusForOrder(order);
-          const latestPayment = (order.payments || []).slice(-1)[0];
-          const receipt = data.notifications.filter(function(note) { return note.salesOrderId === order.id && note.trigger === "Payment"; }).slice(-1)[0];
-          const refundNote = (order.refundNotes || []).slice(-1)[0];
-          return '<tr><td><button class="ghost order-link" data-open-so="' + order.id + '"><strong>' + order.id + '</strong></button><br><span class="muted">' + escapeHtml(order.xeroRef || "Draft") + '</span></td>' +
-            '<td><strong>' + escapeHtml(c.name) + '</strong><br><span class="muted">' + escapeHtml(c.email) + '</span></td>' +
-            '<td>' + statusPill(order.status) + '</td>' +
-            '<td><span class="pill ' + (paymentState === "Paid" ? "good" : paymentState === "Part Paid" ? "warn" : "bad") + '">' + paymentState + '</span></td>' +
-            '<td class="right">' + money(t.gross) + '</td><td class="right">' + money(t.paid) + '</td><td class="right">' + money(balance) + '</td>' +
-            '<td>' + (latestPayment ? latestPayment.date + '<br><span class="muted">' + latestPayment.type + ' · ' + (latestPayment.reference || "No ref") + '</span>' : '<span class="muted">No payment yet</span>') + '</td>' +
-            '<td>' + (receipt ? '<span class="pill good">' + receipt.status + '</span><br><span class="muted">' + receipt.date + '</span>' : '<span class="pill muted-pill">Not sent</span>') + '</td>' +
-            '<td><input data-refund-note="' + order.id + '" value="' + escapeHtml(refundNote ? refundNote.note : "") + '" placeholder="Refund note or reason"></td>' +
-            '<td class="right"><button class="secondary" data-open-so="' + order.id + '">Open</button><button data-open-payment="' + order.id + '">Add payment</button><button class="secondary" data-save-refund-note="' + order.id + '">Save refund note</button><button class="secondary" data-send-payment-receipt="' + order.id + '">Receipt email</button></td></tr>';
-        }).join("") || '<tr><td colspan="11" class="muted">No payment records match this filter.</td></tr>';
-        return '<div class="grid kpis">' +
-          kpi("Total invoice value", money(totals.gross), "Orders in payment view") +
-          kpi("Paid", money(totals.paid), totals.payments + " payment record" + (totals.payments === 1 ? "" : "s")) +
-          kpi("Balance due", money(totals.balance), "Outstanding customer balance") +
-          kpi("Unpaid orders", paymentOrders.filter(function(order) { return paymentStatusForOrder(order) !== "Paid"; }).length, "Need chasing or payment") +
-        '</div>' +
-        panel("Payments", "Payment history, unpaid balances, add payment, refund notes and customer receipt email status.", paymentFiltersBar() + '<table><thead><tr><th>Sales order</th><th>Customer</th><th>Order status</th><th>Payment status</th><th class="right">Gross</th><th class="right">Paid</th><th class="right">Balance</th><th>Latest payment</th><th>Receipt email</th><th>Refund note</th><th class="right">Actions</th></tr></thead><tbody>' + rows + '</tbody></table><div class="table-footer right">Showing ' + paymentOrders.length + ' of ' + baseOrders.length + ' payment orders</div>');
-      }
-
-      function paymentFiltersBar() {
-        return '<div class="filter-strip">' +
-          '<label>Status<select data-payment-filter="status"><option value="all" ' + (paymentListFilter === "all" ? "selected" : "") + '>All payment statuses</option><option value="balance" ' + (paymentListFilter === "balance" ? "selected" : "") + '>Balance due</option><option value="unpaid" ' + (paymentListFilter === "unpaid" ? "selected" : "") + '>Unpaid</option><option value="part" ' + (paymentListFilter === "part" ? "selected" : "") + '>Part paid</option><option value="paid" ' + (paymentListFilter === "paid" ? "selected" : "") + '>Paid</option></select></label>' +
-          '<label>Search payments<input data-payment-search="true" value="' + escapeHtml(paymentSearch) + '" placeholder="Search order, customer, Xero ref, payment ref or email"></label>' +
-          '<button type="button" class="secondary" data-clear-payment-filter="true">Clear filters</button>' +
-        '</div>';
-      }
-
       function salesCreditsPage() {
         const rows = data.salesCredits.map(function(credit) {
           const c = customer(credit.customerId);
@@ -7833,7 +7549,6 @@ const seed = {
             render();
           });
         });
-
 
         const listSearch = document.querySelector("[data-so-list-search]");
         if (listSearch) {
@@ -7959,7 +7674,6 @@ const seed = {
             render();
           });
         });
-
 
         document.querySelectorAll("[data-payment-filter]").forEach(function(select) {
           select.addEventListener("change", function() {
@@ -8111,7 +7825,6 @@ const seed = {
             await flushSharedWorkspaceSave("");
           });
         });
-
 
         document.querySelectorAll("[data-apply-order-customer]").forEach(function(button) {
           button.addEventListener("click", function() {
@@ -9135,12 +8848,6 @@ const seed = {
         }).filter(function(line) { return line.qty > 0; });
       }
 
-      function productSearchOptions() {
-        return data.products.map(function(p) {
-          return '<option value="' + escapeHtml(p.sku) + ' - ' + escapeHtml(p.name) + '"></option>';
-        }).join("");
-      }
-
       function productFromSearch(value) {
         const q = String(value || "").toLowerCase().trim();
         if (!q) return null;
@@ -9250,7 +8957,6 @@ const seed = {
         toast("Note saved to " + order.id + ".");
         render();
       }
-
 
       function salesOrderVariantMeta(p) {
         if (!p) return "";
@@ -9854,7 +9560,6 @@ const seed = {
         return { onHand:onHand, allocated:allocated, available:available, cls:cls, label:label, location:bestLoc ? (bestLoc.name || bestLoc.code || bestLoc.id) : "Main warehouse" };
       }
 
-
       function salesOrderFinderProductImage(p, className) {
         let url="";
         try {
@@ -9920,15 +9625,6 @@ const seed = {
           box.style.top = (rect.bottom + gap) + "px";
           box.style.maxHeight = Math.max(280, Math.min(640, below - gap)) + "px";
         }
-      }
-
-      function salesOrderFinderSuggestionButtons(query) {
-        const corrected=salesOrderDidYouMean(query);
-        const quick = corrected.length ? corrected : (String(query||"").trim() ? ["chlorine","shock","hypo","20 litre"] : ["chlorine","shock","hypo","20 litre","pH minus"]);
-        return quick.slice(0,5).map(function(value,index){
-          const prefix=index===0 && corrected.length ? "Did you mean " : "";
-          return '<button type="button" class="so-finder-suggestion' + (index===0?' active':'') + '" data-so-search-fill="' + escapeHtml(value) + '"><span>' + (index===0 && corrected.length ? "≈" : "⌕") + '</span><strong>' + escapeHtml(prefix + value) + '</strong></button>';
-        }).join("");
       }
 
       function salesOrderFinderCustomerPanel(order) {
@@ -10041,15 +9737,6 @@ const seed = {
         positionSalesOrderProductResults(input, box);
       }
 
-      function goodsNoteLineLinks(orderId, productId) {
-        const links = goodsNotesForOrder(orderId).filter(function(note) {
-          return note.lines.some(function(line) { return line.productId === productId; });
-        }).map(function(note) {
-          return '<span class="note-actions"><button class="ghost note-link" data-open-goods-note="' + note.id + '">' + note.id + ' goods note</button><button class="note-delete-x" data-delete-goods-note="' + note.id + '" aria-label="Delete ' + note.id + '">×</button></span>';
-        }).join(" ");
-        return links ? '<div>' + links + '</div>' : "";
-      }
-
       function renderGoodsNoteDeleteModal() {
         const modal = document.getElementById("goodsNoteDeleteModal");
         if (!modal) return;
@@ -10138,18 +9825,6 @@ const seed = {
           });
         });
         return renderActivityHistory(events, "No sales order activity recorded yet.");
-      }
-
-      function salesOrderBoard() {
-        const boardStatuses = ["New Order", "Part Stock", "Ordered", "Ready To Pick", "Ready To Ship", "Invoice Ready"];
-        return '<div class="board">' + boardStatuses.map(function(status) {
-          const statusMeta = data.statuses.find(function(item) { return item.name === status; }) || { color: "#5C6971" };
-          const cards = data.salesOrders.filter(function(order) { return order.status === status || (status === "Invoice Ready" && order.tags.includes("Invoice Ready")); }).map(function(order) {
-            const c = customer(order.customerId);
-            return '<div class="order-tile"><strong>' + order.id + '</strong><span class="muted">' + escapeHtml(c.name) + ' · ' + order.source + '</span><p>' + tagList(order.tags.slice(0, 3)) + '</p><p class="muted">' + money(salesOrderValue(order)) + ' · Due ' + order.due + '</p></div>';
-          }).join("") || '<p class="muted">No orders</p>';
-          return '<div class="lane"><div class="lane-head"><strong><span class="tag-dot" style="--tag:' + statusMeta.color + '"></span>' + status + '</strong><span class="pill dark">' + (cards.match(/order-tile/g) || []).length + '</span></div><div class="lane-body">' + cards + '</div></div>';
-        }).join("") + '</div>';
       }
 
       function warehouseKpis() {
@@ -10865,7 +10540,6 @@ const seed = {
 
         const selected = customer(selectedCrmCustomerId) || data.customers[0] || null;
         if (selected && selectedCrmCustomerId !== selected.id) selectedCrmCustomerId = selected.id;
-        const profileStats = customerProfileStats();
 
         const cards = data.customers.map(function(c) {
           const orders = data.salesOrders.filter(function(order) { return order.customerId === c.id; });
@@ -10893,14 +10567,6 @@ const seed = {
         bindCrm();
       }
 
-      function customerProfileStats() {
-        return data.customers.reduce(function(total, c) {
-          const orders = data.salesOrders.filter(function(order) { return order.customerId === c.id; });
-          total.value += orders.reduce(function(sum, order) { return sum + salesOrderValue(order); }, 0);
-          if (c.email || c.brightpearlContactId || c.code) total.ready += 1;
-          return total;
-        }, { value: 0, ready: 0 });
-      }
 
       function crmMediaUrl(ref) {
         try { return window.PoolShedBusinessMedia ? window.PoolShedBusinessMedia.url(ref) : String(ref || ""); }
@@ -11418,47 +11084,6 @@ const seed = {
           '</div><p class="muted">This address is copied onto new sales orders when the customer is selected.</p>';
       }
 
-      function customerIdentityForm(c) {
-        return '<div class="form-grid three">' +
-          crmField(c, "firstName", "First name") + crmField(c, "lastName", "Last name") + crmField(c, "companyName", "Company") +
-          crmField(c, "email", "Main email") + crmField(c, "phone", "Telephone") + crmField(c, "mobile", "Mobile") +
-          crmField(c, "website", "Website") + crmField(c, "title", "Job title") + crmField(c, "email2", "Accounts / secondary email") +
-          crmField(c, "code", "Customer code") + crmField(c, "brightpearlContactId", "Contact ID") + crmField(c, "email3", "Extra email") +
-        '</div><p class="muted">Most-used customer details are first. Customer code, Contact ID and extra emails remain available for imports and matching.</p>';
-      }
-
-      function customerCommercialForm(c) {
-        return '<div class="form-grid three">' +
-          '<label>Customer type<select data-crm-field="' + c.id + '|customerType">' + optionList(["Retail", "Trade", "Wholesale", "Unknown"], c.customerType) + '</select></label>' +
-          '<label>Price group<select data-crm-field="' + c.id + '|priceList">' + optionList(["rrp", "trade", "wholesale"], c.priceList) + '</select></label>' +
-          crmField(c, "discount", "Discount %", "number") +
-          crmField(c, "creditLimit", "Credit limit", "number") + crmField(c, "creditDays", "Credit days", "number") +
-          '<label>Credit term type<select data-crm-field="' + c.id + '|creditTermType">' + optionList(["Net", "Net EOM"], c.creditTermType) + '</select></label>' +
-          crmField(c, "nominalCode", "Nominal code") + crmField(c, "taxCode", "Tax code") + crmField(c, "currency", "Currency") +
-        '</div>';
-      }
-
-      function customerMarketingForm(c) {
-        return '<div class="form-grid three">' +
-          '<label>Newsletter<select data-crm-field="' + c.id + '|newsletter">' + optionList(["Yes", "No"], c.newsletter) + '</select></label>' +
-          crmField(c, "owner", "Owner") + crmField(c, "leadSource", "Lead source") +
-          crmField(c.customFields, "poolType", "PCF Pool Type", "text", c.id + "|customFields.poolType") +
-          crmField(c.customFields, "preferredEngineer", "PCF Preferred Engineer", "text", c.id + "|customFields.preferredEngineer") +
-          crmField(c.customFields, "servicePlan", "PCF Service Plan", "text", c.id + "|customFields.servicePlan") +
-        '</div><label>Memo<textarea data-crm-field="' + c.id + '|memo">' + escapeHtml(c.memo || "") + '</textarea></label><p class="muted">Legacy fields removed from the main view: fax and bank details. Add them as custom fields only if you actually use them.</p>';
-      }
-
-      function customerAccountReferences(c) {
-        return '<div class="form-grid three">' +
-          crmField(c, "brightpearlContactId", "Contact ID") +
-          crmField(c, "xeroContactId", "Accounting contact ID") +
-          crmField(c, "owner", "Owner") +
-          crmField(c, "leadSource", "Lead source") +
-          '<label>Status<select data-crm-field="' + c.id + '|status">' + optionList(["Active", "Prospect", "On Hold", "Closed"], c.status) + '</select></label>' +
-          '<label>Currency<select data-crm-field="' + c.id + '|currency">' + optionList(["GBP", "EUR", "USD"], c.currency) + '</select></label>' +
-        '</div>';
-      }
-
       function customerAddressPanel(c) {
         return '<div class="cards">' + ["primary", "billing", "delivery"].map(function(type) {
           const a = addressObject(c, type);
@@ -11476,41 +11101,6 @@ const seed = {
             '</div>' +
             '<p class="muted">Current: ' + escapeHtml(addressText(c, type)) + '</p></div>';
         }).join("") + '</div><p class="muted">This is the master customer address record. Saving the profile refreshes this customer’s sales order delivery address text and any linked purchase order/customer references continue from the same customer record.</p>';
-      }
-
-      function customerDataMapReadiness(c) {
-        const hasHook = !!(c.email || c.code || c.brightpearlContactId);
-        const hasName = !!(c.firstName || c.lastName || c.companyName);
-        const fields = ["Email address", "Code", "Contact ID", "First name", "Last name", "Company", "Telephone", "Mobile", "Customer Type", "Price group", "Credit limit", "Credit days", "Tax code", "Newsletter", "Owner", "Website", "Street", "City", "Postcode", "Country", "PCF_* custom fields"];
-        return '<div class="notice-row"><div class="notice-item"><strong>Import hook</strong><p class="muted">' + (hasHook ? "Ready: Email, code or Contact ID present." : "Missing: add Email, Code or Contact ID.") + '</p></div><div class="notice-item"><strong>Name requirement</strong><p class="muted">' + (hasName ? "Ready: name/company present." : "Missing: first name, last name or company required.") + '</p></div></div><div class="checklist">' + fields.map(function(field) { return '<span class="pill blue">' + field + '</span>'; }).join("") + '</div>';
-      }
-
-      function brightpearlCustomerDataMapPanel() {
-        return '<div class="grid two"><div><h3>Keep</h3><div class="checklist">' + ["Email/Code/Contact ID first", "First name", "Last name", "Company", "Phone/Mobile", "Customer Type", "Price group", "Credit terms", "Tax code", "Newsletter", "Owner", "Address columns", "PCF_* fields"].map(function(field) { return '<span class="pill good">' + field + '</span>'; }).join("") + '</div></div><div><h3>Only add if needed</h3><div class="checklist">' + ["Fax", "Bank details", "Vendor lead time", "Extra email 3", "Manual note date"].map(function(field) { return '<span class="pill warn">' + field + '</span>'; }).join("") + '</div></div></div>';
-      }
-
-      function customerHistoryPanel(c) {
-        const orders = data.salesOrders.filter(function(order) { return order.customerId === c.id; });
-        const orderRows = orders.map(function(order) {
-          return '<tr><td><button class="ghost" data-open-so="' + order.id + '">' + order.id + '</button><br><span class="muted">' + order.quoteRef + ' · ' + order.source + '</span></td><td>' + statusPill(order.status) + '</td><td>' + order.created + '<br><span class="muted">Due ' + order.due + '</span></td><td>' + tagList(order.tags) + '</td><td class="right">' + money(salesOrderValue(order)) + '</td></tr>';
-        }).join("") || '<tr><td colspan="5" class="muted">No orders yet.</td></tr>';
-        const notes = data.notifications.filter(function(note) { return note.customerId === c.id; }).slice().reverse().map(function(note) {
-          return '<div class="notice-item"><strong>' + escapeHtml(note.trigger) + ': ' + escapeHtml(note.subject) + '</strong><p class="muted">' + escapeHtml(note.channel || "System") + ' · ' + escapeHtml(note.status || "Saved") + ' · ' + escapeHtml(note.date || "") + '</p></div>';
-        }).join("") || '<p class="muted">No timeline events yet.</p>';
-        return '<table><thead><tr><th>Order</th><th>Status</th><th>Dates</th><th>Tags</th><th class="right">Value</th></tr></thead><tbody>' + orderRows + '</tbody></table><h3>Timeline</h3><div class="notice-row">' + notes + '</div>';
-      }
-
-      function customerProfileRecommendations() {
-        const items = [
-          "Pool/site asset list: pool size, plant room, pump, filter, heater, cover and dosing kit",
-          "Service preferences: weekly, fortnightly, opening/closing, emergency callout entitlement",
-          "Access notes: gate codes, parking, plant room key, dog/site warnings",
-          "Communication preferences: email, SMS, phone, accounts contact and site contact",
-          "Water profile: sanitiser type, target temperature, cover type, chemical sensitivity",
-          "Compliance notes: commercial requirements, risk notes, RAMS or insurance documents",
-          "Customer value flags: VIP, high risk, payment hold, special pricing approval"
-        ];
-        return '<div class="checklist">' + items.map(function(item) { return '<span class="pill blue">' + item + '</span>'; }).join("") + '</div>';
       }
 
       function crmField(source, key, label, type, overrideKey) {
@@ -11755,8 +11345,6 @@ const seed = {
         });
 
       }
-
-
 
       function crmCreateStepList() {
         return ["details", "address", "commercial", "site", "admin"];
@@ -12048,7 +11636,6 @@ const seed = {
         document.getElementById("screen-accounting").innerHTML = accountingContent;
       }
 
-
       function trainingSettingsPanel() {
         const processCards = [
           { title: "Goods-in receiving", steps: ["Open Warehouse > Goods In.", "Select or scan the supplier PO.", "Enter only the quantities that arrived; leave outstanding quantities on the PO.", "Choose a final bin for fast receipt, Receiving Bay for staged putaway, or Quarantine for damaged goods.", "Move staged goods using Guided Putaway; do not receive them again.", "Allocate linked or matching sales orders before completing goods-in."] },
@@ -12063,7 +11650,6 @@ const seed = {
         }).join("");
         return '<div class="notice-row"><div class="notice-item"><strong>System training hub</strong><p class="muted">Process guidance has been moved out of the operational pages so staff can work faster on live screens. Use this area for onboarding, refreshers and SOP checks.</p></div><div class="notice-item"><strong>Operating rule</strong><p class="muted">Every stock movement should have a source, destination, reason and audit trail. Admin approval should be used for losses, write-offs, large variances and engineer order requests.</p></div></div><div class="tool-card-grid">' + cards + '</div>';
       }
-
 
       const DEFAULT_SALES_STATUSES = [
         { name: "New Order", color: "#5C6971", ral: "Pool Shed / Neutral", group: "Intake", remindDays: 1, hidden: false },
@@ -12501,7 +12087,6 @@ const seed = {
           });
         }
 
-
         const menuList = document.getElementById("menuLayoutList");
         let draggedMenuId = "";
         if (menuList) {
@@ -12829,7 +12414,6 @@ const seed = {
           });
         });
 
-
         const addStatusButton = document.querySelector("[data-add-status]");
         if (addStatusButton) addStatusButton.addEventListener("click", function() { renderStatusEditorModal(""); });
         document.querySelectorAll("[data-edit-status]").forEach(function(button) {
@@ -12838,14 +12422,6 @@ const seed = {
         document.querySelectorAll("[data-delete-status]").forEach(function(button) {
           button.addEventListener("click", function() { deleteSalesOrderStatus(button.dataset.deleteStatus); });
         });
-      }
-
-      function subNav(items) {
-        const side = sidebarSubGroups(active);
-        const uniqueItems = items.filter(item => !side.includes(item));
-        if (!uniqueItems.length) return '';
-        items = uniqueItems;
-        return '<div class="subnav">' + items.map(function(item) { return '<span class="pill blue">' + item + '</span>'; }).join("") + '</div>';
       }
 
       function tagList(tags) {
@@ -12931,15 +12507,6 @@ const seed = {
 
         bindFulfilment();
         renderShippingModal();
-      }
-
-      function fulfilmentSteps() {
-        return '<div class="steps">' +
-          '<div class="step-card current"><span class="pill blue">1</span><h3>Print Pick List</h3><p class="muted">Office prints the order pick sheet with bin, van or shelf locations.</p></div>' +
-          '<div class="step-card"><span class="pill blue">2</span><h3>Pick Stock</h3><p class="muted">Warehouse or engineer confirms each line has been picked from stock.</p></div>' +
-          '<div class="step-card"><span class="pill blue">3</span><h3>Pack Order</h3><p class="muted">Items are checked, packed, labelled and ready for dispatch.</p></div>' +
-          '<div class="step-card"><span class="pill good">4</span><h3>Ship</h3><p class="muted">Stock leaves the system and the order becomes ready for invoicing.</p></div>' +
-        '</div>';
       }
 
       function goodsOutQueueControls(count) {
@@ -13058,24 +12625,6 @@ const seed = {
         const label = done ? past : "Not " + past.toLowerCase();
         const locked = action === "Ship" && done;
         return '<div class="stage-card ' + state + '"><h3>' + title + '<span class="pill ' + (done ? "good" : "bad") + '">' + label + '</span></h3><p class="muted">' + text + '</p><label class="stage-check"><input type="checkbox" ' + (done ? "checked " : "") + (locked ? "disabled " : "") + attr + '="' + noteId + '"><span>' + (locked ? "Shipped final" : action) + '</span></label></div>';
-      }
-
-      function goodsNoteCard(note) {
-        const order = salesOrder(note.salesOrderId);
-        const c = customer(order.customerId);
-        const progress = goodsNoteProgress(note);
-        const selected = note.id === selectedGoodsNoteId ? " style=\"border-color:var(--color-action-primary);\"" : "";
-        return '<div class="mini-card"' + selected + '><h3><label class="inline-check"><input type="checkbox" data-goods-out-select="' + note.id + '"> ' + note.id + '</label> <span class="pill ' + statusClass(goodsNoteStatus(note)) + '">' + goodsNoteStatus(note) + '</span></h3><p><strong>' + order.id + '</strong> for ' + escapeHtml(c.name) + '</p><p>' + progress.picked + '/' + progress.required + ' picked, ' + progress.packed + '/' + progress.required + ' packed, ' + progress.shipped + '/' + progress.required + ' shipped</p><p><span class="pill dark">' + note.shippingMethod + '</span> <span class="pill blue">' + order.channel + '</span> <span class="pill ' + (note.priority ? "warn" : "blue") + '">' + (note.priority ? "Priority" : "Normal") + '</span></p><button class="secondary" data-open-note="' + note.id + '">Open goods note</button></div>';
-      }
-
-      function printablePickSheet(order) {
-        if (!order) return '<p class="muted">No orders available.</p>';
-        const c = customer(order.customerId);
-        const rows = order.lines.map(function(line) {
-          const p = product(line.productId);
-          return '<tr><td>' + escapeHtml(p.sku) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + line.qty + '</td><td>' + bestSourceLocation(line.productId) + '</td><td>[ ]</td></tr>';
-        }).join("");
-        return '<div class="print-sheet"><div class="print-header"><div><strong>Pool Bros Pick Sheet</strong><br><span class="muted">' + order.id + ' · ' + escapeHtml(c.name) + '</span></div><div class="right"><strong>Due ' + order.due + '</strong><br><span class="muted">' + escapeHtml(order.carrier) + '</span></div></div><p><strong>Ship to:</strong> ' + order.shipTo + '</p><table><thead><tr><th>SKU</th><th>Product</th><th>Qty</th><th>Location</th><th>Picked</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted">Picked by: __________ Checked by: __________ Packed by: __________</p></div>';
       }
 
       function printDeliveryNote(note) {
@@ -13439,7 +12988,6 @@ const seed = {
             render();
           });
         });
-
 
         document.querySelectorAll("[data-print-delivery-note]").forEach(function(button) {
           button.addEventListener("click", function() {
@@ -13893,22 +13441,6 @@ const seed = {
           '</div>' +
           '<button type="submit">Allocate To Job</button>' +
         '</form>';
-      }
-
-      function renderSales() {
-        const saleRows = data.sales.slice().reverse().map(function(sale) {
-          const p = product(sale.productId);
-          const c = customer(sale.customerId);
-          const loc = locationById(sale.locationId);
-          return '<tr><td>' + escapeHtml(c.name) + '</td><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(loc.name) + '</td><td>' + sale.qty + '</td><td>' + sale.priceList.toUpperCase() + '</td><td class="right">' + money(sale.total) + '</td></tr>';
-        }).join("") || '<tr><td colspan="6" class="muted">No engineer sales yet. Use the form above to create one.</td></tr>';
-
-        document.getElementById("screen-sales").innerHTML =
-          panel("Create Engineer Sale", "Engineer sells from van or warehouse, customer price list applies automatically.", salesForm()) +
-          panel("Sales History", "Stock leaves the location and a movement is logged.", '<table><thead><tr><th>Customer</th><th>Product</th><th>From</th><th>Qty</th><th>Price List</th><th class="right">Total</th></tr></thead><tbody>' + saleRows + '</tbody></table>');
-
-        bindSales();
-        updateSalePreview();
       }
 
       function salesForm() {
@@ -15292,22 +14824,6 @@ const seed = {
         render();
       }
 
-      function bindAllocation() {
-        document.getElementById("allocationForm").addEventListener("submit", function(event) {
-          event.preventDefault();
-          const values = Object.fromEntries(new FormData(event.currentTarget).entries());
-          const qty = Number(values.qty);
-          if (!Number.isFinite(qty) || qty <= 0 || !job(values.jobId)) return toast("Choose a job and enter a positive quantity.");
-          const row = data.stock.find(function(item) { return item.productId === values.productId && item.locationId === values.locationId; });
-          if (!row || available(row) < qty) return toast("Not enough available stock to allocate.");
-          row.allocated += qty;
-          data.allocations.push({ id: "A-" + (1001 + data.allocations.length), jobId: values.jobId, productId: values.productId, qty: qty, fromLocationId: values.locationId, status: values.status });
-          addMovement("Allocation", values.productId, qty, values.locationId, values.jobId, job(values.jobId).name, "Office");
-          toast("Stock allocated to job.");
-          render();
-        });
-      }
-
       function bindSales() {
         ["saleCustomer", "saleProduct", "saleQty"].forEach(function(id) {
           document.getElementById(id).addEventListener("input", updateSalePreview);
@@ -16578,7 +16094,6 @@ const seed = {
         }
       }
 
-
       function visibleSalesOrders() {
         return salesOrderListFilteredOrders();
       }
@@ -16753,7 +16268,6 @@ const seed = {
         toast(note.id + " template saved.");
         render();
       }
-
 
       function currentTheme() {
         return readPreference("theme", "light");
@@ -17139,5 +16653,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.130.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.131.0", { updateViaCache:"none" }).catch(function() {});
       });
