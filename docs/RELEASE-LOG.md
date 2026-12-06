@@ -287,7 +287,7 @@ From the v1.126 audit, finding 10. Item 3 (load rarer areas only when opened) wa
 | OT3 | `test-no-unused-legacy-v1131` (in the build): fails if any function in the app is never called, or one is declared twice. Proven by adding an unused function: the test fails and names it | **New · Unit tested** | — |
 | OT4 | 73 style rules that only the removed code used were removed too, and a few shared ones shortened (found by the existing style check): about 9 KB less style sheet | **Removed** | `test-css-hygiene-v177` passes |
 | OT5 | Four checks only passed because the unused code still contained the words they looked for. Each now checks what the app really does: `validate-runtime` (shipping releases the order line's allocation: the real line in `shipGoodsNote`, not an unused helper; and an unused dashboard function), `test-purchase-order-filters-v152` (the search, the four filter chips and their options v1.94 put on the purchase-order list), `test-project-extra-quotes-v146` and `test-project-360-workspace-v110` (the project money figures the page shows; four labels were only in a summary bar nothing drew, and profit is shown as "Forecast profit") | **Fixed** | All pass; behaviour unchanged |
-| OT6 | App release | **Built · not yet released** | — |
+| OT6 | App release | **Deployed · verified on live** | Merged (PR 135); live cache `pool-shed-v1.131.0-tidy-r1-<fingerprint>`; `check-live.mjs`: all 230 served files match the build, signed-out statement PDF 401; GitHub "Live check" and "Build Audit" (with the real-browser walk) passed; no error reports on live since the release (read-only check) |
 
 ---
 
