@@ -20,8 +20,8 @@ const mods = (await import(path.resolve('scripts/css-modules.mjs'))).CSS_MODULES
 const seen = new Map(); let dead = 0, ex = [];
 const rules = [];
 for (const m of mods) { const css = fs.readFileSync(path.join('public/assets/css', m), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(-webkit-)?keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').replace(/@font-face\s*\{[^}]*\}/g, '');   // animations and fonts are not normal rules
-  // flat parse: selectors and bodies; @media blocks keep their condition as context
-  const re = /(@media[^{]+)\{|([^{}@][^{}]*)\{([^{}]*)\}|\}/g; let ctx = [], mm;
+  // flat parse: selectors and bodies; @media, @container (v1.132) and @supports blocks keep their condition as context
+  const re = /(@(?:media|container|supports)[^{]+)\{|([^{}@][^{}]*)\{([^{}]*)\}|\}/g; let ctx = [], mm;
   while ((mm = re.exec(css))) { if (mm[1]) ctx.push(mm[1].replace(/\s+/g, ' ').trim()); else if (mm[2] !== undefined) rules.push({ ctx: ctx.join('|'), sel: mm[2].replace(/\s+/g, ' ').trim(), body: mm[3], m }); else ctx.pop(); } }
 for (let k = rules.length - 1; k >= 0; k--) { const r = rules[k], ds = r.body.split(';').map(x => x.trim()).filter(x => x.includes(':')).map(x => ({ prop: x.slice(0, x.indexOf(':')).trim().toLowerCase(), val: x.slice(x.indexOf(':') + 1), imp: /!\s*important\s*$/i.test(x) }));
   ds.forEach(d => { const key = r.ctx + '\0' + r.sel + '\0' + d.prop, later = seen.get(key); if (later && (later.imp || !d.imp) && later.safe) { dead++; if (ex.length < 3) ex.push(r.m + ' ' + r.sel + ' ' + d.prop); } });

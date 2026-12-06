@@ -7127,6 +7127,8 @@ p {line-height:1.5;}
 .top-actions {width:auto;max-width:64%;min-width:280px;gap:10px;grid-template-columns:minmax(0,1fr)} /* v1.130: as wide as its buttons need (they ran 45 px off the right edge at 1280-1920 px); the title gives way */
 .top-utility-row {gap:8px;justify-content:flex-end;}
 .workspace-save-status{display:inline-block;position:relative;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;max-width:210px;padding-left:24px!important;padding:7px 10px;border:1px solid var(--color-border-default);border-radius:999px;background:var(--color-surface-default);color:var(--color-text-secondary);font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}
+.top-actions :is(button,a),.top-actions :is(button,a) *{white-space:nowrap}.top-actions :is(button,a){flex-shrink:0} /* v1.132: "Comfortable view" and the account name stay on one line; the save message gives way first */
+.top-actions .workspace-save-status{flex:0 1 auto;min-width:96px}
 .workspace-save-status::before{content:"";position:absolute;left:10px;top:50%;margin-top:-3.5px;width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--color-text-muted) 60%,var(--color-surface-default))}
 .workspace-save-status[data-state="shared"]::before{background:var(--color-status-success)}
 .workspace-save-status[data-state="pending"]::before{background:var(--color-status-attention)}
@@ -16288,6 +16290,64 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .er-detail pre{margin:6px 0 0;padding:8px;max-height:220px;overflow:auto;white-space:pre-wrap;font-size:12px;background:var(--color-surface-subtle);border-radius:7px}
 .settings-command .settings-btn.danger{background:var(--color-surface-default);color:var(--color-status-danger-text);border-color:currentColor}.settings-panel>header .settings-btn{white-space:nowrap}
 @media(max-width:760px){.settings-panel>header:has([data-er-refresh]){flex-wrap:wrap}.er-table thead{display:none}.er-table tr,.er-table td{display:block}.er-table tr{padding:10px 0;border-bottom:1px solid var(--color-border-default)}.er-table td{border:0;padding:3px 0;height:auto}.er-table td:nth-child(3),.er-table td:nth-child(4){display:inline-block;margin-right:12px;color:var(--color-text-secondary)}.er-table td:nth-child(3)::before{content:'Version '}.er-table td:nth-child(4)::before{content:'Times '}}
+
+
+/* ===== MODULE: system/98-order-fit.css ===== */
+/* v1.132 Sales order page fits laptop screens (about 1100 to 1700 px wide).
+   The older rules switch layout by window width, but the sidebar takes 232 px, so at 1280 px the order page had far
+   less room than they assumed: the product search shrank to about 100 px ("Clear" covered the text), "Change customer"
+   was cut to "Change cu", the due date and channel were clipped and the order-line buttons wrapped.
+   These rules go by the room each part really has (container queries), so they also hold when the sidebar is hidden. */
+
+#screen-salesorders .so3-workspace { container: so-order / inline-size; }
+#screen-salesorders .so2-catalogue-body { container: so-finder / inline-size; }
+#screen-salesorders .so2-customer-card .so2-card-body { container: so-customer / inline-size; }
+
+/* Customer, order details and stock cards in one row: give the order details (two fields side by side) the most room */
+@container so-order (min-width: 860px) and (max-width: 1240px) {
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so3-summary-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) !important; }
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so3-summary-grid > .so2-summary-card { grid-column: auto !important; }
+}
+
+/* Customer card: the search box gets its own line and "+ New customer" sits under it when the card is narrow */
+@container so-customer (max-width: 360px) {
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so-cp-compact .so-customer-search-row { flex-wrap: wrap !important; }
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so-cp-compact .so-customer-search-field { flex: 1 1 100% !important; }
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so-cp-compact .so-new-customer-button { flex: 1 1 100% !important; }
+}
+
+/* Adding items: the product search takes a full line; quantity and the two add buttons go on the line below */
+@container so-finder (max-width: 760px) {
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so4-finder-controls { grid-template-columns: 96px auto auto minmax(0, 1fr) !important; }
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so4-finder-controls > .so4-search-field { grid-column: 1 / -1 !important; }
+}
+@container so-finder (max-width: 420px) {
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so4-finder-controls { grid-template-columns: 76px minmax(0, 1fr) !important; }
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so4-finder-controls > button:last-child { grid-column: 1 / -1 !important; }
+}
+
+/* Order lines bar: the buttons stay on one line; the note beside them wraps instead */
+#screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-toolbar > div:first-child { min-width: 0 !important; flex: 1 1 auto !important; }
+#screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-toolbar-actions { flex: 0 0 auto !important; flex-wrap: nowrap !important; }
+@container so-order (max-width: 700px) {
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-toolbar-actions { flex-wrap: wrap !important; flex-shrink: 1 !important; }
+}
+
+/* Stock card: the four counters go two by two, and the stock state and "Open fulfilment" stack, when the card is narrow */
+#screen-salesorders .so3-fulfilment .so3-card-body { container: so-stock / inline-size; }
+@container so-stock (max-width: 300px) {
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so3-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: 100% !important; }
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so3-fulfilment-title { flex-wrap: wrap !important; justify-content: flex-start !important; row-gap: 2px !important; }
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so3-fulfilment-title > * { white-space: nowrap !important; margin-left: 0 !important; }
+}
+
+/* Product search: the text starts after the small marker on the left and stops before the Clear button (all widths) */
+#screen-salesorders.ps-kit-scope:not(#ps-kit-none) #salesOrderProductSearch { padding-left: 28px !important; padding-right: 76px !important; }
+
+/* Order lines: the table fits the card at laptop widths instead of hiding the Actions column off the edge */
+@container so-order (max-width: 1240px) {
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table th:nth-child(3), #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table td:nth-child(3) { min-width: 118px !important; }
+}
 
 
 /* ===== MODULE: system/68-pool-shed-kit.css ===== */
