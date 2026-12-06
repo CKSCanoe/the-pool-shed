@@ -246,7 +246,7 @@ From the v1.126 audit, finding 5. Measured first: the style sheet (9,402 rules, 
 |---|---|---|---|
 | TC1 | `scripts/minify-css.mjs`: the build ships the style sheet without comments and extra spacing: 1,199,972 → 1,097,317 bytes (−103 KB), 171 KB → 144 KB compressed (−16%). Text inside quotes and escaped characters are kept exactly. The readable copy in `public/` is unchanged | **New · Unit tested · Browser checked** | `test-css-shrink-v1129`: tricky cases, and the whole sheet is identical once comments and spacing are set aside; breaking word spacing or quoted text fails the test. In the browser, both versions were read into the browser's own style rules: all 9,402 rules the same (3 differ only by a line break versus a space inside a shadow value; the browser works out the same shadow) |
 | TC2 | Style budget measured as shipped (1.2 MB), so notes in the source cost nothing: about 100 KB of room again (it was 28 bytes) | **Changed · Unit tested** | `test-css-hygiene-v177` |
-| TC3 | App release | **Built · not yet released** | — |
+| TC3 | App release | **Deployed · verified on live** | Merged (PR 133); live cache `pool-shed-v1.129.0-tidycss-r1-<fingerprint>`; live serves the shrunk style sheet (1,097,317 bytes); `check-live.mjs`: all 230 served files match the build, signed-out statement PDF 401; GitHub "Live check" passed; no records changed by the release (read-only check) |
 
 ---
 
