@@ -525,19 +525,9 @@
         font-size: 1.1rem;
       }
 
-      .idea-list {
-        margin: 0;
-        padding-left: 1.25rem;
-        columns: 2;
-        column-gap: 1.5rem;
-      }
+      
 
-      .idea-list li {
-        break-inside: avoid;
-        padding: 0.28rem 0;
-        color: var(--color-text-primary);
-        font-weight: 650;
-      }
+      
 
       .stocktake-summary {
         display: grid;
@@ -867,21 +857,9 @@
 
       
 
-      .print-sheet {
-        border: 1px dashed var(--color-text-secondary);
-        border-radius: 8px;
-        padding: 1rem;
-        background: var(--color-surface-default);
-      }
+      
 
-      .print-header {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        border-bottom: 2px solid var(--color-text-primary);
-        padding-bottom: 0.75rem;
-        margin-bottom: 0.75rem;
-      }
+      
 
       .subnav {
         display: flex;
@@ -907,31 +885,13 @@
         min-height: 180px;
       }
 
-      .lane-head {
-        padding: 0.85rem;
-        border-bottom: 1px solid var(--color-border-default);
-        display: flex;
-        justify-content: space-between;
-        gap: 0.6rem;
-        align-items: center;
-      }
+      
 
-      .lane-body {
-        padding: 0.75rem;
-        display: grid;
-        gap: 0.65rem;
-      }
+      
 
-      .order-tile {
-        border: 1px solid var(--color-border-default);
-        border-radius: 8px;
-        background: var(--color-surface-default);
-        padding: 0.75rem;
-      }
+      
 
-      .order-tile strong {
-        display: block;
-      }
+      
 
       .tag-dot {
         display: inline-block;
@@ -1164,26 +1124,13 @@
         align-content: start;
       }
 
-      .ship-address-field {
-        grid-column: auto;
-        grid-row: span 2;
-      }
+      
 
-      .compact-address-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.25rem;
-        margin-top: 0.25rem;
-      }
+      
 
-      .compact-address-grid label {
-        gap: 0.2rem;
-        font-size:var(--ps-font-micro);
-      }
+      
 
-      .compact-address-grid input {
-        padding: 0.24rem 0.32rem;
-      }
+      
 
       .field span {
         display: block;
@@ -1363,57 +1310,17 @@
         resize: vertical;
       }
 
-      .note-link {
-        display: inline-block;
-        margin-top: 0.3rem;
-        color: var(--color-status-info-text);
-        font-weight: 900;
-        text-decoration: underline;
-        text-underline-offset: 2px;
-      }
-
-      .note-actions {
-        position: relative;
-        display: inline-flex;
-        margin-top: 0.3rem;
-        vertical-align: middle;
-      }
+      
 
       
 
-      .note-actions .note-link {
-        margin-top: 0;
-        padding: 0.38rem 1.8rem 0.38rem 0.65rem;
-        border: 1px solid var(--color-border-default);
-        border-radius: 8px;
-        background:var(--color-status-info-bg);
-        line-height: 1;
-        white-space: nowrap;
-        text-decoration: none;
-      }
+      
 
-      .note-delete-x {
-        position: absolute;
-        top: -0.45rem;
-        right: -0.45rem;
-        width: 1.35rem;
-        height: 1.35rem;
-        min-height: 0;
-        padding: 0;
-        border-radius: 999px;
-        border: 1px solid var(--color-status-danger);
-        background: var(--color-surface-default);
-        color: var(--color-status-danger-text);
-        display: grid;
-        place-items: center;
-        font-size: .86rem;
-        font-weight: 900;
-        line-height: 1;
-      }
+      
 
-      .note-delete-x:hover {
-        background:var(--color-status-danger-bg);
-      }
+      
+
+      
 
       .line-row-ok {
         background:var(--color-status-success-bg);
@@ -1906,16 +1813,13 @@
         .action-row button {
           flex: 1 1 160px;
         }
-        .ship-address-field {
-          grid-column: auto;
-          grid-row: auto;
-        }
+        
       }
 
       @media (max-width: 640px) {
         .main { padding: 0.8rem; }
         .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .form-grid, .form-grid.three, .field-grid, .compact-address-grid, .notes-form, .profile-stat-grid { grid-template-columns: 1fr; }
+        .form-grid, .form-grid.three, .field-grid, .notes-form, .profile-stat-grid { grid-template-columns: 1fr; }
         
         
         .search {

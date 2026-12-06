@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const js=fs.readFileSync('public/project-workspace.js','utf8');
 for(const text of [
   'Precision Desk','Stage Board','Project 360','Scope & Tasks','Materials','Procurement','Stock & Job Bin','Tools','Costing & Margin','Billing & Variations','Site Notes & Files','Activity','Settings',
-  'Live project value','Approved extras','Forecast final cost','Projected profit','Projected margin','Invoiced / queued','Exposure gap',
+  'Live project value','Approved extras','Forecast final cost','Forecast profit','Projected margin','Invoiced / queued','Exposure gap',
   'Planned','Allocated','Inbound','Job Bin','Used','Return pending','Damaged / lost','Budget','Forecast','Variance',
   'data-project-material-plan','data-project-stock-use','data-project-stock-damage'
 ]) assert(js.includes(text),`Missing Project 360 workspace marker: ${text}`);

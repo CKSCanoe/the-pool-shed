@@ -138,7 +138,6 @@
 .ci-result-row.exact { box-shadow: inset 4px 0 0 var(--color-status-success) !important; }
 .ci-result-main { min-width: 0; }
 
-
 .ci-result-main small {display: block;}
 .ci-result-metric span {display: block;font-weight: 850;letter-spacing: .04em;text-transform: uppercase;}
 .ci-result-metric strong {display: block;}
@@ -420,8 +419,6 @@ body[data-theme="dark"] .stock-ledger-badge { color: var(--color-status-success-
 
 /* v1.11.2: solid, non-overlapping catalogue result layer */
 
-
-
 .ci-search-popover {isolation: isolate;border: 2px solid var(--color-action-primary);background: var(--color-surface-default) !important;color: var(--color-text-primary);opacity: 1;}
 .ci-popover-results {
   flex: 1 1 auto;
@@ -696,8 +693,6 @@ body.ci-search-layer-open { overflow: auto !important; }
 .ci-mega-section-title strong { color:var(--color-text-primary); font-size:.86rem; }
 .ci-mega-section-title span { color:var(--color-text-secondary); font-size:var(--ps-font-micro); }
 
-
-
 .ci-po-basket { min-width:0; display:flex; flex-direction:column; background:var(--color-action-soft); }
 .ci-basket-list { flex:1 1 auto; overflow:auto; padding:.6rem; }
 .ci-basket-empty { display:grid; place-content:center; min-height:230px; padding:1.2rem; text-align:center; color:var(--color-text-secondary); }
@@ -744,8 +739,6 @@ body[data-theme="dark"] .ci-basket-item { background:var(--color-shell); border-
 .ci-po-catalogue-picker input { font-variant-numeric: tabular-nums; }
 
 /* Version 1: compact, viewport-safe Purchase Order product selector */
-
-
 
 .ci-search-popover-po .ci-mega-head span { font-size:var(--ps-font-micro); }
 .ci-search-popover-po .ci-mega-body {max-height: none;}

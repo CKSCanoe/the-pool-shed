@@ -52,7 +52,6 @@ function parseDate(value){
   return Number.isNaN(date.getTime())?new Date(0):date;
 }
 function isoDate(value){const d=parseDate(value);return d.getTime()?d.toISOString():new Date(0).toISOString();}
-function titleCase(v){return text(v).replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());}
 function first(){for(let i=0;i<arguments.length;i++){const v=arguments[i];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';}
 
 function inferCategory(note,source){

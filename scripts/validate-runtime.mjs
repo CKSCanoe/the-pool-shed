@@ -146,7 +146,7 @@ for (const requiredPartialFeature of [
   'openGoodsNoteQuantity',
   'Create another shipment',
   'shipGoodsNote = function',
-  'line.allocated = Math.max(0',
+  'plan.orderLine.allocated = Math.max(0', // v1.131: shipping releases the order line's allocation (was matched by an unused helper)
   "action !== 'pickList'"
 ]) {
   if (!partialSource.includes(requiredPartialFeature)) throw new Error(`Partial shipment feature missing: ${requiredPartialFeature}`);
@@ -350,7 +350,7 @@ if (appSource.includes("hubState[f.dataset.hubFilter]=f.value;render()")) {
   throw new Error('Unsafe synchronous Product Hub input re-render detected');
 }
 
-for (const requiredFix of ['stockRowsForLocationScope', 'dashboardHealthSummary', 'source.statuses = seed.statuses.map(clone)', 'L-WH-A1', 'orderedDashboardStatuses']) {
+for (const requiredFix of ['stockRowsForLocationScope', 'source.statuses = seed.statuses.map(clone)', 'L-WH-A1', 'orderedDashboardStatuses']) {
   if (!appSource.includes(requiredFix)) throw new Error(`Dashboard/inventory fix missing: ${requiredFix}`);
 }
 for (const required of ['matchesSearchProduct', 'renderProducts', 'render', 'saveAppData', 'deletePurchaseOrder']) {

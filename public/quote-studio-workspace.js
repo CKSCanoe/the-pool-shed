@@ -24,14 +24,11 @@ function field(label,name,value,type='text',extra=''){return '<div class="qs-fie
 function selectField(label,name,value,options){return '<div class="qs-field"><label>'+esc(label)+'</label><select aria-label="'+esc(label)+'" name="'+esc(name)+'">'+options.map(o=>'<option value="'+esc(o.value)+'" '+(String(o.value)===String(value)?'selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></div>'}
 function textarea(label,name,value,cls=''){return '<div class="qs-field '+cls+'"><label>'+esc(label)+'</label><textarea aria-label="'+esc(label)+'" name="'+esc(name)+'">'+esc(value)+'</textarea></div>'}
 function statusTone(s){s=String(s||'').toLowerCase();return s.includes('accepted')||s.includes('won')?'good':s.includes('approval')||s.includes('pending')?'warn':s.includes('declin')||s.includes('cancel')?'bad':s.includes('sent')||s.includes('view')?'blue':''}
-function quoteOwner(qt){return qt.ownerName||'Pool Bros'}
 function customerName(qt){const c=engine.customer(qt.customerId);return c?(c.name||c.companyName||c.id):'No customer'}
 function lastActivity(qt){const e=qt.engagement||{};return e.lastActivity?new Date(e.lastActivity).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Not opened'}
 function workflowLabel(qt){return qt?.workflow==='quick'?'Quick Quote':'Project Proposal'}
 function workflowTone(qt){return qt?.workflow==='quick'?'blue':''}
-function paymentLabel(qt){const p=engine.paymentSummary(qt);return p.mode==='full'?'Full payment':p.mode==='deposit'?'Deposit':'No automatic payment request'}
 function selectedBlock(){const s=selectedSection();return s&&(s.blocks||[]).find(b=>b.id===selectedBlockId)||null}
-function quoteCompletion(qt){const checks=[!!qt.customerId,!!String(qt.projectName||'').trim(),(qt.sections||[]).some(s=>(s.options||[]).length>0),!!String(qt.presentation?.heroTitle||'').trim(),engine.validate(qt).errors.length===0];if(qt.workflow==='project')checks.push(!!qt.poolLayout?.shape);const done=checks.filter(Boolean).length;return {done,total:checks.length,pct:Math.round(done/checks.length*100)}}
 function mediaList(qt){qt.mediaLibrary=Array.isArray(qt.mediaLibrary)?qt.mediaLibrary:[];return qt.mediaLibrary}
 function mediaSize(qt){return mediaList(qt).reduce((sum,m)=>sum+Number(m.size||Math.round(String(m.url||'').length*.75)),0)}
 function mediaDisplay(ref,qt=q()){return engine.mediaUrl?engine.mediaUrl(qt,ref):ref}

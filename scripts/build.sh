@@ -121,6 +121,7 @@ run_node_stage "workspace and sales safety" \
   test-error-reports-v1128.mjs \
   test-css-shrink-v1129.mjs \
   test-real-browser-wiring-v1130.mjs \
+  test-no-unused-legacy-v1131.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
   test-audit-device-recovery.mjs \

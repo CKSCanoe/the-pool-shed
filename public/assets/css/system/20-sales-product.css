@@ -46,7 +46,6 @@
 .product-image-guidance { margin: .35rem 0 .8rem; padding: .7rem .8rem; border-left: 4px solid var(--color-action-focus); border-radius: 10px; background: color-mix(in srgb, var(--color-surface-subtle) 88%, var(--color-surface-default)); color: var(--color-text-secondary); font-size: .86rem; line-height: 1.45; }
 .ci-result-thumb,
 .so-result-thumb { align-self: center; justify-self: center; }
-.ci-selected-thumb,
 .so-selected-thumb { width: 52px; height: 52px; }
 body[data-theme="dark"] .pb-product-image img,
 body.dark .pb-product-image img { background: var(--color-action-soft); }

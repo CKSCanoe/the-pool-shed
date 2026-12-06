@@ -511,10 +511,6 @@ body #salesOrderProductResults button.good:hover, body #salesOrderProductResults
   scrollbar-gutter:stable;
 }
 
-
-
-
-
 #screen-salesorders .sales-workspace .so2-lines-table :is(th,td):nth-child(5){text-align:center!important;}
 #screen-salesorders .sales-workspace .so2-lines-table :is(th,td):nth-child(6){text-align:center!important;}
 

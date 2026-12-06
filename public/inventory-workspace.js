@@ -22,7 +22,6 @@ function locName(id){const l=inv.location(id);return l?l.name:id;}
 function typeTone(type){const t=String(type||'').toLowerCase();if(t.includes('engineer'))return 'blue';if(t.includes('job'))return 'purple';if(t.includes('quarantine'))return 'bad';if(t.includes('warehouse'))return 'good';return 'info';}
 function healthTone(row){return row.belowMin?'bad':row.overMax?'warn':row.projectDemand>row.available?'warn':'good';}
 function lastMovement(productId,locationId){const loc=inv.location(locationId);return (d().movements||[]).filter(m=>m&&m.productId===productId&&(m.from===locationId||m.to===locationId||m.from===loc?.name||m.to===loc?.name)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0]||null;}
-function openPoForProduct(productId){return (d().purchaseOrders||[]).filter(po=>po&&!['Cancelled','Closed','Received'].includes(po.status)&&(po.lines||[]).some(line=>line.productId===productId&&n(line.qty)>n(line.received))).sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')))[0]||null;}
 function searchMatch(){const q=state.query.trim().toLowerCase();return function(values){return !q||values.filter(Boolean).join(' ').toLowerCase().includes(q);};}
 function inventoryNav(){return ''; /* Module destinations belong to the left menu. */}
 function header(title,intro,actions){return '<header class="inventory-head"><div><span class="inventory-kicker">INVENTORY / LOCATION CONTROL</span><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p></div><div class="inventory-head-actions">'+(actions||'')+'</div></header>'+inventoryNav();}

@@ -1,4 +1,4 @@
-/* Pool Shed v1.130.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.131.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -30,7 +30,6 @@
   function me(){ return typeof global.__POOL_SHED_CURRENT_USER__ === 'function' ? (global.__POOL_SHED_CURRENT_USER__() || {}) : {}; }
   function isFinance(){ return FINANCE.indexOf(String(me().role || '')) >= 0; }
   function money(v){ return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(Number(v || 0)); }
-  function areaOf(tabId){ for (var i = 0; i < AREAS.length; i++) if (AREAS[i].tabs.indexOf(tabId) >= 0) return AREAS[i]; return null; }
 
   // ---------- 1. Menu (v1.66): 11 areas, each page in one place, everything else under the area's "More" ----------
   // Each page is [section, sub-page, label]. Pages open through the existing screens, so nothing moves or is lost.

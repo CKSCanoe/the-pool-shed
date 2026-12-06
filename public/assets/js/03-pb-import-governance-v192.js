@@ -6,10 +6,6 @@
   function importStatusClass(status){return status==='Completed'?'good':status==='Pending sync'?'warn':status==='Undone'?'warn':status==='Failed'?'bad':'blue'}
   function fmtDate(v){try{return new Date(v).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}catch(e){return v||''}}
   function batchById(id){return imports().find(function(b){return b.id===id})}
-  function operationalReferences(productId){
-    const checks=['salesOrders','purchaseOrders','allocations','stockMovements','goodsIn','returns','stockCounts'];
-    return checks.some(function(key){return Array.isArray(data[key])&&JSON.stringify(data[key]).includes(productId)})
-  }
   function importHistoryHtml(){
     if(!adminAllowed())return '<div class="notice-item"><strong>Admin access required</strong><p class="muted">Import history, rollback and log deletion are restricted to administrators.</p></div>';
     const rows=imports().slice().sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt))}).slice(0,25);

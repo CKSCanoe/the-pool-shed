@@ -1215,32 +1215,8 @@
     }
     return true;
   }
-  function poListFilterOptions(items,selected,label){
-    return '<option value="all">'+poEsc(label)+'</option>'+items.map(function(value){return '<option value="'+poEsc(value)+'"'+(value===selected?' selected':'')+'>'+poEsc(value)+'</option>';}).join('');
-  }
   function poListFiltersActive(){
     return Object.keys(poListFilters).some(function(key){if(key==='tab')return false;return key==='search'?Boolean(String(poListFilters[key]||'').trim()):poListFilters[key]!=='all';});
-  }
-  function poListFilterBar(all,filtered){
-    const suppliers=Array.from(new Set(all.map(function(po){return po.supplier||'Supplier to confirm';}))).sort();
-    const statuses=Array.from(new Set(all.map(function(po){return poStatusText(po);}))).sort();
-    const W_=typeof window!=='undefined'?window:{};const chipKey=poListFilters.status==='all'?'':(poListFilters.status==='__late'?'__late':((W_.PoolShedStatusAuthority&&(W_.PoolShedStatusAuthority.list('purchase')||[]).find(function(x){return x.name===poListFilters.status;})||{}).key||poListFilters.status));
-    const chipBar=W_.PoolShedFrame?W_.PoolShedFrame.statusBar('purchase',all.filter(function(po){return !['Received','Cancelled'].includes(String(po.status||''));}),chipKey):'';
-    return chipBar+'<section class="po-list-filter-shell">'+
-      '<div class="po-list-filter-heading"><div><span>FILTER PURCHASE ORDERS</span><strong>Find exactly the orders you need</strong><small>Supplier, status, payment, receiving, health, due date and linked demand.</small></div><div class="po-list-filter-count"><strong>'+filtered.length+'</strong><span>of '+all.length+' shown</span></div></div>'+
-      '<div class="po-list-filters">'+
-        '<label class="po-filter-search"><span>Search</span><div><input id="poListFilterSearch" value="'+poEsc(poListFilters.search)+'" placeholder="PO, supplier, reference, Sales Order or Project"><button type="button" class="secondary" data-po-apply-filter-search="true">Search</button></div></label>'+
-        '<label><span>Supplier</span><select data-po-list-filter="supplier">'+poListFilterOptions(suppliers,poListFilters.supplier,'All suppliers')+'</select></label>'+
-        '<label><span>Status</span><select data-po-list-filter="status">'+poListFilterOptions(statuses,poListFilters.status,'All statuses')+'</select></label>'+
-        '<label><span>Payment</span><select data-po-list-filter="payment"><option value="all">All payments</option><option value="Unpaid"'+(poListFilters.payment==='Unpaid'?' selected':'')+'>Unpaid</option><option value="Part Paid"'+(poListFilters.payment==='Part Paid'?' selected':'')+'>Part paid</option><option value="Paid"'+(poListFilters.payment==='Paid'?' selected':'')+'>Paid</option><option value="Overpaid"'+(poListFilters.payment==='Overpaid'?' selected':'')+'>Overpaid</option><option value="Unvalued"'+(poListFilters.payment==='Unvalued'?' selected':'')+'>Unvalued</option></select></label>'+
-        '<label><span>Receiving</span><select data-po-list-filter="receiving"><option value="all">All receiving</option><option value="outstanding"'+(poListFilters.receiving==='outstanding'?' selected':'')+'>Outstanding</option><option value="not-received"'+(poListFilters.receiving==='not-received'?' selected':'')+'>Not received</option><option value="partial"'+(poListFilters.receiving==='partial'?' selected':'')+'>Part received</option><option value="received"'+(poListFilters.receiving==='received'?' selected':'')+'>Fully received</option></select></label>'+
-        '<label><span>Health</span><select data-po-list-filter="health"><option value="all">All health</option><option value="bad"'+(poListFilters.health==='bad'?' selected':'')+'>At risk</option><option value="warn"'+(poListFilters.health==='warn'?' selected':'')+'>Needs attention</option><option value="good"'+(poListFilters.health==='good'?' selected':'')+'>Healthy</option><option value="info"'+(poListFilters.health==='info'?' selected':'')+'>Information</option></select></label>'+
-        '<label><span>Expected</span><select data-po-list-filter="expected"><option value="all">Any expected date</option><option value="overdue"'+(poListFilters.expected==='overdue'?' selected':'')+'>Overdue</option><option value="today"'+(poListFilters.expected==='today'?' selected':'')+'>Due today</option><option value="7-days"'+(poListFilters.expected==='7-days'?' selected':'')+'>Next 7 days</option><option value="30-days"'+(poListFilters.expected==='30-days'?' selected':'')+'>Next 30 days</option><option value="no-date"'+(poListFilters.expected==='no-date'?' selected':'')+'>No date</option></select></label>'+
-        '<label><span>Linked to</span><select data-po-list-filter="link"><option value="all">All demand</option><option value="sales-order"'+(poListFilters.link==='sales-order'?' selected':'')+'>Sales Order</option><option value="project"'+(poListFilters.link==='project'?' selected':'')+'>Project</option><option value="custom"'+(poListFilters.link==='custom'?' selected':'')+'>Custom PO lines</option><option value="unlinked"'+(poListFilters.link==='unlinked'?' selected':'')+'>General / unlinked</option></select></label>'+
-      '</div>'+
-      '<div class="po-list-filter-footer"><div class="po-list-quick-filters"><button type="button" class="secondary" data-po-quick-filter="open">Open only</button><button type="button" class="secondary" data-po-quick-filter="attention">Needs attention</button><button type="button" class="secondary" data-po-quick-filter="unpaid">Unpaid</button><button type="button" class="secondary" data-po-quick-filter="overdue">Overdue</button></div>'+
-      (poListFiltersActive()?'<button type="button" class="secondary po-clear-filters" data-po-clear-filters="true">Clear all filters</button>':'')+
-      '</div></section>';
   }
 
   // v1.94: where a PO really is, worked out from what has happened to it (receipts, payments, status), so a PO with

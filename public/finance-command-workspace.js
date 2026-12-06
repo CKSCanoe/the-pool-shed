@@ -21,7 +21,6 @@
   function table(head,rows,empty){return '<div class="finance-table-wrap"><table class="finance-table"><thead><tr>'+head.map(function(h){return '<th'+(h.right?' class="right"':'')+'>'+esc(h.label||h)+'</th>';}).join('')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+head.length+'" class="finance-empty">'+esc(empty||'Nothing to show.')+'</td></tr>')+'</tbody></table></div>';}
   function customerName(id){var c=(data().customers||[]).find(function(x){return x.id===id;});return c?c.name||c.company||c.id:id;}
   function supplierNames(){var s=(data().suppliers||[]).map(function(x){return x.name||x.supplier;}).filter(Boolean);(data().purchaseOrders||[]).forEach(function(po){if(po.supplier&&!s.includes(po.supplier))s.push(po.supplier);});return s;}
-  function docRows(kind){var f=engine.financeSnapshot();return (f.documents||[]).filter(function(d){return d.kind===kind;});}
   function financeDate(v){if(!v)return 'Not set';var d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):String(v).slice(0,10);}
   function dueDate(doc){var r=doc&&doc.remote||{};return r.DueDate||doc.due_date||'';}
   function toneForCredit(a){return a.creditSeverity==='critical'?'bad':a.creditSeverity==='warning'?'warn':a.creditSeverity==='watch'?'info':'good';}
