@@ -53,7 +53,7 @@ await assert.rejects(()=>pg.query("select public.next_document_number('quote')")
 await as(staff);assert.ok(Array.isArray((await pg.query("select public.ps_engineer_job_ids('x','{}'::jsonb) as ids")).rows[0].ids),'039: signed-in staff still can');await as(null);
 // 040: staff can send an error report; the same error is counted, not stored twice; only Admins can read or clear;
 // anonymous callers and the table itself are shut; one person cannot flood it
-const rep=(fp,extra)=>JSON.stringify(Object.assign({fingerprint:fp,version:'1.129.0',kind:'error',message:'TypeError: x is undefined',source:'sales-workspace.js:10:5',stack:'at a (sales-workspace.js:10:5)',page:'/',browser:'test'},extra||{}));
+const rep=(fp,extra)=>JSON.stringify(Object.assign({fingerprint:fp,version:'1.130.0',kind:'error',message:'TypeError: x is undefined',source:'sales-workspace.js:10:5',stack:'at a (sales-workspace.js:10:5)',page:'/',browser:'test'},extra||{}));
 await as(staff);
 assert.equal((await pg.query('select public.ps_error_report($1,$2::jsonb) as r',[W,rep('fp1')])).rows[0].r.new,true,'040: staff can report an error');
 assert.equal((await pg.query('select public.ps_error_report($1,$2::jsonb) as r',[W,rep('fp1')])).rows[0].r.new,false,'040: the same error is counted');

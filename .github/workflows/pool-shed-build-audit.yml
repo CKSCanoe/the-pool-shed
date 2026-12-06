@@ -24,3 +24,14 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build and run production gates
         run: npm run build
+      # v1.130: open the built app in real Chrome and walk every page (sample data only, no server, nothing leaves the runner)
+      - name: Real-browser walk of every page
+        run: node scripts/test-real-browser-v1130.cjs
+      - name: Keep the page pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pool-shed-page-pictures
+          path: qa-browser/
+          if-no-files-found: ignore
+          retention-days: 14
