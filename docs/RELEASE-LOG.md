@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Sales order page fits laptop screens · v1.132.0 · branch `order-fields`
+
+Noted during v1.130: at 1280 px the order page was cramped. The older layout rules switch by window width, but the sidebar takes 232 px, so the order page had far less room than they assumed.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OF1 | New `98-order-fit.css`: the order page's parts now lay out by the room they really have (container queries), so they also hold with the sidebar hidden. At 1280 px: the product search went from 101 px (with "Clear" over the text and its label on five lines) to the full card width, with quantity and the add buttons below; "Change customer" went from 104 px ("Change cu") to the card width with "+ New customer" under it; the due date and channel are no longer clipped; the stock counters go two by two instead of cutting "Allocated"; the order-line buttons stay on one row; the order-line table fits the card instead of hiding the Actions column | **Fixed · Run in Chrome** | Pictures at 1024, 1280, 1366, 1440, 1600, 1920 and 760 px; nothing changes at 1680 px and wider or on phones |
+| OF2 | Product search: the text starts after the small marker on its left (it overlapped the first letter at every width) and stops before the Clear button | **Fixed · Run in Chrome** | Picture |
+| OF3 | Top bar at 1280 px with a long save message: "Comfortable view" and the account name no longer wrap onto two lines; the save message is shortened with "…" first | **Fixed · Run in Chrome** | Every top-bar button measured: nothing spills over |
+| OF4 | The real-browser walk now opens a sales order at 1280 and 1366 px and fails if "Change customer" is under 160 px, the product search under 300 px, a date or channel field under 135 px, the order lines wider than their card, the order-line buttons on two rows, or a stock counter cut off | **New · Run in Chrome** | With the fix removed it reports all eight problems at 1280 px and three at 1366 px; with the fix, 145 pages and records pass |
+| OF5 | App release | **Built · not yet released** | — |
+
+---
+
 ## Old code tidy · v1.131.0 · branch `tidy-legacy`
 
 From the v1.126 audit, finding 10. Item 3 (load rarer areas only when opened) was measured and skipped: about 0.2 s saved, only on the first open after a release; normal opens already take about 0.15 s.

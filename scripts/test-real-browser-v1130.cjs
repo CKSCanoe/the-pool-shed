@@ -113,6 +113,26 @@ const slug = s => String(s || 'main').toLowerCase().replace(/[^a-z0-9]+/g, '-').
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => { const e = document.getElementById('offlineStatus'); if (e) e.textContent = 'Saved on this device · sync pending'; });
       await check(areas.find(a => a.id === 'salesorders') || areas[0], '', width + 'px', { shot: true });
+      // v1.132: the sales order page fits a laptop (with the sidebar open): nothing squeezed, cut off or pushed off the card
+      await page.evaluate(() => PoolShedRouter.open(PoolShedRouter.to('sales-order', 'SO-QA')));
+      await page.waitForTimeout(250);
+      const fit = await page.evaluate(() => {
+        const q = s => document.querySelector('#screen-salesorders ' + s), w = e => e ? Math.round(e.getBoundingClientRect().width) : 0, bad = [];
+        const change = [...document.querySelectorAll('#screen-salesorders .so-customer-search-field input')][0];
+        if (w(change) < 160) bad.push('"Change customer" box only ' + w(change) + ' px');
+        if (w(q('#salesOrderProductSearch')) < 300) bad.push('product search only ' + w(q('#salesOrderProductSearch')) + ' px');
+        for (const d of document.querySelectorAll('#screen-salesorders .so3-order-details input[type=date], #screen-salesorders .so3-order-details select'))
+          if (d.getBoundingClientRect().width && d.getBoundingClientRect().width < 135) bad.push('order details field only ' + w(d) + ' px');
+        const t = q('.so2-lines-table'), box = t && (t.closest('.so2-table-scroll') || t.parentElement);
+        if (t && t.scrollWidth > box.clientWidth + 1) bad.push('order lines ' + (t.scrollWidth - box.clientWidth) + ' px wider than the card');
+        const rows = [...document.querySelectorAll('#screen-salesorders .so2-toolbar-actions > button')].filter(b => b.offsetWidth).map(b => b.getBoundingClientRect());
+        if (rows.length && Math.max(...rows.map(r => r.top)) >= Math.min(...rows.map(r => r.bottom))) bad.push('order line buttons wrap onto two rows');
+        for (const s of document.querySelectorAll('#screen-salesorders .so3-stage-grid span')) if (s.scrollWidth > s.clientWidth + 1) bad.push('stock counter "' + s.textContent.trim() + '" cut off');
+        return bad;
+      });
+      visited.push('Sales order at ' + width + 'px');
+      if (fit.length) failures.push({ where: 'Sales order at ' + width + ' px', problems: fit });
+      await page.screenshot({ path: path.join(ART, 'record-sales-order-' + width + 'px.png'), fullPage: true });
     }
     await page.setViewportSize({ width: 390, height: 844 });
     for (const area of areas) await check(area, '', 'phone', { phone: true });

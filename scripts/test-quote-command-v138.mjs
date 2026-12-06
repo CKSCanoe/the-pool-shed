@@ -14,7 +14,7 @@ const portalCss=read('public/quote-customer-portal.css');
 const index=read('public/index.html');
 const proposal=read('public/proposal.html');
 
-assert.equal(pkg.version,'1.131.0');
+assert.equal(pkg.version,'1.132.0');
 assert.match(eng,/const VERSION='1\.45\.1'/);
 
 // Navigation authority
@@ -69,7 +69,7 @@ assert.doesNotMatch(snapshot,/supplierSku/);
 assert.doesNotMatch(snapshot,/costSnapshot/);
 
 // CSS authority stays single-source and assets are current.
-assert(index.includes('app.css?v=1.131.0'));
+assert(index.includes('app.css?v=1.132.0'));
 assert(/quote-customer-portal\.css\?v=\d+\.\d+\.\d+/.test(proposal));
 assert(/quote-customer-portal\.js\?v=\d+\.\d+\.\d+/.test(proposal));
 

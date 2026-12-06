@@ -34,6 +34,8 @@ p {line-height:1.5;}
 .top-actions {width:auto;max-width:64%;min-width:280px;gap:10px;grid-template-columns:minmax(0,1fr)} /* v1.130: as wide as its buttons need (they ran 45 px off the right edge at 1280-1920 px); the title gives way */
 .top-utility-row {gap:8px;justify-content:flex-end;}
 .workspace-save-status{display:inline-block;position:relative;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;max-width:210px;padding-left:24px!important;padding:7px 10px;border:1px solid var(--color-border-default);border-radius:999px;background:var(--color-surface-default);color:var(--color-text-secondary);font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}
+.top-actions :is(button,a),.top-actions :is(button,a) *{white-space:nowrap}.top-actions :is(button,a){flex-shrink:0} /* v1.132: "Comfortable view" and the account name stay on one line; the save message gives way first */
+.top-actions .workspace-save-status{flex:0 1 auto;min-width:96px}
 .workspace-save-status::before{content:"";position:absolute;left:10px;top:50%;margin-top:-3.5px;width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--color-text-muted) 60%,var(--color-surface-default))}
 .workspace-save-status[data-state="shared"]::before{background:var(--color-status-success)}
 .workspace-save-status[data-state="pending"]::before{background:var(--color-status-attention)}
