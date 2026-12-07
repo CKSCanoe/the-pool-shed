@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## My to-dos upgraded · v1.141.0 · branch `todos-upgrade`
+
+Owner asked (7 Dec 2026) for "the My to-dos to be upgraded and colour code it". Front end only: no database change. To-dos stay in each person's own hub record; every existing to-do carries on as it was.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| TO1 | Colour labels: Urgent (red), Follow up (amber), Customer (green), Office (blue), Personal (purple), shown as a bar down the left of each to-do and a named dot. Each person can rename their colours ("Colours"), or reset them | **New · Unit tested** | `test-todos-v1141`; unknown colours never reach the page; names escaped |
+| TO2 | High priority flag; high ones go first within each group | **New · Unit tested** | — |
+| TO3 | Due dates coloured by urgency (overdue red, today amber, next 7 days blue, later grey, done green) and grouped Overdue / Today / Next 7 days / Later / No date. Quick dates: Today, Tomorrow, Next week | **New · Unit tested** | — |
+| TO4 | Filters by when and by colour; click a to-do to edit its text, date, colour and priority; done to-dos folded under "Show done"; header counts overdue and due today | **New · Unit tested** | — |
+| TO5 | Overdue to-dos appear in "Needs your attention" with Show, which jumps to the list filtered to overdue | **New · Unit tested** | role preview never shows your own list |
+| TO6 | Looks: checked in a browser at 1440 and 390 wide, light and dark, with sample data only | **Checked** | no errors, nothing off the side |
+| TO7 | App release | **Built · not yet released** | — |
+
+---
+
 ## Tender prices and success rate · v1.140.0 · database `044` · branch `tender-prices`
 
 Owner asked (7 Dec 2026) for "the price of the tender or estimate amount and the success rate for Pool Bros".

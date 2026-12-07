@@ -16526,15 +16526,6 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 #screen-dashboard .ht-todo-add input[name="text"] { grid-column: 1 / -1; }
 #screen-dashboard .ht-todo-add input { min-width: 0; min-height: 34px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; font-size: 13px; padding: 0 10px; }
 #screen-dashboard .ht-todo-add input[type="date"] { padding: 0 8px; }
-#screen-dashboard .ht-todo-list { list-style: none; margin: 0; padding: 0; display: grid; }
-#screen-dashboard .ht-todo-list li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--color-border-subtle); }
-#screen-dashboard .ht-todo-list li:first-child { border-top: 0; }
-#screen-dashboard .ht-todo-list label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; }
-#screen-dashboard .ht-todo-list label span { min-width: 0; overflow-wrap: anywhere; }
-#screen-dashboard .ht-todo-list input { width: 17px; height: 17px; flex: 0 0 auto; accent-color: var(--color-action-primary); }
-#screen-dashboard .ht-todo-list small { flex: 0 0 auto; font-size: 12px; color: var(--color-text-secondary); }
-#screen-dashboard .ht-todo-list small.late { color: var(--color-status-attention-text); font-weight: 600; }
-#screen-dashboard .ht-todo-list li.done label span { text-decoration: line-through; color: var(--color-text-secondary); }
 
 /* v1.138 UK pool industry news */
 #screen-dashboard .ht-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
@@ -16582,6 +16573,66 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
   #screen-dashboard .ht-spark { display: none; }
   #screen-dashboard .ht-quick-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* v1.141 My to-dos: colour labels, priority, due dates coloured by urgency */
+#screen-dashboard [data-c="red"] { --td-c: var(--color-status-danger); }
+#screen-dashboard [data-c="amber"] { --td-c: var(--color-status-attention); }
+#screen-dashboard [data-c="green"] { --td-c: var(--color-status-success); }
+#screen-dashboard [data-c="blue"] { --td-c: var(--color-status-info); }
+#screen-dashboard [data-c="purple"] { --td-c: var(--color-special); }
+#screen-dashboard .ht-dot { display: inline-block; flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: var(--td-c, var(--color-border-strong)); }
+#screen-dashboard .ht-dot.none { background: none; border: 1.5px dashed var(--color-border-strong); box-sizing: border-box; }
+#screen-dashboard .ht-todo-add .ht-td-row, #screen-dashboard .ht-td-form .ht-td-row { grid-column: 1 / -1; }
+#screen-dashboard .ht-td-row { display: flex; gap: 6px; align-items: center; }
+#screen-dashboard .ht-td-row input[type="date"] { flex: 1 1 auto; }
+#screen-dashboard .ht-td-quick { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+#screen-dashboard .ht-td-quick button { appearance: none; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+#screen-dashboard .ht-td-quick button:hover { border-color: var(--color-action-primary); color: var(--color-action-ink); }
+#screen-dashboard .ht-swatches { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+#screen-dashboard .ht-swatch { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+#screen-dashboard .ht-swatch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+#screen-dashboard .ht-swatch .ht-dot { width: 16px; height: 16px; }
+#screen-dashboard .ht-swatch input:checked + .ht-dot { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
+#screen-dashboard .ht-swatch input:focus-visible + .ht-dot { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+#screen-dashboard .ht-high { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); cursor: pointer; }
+#screen-dashboard .ht-high input { accent-color: var(--color-status-danger); }
+#screen-dashboard .ht-td-chips { margin-top: 4px; }
+#screen-dashboard .ht-td-chips .ht-chip { min-height: 28px; font-size: 12px; }
+#screen-dashboard .ht-td-list { list-style: none; margin: 0; padding: 0; display: grid; }
+#screen-dashboard .ht-td-group { margin: 10px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-secondary); }
+#screen-dashboard .ht-td-group:first-child { margin-top: 2px; }
+#screen-dashboard .ht-td-group span { font-weight: 600; }
+#screen-dashboard .ht-td-group.overdue { color: var(--color-status-danger-text); }
+#screen-dashboard .ht-td-group.today { color: var(--color-status-attention-text); }
+#screen-dashboard .ht-td-group.week { color: var(--color-status-info-text); }
+#screen-dashboard .ht-td { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0 7px 10px; border-top: 1px solid var(--color-border-subtle); box-shadow: inset 3px 0 0 var(--td-c, transparent); }
+#screen-dashboard .ht-td-group + .ht-td { border-top: 0; }
+#screen-dashboard .ht-td > input[type="checkbox"] { width: 17px; height: 17px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--td-c, var(--color-action-primary)); cursor: pointer; }
+#screen-dashboard .ht-td-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+#screen-dashboard .ht-td-text { appearance: none; border: 0; background: none; padding: 0; text-align: left; font: inherit; font-size: 13.5px; line-height: 1.35; color: var(--color-text-primary); cursor: text; overflow-wrap: anywhere; }
+#screen-dashboard .ht-td-text:hover:not(:disabled) { color: var(--color-action-ink); }
+#screen-dashboard .ht-td.high .ht-td-text { font-weight: 650; }
+#screen-dashboard .ht-td-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+#screen-dashboard .ht-td-meta:empty { display: none; }
+#screen-dashboard .ht-td-due, #screen-dashboard .ht-td-flag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--color-surface-subtle); color: var(--color-text-secondary); }
+#screen-dashboard .ht-td-due.overdue, #screen-dashboard .ht-td-flag { background: var(--color-status-danger-bg); color: var(--color-status-danger-text); }
+#screen-dashboard .ht-td-due.today { background: var(--color-status-attention-bg); color: var(--color-status-attention-text); }
+#screen-dashboard .ht-td-due.week { background: var(--color-status-info-bg); color: var(--color-status-info-text); }
+#screen-dashboard .ht-td-due.done { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+#screen-dashboard .ht-td-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--color-text-secondary); }
+#screen-dashboard .ht-td-tag .ht-dot { width: 8px; height: 8px; }
+#screen-dashboard .ht-td.done .ht-td-text { text-decoration: line-through; color: var(--color-text-secondary); cursor: default; }
+#screen-dashboard .ht-td.done { box-shadow: none; opacity: .85; }
+#screen-dashboard .ht-td.editing { display: block; }
+#screen-dashboard .ht-td-form, #screen-dashboard .ht-td-labels { display: grid; gap: 6px; }
+#screen-dashboard .ht-td-form input[name="text"], #screen-dashboard .ht-td-form input[type="date"], #screen-dashboard .ht-td-labels input { min-width: 0; min-height: 34px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; font-size: 13px; padding: 0 10px; }
+#screen-dashboard .ht-td-labels { margin: 0 0 10px; padding: 10px; border-radius: 10px; background: var(--color-surface-subtle); }
+#screen-dashboard .ht-td-labels p { margin: 0; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); }
+#screen-dashboard .ht-td-labels label { display: flex; align-items: center; gap: 8px; }
+#screen-dashboard .ht-td-labels input { flex: 1 1 auto; }
+#screen-dashboard .ht-td-done-bar { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
+#screen-dashboard .ht-chip-dot { gap: 5px; padding: 0 9px; }
+#screen-dashboard .ht-high input { min-height: 0; width: 16px; height: 16px; margin: 0; padding: 0; }
 
 
 /* ===== MODULE: system/99-tenders.css ===== */

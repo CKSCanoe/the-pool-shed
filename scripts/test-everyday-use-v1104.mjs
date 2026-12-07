@@ -35,7 +35,7 @@ assert.ok(/poolshed:cols:/.test(lc) && /locked: first/.test(lc) && /lc-off/.test
 assert.ok(/btn\.textContent !== label/.test(lc), 'button label only changes when needed, so the watcher does not loop');
 assert.ok(/\\u2191\\u2193/.test(lc), 'sort arrows ignored in column names');
 const idx = read('public/index.html');
-assert.ok(idx.includes('list-columns.js?v=1.140.0') && read('public/service-worker.js').includes('./list-columns.js?v=1.140.0'));
+assert.ok(idx.includes('list-columns.js?v=1.141.0') && read('public/service-worker.js').includes('./list-columns.js?v=1.141.0'));
 assert.ok(read('scripts/css-modules.mjs').includes('system/88-everyday-use.css'));
 
 // Jump to: Do actions
