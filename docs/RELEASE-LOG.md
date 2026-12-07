@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Tender prices and success rate · v1.140.0 · database `044` · branch `tender-prices`
+
+Owner asked (7 Dec 2026) for "the price of the tender or estimate amount and the success rate for Pool Bros".
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| TP1 | Database 044 (additive: three new, empty columns on `ps_tenders`: estimated value, our price, date decided; the tender list, update and add functions replaced with versions that also read and write them; one internal amount check). Tenders already Won or Lost take their last-changed date as the decided date. Same people can change tenders as before; the tables stay closed | **New · Proven on staging** | `scripts/ops/test-044-tender-prices-staging.sql` on staging, rolled back: estimate and price saved, published value untouched; the won date is kept when notes are saved later, cleared when reopened, set again when lost; amounts cleared; negative amounts and words refused; hand-added jobs keep value and price; the list returns them; the helper is server-only. Rollback tested on staging (columns gone, 043 tests pass) and 044 re-applied (043 and 044 tests pass) |
+| TP2 | Every tender shows its value: the published value, or "Estimated" from our own estimate, or "Value not published"; and "Our price" (flagged "not entered" once bidding) | **New · Unit tested** | `test-tender-prices-v1140` |
+| TP3 | Open tender: "Estimated value" (or "Our estimate" when a value is published) and "Our price". If "Quote or project" names a quote or sales order, its total ex VAT is offered with "Use as our price". The add form asks for "Value or estimate" and "Our price". £ signs and commas are taken out | **New · Unit tested** | — |
+| TP4 | "Pool Bros success rate" panel, last 12 months: win rate (won of decided), win rate by value (our price won of our price bid), work won, average bid (and how many decided bids have no price), in play; public tenders against Constructionline and other. The "Success rate" key figure and the hub card use the same 12 months | **New · Unit tested** | — |
+| TP5 | Looks: checked in a browser at 1440 and 390 wide, light and dark, with sample data only | **Checked** | no errors, nothing off the side |
+| TP6 | Live database update 044 | **Not applied · waiting for the owner** | Rollback: `database/044-rollback.sql`. Until it is applied the page loads as before but prices cannot be saved |
+| TP7 | App release | **Built · not yet released** | — |
+
+---
+
 ## Tenders · v1.139.0 · database `043` · branch `tenders`
 
 Third of the three steps the owner agreed on 7 Dec 2026 (My Hub, news, tenders), with the Constructionline additions the owner approved the same day. Constructionline has no public API, so nothing is read from it automatically and the owner's login is never used: jobs found there are added by hand.
