@@ -1,4 +1,4 @@
-/* v1.136 Home › Today, redone (public/home-today.js). One header, four figures, then what needs you / sales / pipeline
+/* v1.136 Home › Today, redone; v1.137 My Hub (public/home-today.js). One header, four figures, then what needs you / sales / pipeline
    beside quick actions / recent / projects. Sizes follow the room the page really has (container queries). */
 
 #screen-dashboard .ht-page { container: ht-page / inline-size; width: 100%; box-sizing: border-box; display: grid; gap: 16px; max-width: 1528px; margin: 0 auto; padding: 8px 24px 28px; color: var(--color-text-primary); }
@@ -119,6 +119,63 @@
 #screen-dashboard .ht-ai-result { margin: 8px 0 0; white-space: pre-wrap; font-size: 13px; color: var(--color-text-secondary); }
 #screen-dashboard .ht-ai-result:empty { display: none; }
 
+/* v1.137 My Hub: role picker, preview note, customise panel */
+#screen-dashboard .ht-role-name { font-weight: 600; color: var(--color-text-primary); }
+#screen-dashboard .ht-role { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-secondary); white-space: nowrap; }
+#screen-dashboard .ht-role select { min-height: 36px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; font-size: 13px; padding: 0 8px; }
+#screen-dashboard .ht-preview { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--color-action-line); background: var(--color-action-soft); font-size: 13.5px; }
+#screen-dashboard .ht-preview svg { flex: 0 0 auto; width: 18px; height: 18px; color: var(--color-action-ink); }
+#screen-dashboard .ht-customise { border-color: var(--color-action-line); }
+#screen-dashboard .ht-custom-actions { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+#screen-dashboard .ht-custom-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#screen-dashboard .ht-custom-cols h4 { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--color-text-secondary); }
+#screen-dashboard .ht-custom-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#screen-dashboard .ht-custom-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--color-border-default); border-radius: 10px; background: var(--color-surface-default); }
+#screen-dashboard .ht-custom-list li.off { background: var(--color-surface-subtle); }
+#screen-dashboard .ht-custom-list li.off b { color: var(--color-text-secondary); }
+#screen-dashboard .ht-custom-list label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+#screen-dashboard .ht-custom-list label > span { display: grid; min-width: 0; }
+#screen-dashboard .ht-custom-list b { font-size: 13.5px; font-weight: 600; }
+#screen-dashboard .ht-custom-list small { font-size: 12px; color: var(--color-text-secondary); }
+#screen-dashboard .ht-custom-list input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--color-action-primary); }
+#screen-dashboard .ht-move { display: inline-flex; gap: 4px; }
+#screen-dashboard .ht-move button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+#screen-dashboard .ht-move button:hover:not(:disabled) { border-color: var(--color-action-primary); color: var(--color-action-ink); }
+#screen-dashboard .ht-move button:disabled { opacity: .35; cursor: default; }
+#screen-dashboard .ht-grid.one { grid-template-columns: minmax(0, 1fr); }
+
+/* lists: quotes, picks, goods in, team */
+#screen-dashboard .ht-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+#screen-dashboard .ht-rows > li + li { border-top: 1px solid var(--color-border-subtle); }
+#screen-dashboard .ht-rows .ht-recent .ht-pill { flex: 0 0 auto; }
+#screen-dashboard .ht-rows .ht-recent > .ht-row-text { flex: 1 1 auto; min-width: 0; display: grid; }
+#screen-dashboard .ht-person { display: flex; align-items: center; gap: 10px; padding: 7px 6px; }
+#screen-dashboard .ht-person > span:nth-child(2) { flex: 1 1 auto; min-width: 0; display: grid; }
+#screen-dashboard .ht-person b { font-size: 13.5px; font-weight: 600; }
+#screen-dashboard .ht-person small { font-size: 12px; color: var(--color-text-secondary); }
+
+/* pins and to-dos */
+#screen-dashboard .ht-pin-row { display: flex; align-items: center; gap: 2px; }
+#screen-dashboard .ht-pin-row > .ht-recent { flex: 1 1 auto; min-width: 0; }
+#screen-dashboard .ht-pin, #screen-dashboard .ht-x { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 0; background: none; color: var(--color-text-secondary); cursor: pointer; font: inherit; font-size: 18px; line-height: 1; padding: 0; }
+#screen-dashboard .ht-pin svg { width: 16px; height: 16px; }
+#screen-dashboard .ht-pin:hover, #screen-dashboard .ht-x:hover { background: var(--color-hover-surface); color: var(--color-text-primary); }
+#screen-dashboard .ht-pin.on { color: var(--color-action-ink); }
+#screen-dashboard .ht-pin.on svg { fill: currentColor; }
+#screen-dashboard .ht-todo-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-bottom: 8px; }
+#screen-dashboard .ht-todo-add input[name="text"] { grid-column: 1 / -1; }
+#screen-dashboard .ht-todo-add input { min-width: 0; min-height: 34px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; font-size: 13px; padding: 0 10px; }
+#screen-dashboard .ht-todo-add input[type="date"] { padding: 0 8px; }
+#screen-dashboard .ht-todo-list { list-style: none; margin: 0; padding: 0; display: grid; }
+#screen-dashboard .ht-todo-list li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--color-border-subtle); }
+#screen-dashboard .ht-todo-list li:first-child { border-top: 0; }
+#screen-dashboard .ht-todo-list label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; }
+#screen-dashboard .ht-todo-list label span { min-width: 0; overflow-wrap: anywhere; }
+#screen-dashboard .ht-todo-list input { width: 17px; height: 17px; flex: 0 0 auto; accent-color: var(--color-action-primary); }
+#screen-dashboard .ht-todo-list small { flex: 0 0 auto; font-size: 12px; color: var(--color-text-secondary); }
+#screen-dashboard .ht-todo-list small.late { color: var(--color-status-attention-text); font-weight: 600; }
+#screen-dashboard .ht-todo-list li.done label span { text-decoration: line-through; color: var(--color-text-secondary); }
+
 /* narrower rooms: side column under the main one, then two figures a row, then one */
 @container ht-page (max-width: 940px) {
   #screen-dashboard .ht-grid { grid-template-columns: minmax(0, 1fr); }
@@ -128,6 +185,9 @@
   #screen-dashboard .ht-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container ht-page (max-width: 620px) {
+  #screen-dashboard .ht-custom-cols { grid-template-columns: minmax(0, 1fr); }
+  #screen-dashboard .ht-role { width: 100%; }
+  #screen-dashboard .ht-role select { flex: 1 1 auto; }
   #screen-dashboard .ht-page { padding: 6px 12px 20px; }
   #screen-dashboard .ht-side { grid-template-columns: minmax(0, 1fr); }
   #screen-dashboard .ht-head h2 { font-size: 22px; }
