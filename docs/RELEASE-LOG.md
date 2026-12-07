@@ -246,7 +246,7 @@ v1.133 is live and matches its build, but GitHub's walk still found the order-li
 |---|---|---|---|
 | LP1 | At laptop widths the order-line cells have 8 px padding a side (was 12), about 80 px more room across the row | **Fixed · Run in Chrome** | At 1280 px the table fits with the Mac's fonts, with Verdana, and with Verdana plus extra letter spacing (wider than Linux fonts) |
 | LP2 | The item name in the Variant column ends in "…" past 120 px, as it was meant to, so a long name cannot widen the table | **Fixed** | — |
-| LP3 | App release | **Built · not yet released** | — |
+| LP3 | App release | **Deployed · verified on live** | Live matches the build (231 files), signed-out request refused, no error reports. GitHub did not run the build check for the pull request or the merge, and the Live check failed to start (startup failure); the walk passed locally before release |
 
 ---
 
