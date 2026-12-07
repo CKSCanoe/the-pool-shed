@@ -586,6 +586,14 @@
     render();
   };
 
+  // v1.135: a shipped note can be invoiced on its own while the rest of the order is still to go (database 041)
+  function shipmentInvoiceButton(note, order) {
+    if (note.ledgerInvoice) return '<span class="goods-note-invoiced">Invoiced ' + esc(note.ledgerInvoice) + '</span>';
+    if (!note.shipped || !window.PoolShedSalesUI || !window.PoolShedSalesUI.inlineShipment) return '';
+    if (['Shipped', 'Invoice Ready', 'Invoiced'].indexOf(order.status) >= 0 || order.isCompleted) return '';
+    return '<button type="button" class="secondary" data-si-action="ship-inline" data-id="' + esc(note.id) + '">Invoice this shipment</button>';
+  }
+
   const originalGoodsNoteWorkspace = goodsNoteWorkspace;
   goodsNoteWorkspace = function (note) {
     const html = originalGoodsNoteWorkspace(note);
@@ -594,7 +602,7 @@
     const noteUnits = (note.lines || []).reduce(function (sum, line) { return sum + num(line.qty); }, 0);
     const summary = orderShipmentSummary(order);
     const sequence = note.shipmentSequence || Math.max(1, goodsNotesForOrder(order.id).indexOf(note) + 1);
-    const banner = '<section class="goods-note-partial-banner"><div><span>Shipment ' + sequence + '</span><strong>' + noteUnits + ' unit' + (noteUnits === 1 ? '' : 's') + ' on this goods note</strong><small>' + summary.shipped + ' shipped across the order · ' + summary.remaining + ' remaining</small></div><button type="button" class="secondary" data-create-another-shipment="' + esc(order.id) + '">Create another shipment</button></section>';
+    const banner = '<section class="goods-note-partial-banner"><div><span>Shipment ' + sequence + '</span><strong>' + noteUnits + ' unit' + (noteUnits === 1 ? '' : 's') + ' on this goods note</strong><small>' + summary.shipped + ' shipped across the order · ' + summary.remaining + ' remaining</small></div><button type="button" class="secondary" data-create-another-shipment="' + esc(order.id) + '">Create another shipment</button>' + shipmentInvoiceButton(note, order) + '</section>';
     return html.replace('<div class="stage-grid">', banner + '<div class="stage-grid">');
   };
 

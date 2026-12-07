@@ -1,4 +1,4 @@
-/* Pool Shed v1.134.0 — Sales invoicing in the Pool Shed ledger (Operations O3).
+/* Pool Shed v1.135.0 — Sales invoicing in the Pool Shed ledger (Operations O3).
    Accounting → Invoice Ready · Customer Invoices · Payments & Allocations · Credit Control · Credits & Returns.
    Every money rule (prices, what may be invoiced, credits, payments) is enforced by the database (database/029);
    these screens only collect, show and confirm. Invoices are never edited: corrections are credit notes. */
@@ -9,7 +9,7 @@
   var DATA = function(){ return typeof global.__POOL_SHED_GET_DATA__ === 'function' ? (global.__POOL_SHED_GET_DATA__() || {}) : {}; };
   var METHODS = { bank_transfer: 'Bank transfer', card: 'Card', cash: 'Cash', cheque: 'Cheque', other: 'Other' };
   var s = { queue: null, docs: null, aged: null, profile: null, loading: false, error: '', busy: false, last: null,
-            review: null, part: null, doc: null, filter: 'open', focus: '', payCustomer: '', opening: null };
+            review: null, part: null, ship: null, shipments: null, doc: null, filter: 'open', focus: '', payCustomer: '', opening: null };
 
   function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function cash(v){ return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(Number(v || 0)); }
@@ -36,6 +36,8 @@
       var w = W(), r = await Promise.all([rpc('ps_invoicing_queue', { w: w }), rpc('ps_sales_documents_list', { w: w, max_rows: 500 }),
                                           rpc('ps_aged_debtors', { w: w }), rpc('ps_invoice_profile_get', { w: w })]);
       s.queue = r[0] || { orders: [], jobs: [] }; s.docs = r[1] || []; s.aged = r[2] || []; s.profile = r[3] || {};
+      // v1.135: shipped goods-out notes on part-shipped orders (database 041; hidden if the database does not have it yet)
+      s.shipments = await rpc('ps_shipments_to_invoice', { w: w }).catch(function(){ return null; });
     } catch (e) { s.error = friendly(e); }
     s.loading = false; rerender();
   }
@@ -47,13 +49,14 @@
   function modalBox(){ var m = document.getElementById('si-modal');
     if (!m) { m = document.createElement('div'); m.id = 'si-modal'; m.className = 'si-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); }
     return m; }
-  function closeModal(){ var m = document.getElementById('si-modal'); if (m) m.remove(); s.modal = null; s.review = null; s.last = null; rerender(); }
+  function closeModal(){ var m = document.getElementById('si-modal'); if (m) m.remove(); s.modal = null; s.review = null; s.ship = null; s.last = null; rerender(); }
   function paintModal(){
     if (!s.modal || typeof document === 'undefined') return;
     var m = modalBox(), body = '';
     if (s.modal === 'invoice') body = s.review ? reviewPanel() : result() + (s.last ? '' : '<p class="muted">Loading the invoice…</p>');
     else if (s.modal === 'payment') body = result() + paymentForm(true);
     else if (s.modal === 'stage') body = result() + (s.part ? partPanel() : s.last ? '' : '<p class="muted">Loading the project…</p>');
+    else if (s.modal === 'shipment') body = s.ship ? shipPanel() : result() + (s.last ? '' : '<p class="muted">Loading the shipment…</p>');
     m.innerHTML = '<div class="si-modal-card"><button type="button" class="si-modal-close" data-si-action="close-modal" aria-label="Close">×</button>' + body + '</div>';
   }
   function inlineInvoice(orderId){
@@ -64,6 +67,26 @@
       else s.review = r;
       paintModal();
     }).catch(function(e){ s.last = { ok: false, html: esc(friendly(e)) }; paintModal(); });
+  }
+  // v1.135: invoice one shipped goods-out note from the note itself.
+  function inlineShipment(noteId){
+    if (!(typeof global.__POOL_SHED_CAN_ACCESS__ === 'function' && global.__POOL_SHED_CAN_ACCESS__('accounting'))) { notify('Invoices are raised by Accounts.'); return; }
+    s.modal = 'shipment'; s.ship = null; s.review = null; s.last = null; s.part = null; paintModal();
+    previewShipment(noteId).then(paintModal);
+  }
+  function previewShipment(noteId){
+    return rpc('ps_shipment_invoice_preview', { w: W(), note_id: noteId }).then(function(r){
+      if (r.already_invoiced) s.last = { ok: false, html: esc(noteId + ' is already invoiced (' + r.already_invoiced + ').') };
+      else if (!r.shipped) s.last = { ok: false, html: esc(noteId + ' has not shipped yet. Invoice it once it has gone.') };
+      else if (!(Number(r.net) > 0)) s.last = { ok: false, html: esc('Nothing to invoice on ' + noteId + '.') };
+      else s.ship = r;
+    }).catch(function(e){ s.last = { ok: false, html: esc(/does not exist|Could not find the function/i.test(friendly(e)) ? 'Invoicing by shipment is not switched on yet.' : friendly(e)) }; });
+  }
+  // Keep the goods-out note in step so it shows its invoice number.
+  function markNote(noteId, docNumber, docDate){
+    var n = (DATA().goodsNotes || []).find(function(x){ return String(x.id) === String(noteId); }); if (!n) return;
+    n.ledgerInvoice = docNumber; n.invoicedAt = docDate || today();
+    try { if (typeof global.__POOL_SHED_SAVE_APP_DATA__ === 'function') global.__POOL_SHED_SAVE_APP_DATA__(); } catch (_) {}
   }
   // v1.61: invoice a project stage from the project page, on the ledger (replaces the old Xero draft queue).
   function inlineStage(jobId, phaseId){
@@ -137,12 +160,19 @@
       metric('Invoiced before the ledger', before.length, 'Already invoiced: never invoiced again') + '</div>' + result();
     if (s.review) html += reviewPanel();
     if (s.part) html += partPanel();
+    if (s.ship && !s.modal) html += shipPanel();
     var rowsReady = ready.map(function(o){ return '<tr' + (s.focus === o.order_id ? ' class="si-focus"' : '') + '><td><strong>' + esc(o.order_id) + '</strong>' + (o.customer_po ? '<br><small>PO ' + esc(o.customer_po) + '</small>' : '') + '</td><td>' + esc(o.customer || '—') + '</td><td>' + pill(o.status || '', 'good') + '</td>' +
       '<td class="num">' + cash(o.gross) + '</td><td class="num">' + (Number(o.billed_net) ? cash(Number(o.billed_net) + Number(o.billed_vat)) + '<br><small>' + esc((o.invoices || []).join(', ')) + '</small>' : '—') + '</td>' +
       '<td class="num"><strong>' + cash(o.remaining_gross) + '</strong></td><td class="finance-row-actions"><button type="button" class="primary small" data-si-action="review" data-id="' + esc(o.order_id) + '">Review &amp; invoice</button></td></tr>'; }).join('');
     html += panel('Ready to invoice', 'Delivered or completed orders. Check each one, then post the invoice: it gets the next number and goes into the ledger. Prices come from the order exactly as agreed.',
       ready.length ? '<table class="finance-table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Order total</th><th>Already invoiced</th><th>To invoice</th><th></th></tr></thead><tbody>' + rowsReady + '</tbody></table>'
                    : '<p class="muted">' + (s.loading ? 'Loading…' : 'Nothing waiting to be invoiced.') + '</p>', '<button type="button" class="secondary" data-si-action="refresh">Refresh</button>');
+    var ships = s.shipments || [];
+    if (ships.length) html += panel('Shipped, ready to invoice', 'Orders shipping in parts: invoice each goods-out note as it goes, at the order\'s prices. Delivery and other non-stock items go on the first one. Once the whole order has shipped, its final invoice charges the rest and takes these off.',
+      '<table class="finance-table"><thead><tr><th>Order</th><th>Shipment</th><th>Customer</th><th>Shipped</th><th>Units</th><th>To invoice</th><th></th></tr></thead><tbody>' + ships.map(function(x){
+        return '<tr><td><strong>' + esc(x.order_id) + '</strong>' + (x.customer_po ? '<br><small>PO ' + esc(x.customer_po) + '</small>' : '') + '</td><td>' + esc((x.sequence ? 'Shipment ' + x.sequence + ' · ' : '') + x.goods_note_id) + '</td><td>' + esc(x.customer || '—') + '</td>' +
+          '<td>' + day(x.shipped_at) + '</td><td class="num">' + esc(x.units) + '</td><td class="num"><strong>' + cash(x.gross) + '</strong>' + (x.first ? '<br><small>incl. delivery</small>' : '') + '</td>' +
+          '<td class="finance-row-actions"><button type="button" class="primary small" data-si-action="ship-review" data-id="' + esc(x.goods_note_id) + '">Review &amp; invoice</button></td></tr>'; }).join('') + '</tbody></table>');
     var rowsJobs = (q.jobs || []).map(function(j){ var phases = (j.phases || []).map(function(p){ return esc(p.name || p.id) + (p.amount_net != null ? ' ' + cash(p.amount_net) : '') + (p.status ? ' (' + esc(p.status) + ')' : ''); }).join(' · ');
       return '<tr><td><strong>' + esc(j.name || j.job_id) + '</strong><br><small>' + esc(j.job_id) + (phases ? ' · ' + phases : '') + '</small></td><td>' + esc(j.customer || '—') + '</td><td class="num">' + cash(j.contract_net) + '</td>' +
         '<td class="num">' + cash(j.billed_net) + (j.invoices && j.invoices.length ? '<br><small>' + esc(j.invoices.join(', ')) + '</small>' : '') + '</td><td class="num"><strong>' + cash(j.remaining_net) + '</strong></td>' +
@@ -152,7 +182,7 @@
     var rowsWip = wip.map(function(o){ return '<tr><td><strong>' + esc(o.order_id) + '</strong></td><td>' + esc(o.customer || '—') + '</td><td>' + pill(o.status || '', o.state === 'on_hold' ? 'warn' : 'dark') + '</td><td class="num">' + cash(o.gross) + '</td>' +
       '<td class="num">' + (Number(o.billed_net) ? cash(Number(o.billed_net) + Number(o.billed_vat)) + '<br><small>' + esc((o.invoices || []).join(', ')) + '</small>' : '—') + '</td>' +
       '<td class="finance-row-actions"><button type="button" class="secondary small" data-si-action="deposit" data-id="' + esc(o.order_id) + '">Deposit invoice</button></td></tr>'; }).join('');
-    if (wip.length) html += panel('Not delivered yet', 'These can be invoiced once delivered. If you take a deposit first, raise a deposit invoice: the final invoice will deduct it automatically.',
+    if (wip.length) html += panel('Not delivered yet', 'These can be invoiced once delivered; anything already shipped can be invoiced above. If you take a deposit first, raise a deposit invoice: the final invoice will deduct it automatically.',
       '<table class="finance-table"><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Order total</th><th>Deposits invoiced</th><th></th></tr></thead><tbody>' + rowsWip + '</tbody></table>');
     if (before.length || staged.length) html += '<details class="finance-panel si-details"><summary>Already invoiced before the ledger (' + before.length + ') and project orders billed by stage (' + staged.length + ')</summary>' +
       '<p class="muted">These are shown for completeness and cannot be invoiced again here. Their unpaid balances come in as opening balances from Xero (Customer Invoices → Opening balances).</p><ul class="si-list">' +
@@ -175,6 +205,21 @@
       '<label class="full inline"><input type="checkbox" name="ok" required> I have checked the customer, the lines and the total</label></div>' +
       '<div class="finance-row-actions"><button type="submit" class="primary"' + (s.busy ? ' disabled' : '') + '>' + (s.busy ? 'Posting…' : 'Post invoice') + '</button><button type="button" class="secondary" data-si-action="cancel">Cancel</button></div></form>',
       '', 'si-review');
+  }
+  function shipPanel(){
+    var r = s.ship, c = r.customer || {}, lines = (r.lines || []).map(function(l){ return '<tr><td>' + esc(l.description) + (l.sku ? '<br><small>' + esc(l.sku) + '</small>' : '') + (l.non_stock ? '<br><small>first shipment invoice</small>' : '') + '</td><td class="num">' + esc(l.qty) + '</td><td class="num">' + cash(l.unit_net) + '</td><td class="num">' + esc(l.vat_rate) + '%</td><td class="num">' + cash(l.net) + '</td></tr>'; }).join('');
+    var before = (r.billed && (r.billed.documents || []).length) ? '<p class="muted">Already invoiced on ' + esc(r.order_id) + ': ' + esc(r.billed.documents.join(', ')) + '.</p>' : '';
+    return panel('Invoice ' + (r.next_number || '') + ' for ' + r.order_id + ', shipment ' + (r.sequence || '') + ' (' + r.goods_note_id + ')', 'Only what went on this goods-out note, at the order\'s prices. Once posted it cannot be edited; mistakes are corrected with a credit note.',
+      result() + '<div class="form-grid two si-review-head"><div><span class="muted">Customer</span><br><strong>' + esc(c.name || 'Missing customer') + '</strong><br><small>' + esc(c.email || 'No email') + '</small></div>' +
+      '<div><span class="muted">Terms</span><br><strong>' + esc(r.terms || '') + '</strong></div></div>' + before +
+      '<table class="finance-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit (net)</th><th>VAT</th><th>Net</th></tr></thead><tbody>' + lines + '</tbody>' +
+      '<tfoot><tr><td colspan="4">Net</td><td class="num">' + cash(r.net) + '</td></tr><tr><td colspan="4">VAT</td><td class="num">' + cash(r.vat) + '</td></tr>' +
+      '<tr><td colspan="4"><strong>Total to invoice</strong></td><td class="num"><strong>' + cash(r.gross) + '</strong></td></tr></tfoot></table>' +
+      '<form class="pp-form" data-si-form="shipment"><div class="form-grid two"><label>Invoice date<input type="date" name="date" value="' + today() + '" max="' + today() + '" required></label>' +
+      '<label>Customer reference / PO<input name="po" maxlength="60" value="' + esc(r.customer_po || '') + '"></label>' +
+      '<label class="full inline"><input type="checkbox" name="ok" required> I have checked the customer, the lines and the total</label></div>' +
+      '<div class="finance-row-actions"><button type="submit" class="primary"' + (s.busy ? ' disabled' : '') + '>' + (s.busy ? 'Posting…' : 'Post invoice') + '</button><button type="button" class="secondary" data-si-action="cancel">Cancel</button></div></form>',
+      '', 'si-ship');
   }
   function partPanel(){
     var p = s.part, job = p.source === 'job', phases = job ? (p.phases || []) : [];
@@ -405,17 +450,19 @@
     var b = e.target.closest && e.target.closest('[data-si-action]'); if (!b) return;
     var a = b.dataset.siAction, id = b.dataset.id;
     if (a === 'refresh') { s.last = null; load(true); return; }
-    if (a === 'cancel') { if (s.modal) { closeModal(); return; } s.review = null; s.part = null; rerender(); return; }
+    if (a === 'cancel') { if (s.modal) { closeModal(); return; } s.review = null; s.part = null; s.ship = null; rerender(); return; }
+    if (a === 'ship-review') { s.review = null; s.part = null; s.ship = null; s.last = null; previewShipment(id).then(function(){ rerender(); scrollTo(s.ship ? 'si-ship' : ''); }); return; }
+    if (a === 'ship-inline') { inlineShipment(id); return; }
     if (a === 'close-doc') { s.doc = null; rerender(); return; }
     if (a === 'close-modal') { closeModal(); return; }
     if (a === 'filter') { s.filter = b.dataset.f; rerender(); return; }
     if (a === 'go') { openSub(b.dataset.page); return; }
     if (a === 'pay-for') { s.payCustomer = b.dataset.key || ''; s.doc = null; openSub('Payments & Allocations'); return; }
-    if (a === 'review') { s.part = null; s.last = null; rpc('ps_sales_order_preview', { w: W(), order_id: id }).then(function(r){ s.review = r; rerender(); scrollTo('si-review'); }).catch(function(err){ notify(friendly(err)); }); return; }
+    if (a === 'review') { s.part = null; s.ship = null; s.last = null; rpc('ps_sales_order_preview', { w: W(), order_id: id }).then(function(r){ s.review = r; rerender(); scrollTo('si-review'); }).catch(function(err){ notify(friendly(err)); }); return; }
     if (a === 'deposit' || a === 'stage') {
       var q = s.queue || {}, row = a === 'stage' ? (q.jobs || []).find(function(j){ return j.job_id === id; }) : (q.orders || []).find(function(o){ return o.order_id === id; });
       if (!row) return;
-      s.review = null; s.last = null;
+      s.review = null; s.ship = null; s.last = null;
       s.part = a === 'stage' ? { source: 'job', id: id, label: row.name || id, left: row.remaining_net, phases: row.phases || [] }
                              : { source: 'sales_order', id: id, label: id + ' · ' + (row.customer || ''), left: Math.round((Number(row.net) - Number(row.billed_net)) * 100) / 100, orderNet: Number(row.net) };
       rerender(); scrollTo('si-part'); return;
@@ -468,6 +515,10 @@
       act(async function(){ var x = await rpc('ps_sales_invoice_create', { w: W(), p: { source: 'sales_order', id: r.order_id, kind: 'final', invoice_date: fd.get('date'), customer_po: String(fd.get('po') || ''), expected_gross: Number(r.remaining_gross) } });
         markOrder(r.order_id, x.doc_number, fd.get('date')); s.review = null;
         s.last = { ok: true, html: 'Posted <strong>' + esc(x.doc_number) + '</strong> for ' + cash(x.gross) + ' (due ' + day(x.due_date) + '). <button type="button" class="link" data-si-action="pdf" data-id="' + esc(x.id) + '">Download PDF</button> · <button type="button" class="link" data-si-action="view" data-id="' + esc(x.id) + '">Open to email</button>' }; }); return; }
+    if (kind === 'shipment') { var sh = s.ship; if (!sh) return;
+      act(async function(){ var x = await rpc('ps_sales_shipment_invoice_create', { w: W(), p: { goods_note_id: sh.goods_note_id, invoice_date: fd.get('date'), customer_po: String(fd.get('po') || ''), expected_gross: Number(sh.gross) } });
+        markNote(sh.goods_note_id, x.doc_number, fd.get('date')); s.ship = null;
+        s.last = { ok: true, html: 'Posted <strong>' + esc(x.doc_number) + '</strong> for ' + cash(x.gross) + ' (' + esc(sh.order_id) + ', ' + esc(sh.goods_note_id) + '; due ' + day(x.due_date) + '). <button type="button" class="link" data-si-action="pdf" data-id="' + esc(x.id) + '">Download PDF</button> · <button type="button" class="link" data-si-action="view" data-id="' + esc(x.id) + '">Open to email</button>' }; }); return; }
     if (kind === 'part') { var p = s.part; if (!p) return;
       act(async function(){ var x = await rpc('ps_sales_invoice_create', { w: W(), p: { source: p.source, id: p.id, kind: p.source === 'job' ? 'stage' : 'deposit', net: money(fd.get('net')), vat_rate: Number(fd.get('rate')),
           description: String(fd.get('description') || ''), phase_id: String(fd.get('phase') || '') || null, invoice_date: fd.get('date') } });
@@ -514,5 +565,5 @@
     document.head.appendChild(st);
   }
   global.PoolShedSalesUI = { readyPage: readyPage, invoicesPage: function(){ return invoicesPage(false); }, creditsPage: function(){ return invoicesPage(true); },
-    paymentsPage: paymentsPage, agedPage: agedPage, openForOrder: openForOrder, payForOrder: payForOrder, inlineInvoice: inlineInvoice, inlinePayment: inlinePayment, inlineStage: inlineStage, reload: function(){ return load(true); }, _state: s, _readOpening: readOpening };
+    paymentsPage: paymentsPage, agedPage: agedPage, openForOrder: openForOrder, payForOrder: payForOrder, inlineInvoice: inlineInvoice, inlinePayment: inlinePayment, inlineStage: inlineStage, inlineShipment: inlineShipment, reload: function(){ return load(true); }, _state: s, _readOpening: readOpening };
 })(typeof window !== 'undefined' ? window : globalThis);
