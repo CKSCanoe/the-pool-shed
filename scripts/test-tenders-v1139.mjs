@@ -121,7 +121,7 @@ assert.ok(html.includes('href="https://www.constructionline.co.uk/" target="_bla
 assert.ok(html.includes('data-td-add') && html.includes('Add from Constructionline'), 'Sales can add jobs');
 assert.equal((html.match(/<li class="td-row/g) || []).length, 3, 'Open shows New, Watching, Bidding and Submitted');
 assert.ok(html.includes('Closes ') && html.includes('£250k'), 'closing date and value');
-assert.ok(html.includes('50% of decided bids'), 'win rate from decided bids');
+assert.ok(html.includes('SUCCESS RATE') && html.includes('1 won of 2 decided, last 12 months'), 'win rate from decided bids');
 assert.ok(html.includes('Expired ') && html.includes('Renew by '), 'accreditation renewals shown');
 assert.ok(!html.includes('data-td-acc-new') && !html.includes('data-td-acc-edit'), 'Sales cannot edit accreditations');
 assert.ok(!html.includes('value="local-user"'), 'only real logins can own a tender');

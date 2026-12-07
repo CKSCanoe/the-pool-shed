@@ -16585,7 +16585,7 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 
 
 /* ===== MODULE: system/99-tenders.css ===== */
-/* v1.139 Sales › Tenders (public/tenders.js). Built on the shared list-page kit (so-list-*, panel); these rules add the
+/* v1.139 Sales › Tenders (v1.140 adds prices and success rate) (public/tenders.js). Built on the shared list-page kit (so-list-*, panel); these rules add the
    tender rows, filters, the add form and the accreditations list. */
 
 .td-page .td-head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -16614,7 +16614,7 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 /* forms */
 .td-page .td-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 12px; }
 .td-page .td-grid .td-wide { grid-column: span 2; }
-.td-page form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+.td-page form label { display: grid; gap: 4px; align-content: start; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
 .td-page form input, .td-page form select, .td-page form textarea { font: inherit; font-size: 14px; font-weight: 400; color: var(--color-text-primary); }
 .td-page .td-form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; grid-column: 1 / -1; }
 .td-page .link.danger { color: var(--color-status-danger-text); }
@@ -16655,6 +16655,16 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
   .td-page .td-grid .td-wide { grid-column: 1 / -1; }
   .td-page .td-search { min-width: 0; width: 100%; }
 }
+
+/* v1.140 prices and success rate */
+.td-page .td-price { font-size: 13px; color: var(--color-text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.td-page .td-hint { margin: 0; font-size: 13px; color: var(--color-text-secondary); }
+.td-page .td-stats { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.td-page .td-stats li { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); min-width: 0; }
+.td-page .td-stats span { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); letter-spacing: .02em; }
+.td-page .td-stats b { font-size: 22px; line-height: 1.15; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.td-page .td-stats small { font-size: 12px; color: var(--color-text-secondary); }
+.td-page .td-split { margin: 10px 0 0; font-size: 13px; color: var(--color-text-secondary); }
 
 
 /* ===== MODULE: system/68-pool-shed-kit.css ===== */

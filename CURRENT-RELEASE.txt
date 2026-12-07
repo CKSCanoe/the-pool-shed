@@ -1,3 +1,7 @@
+Pool Shed v1.140.0 - Tender prices and success rate
+
+Every tender now shows what it is worth (the published value, or your own estimate) and Pool Bros' price. Enter both on an open tender; if you have linked a quote, its total can be used as our price in one click. A new "Pool Bros success rate" panel shows, for the last 12 months, how many bids were won, the win rate by value, the work won, the average bid and what is in play, with public tenders and Constructionline compared.
+
 Pool Shed v1.139.0 - Tenders
 
 Sales › Tenders lists pool, spa and water-treatment contracts to bid for. Public ones from Contracts Finder and Find a Tender are checked every morning; add jobs from Constructionline (or anywhere else) with "Add from Constructionline", and the same job is never added twice. Give each tender a status and an owner, keep notes, and see what is closing soon. Accreditations (Constructionline, CHAS, insurance and so on) sit at the top with their renewal dates. Closing dates and renewals also appear in My work, and there is a Tenders card for your hub.
