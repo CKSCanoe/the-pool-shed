@@ -139,6 +139,10 @@ const slug = s => String(s || 'main').toLowerCase().replace(/[^a-z0-9]+/g, '-').
     await context.close();
   } finally { await browser.close(); server.close(); }
   const out = { browser: path.basename(CHROME), pagesChecked: visited.length, failures: failures.length, pictures: path.relative(ROOT, ART) };
-  if (failures.length) { console.error(JSON.stringify({ ...out, details: failures }, null, 2)); process.exit(1); }
+  if (failures.length) {
+    // v1.133: on GitHub each problem is also an annotation, which (unlike the log) can be read without signing in
+    if (process.env.GITHUB_ACTIONS) for (const f of failures.slice(0, 10)) console.log('::error title=Real-browser walk::' + (f.where + ': ' + f.problems.join('; ')).replace(/[\r\n%]/g, ' '));
+    console.error(JSON.stringify({ ...out, details: failures }, null, 2)); process.exit(1);
+  }
   console.log('Real browser v1.130: ' + visited.length + ' pages and records opened in ' + out.browser + ', desktop, dark and phone; no errors, nothing empty, no undefined/NaN, nothing off the side.');
 })().catch(e => { console.error(e.stack || e); process.exit(1); });

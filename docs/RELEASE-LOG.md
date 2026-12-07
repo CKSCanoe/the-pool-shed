@@ -238,6 +238,18 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Order page fits with wider fonts · v1.133.0 · branch `order-fit-fonts`
+
+v1.132 is live and matches its build, but GitHub's real-browser walk failed on it (the pull request and the merge). GitHub's Linux machines show text in a much wider font than a Mac; reproduced on the Mac by forcing Verdana (same proportions): the order-line table was 42 px wider than its card at 1280 px, so the Actions column was partly hidden. Windows fonts are wider than the Mac's too, so this affected real screens.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| FF1 | At laptop widths the Product and Variant columns of the order lines may narrow further (170 and 104 px at least), so the table fits the card with wide fonts as well | **Fixed · Run in Chrome** | Walk passes with the Mac's fonts and with Verdana forced on every page |
+| FF2 | On GitHub, each walk problem is also posted as an annotation, which anyone can read without signing in (the log needs a sign-in, which is why the v1.132 failure could not be read directly) | **New** | — |
+| FF3 | App release | **Built · not yet released** | — |
+
+---
+
 ## Sales order page fits laptop screens · v1.132.0 · branch `order-fields`
 
 Noted during v1.130: at 1280 px the order page was cramped. The older layout rules switch by window width, but the sidebar takes 232 px, so the order page had far less room than they assumed.
@@ -248,7 +260,7 @@ Noted during v1.130: at 1280 px the order page was cramped. The older layout rul
 | OF2 | Product search: the text starts after the small marker on its left (it overlapped the first letter at every width) and stops before the Clear button | **Fixed · Run in Chrome** | Picture |
 | OF3 | Top bar at 1280 px with a long save message: "Comfortable view" and the account name no longer wrap onto two lines; the save message is shortened with "…" first | **Fixed · Run in Chrome** | Every top-bar button measured: nothing spills over |
 | OF4 | The real-browser walk now opens a sales order at 1280 and 1366 px and fails if "Change customer" is under 160 px, the product search under 300 px, a date or channel field under 135 px, the order lines wider than their card, the order-line buttons on two rows, or a stock counter cut off | **New · Run in Chrome** | With the fix removed it reports all eight problems at 1280 px and three at 1366 px; with the fix, 145 pages and records pass |
-| OF5 | App release | **Built · not yet released** | — |
+| OF5 | App release | **Deployed · verified on live** (GitHub walk failed: see v1.133) | Merged (PR 136); live cache `pool-shed-v1.132.0-orderfit-r1-<fingerprint>`; `check-live.mjs`: all 231 served files match the build, signed-out statement PDF 401; GitHub "Live check" passed; "Build Audit" builds and gates passed but the real-browser walk failed on GitHub's Linux fonts (fixed in v1.133); no error reports on live (read-only check) |
 
 ---
 
