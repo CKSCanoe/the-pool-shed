@@ -1,3 +1,7 @@
+Pool Shed v1.136.0 - Home › Today redone
+
+Home › Today has a cleaner, more professional layout: four key figures across the top, one "Needs your attention" list with a button for each item, a six-month chart of orders taken with margin, the order pipeline by status, and a side column with quick actions, recent records and the biggest open projects. The detailed sales analysis is still there under "Detailed analysis". Nothing about your data has changed.
+
 Pool Shed v1.135.0 - Invoice what has shipped
 
 An order that ships in parts can now be invoiced one shipment at a time. In Accounts › Invoice Ready, "Shipped, ready to invoice" lists each shipped goods-out note; a shipped note also has "Invoice this shipment". Each invoice charges exactly what went, at the order's prices; delivery goes on the first one. When the whole order has shipped, the final invoice charges the rest and takes off what was already invoiced. Invoice emails stay off and Xero stays unlinked.

@@ -1,0 +1,148 @@
+/* v1.136 Home › Today, redone (public/home-today.js). One header, four figures, then what needs you / sales / pipeline
+   beside quick actions / recent / projects. Sizes follow the room the page really has (container queries). */
+
+#screen-dashboard .ht-page { container: ht-page / inline-size; width: 100%; box-sizing: border-box; display: grid; gap: 16px; max-width: 1528px; margin: 0 auto; padding: 8px 24px 28px; color: var(--color-text-primary); }
+
+/* header */
+#screen-dashboard .ht-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+#screen-dashboard .ht-head h2 { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; font-weight: 750; }
+#screen-dashboard .ht-head p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; }
+#screen-dashboard .ht-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* key figures */
+#screen-dashboard .ht-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+#screen-dashboard .ht-kpi { display: grid; gap: 6px; align-content: start; min-width: 0; text-align: left; appearance: none; font: inherit; color: inherit;
+  border: 1px solid var(--color-border-default); border-radius: 12px; background: var(--color-surface-default); padding: 14px 16px 13px; box-shadow: var(--shadow-panel); }
+#screen-dashboard button.ht-kpi { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+#screen-dashboard button.ht-kpi:hover { border-color: var(--color-action-line); box-shadow: var(--shadow-raised); }
+#screen-dashboard button.ht-kpi:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+#screen-dashboard .ht-kpi-label { display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); font-size: 13px; font-weight: 600; }
+#screen-dashboard .ht-kpi-label .hm-ico { width: 26px; height: 26px; flex: 0 0 auto; }
+#screen-dashboard .ht-kpi-value { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-width: 0; }
+#screen-dashboard .ht-kpi-value strong { font-size: 26px; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#screen-dashboard .ht-spark { flex: 0 0 auto; color: var(--color-action-primary); opacity: .85; }
+#screen-dashboard .ht-kpi-sub { color: var(--color-text-secondary); font-size: 12.5px; line-height: 1.35; }
+#screen-dashboard .ht-kpi-sub.up { color: var(--color-status-success-text); }
+#screen-dashboard .ht-kpi-sub.down { color: var(--color-status-attention-text); }
+
+/* columns */
+#screen-dashboard .ht-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 16px; align-items: start; }
+#screen-dashboard .ht-main, #screen-dashboard .ht-side { display: grid; gap: 16px; min-width: 0; }
+
+/* cards */
+#screen-dashboard .ht-card { min-width: 0; border: 1px solid var(--color-border-default); border-radius: 12px; background: var(--color-surface-default); padding: 14px 16px 16px; box-shadow: var(--shadow-panel); }
+#screen-dashboard .ht-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+#screen-dashboard .ht-card-head h3 { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 700; }
+#screen-dashboard .ht-card-head p { margin: 2px 0 0; color: var(--color-text-secondary); font-size: 12.5px; }
+#screen-dashboard .ht-count { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700;
+  background: var(--color-status-attention-bg); color: var(--color-status-attention-text); }
+#screen-dashboard .ht-link { appearance: none; border: 0; background: none; padding: 2px 0; min-height: 0; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  color: var(--color-action-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+#screen-dashboard .ht-link:hover { text-decoration: underline; }
+#screen-dashboard .ht-link svg { width: 14px; height: 14px; }
+#screen-dashboard .ht-muted { margin: 0 0 10px; color: var(--color-text-secondary); font-size: 13px; }
+#screen-dashboard .ht-empty { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0; color: var(--color-text-secondary); font-size: 13.5px; line-height: 1.45; }
+#screen-dashboard .ht-empty svg { flex: 0 0 auto; width: 20px; height: 20px; color: var(--color-status-success); margin-top: 1px; }
+#screen-dashboard .ht-empty b { color: var(--color-text-primary); }
+#screen-dashboard .ht-empty.small { font-size: 13px; }
+
+/* needs your attention */
+#screen-dashboard .ht-items, #screen-dashboard .ht-recents ul, #screen-dashboard .ht-projects ul, #screen-dashboard .ht-stages, #screen-dashboard .ht-review { list-style: none; margin: 0; padding: 0; }
+#screen-dashboard .ht-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-border-subtle); }
+#screen-dashboard .ht-item:first-child { border-top: 0; padding-top: 2px; }
+#screen-dashboard .ht-item-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+#screen-dashboard .ht-item-text b { font-size: 14px; font-weight: 650; }
+#screen-dashboard .ht-item-text small { color: var(--color-text-secondary); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-dashboard .ht-go { flex: 0 0 auto; appearance: none; min-height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default);
+  color: var(--color-text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+#screen-dashboard .ht-go:hover { border-color: var(--color-action-primary); color: var(--color-action-ink); }
+#screen-dashboard .ht-clear { display: flex; gap: 6px; align-items: flex-start; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-secondary); font-size: 12.5px; }
+#screen-dashboard .ht-clear svg { flex: 0 0 auto; width: 15px; height: 15px; color: var(--color-status-success); margin-top: 1px; }
+#screen-dashboard .ht-review { margin: 4px 0 0 46px; display: grid; gap: 6px; }
+#screen-dashboard .ht-review li { display: flex; align-items: baseline; gap: 8px; font-size: 13px; min-width: 0; }
+#screen-dashboard .ht-review li span:not(.ht-tag) { flex: 1 1 auto; min-width: 0; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-dashboard .ht-tag { flex: 0 0 auto; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--color-text-secondary); }
+
+/* sales chart */
+#screen-dashboard .ht-bars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end; height: 200px; padding: 6px 2px 0; }
+#screen-dashboard .ht-bar { display: grid; grid-template-rows: auto 1fr auto auto; height: 100%; min-width: 0; text-align: center; }
+#screen-dashboard .ht-bar-value { font-size: 12px; font-weight: 650; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; min-height: 16px; }
+#screen-dashboard .ht-bar-track { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--color-border-default); }
+#screen-dashboard .ht-bar-track i { display: block; width: min(56px, 70%); border-radius: 6px 6px 0 0; background: color-mix(in srgb, var(--color-action-primary) 55%, transparent); }
+#screen-dashboard .ht-bar.current .ht-bar-track i { background: var(--color-action-primary); }
+#screen-dashboard .ht-bar-label { margin-top: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+#screen-dashboard .ht-bar-label em { font-style: normal; font-weight: 500; color: var(--color-text-secondary); }
+#screen-dashboard .ht-bar-margin { font-size: 12px; color: var(--color-status-success-text); font-variant-numeric: tabular-nums; }
+#screen-dashboard .ht-legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 10px 0 0; color: var(--color-text-secondary); font-size: 12px; }
+#screen-dashboard .ht-legend span { display: inline-flex; align-items: center; gap: 6px; }
+#screen-dashboard .ht-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+#screen-dashboard .ht-key.bar { background: var(--color-action-primary); }
+#screen-dashboard .ht-key.text { background: var(--color-status-success-line); }
+#screen-dashboard .ht-detail { margin-top: 14px; border-top: 1px solid var(--color-border-subtle); padding-top: 10px; }
+#screen-dashboard .ht-detail > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--color-action-ink); }
+#screen-dashboard .ht-detail-body { margin-top: 12px; overflow-x: auto; }
+
+/* pipeline */
+#screen-dashboard .ht-pipe-bar { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; margin: 2px 0 12px; background: var(--color-surface-subtle); }
+#screen-dashboard .ht-pipe-bar i { display: block; min-width: 6px; }
+#screen-dashboard .ht-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+#screen-dashboard .ht-stage { width: 100%; display: flex; align-items: center; gap: 8px; appearance: none; border: 1px solid transparent; background: none; border-radius: 8px; min-height: 34px; padding: 4px 8px;
+  font: inherit; font-size: 13px; color: inherit; text-align: left; cursor: pointer; }
+#screen-dashboard .ht-stage:hover { background: var(--color-hover-surface); border-color: var(--color-border-subtle); }
+#screen-dashboard .ht-stage i { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; }
+#screen-dashboard .ht-stage span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-dashboard .ht-stage b { font-variant-numeric: tabular-nums; font-weight: 700; }
+#screen-dashboard .ht-stage.none { color: var(--color-text-secondary); }
+#screen-dashboard .ht-stage.none b { font-weight: 500; }
+
+/* quick actions */
+#screen-dashboard .ht-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#screen-dashboard .ht-quick-grid button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 10px; appearance: none; border: 1px solid var(--color-border-default); border-radius: 10px;
+  background: var(--color-surface-default); color: inherit; font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; min-width: 0; }
+#screen-dashboard .ht-quick-grid button:hover { border-color: var(--color-action-primary); background: var(--color-hover-surface); }
+#screen-dashboard .ht-quick-grid .hm-ico { width: 28px; height: 28px; flex: 0 0 auto; }
+
+/* recent and projects */
+#screen-dashboard .ht-recent, #screen-dashboard .ht-project { width: 100%; display: flex; align-items: center; gap: 10px; appearance: none; border: 0; background: none; border-radius: 8px;
+  padding: 7px 6px; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 0; }
+#screen-dashboard .ht-recent:hover, #screen-dashboard .ht-project:hover { background: var(--color-hover-surface); }
+#screen-dashboard .ht-recent > span:last-child, #screen-dashboard .ht-project > span:first-child { flex: 1 1 auto; min-width: 0; display: grid; }
+#screen-dashboard .ht-recent b, #screen-dashboard .ht-project b { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-dashboard .ht-recent small, #screen-dashboard .ht-project small { color: var(--color-text-secondary); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#screen-dashboard .ht-thumb { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
+#screen-dashboard .ht-thumb svg { width: 16px; height: 16px; }
+#screen-dashboard .ht-project-figs { flex: 0 0 auto; display: grid; justify-items: end; gap: 3px; }
+#screen-dashboard .ht-project-figs b { font-variant-numeric: tabular-nums; }
+#screen-dashboard .ht-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--color-action-soft); color: var(--color-action-ink); }
+#screen-dashboard .ht-pill.warn { background: var(--color-status-attention-bg); color: var(--color-status-attention-text); }
+#screen-dashboard .ht-pill.good { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+#screen-dashboard .ht-ai-result { margin: 8px 0 0; white-space: pre-wrap; font-size: 13px; color: var(--color-text-secondary); }
+#screen-dashboard .ht-ai-result:empty { display: none; }
+
+/* narrower rooms: side column under the main one, then two figures a row, then one */
+@container ht-page (max-width: 940px) {
+  #screen-dashboard .ht-grid { grid-template-columns: minmax(0, 1fr); }
+  #screen-dashboard .ht-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ht-page (max-width: 860px) {
+  #screen-dashboard .ht-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ht-page (max-width: 620px) {
+  #screen-dashboard .ht-page { padding: 6px 12px 20px; }
+  #screen-dashboard .ht-side { grid-template-columns: minmax(0, 1fr); }
+  #screen-dashboard .ht-head h2 { font-size: 22px; }
+  #screen-dashboard .ht-head-actions { width: 100%; }
+  #screen-dashboard .ht-head-actions .hm-btn { flex: 1 1 auto; justify-content: center; }
+  #screen-dashboard .ht-bars { height: 170px; gap: 6px; }
+  #screen-dashboard .ht-bar-value { font-size: 12px; }
+  #screen-dashboard .ht-review { margin-left: 0; }
+}
+@container ht-page (max-width: 300px) {
+  #screen-dashboard .ht-kpis { grid-template-columns: minmax(0, 1fr); }
+}
+@container ht-page (max-width: 420px) {
+  #screen-dashboard .ht-kpi { padding: 12px; }
+  #screen-dashboard .ht-kpi-value strong { font-size: 22px; }
+  #screen-dashboard .ht-spark { display: none; }
+  #screen-dashboard .ht-quick-grid { grid-template-columns: minmax(0, 1fr); }
+}
