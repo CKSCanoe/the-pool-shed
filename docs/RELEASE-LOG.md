@@ -248,7 +248,7 @@ Owner approved the plan (7 Dec 2026). Until now an order could only be invoiced 
 | SI2 | Accounts › Invoice Ready: "Shipped, ready to invoice" lists shipped notes on part-shipped orders, with Review & invoice (lines, VAT, total, date, customer PO, "I have checked") | **New · Unit tested** | `test-shipment-invoicing-v1135` (also: text escaped; the order is not marked Invoiced; hidden if the database has no 041) |
 | SI3 | A shipped goods-out note on a part-shipped order shows "Invoice this shipment"; once invoiced it shows its invoice number | **New · Unit tested** | — |
 | SI4 | Live database update 041 | **Applied to live · verified** 7 Dec 2026 (owner approved; schema backup taken first) | Six functions added; the three for staff need a finance role and the public app key gets "permission denied" on all of them; ledger documents, invoice numbering, every record and the existing invoicing functions identical before and after (fingerprints compared). Rollback: `database/041-rollback.sql` (removes the functions; posted invoices stay) |
-| SI5 | App release | **Built · not yet released** | — |
+| SI5 | App release | **Deployed · verified on live** 7 Dec 2026 | Merged (PR 139) after GitHub's build check passed on the pull request; live cache `pool-shed-v1.135.0-ship-invoice-r1-<fingerprint>`; `check-live.mjs`: all 231 served files match the build, signed-out request refused; GitHub build (with the real-browser walk) and Live check passed on the merge; no error reports; no shipment invoices posted yet |
 
 ---
 
