@@ -249,7 +249,7 @@ Second of the three steps the owner agreed on 7 Dec 2026 (My Hub, news, tenders)
 | IN3 | When it runs: with the existing 7am daily job (a news failure never stops the van reminders), and when someone presses Refresh or opens their hub and the news is over 12 hours old. The server reads the feeds at most once every 30 minutes, for signed-in staff only | **New · Unit tested** | — |
 | IN4 | Hub card "UK pool industry news": topic chips, six headlines then "Show more" (up to 20), source and age; headlines open the original story in a new tab. Starts on the Admin, Management, Sales, Purchasing and Office hubs; anyone can add or remove it with Customise. Before 042 is on live the card says the news starts once the database update is in place | **New · Unit tested** | headlines escaped; only web links are clickable |
 | IN5 | Live database update 042 | **Applied to live · verified** 7 Dec 2026 (owner approved; schema backup taken first) | Two tables and three functions added; every record, workspace snapshot, user, existing table and existing function identical before and after (fingerprints compared); row security on both tables; staff can only call the list; the public app key gets "permission denied" on all three functions and the table. Rollback: `database/042-rollback.sql` |
-| IN6 | App release | **Built · not yet released** | — |
+| IN6 | App release | **Released · verified live** 7 Dec 2026 | PR build check passed; live service worker `pool-shed-v1.138.0-industry-news-r1`; all 233 files identical to the release build; the news refresh refuses signed-out requests (401) and anything but POST (405); merge "build" and "live" checks passed. First headlines load when someone opens their hub or at the 7am run |
 
 ---
 
