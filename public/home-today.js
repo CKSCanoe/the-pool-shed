@@ -1,4 +1,4 @@
-/* Pool Shed v1.137.0 — My Hub (Home › Today).
+/* Pool Shed v1.138.0 — My Hub (Home › Today). v1.138: UK pool industry news card (database 042).
    v1.136 redid Today; v1.137 makes it each person's own hub. The cards and key figures start from the person's role
    (Sales sees quotes, Warehouse sees picks and goods in, Purchasing sees POs, Admin and Management see the team),
    and each person can tick, untick and reorder cards, pin records and keep their own to-do list. That is saved as one
@@ -151,6 +151,7 @@
     sales:     { col: 'main', name: 'Orders taken · 6 months', about: 'Orders and margin by month' },
     pipeline:  { col: 'main', name: 'Order pipeline', about: 'Open orders by status' },
     team:      { col: 'main', name: 'Team today', about: 'Orders each person has moved today' },
+    news:      { col: 'main', name: 'UK pool industry news', about: 'Headlines from the trade press, GOV.UK and the news, daily' },
     todos:     { col: 'side', name: 'My to-dos', about: 'Your own list, with due dates' },
     pins:      { col: 'side', name: 'Pinned', about: 'Records you keep coming back to' },
     quick:     { col: 'side', name: 'Quick actions', about: 'Start the things you do most' },
@@ -159,13 +160,13 @@
     ai:        { col: 'side', name: 'Daily briefing', about: 'AI read of today (Admins only)', admin: true }
   };
   var DEFAULTS = {
-    Admin:      ['attention', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects', 'ai'],
-    Management: ['attention', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects'],
-    Sales:      ['attention', 'quotes', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects'],
+    Admin:      ['attention', 'news', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects', 'ai'],
+    Management: ['attention', 'news', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects'],
+    Sales:      ['attention', 'quotes', 'news', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects'],
     Accounts:   ['attention', 'sales', 'pipeline', 'todos', 'pins', 'quick', 'recent'],
-    Purchasing: ['attention', 'goodsin', 'pipeline', 'todos', 'pins', 'quick', 'recent'],
+    Purchasing: ['attention', 'goodsin', 'news', 'pipeline', 'todos', 'pins', 'quick', 'recent'],
     Warehouse:  ['attention', 'picks', 'goodsin', 'todos', 'pins', 'quick', 'recent'],
-    Office:     ['attention', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects']
+    Office:     ['attention', 'news', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects']
   };
   function allowed(id){ return CARDS[id] && (!CARDS[id].admin || isAdmin()); }
   function layout(){ var saved = !preview && hub().cards; var list = Array.isArray(saved) ? saved : (DEFAULTS[role()] || DEFAULTS.Office); return list.filter(allowed); }
@@ -284,6 +285,53 @@
     }).join('') + '</div>';
   }
 
+
+  // ---------- v1.138 UK pool industry news (database 042; read daily by the server) ----------
+  var NEWS_TOPICS = ['Commercial', 'Residential & hot tubs', 'Products & water care', 'Regulation', 'Events & trade', 'Business'];
+  var news = { items: null, ranAt: null, state: 'idle', topic: 'All', more: false, tried: false, note: '' };
+  function dbc(){ try { return global.__POOL_SHED_DB__ ? global.__POOL_SHED_DB__() : null; } catch (_) { return null; } }
+  function wsId(){ try { return global.__POOL_SHED_WORKSPACE_ID__ ? global.__POOL_SHED_WORKSPACE_ID__() : 'pool-bros-main'; } catch (_) { return 'pool-bros-main'; } }
+  function loadNews(){
+    var c = dbc(); if (!c || typeof c.rpc !== 'function') { news.state = 'off'; return Promise.resolve(); }
+    news.state = 'loading';
+    return Promise.resolve(c.rpc('ps_news_list', { w: wsId(), max_rows: 60 })).then(function(r){
+      if (r && r.error) { news.state = /function|schema cache|does not exist/i.test(r.error.message || '') ? 'off' : 'error'; return; }
+      var d = (r && r.data) || {}; news.items = Array.isArray(d.items) ? d.items : []; news.ranAt = d.ran_at || null; news.state = 'ready';
+      // the first person to open their hub after 12 hours without an update asks the server to read the feeds
+      if (!news.tried && (!news.ranAt || Date.now() - Date.parse(news.ranAt) > 12 * 36e5)) { news.tried = true; return refreshNews(true); }
+    }).catch(function(){ news.state = 'error'; }).then(paint);
+  }
+  function refreshNews(quiet){
+    news.state = news.items ? 'refreshing' : 'loading'; news.note = ''; if (!quiet) paint();
+    return Promise.resolve(typeof global.__POOL_SHED_AUTH_TOKEN__ === 'function' ? global.__POOL_SHED_AUTH_TOKEN__() : '').then(function(tk){
+      return fetch('/api/workspace-health?industry-news=refresh', { method: 'POST', headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: '{}' }); })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) throw new Error(j.error || 'The news could not be refreshed.');
+        news.note = j.skipped ? 'Already up to date.' : (j.added ? plural(j.added, 'new story', 'new stories') + '.' : 'No new stories since the last check.'); }); })
+      .catch(function(e){ news.note = quiet ? '' : (e.message || 'The news could not be refreshed.'); })
+      .then(function(){ news.tried = true; return loadNews(); });
+  }
+  function ago(v){ var ms = Date.now() - Date.parse(v || ''); if (!isFinite(ms)) return ''; var h = Math.floor(ms / 36e5); if (h < 1) return 'just now'; if (h < 24) return h + 'h ago'; var d = Math.floor(h / 24); return d === 1 ? 'yesterday' : d < 7 ? d + ' days ago' : day(v); }
+  function newsCard(){
+    if (news.state === 'idle') { news.state = 'loading'; setTimeout(loadNews, 0); }
+    var refresh = '<button type="button" class="ht-link" data-hub-news-refresh' + (news.state === 'refreshing' || news.state === 'loading' ? ' disabled' : '') + '>' + (news.state === 'refreshing' ? 'Checking…' : 'Refresh') + '</button>';
+    var sub = news.ranAt ? 'Checked ' + ago(news.ranAt) + ' · trade press, GOV.UK and the news' : 'Trade press, GOV.UK and the news, checked daily';
+    var body;
+    if (news.state === 'off') body = '<p class="ht-empty small">' + ico('bell') + '<span>Industry news starts once the database update for it is in place.</span></p>';
+    else if (news.state === 'error' && !news.items) body = '<p class="ht-empty small">' + ico('alert') + '<span>The news could not be loaded just now. Try Refresh.</span></p>';
+    else if (!news.items) body = '<p class="ht-empty small">' + ico('clock') + '<span>Loading the latest headlines…</span></p>';
+    else {
+      var counts = {}; news.items.forEach(function(n){ counts[n.topic] = (counts[n.topic] || 0) + 1; });
+      var list = news.items.filter(function(n){ return news.topic === 'All' || n.topic === news.topic; }), shown = list.slice(0, news.more ? 20 : 6);
+      var chips = '<div class="ht-chips" role="group" aria-label="News topics">' + ['All'].concat(NEWS_TOPICS.filter(function(t){ return counts[t]; })).map(function(t){
+        return '<button type="button" class="ht-chip' + (news.topic === t ? ' on' : '') + '" data-hub-news-topic="' + esc(t) + '" aria-pressed="' + (news.topic === t) + '">' + esc(t) + ' <span>' + (t === 'All' ? news.items.length : counts[t]) + '</span></button>'; }).join('') + '</div>';
+      body = (news.items.length ? chips : '') + (shown.length ? '<ul class="ht-news">' + shown.map(function(n){ var safe = /^https?:\/\//i.test(n.url || '') ? n.url : '#';
+          return '<li><a href="' + esc(safe) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + '</a><small>' + esc(n.source || '') + (n.published_at ? ' · ' + esc(ago(n.published_at)) : '') + ' · ' + esc(n.topic || '') + '</small></li>'; }).join('') + '</ul>'
+        : '<p class="ht-empty small">' + ico('check') + '<span>No headlines yet. They arrive after the next daily check, or press Refresh.</span></p>') +
+        (list.length > 6 ? '<button type="button" class="ht-link ht-more" data-hub-news-more>' + (news.more ? 'Show fewer' : 'Show ' + Math.min(20, list.length) + ' headlines') + '</button>' : '');
+    }
+    return '<section class="ht-card ht-newscard" data-card="news">' + head('UK pool industry news', sub, refresh) + (news.note ? '<p class="ht-muted" role="status">' + esc(news.note) + '</p>' : '') + body + '</section>';
+  }
+
   // ---------- customise ----------
   function customisePanel(){
     var on = layout(), off = Object.keys(CARDS).filter(function(id){ return allowed(id) && on.indexOf(id) < 0; });
@@ -298,7 +346,7 @@
   }
 
   // ---------- page ----------
-  var RENDER = { attention: function(c){ return attentionCard(c.a); }, quotes: quotesCard, picks: picksCard, goodsin: goodsInCard, sales: function(c){ return salesCard(c.series); }, pipeline: pipelineCard, team: teamCard,
+  var RENDER = { attention: function(c){ return attentionCard(c.a); }, quotes: quotesCard, picks: picksCard, goodsin: goodsInCard, sales: function(c){ return salesCard(c.series); }, pipeline: pipelineCard, team: teamCard, news: newsCard,
     todos: todosCard, pins: pinsCard, quick: quickCard, recent: recentCard, projects: projectsCard, ai: aiCard };
   function page(){
     var series = salesByMonth(), a = asRole(attentionItems), ctx = { series: series, a: a }, cards = layout();
@@ -341,6 +389,9 @@
         var k = it.kind + '|' + it.id, at = h2.pins.findIndex(function(p){ return p.kind + '|' + p.id === k; }); if (at >= 0) h2.pins.splice(at, 1); else h2.pins.unshift(it); h2.pins = h2.pins.slice(0, 8); changed(h2); return; }
       if ((el = c('[data-hub-unpin]'))) { var h3 = hub(true); h3.pins = (h3.pins || []).filter(function(p){ return p.kind + '|' + p.id !== el.dataset.hubUnpin; }); changed(h3); return; }
       if ((el = c('[data-hub-todo-del]'))) { var h4 = hub(true); h4.todos = (h4.todos || []).filter(function(x){ return x.id !== el.dataset.hubTodoDel; }); changed(h4); return; }
+      if ((el = c('[data-hub-news-topic]'))) { news.topic = el.dataset.hubNewsTopic; news.more = false; paint(); return; }
+      if ((el = c('[data-hub-news-more]'))) { news.more = !news.more; paint(); return; }
+      if ((el = c('[data-hub-news-refresh]'))) { if (!el.disabled) refreshNews(false); return; }
       if ((el = c('[data-hub-clear-done]'))) { var h5 = hub(true); h5.todos = (h5.todos || []).filter(function(x){ return !x.done; }); changed(h5); return; }
     });
     document.addEventListener('change', function(e){ var t = e.target; if (!t.closest || !t.closest('#screen-dashboard')) return;
@@ -359,5 +410,5 @@
     var previous = renderDashboard;
     renderDashboard = function(){ if (typeof dashboardView !== 'undefined' && dashboardView === 'restockReport') return previous(); if (!render()) previous(); };
   }
-  global.PoolShedHomeToday = { page: page, paint: paint, render: render, _salesByMonth: salesByMonth, _attention: attentionItems, _layout: layout, _role: role, _preview: function(r){ preview = r || null; }, _customise: function(on){ customising = !!on; } };
+  global.PoolShedHomeToday = { page: page, paint: paint, render: render, _salesByMonth: salesByMonth, _attention: attentionItems, _layout: layout, _role: role, _preview: function(r){ preview = r || null; }, _customise: function(on){ customising = !!on; }, _news: news, _loadNews: loadNews };
 })(typeof window !== 'undefined' ? window : globalThis);

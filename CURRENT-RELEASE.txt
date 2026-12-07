@@ -1,3 +1,7 @@
+Pool Shed v1.138.0 - UK pool industry news
+
+Your hub now has a "UK pool industry news" card: the day's headlines from the pool and spa trade press, GOV.UK and the news, sorted into topics (commercial, residential and hot tubs, products and water care, regulation, events and trade). It is checked every morning, and you can press Refresh. Each headline opens the full story on its own site.
+
 Pool Shed v1.137.0 - My Hub
 
 Home › Today is now your own hub. It starts with the cards and figures that suit your role (quotes for Sales, picks and goods in for the warehouse, purchase orders for purchasing, the team for managers), and you can choose and reorder the cards with Customise. Keep your own to-do list and pin the records you use most; it follows you to any device. Admins can look at the hub any role starts with.
