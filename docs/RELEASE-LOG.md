@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Home › Today redone · v1.136.0 · branch `home-today`
+
+Owner asked for the Today page "redone on professional level" (7 Dec 2026). Front end only: no database change, nothing saved differently, every figure comes from the same records and checks as before.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| HT1 | One header (greeting, date, "N things need you", Jump to / Refresh / New) and four key figures: orders taken this month (with a six-month trend line), open orders, margin this month, orders to ship | **New · Unit tested** | `test-home-today-v1136` |
+| HT2 | "Needs your attention" as one list with a button per item (from the same to-do tiles, daily checks and van/store stock alerts); the daily checks group per record and expand; the all-clear items listed underneath | **New · Unit tested** | — |
+| HT3 | "Orders taken · last 6 months": bar chart with margin per month (cancelled orders and quotes left out; margin only on lines with a cost). The previous detailed analysis (invoiced sales, cost, profit, filters) is kept under "Detailed analysis", remembered open or closed | **New · Unit tested** | — |
+| HT4 | Order pipeline: a stacked bar and every open status, each opening Sales Orders filtered to that status | **New · Unit tested** | — |
+| HT5 | Side column: quick actions, recent records (from Jump to), biggest open projects by value, Daily briefing (Admins only, as before) | **New · Unit tested** | — |
+| HT6 | Layout follows the space it has (two columns on desktop, one on tablet and phone); light and dark; no text under 12px. The restock report screen is unchanged | **Checked in a browser** at 1440, 1280 and 390 wide, light and dark, with sample data only | — |
+| HT7 | App release | **Built · not yet released** | — |
+
+---
+
 ## Invoice what has shipped · v1.135.0 · database `041` · branch `shipment-invoicing`
 
 Owner approved the plan (7 Dec 2026). Until now an order could only be invoiced once it had shipped in full (deposits and project stages apart). Now each goods-out note can be invoiced as it ships; the final invoice charges whatever is left.

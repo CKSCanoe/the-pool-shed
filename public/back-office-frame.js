@@ -1,4 +1,4 @@
-/* Pool Shed v1.135.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.136.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -271,7 +271,7 @@
         (clear.length && t.length ? '<p class="hm-clear">All clear: ' + esc(clear.map(function(x){ return x.label; }).join(', ')) + '.</p>' : '') + '</section>' +
       '<section class="hm-card"><h3>Recent</h3>' + (rec ? '<ul class="hm-recents">' + rec + '</ul>' : '<p class="hm-empty">Things you open with Jump to (Ctrl K) show here.</p>') + '</section></div></div>';
   }
-  function paintHome(){ if (typeof document === 'undefined') return; var box = document.getElementById('home-queues'); if (box) box.innerHTML = homeHtml(); }
+  function paintHome(){ if (typeof document === 'undefined') return; if (global.PoolShedHomeToday) { global.PoolShedHomeToday.paint(); return; } var box = document.getElementById('home-queues'); if (box) box.innerHTML = homeHtml(); }
 
   // ---------- Events ----------
   function openArea(id){
@@ -339,5 +339,5 @@
       '.ps-areas:not(.ps-on-home) #fleet-reminder{display:none!important}.ps-areas .so-list-command-copy > span,.ps-areas .so-list-command-copy > strong{display:none!important}.ps-areas section.so-list-page[aria-label="Sales order queue"] > .so-list-kpis{display:none!important}';
     document.head.appendChild(st);
   }
-  global.PoolShedFrame = { enabled: enabled, navHtml: navHtml, MENU: MENU, OWNER: OWNER, findPage: findPage, currentPlace: currentPlace, tidy: tidy, create: create, openPage: openPage, classicSwitch: classicSwitch, statusBar: statusBar, isLate: isLate, paintHome: paintHome, homeHtml: homeHtml, tiles: tiles, AREAS: AREAS, _cache: cache };
+  global.PoolShedFrame = { enabled: enabled, navHtml: navHtml, MENU: MENU, OWNER: OWNER, findPage: findPage, currentPlace: currentPlace, tidy: tidy, create: create, openPage: openPage, classicSwitch: classicSwitch, statusBar: statusBar, isLate: isLate, paintHome: paintHome, homeHtml: homeHtml, homeFigures: homeFigures, statusList: statusList, tiles: tiles, AREAS: AREAS, _cache: cache };
 })(typeof window !== 'undefined' ? window : globalThis);
