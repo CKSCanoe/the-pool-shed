@@ -238,15 +238,27 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Order lines fit on GitHub's walk · v1.134.0 · branch `order-lines-padding`
+
+v1.133 is live and matches its build, but GitHub's walk still found the order-line table 8 px wider than its card at 1280 px (now readable from the check's annotation). Measuring each column showed the cells' padding (12 px a side, ten columns) left too little room, and the item name in the Variant column, meant to end in "…", never shortened.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| LP1 | At laptop widths the order-line cells have 8 px padding a side (was 12), about 80 px more room across the row | **Fixed · Run in Chrome** | At 1280 px the table fits with the Mac's fonts, with Verdana, and with Verdana plus extra letter spacing (wider than Linux fonts) |
+| LP2 | The item name in the Variant column ends in "…" past 120 px, as it was meant to, so a long name cannot widen the table | **Fixed** | — |
+| LP3 | App release | **Built · not yet released** | — |
+
+---
+
 ## Order page fits with wider fonts · v1.133.0 · branch `order-fit-fonts`
 
 v1.132 is live and matches its build, but GitHub's real-browser walk failed on it (the pull request and the merge). GitHub's Linux machines show text in a much wider font than a Mac; reproduced on the Mac by forcing Verdana (same proportions): the order-line table was 42 px wider than its card at 1280 px, so the Actions column was partly hidden. Windows fonts are wider than the Mac's too, so this affected real screens.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| FF1 | At laptop widths the Product and Variant columns of the order lines may narrow further (170 and 104 px at least), so the table fits the card with wide fonts as well | **Fixed · Run in Chrome** | Walk passes with the Mac's fonts and with Verdana forced on every page |
-| FF2 | On GitHub, each walk problem is also posted as an annotation, which anyone can read without signing in (the log needs a sign-in, which is why the v1.132 failure could not be read directly) | **New** | — |
-| FF3 | App release | **Built · not yet released** | — |
+| FF1 | At laptop widths the Product and Variant columns of the order lines may narrow further (170 and 104 px at least), so the table fits the card with wide fonts as well | **Partly fixed: see v1.134** | Walk passed with the Mac's fonts and with Verdana; on GitHub the table was still 8 px over (down from 42) |
+| FF2 | On GitHub, each walk problem is also posted as an annotation, which anyone can read without signing in (the log needs a sign-in, which is why the v1.132 failure could not be read directly) | **New · Working** | The v1.133 failure was read from the annotation: "Sales order at 1280 px: order lines 8 px wider than the card" |
+| FF3 | App release | **Deployed · verified on live (GitHub walk failed: 8 px, see v1.134)** | Live matches the build (231 files), signed-out request refused, no error reports |
 
 ---
 
