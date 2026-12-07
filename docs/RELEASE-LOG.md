@@ -250,7 +250,7 @@ Owner asked for a hub "unique to that person and their role" (7 Dec 2026). First
 | MH4 | New cards: Open quotes, To pick and ship, Goods in, Team today; each row opens its order | **New · Unit tested** | — |
 | MH5 | Admins can choose "Hub for" another role to see the hub that role starts with; the preview changes and saves nothing | **New · Unit tested** | figures and to-do list read as the previewed role; no save |
 | MH6 | Looks: checked in a browser at 1440 and 390 wide, light and dark, Admin / Sales / Warehouse, with sample data only | **Checked** | no errors, nothing off the side |
-| MH7 | App release | **Built · not yet released** | — |
+| MH7 | App release | **Released · verified live** 7 Dec 2026 | PR build check passed; live service worker `pool-shed-v1.137.0-my-hub-r1`; all 233 files identical to the release build; signed-out requests still refused; merge "build" and "live" checks passed |
 
 ---
 
