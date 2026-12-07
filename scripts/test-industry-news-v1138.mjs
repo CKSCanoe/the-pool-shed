@@ -74,7 +74,7 @@ assert.match(src, /MIN_GAP_MS=30\*60\*1000/); assert.match(src, /Date\.now\(\)-n
 assert.ok(!/SERPAPI|api[_-]?key/i.test(src), 'no keys or paid services');
 const api = read('api/workspace-health.js');
 assert.match(api, /searchParams\.has\('industry-news'\)\)return industryNews\(req,res\)/, 'routed through the existing function');
-assert.match(api, /let news;try\{news=await runIndustryNews\(\);\}catch/, 'daily cron reads the news; a failure never stops the van reminders');
+assert.match(api, /runIndustryNews\(\)\.catch\(error=>/, 'daily cron reads the news; a failure never stops the van reminders');
 assert.equal(fs.readdirSync(new URL('../api/', import.meta.url)).filter(f => f.endsWith('.js')).length, 12, 'no new server function');
 
 // ---------- hub card ----------

@@ -1,4 +1,4 @@
-/* Pool Shed v1.138.0 — My Hub (Home › Today). v1.138: UK pool industry news card (database 042).
+/* Pool Shed v1.139.0 — My Hub (Home › Today). v1.138: UK pool industry news card (database 042).
    v1.136 redid Today; v1.137 makes it each person's own hub. The cards and key figures start from the person's role
    (Sales sees quotes, Warehouse sees picks and goods in, Purchasing sees POs, Admin and Management see the team),
    and each person can tick, untick and reorder cards, pin records and keep their own to-do list. That is saved as one
@@ -152,6 +152,7 @@
     pipeline:  { col: 'main', name: 'Order pipeline', about: 'Open orders by status' },
     team:      { col: 'main', name: 'Team today', about: 'Orders each person has moved today' },
     news:      { col: 'main', name: 'UK pool industry news', about: 'Headlines from the trade press, GOV.UK and the news, daily' },
+    tenders:   { col: 'main', name: 'Tenders', about: 'Pool and spa contracts to bid for, closing dates and renewals' },
     todos:     { col: 'side', name: 'My to-dos', about: 'Your own list, with due dates' },
     pins:      { col: 'side', name: 'Pinned', about: 'Records you keep coming back to' },
     quick:     { col: 'side', name: 'Quick actions', about: 'Start the things you do most' },
@@ -160,13 +161,13 @@
     ai:        { col: 'side', name: 'Daily briefing', about: 'AI read of today (Admins only)', admin: true }
   };
   var DEFAULTS = {
-    Admin:      ['attention', 'news', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects', 'ai'],
-    Management: ['attention', 'news', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects'],
-    Sales:      ['attention', 'quotes', 'news', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects'],
+    Admin:      ['attention', 'tenders', 'news', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects', 'ai'],
+    Management: ['attention', 'tenders', 'news', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects'],
+    Sales:      ['attention', 'quotes', 'tenders', 'news', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects'],
     Accounts:   ['attention', 'sales', 'pipeline', 'todos', 'pins', 'quick', 'recent'],
     Purchasing: ['attention', 'goodsin', 'news', 'pipeline', 'todos', 'pins', 'quick', 'recent'],
     Warehouse:  ['attention', 'picks', 'goodsin', 'todos', 'pins', 'quick', 'recent'],
-    Office:     ['attention', 'news', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects']
+    Office:     ['attention', 'tenders', 'news', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects']
   };
   function allowed(id){ return CARDS[id] && (!CARDS[id].admin || isAdmin()); }
   function layout(){ var saved = !preview && hub().cards; var list = Array.isArray(saved) ? saved : (DEFAULTS[role()] || DEFAULTS.Office); return list.filter(allowed); }
@@ -346,7 +347,7 @@
   }
 
   // ---------- page ----------
-  var RENDER = { attention: function(c){ return attentionCard(c.a); }, quotes: quotesCard, picks: picksCard, goodsin: goodsInCard, sales: function(c){ return salesCard(c.series); }, pipeline: pipelineCard, team: teamCard, news: newsCard,
+  var RENDER = { attention: function(c){ return attentionCard(c.a); }, quotes: quotesCard, picks: picksCard, goodsin: goodsInCard, sales: function(c){ return salesCard(c.series); }, pipeline: pipelineCard, team: teamCard, news: newsCard, tenders: function(){ return global.PoolShedTenders && global.PoolShedTenders.hubCard ? global.PoolShedTenders.hubCard() : ''; },
     todos: todosCard, pins: pinsCard, quick: quickCard, recent: recentCard, projects: projectsCard, ai: aiCard };
   function page(){
     var series = salesByMonth(), a = asRole(attentionItems), ctx = { series: series, a: a }, cards = layout();

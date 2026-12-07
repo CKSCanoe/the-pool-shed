@@ -6,6 +6,7 @@ import {runFleetReminders,resendEmail} from '../server/fleet-reminders.js';
 import supplierPortal from '../server/supplier-portal.js';
 import marketPrices from '../server/market-prices.js';
 import industryNews,{run as runIndustryNews} from '../server/industry-news.js';
+import tenders,{run as runTenders} from '../server/tenders.js';
 
 const send=(res,status,value)=>res.status(status).json(value);
 const WORKSPACE_ID='pool-bros-main';
@@ -86,9 +87,10 @@ export default async function handler(req,res){
     res.setHeader('Cache-Control','no-store');
     if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return send(res,401,{error:'Unauthorised'});
     // v1.138: the same daily run also reads the UK pool industry news; one failing never stops the other
-    let news;try{news=await runIndustryNews();}catch(error){news={error:error.message||'News failed'};}
-    try{return send(res,200,Object.assign(await runFleetReminders({db,send:resendEmail,w:process.env.FINANCE_WORKSPACE_ID||'pool-bros-main'}),{news}));}
-    catch(error){return send(res,500,{error:error.message||'Van report reminders failed',news});}
+    // v1.139: and checks the public tender services, side by side so the run stays well inside the time limit
+    const [news,tenderCheck]=await Promise.all([runIndustryNews().catch(error=>({error:error.message||'News failed'})),runTenders().catch(error=>({error:error.message||'Tender check failed'}))]);
+    try{return send(res,200,Object.assign(await runFleetReminders({db,send:resendEmail,w:process.env.FINANCE_WORKSPACE_ID||'pool-bros-main'}),{news,tenders:tenderCheck}));}
+    catch(error){return send(res,500,{error:error.message||'Van report reminders failed',news,tenders:tenderCheck});}
   }
   if(req.method==='GET'&&new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.get('device-recovery')==='1')return auditDeviceRecovery(req,res);
   // v1.109: supplier portal (links, supplier view and replies) shares this function so the function count stays the same
@@ -97,6 +99,8 @@ export default async function handler(req,res){
   if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('market-prices'))return marketPrices(req,res);
   // v1.138: UK pool industry news refresh (signed-in staff; at most every 30 minutes), same function
   if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('industry-news'))return industryNews(req,res);
+  // v1.139: public tenders check (signed-in staff; at most every 30 minutes), same function
+  if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('tenders'))return tenders(req,res);
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   try{
