@@ -250,7 +250,7 @@ Owner asked (7 Dec 2026) for "the price of the tender or estimate amount and the
 | TP4 | "Pool Bros success rate" panel, last 12 months: win rate (won of decided), win rate by value (our price won of our price bid), work won, average bid (and how many decided bids have no price), in play; public tenders against Constructionline and other. The "Success rate" key figure and the hub card use the same 12 months | **New · Unit tested** | — |
 | TP5 | Looks: checked in a browser at 1440 and 390 wide, light and dark, with sample data only | **Checked** | no errors, nothing off the side |
 | TP6 | Live database update 044 | **Applied to live · verified** 7 Dec 2026 (owner approved; schema backup taken first) | Three empty columns added to tenders; every record, workspace snapshot, user, table, other column, other function, tender and accreditation identical before and after (fingerprints compared); the list, update and add functions still for signed-in staff only; the amount helper granted to nobody; the public app key gets "permission denied". Rollback: `database/044-rollback.sql` |
-| TP7 | App release | **Built · not yet released** | — |
+| TP7 | App release | **Released · verified on live** 7 Dec 2026 (PR #144) | Live service worker `pool-shed-v1.140.0-tender-prices-r1`; `check-live` matches this build (235 files); merge commit "build" and "live" checks passed |
 
 ---
 
