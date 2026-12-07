@@ -168,7 +168,7 @@ Owner decisions 21 Nov 2026: invoice numbers carry on from INV-2049; a sale is r
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| O3a | `029` invoicing in the ledger: ready-to-invoice queue (delivered, not delivered, project stages, invoiced before the ledger); final, deposit and stage invoices; credit notes with a reason; customer payments applied to invoices, money on account, apply and refund; aged debtors; invoice details (VAT number, bank) with checks; email log; opening customer balances from Xero; switch `invoice_emails` **off** | **New · Tested on staging** | Order prices worked out by the database match the app's own pricing code on all 29 orders, VAT included (0 differences). `scripts/ops/test-029-invoicing-staging.sql` (rolled back): Sales refused; changed total refused; INV-2049 = order total, due on receipt; second invoice refused; invoiced-before-ledger refused; not delivered refused; deposit then final deducts it (980 − 294 = 686); over the order and over the project contract refused; credit needs a reason and cannot exceed the invoice; over-applied payment refused; extra kept on account and refunded; posted invoice cannot be edited; bad VAT number refused; books balance (difference 0.00). `test-migration-029` guard |
+| O3a | `029` invoicing in the ledger: ready-to-invoice queue (delivered, not delivered, project stages, invoiced before the ledger); final, deposit and stage invoices; credit notes with a reason; customer payments applied to invoices, money on account, apply and refund; aged debtors; invoice details (VAT number, bank) with checks; email log; opening customer balances from Xero; switch `invoice_emails` **off** | **New · Tested on staging** | Order prices worked out by the database match the app's own pricing code on every order, VAT included (0 differences). `scripts/ops/test-029-invoicing-staging.sql` (rolled back): Sales refused; changed total refused; INV-2049 = order total, due on receipt; second invoice refused; invoiced-before-ledger refused; not delivered refused; deposit then final deducts it (980 − 294 = 686); over the order and over the project contract refused; credit needs a reason and cannot exceed the invoice; over-applied payment refused; extra kept on account and refunded; posted invoice cannot be edited; bad VAT number refused; books balance (difference 0.00). `test-migration-029` guard |
 | O3b | Invoice and credit note PDF (A4, no new library) and email with the PDF attached (`/api/media?action=invoice-pdf` / `invoice-email`, using the person's own sign-in) | **New · Tested** | `test-sales-invoicing-v154`: valid PDF (structure, £ sign, negative deductions, multi-page numbering, credit note layout); email refused while off, with details missing, without email set up or with a bad address; when allowed the PDF is attached, replies go to the office address, and the send is recorded with the person's own sign-in |
 | O3c | v1.54.0 screens: Accounting → Invoice Ready, Customer Invoices, Payments & Allocations, Credit Control (aged debtors), Credits & Returns. The order's Invoice button opens Invoice Ready, and for ledger-invoiced orders its payment button opens Payments & Allocations (numbers and payments only go through the ledger); ledger payments are copied onto the order so its balance is right | **New · Tested in a real browser on staging** | Signed in as Admin in Chrome: queue matched the database test (5 ready, 1 not delivered, 2 projects, 11 before the ledger). Reviewed SO-2051 (lines and £853.68 match the order) and posted **INV-2049**: the order became Invoiced with that number and saved for the team; ready list 5 → 4. £500 bank payment recorded and applied automatically (RCPT-000001), then £100 by card (RCPT-000002), which was copied onto the order. Credit Control: £253.68 not yet due. The order's Invoice button opened Invoice Ready with the review for SO-2064 (not posted). PDF and email need the server (Vercel only): proven by the tests and checked live after release. Staging now holds INV-2049 and RCPT-000001/2 from this check (posted documents cannot be deleted) |
 | O3d | **Database released to live** 21 Nov 2026 (029); invoice emails **off** | **Deployed · verified on live** | Schema backup first; data unchanged (same fingerprint before and after). Order prices from the database match the app's own pricing on all 29 live orders. `test-029` run on live and rolled back: every rule held, books balanced; afterwards 0 ledger documents, next number still INV-2049, all profiles unchanged, invoice details empty |
@@ -232,7 +232,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 | B5a | `032` `ps_customer_account`: balance, ageing, every invoice, credit, payment and refund, and a statement for any period (opening balance, running balance, closing) from the trade debtors lines of posted documents; finance roles only | **New · Tested on staging** | Trinity Primary School (staging): INV-2049 £853.68 less £500 and £100 = £253.68, statement and balance agree; a later period opens at £253.68 |
 | B5b | Statement PDF (shared PDF assembly with invoices) through `/api/media?action=statement-pdf` with the person's own sign-in | **New · Tested** | `test-customer-accounts-v159`; sample viewed (columns spaced after a first overlap); invoice PDF tests unchanged |
 | B5c | Customer page "Account" tab (finance roles only): balance, overdue, terms, credit limit, on account, documents with status and PDFs, statement with period, Record a payment | **New · Tested in a real browser on staging** | Trinity: tiles £253.68 / £0.00 / Due on receipt / £0.00; INV-2049 "£253.68 to pay"; statement running balance to £253.68; "Record a payment" opened with Trinity chosen. Added an "Applied" label for used payments after the check |
-| B5d | Accounts home (money in, money out, the books, from the ledger; each figure opens its page) and the 18 tabs grouped the same way; earlier order-based overview kept folded; header "Record Payment" goes to the ledger page | **New · Tested in a real browser on staging** | Staging: 3 ready to invoice £3,158, 1 unpaid £254, ledger balanced, 4 documents for Xero (not linked); "unpaid invoices" opened Customer Invoices. Build gate passes |
+| B5d | Accounts home (money in, money out, the books, from the ledger; each figure opens its page) and the 18 tabs grouped the same way; earlier order-based overview kept folded; header "Record Payment" goes to the ledger page | **New · Tested in a real browser on staging** | Staging: ready-to-invoice and unpaid totals shown, ledger balanced, 4 documents for Xero (not linked); "unpaid invoices" opened Customer Invoices. Build gate passes |
 | B5e | **Database released to live** 21 Nov 2026 (032, read-only functions) | **Deployed · verified on live** | Schema backup first; data unchanged. On live (rolled back): Admin gets an empty, correct account (balance 0, no documents, terms Due on receipt); Sales refused; profiles unchanged (all Admin) |
 | B5f | App release | **Deployed · verified on live** 21 Nov 2026 via PR #59 (`4e0ff6d`; live cache `pool-shed-v1.59.0-accounts-r1`, Vercel check green) | Live site serves `customer-account.js` and `accounts-home.js` at v1.59.0; the statement PDF refuses requests without sign-in (401); data unchanged |
 
@@ -570,7 +570,7 @@ Owner request after trying the portal on live: links must be deletable. Also the
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| SL1 | Delete on every link (live or switched off), asks first, warns if replies are waiting; removes the link and its replies (database cascade from 036, no new database change) | **New · Unit tested · Checked on staging** | Staging: made a link for Carro Pools through the box, it listed with Switch off and Delete; Delete asked, then the box showed no links; staging database left with 0 links and 0 replies |
+| SL1 | Delete on every link (live or switched off), asks first, warns if replies are waiting; removes the link and its replies (database cascade from 036, no new database change) | **New · Unit tested · Checked on staging** | Staging: made a link for a supplier through the box, it listed with Switch off and Delete; Delete asked, then the box showed no links; staging database left with 0 links and 0 replies |
 | SL2 | Server reads a request body that the hosting has already read, as well as a raw one | **Changed · Unit tested · Checked on staging** | Staging server now reads the body before the portal code, as Vercel can; making and deleting a link worked |
 | SL3 | Plain message when the server cannot be reached, instead of "Failed to fetch" | **Changed · Unit tested** | — |
 | SL4 | App release | **Deployed · verified on live** 30 Nov 2026 (PR merged; Vercel check green; live cache `pool-shed-v1.110.0-links-r1`) | All 24 changed public files identical to the tested build; live supplier-portal.js has the Delete button; delete without a sign-in answers “Sign in first” (401); a made-up supplier link answers “not valid or switched off” (404); data unchanged |
@@ -583,7 +583,7 @@ Build list batch 7, part 2 (po-portal), and where the owner-decision items stand
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| PT1 | Supplier portal: staff box (create, list, switch off links; replies to apply), supplier page (/supplier), replies on the PO and in the bell | **New · Unit tested · Checked end to end on staging** | 036 applied to the staging database only. Carro Pools link made; supplier page showed only PO-1053; supplier confirmed 8 Dec and sent a note; both reached the bell and the PO; Apply set the expected date (2 Oct kept as the original) and the note; switching the link off showed “not valid or switched off” at once. First draft showed internal CUSTOM codes as the supplier's code; hidden. Staging test rows removed |
+| PT1 | Supplier portal: staff box (create, list, switch off links; replies to apply), supplier page (/supplier), replies on the PO and in the bell | **New · Unit tested · Checked end to end on staging** | 036 applied to the staging database only. a supplier link made; supplier page showed only PO-1053; supplier confirmed 8 Dec and sent a note; both reached the bell and the PO; Apply set the expected date (2 Oct kept as the original) and the note; switching the link off showed “not valid or switched off” at once. First draft showed internal CUSTOM codes as the supplier's code; hidden. Staging test rows removed |
 | PT2 | Live database update 036 | **Applied to live · verified** 30 Nov 2026 (owner approved; schema backup taken first) | Both tables created with row level security on and no grants to anon or authenticated; the public app key gets “permission denied” on both; tables empty. The live portal now answers “not valid or switched off” (404) for a made-up link and “Sign in first” (401) for staff without a sign-in. Data unchanged. Rollback: database/036-rollback.sql |
 | PT3 | Supplier portal switch | **Off** | Admin only |
 | D1 | Shipped email with tracking link (wh-tracking-email) | **Already built (customer emails, database 030) · off** | Tracking links for Royal Mail, DPD, DHL, Yodel, DX and others; needs the owner to switch on customer_emails |
@@ -602,12 +602,12 @@ Build list batch 7, part 1 (wh-scan, use-rules, po-batch-bill, acc-ageing, acc-k
 | # | Change | Status | Evidence |
 |---|---|---|---|
 | SR1 | Scan to pick (scanner or camera; barcode, code or supplier code; wrong item refused; no over-scanning; optional scan-only) and scan to receive into the PO's delivery panel | **New · Unit tested · Checked on staging (no saves)** | Note with 2 × HYPO1520 and 1 × HYPO1510: barcode then lower-case code counted 2 of 2, a third refused, wrong code refused, “Mark picked (2 of 2)”; PO-1053 scan filled its delivery panel with 1 arrived |
-| SR2 | Simple rules on Settings › Automation (6 rules, off by default, bell only, once per record, every 10 minutes) | **New · Unit tested · Checked on staging (no saves)** | Late-PO rule on: “PO-1053 from Carro Pools is late” posted once; Run now again: nothing new |
+| SR2 | Simple rules on Settings › Automation (6 rules, off by default, bell only, once per record, every 10 minutes) | **New · Unit tested · Checked on staging (no saves)** | Late-PO rule on: “PO-1053 from a supplier is late” posted once; Run now again: nothing new |
 | SR3 | One supplier invoice across several POs, with an amounts check | **New · Unit tested · Checked on staging (no saves)** | Invoice £12.50 more than the PO: warning shown, then recorded with the 30-day due date |
-| SR4 | Aged debtors and creditors report with CSV | **New · Unit tested · Checked on staging** | 11 debtors, £50,739.07 owed to you; no supplier balances on staging |
-| SR5 | Operations KPIs (30/90/365 days) | **New · Unit tested · Checked on staging** | 32 orders, £335,349.14; first draft showed 94% margin because 62 lines (£254,380.61) have no cost; those are now left out and counted (35% on lines with a cost) |
+| SR4 | Aged debtors and creditors report with CSV | **New · Unit tested · Checked on staging** | debtors listed with what each owes; no supplier balances on staging |
+| SR5 | Operations KPIs (30/90/365 days) | **New · Unit tested · Checked on staging** | first draft showed 94% margin because many lines have no cost; those are now left out and counted (35% on lines with a cost) |
 | SR6 | Stylesheet budget 1.18 MB → 1.2 MB (app.css 1,183,378 bytes after v1.104 to v1.108 added five pages' styles); both size tests updated with the reason | **Changed · tested** | test-css-hygiene-v177, test-overhaul-wording-v185 |
-| SR7 | App release (PR #107) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.108.0-scanrules-r1`; all 25 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Every simple rule is off until switched on |
+| SR7 | App release (PR #107) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.108.0-scanrules-r1`; all 25 changed files and the home page byte-identical to the tested build) | Data unchanged (record counts compared before and after). Every simple rule is off until switched on |
 
 ---
 
@@ -621,10 +621,10 @@ Build list batch 6 (wh-bins, wh-batch, wh-mobile, st-cycle, st-forecast, st-tran
 | WP2 | Batch pick list: one walk in bin order with totes per order, single-item orders first | **New · Unit tested · Checked on staging** | Walk and tote sections printed for open notes |
 | WP3 | Warehouse › Phone picking: big buttons, tick in bin order, Mark picked / packed, deliveries due | **New · Unit tested · Checked on staging (no saves)** | Lines in bin order (A.0.0.1, A1-01); a note without reserved stock is refused with the reason (first attempt claimed success; fixed). The picked/packed success path uses the existing steps |
 | WP4 | Rolling cycle counts on Stock › Counts with weekly bell reminder | **New · Unit tested · Checked on staging** | Reminder created once a week after the app loads (first attempt ran during load; moved to the ready signal); no catalogue stock on staging so the card explains there is nothing to count |
-| WP5 | Forecast as a tab on Stock › Insights (the Stock menu holds 7 pages at most) and in Jump to: last year's weeks, or the recent rate, order-by dates, CSV | **New · Unit tested · Checked on staging** | 50 products; staging has under a year of sales, so the recent rate is used |
+| WP5 | Forecast as a tab on Stock › Insights (the Stock menu holds 7 pages at most) and in Jump to: last year's weeks, or the recent rate, order-by dates, CSV | **New · Unit tested · Checked on staging** | staging has under a year of sales, so the recent rate is used |
 | WP6 | Transfers in transit: dispatch, receive (part receipts) | **New · Unit tested · Checked on staging (no saves)** | TR-0001 Main Warehouse A1 → van: shelf 1 → 0, van 0 → 1, “Transfer out” and “Transfer in” movements; sending more than is free refused |
 | WP7 | Landed cost card and “Add freight or duty” on POs | **New · Unit tested · Checked on staging (no saves)** | PO-1078 + £40 freight: £17.00 → £19.33 and £18.63 → £21.19 |
-| WP8 | App release (PR #106) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.107.0-warehouse-r1`; all 25 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
+| WP8 | App release (PR #106) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.107.0-warehouse-r1`; all 25 changed files and the home page byte-identical to the tested build) | Data unchanged (record counts compared before and after) |
 
 ---
 
@@ -639,7 +639,7 @@ Build list batch 5 (so-timeline, so-back-to-back, so-dropship, so-returns, so-pr
 | OP3 | Drop-ship: PO delivers to the customer; "Supplier has delivered to the customer" closes PO and order lines, no stock moved | **New · Unit tested · Checked on staging (no saves)** | SO-2065: drop-ship PO-1079 to CPC delivering to the school's address; after “delivered” the PO was Received 2/2 and the order 2/2 shipped, stock and movements unchanged |
 | OP4 | Book a return (RMA) from a shipped order, reason and note, returns note to print | **New · Unit tested · Checked on staging (no saves)** | SC-0001 from SO-2065 (Damaged in transit, note shown); returns note printed; “Book in to Quarantine” then received it into Quarantine as before |
 | OP5 | Payment before release (deposit % or full), proforma invoice; goods-out, Ready and ship-with-invoice held until paid | **New · Unit tested · Checked on staging (no saves)** | SO-2065 (unpaid, full payment): Fulfil refused with "£107.64 still to pay"; not Ready; proforma printed |
-| OP6 | App release (PR #105) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.106.0-orders-r1`; all 26 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
+| OP6 | App release (PR #105) | **Deployed · verified on live** 30 Nov 2026 (Vercel check green; live cache `pool-shed-v1.106.0-orders-r1`; all 26 changed files and the home page byte-identical to the tested build) | Data unchanged (record counts compared before and after) |
 
 ---
 
@@ -652,8 +652,8 @@ Build list batch 4 (crm-companies, crm-segments, crm-manager, crm-statements). S
 | CP1 | More people and delivery sites on a customer; contact and saved site on a sales order (address filled, access notes added) | **New · Unit tested · Checked on staging (no saves)** | Person and site added to a trade customer; choosing the site on its order set the delivery address to the site and added the gate code; tab counts include them |
 | CP2 | Account manager, next contact date, Log contact; Customers › Follow-ups (overdue, today, this week, only mine) | **New · Unit tested · Checked on staging (no saves)** | Overview card shows manager, next contact and last chase; the customer appeared under "This week" |
 | CP3 | Customers › Segments: plain-words builder, 5 ready-made, save for the team, CSV export | **New · Unit tested · Checked on staging** | Changing Type to Retail re-wrote the sentence and the list |
-| CP4 | Customers › Statements & chasing: owed and past terms, statement print (one or all, with ageing), staged chase with log and letter | **New · Unit tested · Checked on staging (no saves)** | 11 customers listed; chase recorded (stage 1, email, by the signed-in person) and the letter shown; action column lines up |
-| CP5 | App release (PR #104) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.105.0-customers-r1`; all 23 changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Nothing is emailed from statements or chasing |
+| CP4 | Customers › Statements & chasing: owed and past terms, statement print (one or all, with ageing), staged chase with log and letter | **New · Unit tested · Checked on staging (no saves)** | customers listed; chase recorded (stage 1, email, by the signed-in person) and the letter shown; action column lines up |
+| CP5 | App release (PR #104) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.105.0-customers-r1`; all 23 changed files and the home page byte-identical to the tested build) | Data unchanged (record counts compared before and after). Nothing is emailed from statements or chasing |
 
 ---
 
@@ -666,7 +666,7 @@ Build list batch 3 (saved views and columns, notifications tidy, Cmd+K actions).
 | EU1 | Columns button on Sales orders, Purchase orders and Stock catalogue; hidden columns kept per list on this computer, put back on every redraw; first column locked; sort arrows ignored | **New · Unit tested · Checked on staging** | Sales orders: Stock hidden on all 14 rows, still hidden after a redraw, button "Columns (1 hidden)"; Show all restores. Purchase orders and catalogue show the button with their columns |
 | EU2 | Bell: "What reaches my bell" per person (critical always shown); "Mark older than 2 weeks read" | **New · Unit tested · Checked on staging (no saves)** | Unticking Orders took the bell from 193 to 70 items; ticking it again restored 193 |
 | EU3 | Jump to: Do actions (receive, to order, stock counts, fill gaps, insights, unpaid, new supplier, ship packed) | **New · Unit tested · Checked on staging** | "fill gaps" opened the catalogue then Fill gaps; "stock counts" opened Import stock counts; "unpaid" opened Credit control with the unpaid list |
-| EU4 | App release (PR #103) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.104.0-everyday-r1`; all 26 changed files and the home page byte-identical to the tested build, proposal page via its clean address) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
+| EU4 | App release (PR #103) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.104.0-everyday-r1`; all 26 changed files and the home page byte-identical to the tested build, proposal page via its clean address) | Data unchanged (record counts compared before and after) |
 
 ---
 
@@ -678,9 +678,9 @@ Build list batch 2 (po-cheapest, po-auto, po-score, po-import).
 |---|---|---|---|
 | PP1 | To order: cheaper supplier suggested per line with the saving and lead time; one click moves the line | **New · Unit tested · Checked on staging** | Test offer: "Cheaper at Arrow Plant Hire: £9.32 each, save £195.61 · 3 days"; line moved to an Arrow Plant Hire group (first try failed on keys containing "|"; fixed) |
 | PP2 | Morning draft POs from reorder points (off by default; skip products already on drafts; drafts only) | **New · Unit tested · Checked on staging** | Switch on: no drafts needed on staging (items already on drafts), second run same day made none |
-| PP3 | Supplier Performance card: on time, damaged, real lead time, orders | **New · Unit tested · Checked on staging** | Carro Pools: 100% on time (1 dated delivery), 4.2% damaged (1 of 24) |
+| PP3 | Supplier Performance card: on time, damaged, real lead time, orders | **New · Unit tested · Checked on staging** | a supplier: 100% on time (1 dated delivery), 4.2% damaged (1 of 24) |
 | PP4 | Paste PO lines (supplier codes and prices first, repeats added, existing lines topped up, preview) | **New · Unit tested · Checked on staging** | 2 lines added with receipt line IDs, unknown code reported |
-| PP5 | App release (PR #102) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.103.0-purchasing-r1`; changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Morning draft POs stay off until switched on |
+| PP5 | App release (PR #102) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.103.0-purchasing-r1`; changed files and the home page byte-identical to the tested build) | Data unchanged (record counts compared before and after). Morning draft POs stay off until switched on |
 
 ---
 
@@ -692,10 +692,10 @@ Owner: "actually build all of it" (the 41-item build list) "and correct the tabl
 |---|---|---|---|
 | IN1 | Table alignment: avatar and actions columns are real table cells; order names plain links; no progress bar on services-only rows | **Fixed · Checked on staging** | Both tables "all aligned" (every cell the full row height) |
 | IN2 | Stock › Insights: running out, stock states, ABC, dead stock; search and CSV export (build list: st-states, st-cover, st-abc, st-dead) | **New · Unit tested · Checked on staging** | Staging: 40 selling but out of stock, ABC on 42 products |
-| IN3 | Credit warning on orders: over the limit with this order, or invoices past terms (so-credit-check) | **New · Unit tested · Checked on staging** | SO-2063: £16,362.88 past terms, SO-2061 and SO-2055 listed |
+| IN3 | Credit warning on orders: over the limit with this order, or invoices past terms (so-credit-check) | **New · Unit tested · Checked on staging** | SO-2063: past terms, SO-2061 and SO-2055 listed |
 | IN4 | Ready to dispatch on the order list: reserved, not on hold, paid or on account (wh-ready) | **New · Unit tested** | None on staging qualify (no stock reserved) |
-| IN5 | Credit control: invoiced orders with no payment recorded (acc-unpaid) | **New · Checked on staging** | 12 orders, £49,985.39 (matches the audit) |
-| IN6 | App release (PR #101) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.102.0-insights-r1`; new and changed files and the home page byte-identical to the tested build) | Data unchanged: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products |
+| IN5 | Credit control: invoiced orders with no payment recorded (acc-unpaid) | **New · Checked on staging** | total matches the audit |
+| IN6 | App release (PR #101) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.102.0-insights-r1`; new and changed files and the home page byte-identical to the tested build) | Data unchanged (record counts compared before and after) |
 
 ---
 
@@ -718,19 +718,19 @@ Owner: go through SO fulfilment and the PO process and make it Brightpearl-like 
 | FF11 | Bell groups everyday updates per order per day (warnings never grouped) | **Changed · Checked on staging** | 13 updates for SO-2069 shown as one entry |
 | FF12 | PO steps follow the account: proforma Proforma invoice → Paid → Received; credit Received → Invoiced → Paid | **Changed · Checked on staging** | PO-1053 (proforma) and PO-1079 (credit) |
 | FF13 | Invoice what has shipped so far (per goods-out note) | **Not built: needs a change to the accounts database on live; owner's decision** | |
-| FF14 | App release (PR #100) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.101.0-fulfilment-r1`; all 17 changed scripts and app.css byte-identical to the tested build; home page identical) | Data unchanged by the release: 35 orders, 26 POs, 25 customers, 17 suppliers, 6,837 products. Credit POs gained an Invoiced step (an addition beyond item 12, flagged to the owner) |
+| FF14 | App release (PR #100) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.101.0-fulfilment-r1`; all 17 changed scripts and app.css byte-identical to the tested build; home page identical) | Data unchanged by the release (record counts compared before and after). Credit POs gained an Invoiced step (an addition beyond item 12, flagged to the owner) |
 
 ---
 
 ## Suppliers like Customers, proforma and credit accounts, PO like the SO · v1.100.0 · branch `suppliers`
 
-Owner: supplier add like Customers; PO like the SO, Brightpearl-style but better; above all, monitor proforma and credit accounts. Then: make Customer and Supplier search work properly, and give suppliers categories and areas so trades used on a job (for example a tree surgeon) can be found again for jobs nearby. Findings (live, read-only): 17 suppliers, 7 proforma (all showing "Net 30"), 10 credit, 2 with a credit limit; 3 POs have payments, none have a supplier invoice recorded; the supplier screen was one long page with a pop-up form; the PO title row was built but hidden by a global style.
+Owner: supplier add like Customers; PO like the SO, Brightpearl-style but better; above all, monitor proforma and credit accounts. Then: make Customer and Supplier search work properly, and give suppliers categories and areas so trades used on a job (for example a tree surgeon) can be found again for jobs nearby. Findings (live, read-only): suppliers split between proforma (all showing "Net 30") and credit, few with a credit limit; some POs have payments, none have a supplier invoice recorded; the supplier screen was one long page with a pop-up form; the PO title row was built but hidden by a global style.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
 | SU1 | `supplier-account.js`: account engine. Proforma stages per sent PO, to pay, paid awaiting goods, late goods, overpaid; credit owed (billed or received-not-billed), on order, limit used, ageing, due dates from goods-in date or invoice plus terms, overdue; drafts kept off the account; impact of sending a draft; record proforma, supplier invoice and payment (logged on the PO) | **New · Unit tested** | `test-suppliers-v1100` |
-| SU2 | `suppliers.js`: directory and record with tabs like Customers; five-step setup for new and edit (keeps all existing fields, rename follows through) | **New · Checked in a real browser on staging** | 17 suppliers, filters Proforma 7 / Credit 10; Carro Pools account: PO-1053 waiting for proforma (£48,132.88); setup steps and Proforma/Credit choice; nothing saved to staging |
-| SU3 | PO: title row shown like the SO; tiles replaced by a money strip with the supplier account and its buttons | **New · Checked on staging** | PO-1053: Proforma steps, "Waiting for proforma invoice · £48,132.88 to pay" |
+| SU2 | `suppliers.js`: directory and record with tabs like Customers; five-step setup for new and edit (keeps all existing fields, rename follows through) | **New · Checked in a real browser on staging** | filters Proforma / Credit; a supplier account: PO-1053 waiting for proforma; setup steps and Proforma/Credit choice; nothing saved to staging |
+| SU3 | PO: title row shown like the SO; tiles replaced by a money strip with the supplier account and its buttons | **New · Checked on staging** | PO-1053: Proforma steps, "Waiting for proforma invoice · £… to pay" |
 | SU4 | `smart-search.js` and `customer-search.js`: any words in any order, word starts, phones and postcodes without spaces, one typo or swapped letters forgiven, ranked; the Customers search now hides non-matches (a style had kept every card visible) and shows a count | **Fixed and improved · Checked on staging** | Customers: surname then first name, postcode without space, a typo and the last six digits of a phone each found the one right customer; no-match message shown |
 | SU5 | Supplier categories (products and trades, plus your own), areas covered, Jobs & areas tab (jobs from POs linked to a job, with town and postcode, plus Log a job with a rating); category / trades / products filter; all searchable | **New · Unit tested · Checked on staging** | Directory search "aquaflx" (typo), "01722 328" (phone) and "carro orders" each found the right supplier; Jobs & areas for one supplier showed a job in Worcester from PO-1069; category and area entry checked, nothing saved to staging |
 | SU6 | App release (PR #99, both commits) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.100.0-suppliers-r1`; `supplier-account.js`, `suppliers.js`, `smart-search.js`, `customer-search.js` served; PO account strip in `purchase-workspace.js`) | Data unchanged by the release |
@@ -743,17 +743,17 @@ Owner: make Azzy the best possible helper to understand and fast-track things wi
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| AZ1 | `public/azzy-guide.js`: built-in guide, runs in the browser. "Explain this page" for every main list and for open sales orders, POs, products, Import stock counts and Fill gaps, with the headline figures on screen, steps, tips and next questions; step-by-step "How do I…" answers; record questions still go to Azzy's server | **New · Unit tested · Checked in a real browser on staging** | `test-azzy-guide-v199` (every follow-up it offers is itself answered); staging: To order, Purchase orders, Sales orders, Catalogue, Import stock counts, Fill gaps, a PO (PO-1053: "Right now: £40,110.73 net"), a sales order and the product editor all recognised |
+| AZ1 | `public/azzy-guide.js`: built-in guide, runs in the browser. "Explain this page" for every main list and for open sales orders, POs, products, Import stock counts and Fill gaps, with the headline figures on screen, steps, tips and next questions; step-by-step "How do I…" answers; record questions still go to Azzy's server | **New · Unit tested · Checked in a real browser on staging** | `test-azzy-guide-v199` (every follow-up it offers is itself answered); staging: To order, Purchase orders, Sales orders, Catalogue, Import stock counts, Fill gaps, a PO (PO-1053: "Right now: £… net"), a sales order and the product editor all recognised |
 | AZ2 | Panel: guide answers first (works even when the Azzy server is unreachable), "Explain this page" first suggestion, bold and bullets (text nodes only), docked on the right with no dimming on desktop, shell-gradient header, message list scrolls above the suggestions (they overlapped), hidden on the sign-in page | **New · Checked on staging** | |
 | AZ3 | Sign-in page restyled (`84-login-premium.css`), markup and sign-in behaviour unchanged | **New · Checked on staging at desktop and phone size** | Footer no longer overlaps the card on phones |
 | AZ4 | Staging note: the scratch staging server and its config were cleared by the machine between sessions; rebuilt from the local env file (staging project only) | **Resolved** | |
-| AZ5 | App release (PR #98) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.99.0-azzy-r1`; `azzy-guide.js` and the sign-in styles served) | No release-time data changes; staff activity on 26 Nov before the release: 35 orders, 26 POs, 6,837 products, 39 stock rows |
+| AZ5 | App release (PR #98) | **Deployed · verified on live** 29 Nov 2026 (Vercel check green; live cache `pool-shed-v1.99.0-azzy-r1`; `azzy-guide.js` and the sign-in styles served) | No release-time data changes; staff activity on 26 Nov before the release: record counts checked |
 
 ---
 
 ## Fill the gaps in product data · v1.98.0 · branch `product-data`
 
-Owner: fill in missing prices, costs, barcodes and images (audit recommendation). Finding on staging (a copy of live): 6,839 products; 185 are one-off custom items from orders; of the rest 259 have no RRP, 305 no cost, and none have a barcode or an image.
+Owner: fill in missing prices, costs, barcodes and images (audit recommendation). Finding on staging (a copy of live): a share are one-off custom items from orders; of the rest, hundreds have no RRP or no cost, and none have a barcode or an image.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
@@ -761,20 +761,20 @@ Owner: fill in missing prices, costs, barcodes and images (audit recommendation)
 | PD2 | Supplier price list: paste or CSV, matched by supplier code (that supplier's own first), SKU or barcode; fill gaps or update; supplier offer cost follows; preview flags 20%+ price changes and margins under 15% | **New · Unit tested · Preview checked on staging** | `test-product-data-v198`; staging preview: 3 of 4 rows matched, RRP £55.00 → £12.99 flagged (-76%) |
 | PD3 | Images by file name (SKU, barcode or supplier code, -2 for extras), main image or gallery, uses the existing secure product media upload | **New · Matching checked on staging · Upload not testable on the local staging copy (no upload server)** | 4 files: 2 matched (main and gallery), an unknown name and a PDF listed; upload failed cleanly with nothing changed |
 | PD4 | Every save is recorded in Recent changes with undo while the values are unchanged since | **New · Unit tested · Checked on staging** | |
-| PD5 | App release (PR #97) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.98.0-product-data-r1`; `product-data.js` served) | Data unchanged: 6,837 products, 30 orders, 26 POs, 37 stock rows. Bulk image upload to be tried first on live by the owner |
+| PD5 | App release (PR #97) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.98.0-product-data-r1`; `product-data.js` served) | Data unchanged (record counts compared before and after). Bulk image upload to be tried first on live by the owner |
 
 ---
 
 ## Stock count import from a spreadsheet · v1.97.0 · branch `stock-import`
 
-Owner: get real stock counts in from a spreadsheet (audit recommendation). Finding: live holds only 17 units of stock across 6,837 products; the existing count process works one location at a time by hand.
+Owner: get real stock counts in from a spreadsheet (audit recommendation). Finding: live holds almost no stock against the catalogue; the existing count process works one location at a time by hand.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
 | SI1 | `stock-import.js`: paste (tab-separated) or CSV; headings recognised; match by SKU, barcode, supplier code (product or supplier price list), name; duplicates added together; held locations (Quarantine, Receiving, Returns Hold) never targeted | **New · Unit tested** | `test-stock-import-v197` |
 | SI2 | Preview with now / after / change, flagged rows that stay at the reserved quantity, rows not imported (downloadable); set or add; confirm dialog | **New · Checked in a real browser on staging** | 6 pasted rows: 2 products matched (one on two rows added together), 1 not found, 1 service skipped |
 | SI3 | Apply records one stock movement per change with the import reference; undo only when the stock has not moved since; undo is itself recorded (history kept) | **New · Checked on staging** | SI-20261124-QZTH: 0 → 1 for two products, then undone back to 0; four movements kept; saved for team after a reload |
-| SI4 | App release (PR #96) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.97.0-stock-import-r1`; `stock-import.js` served) | Data unchanged: 6,837 products, 30 orders, 26 POs, 37 stock rows; no imports run on live yet |
+| SI4 | App release (PR #96) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.97.0-stock-import-r1`; `stock-import.js` served) | Data unchanged (record counts compared before and after); no imports run on live yet |
 
 ---
 
@@ -790,7 +790,7 @@ Owner: rebuild the bundle engine (audit recommendation 3). Concept approved. Fin
 | BX4 | Catalogue badge and can make; To order "Part of … for SO-…" | **New · Unit tested** | |
 | BX5 | One money rule: bundle line carries price and cost; quotes' parts no longer carry cost; monthly pack counts the bundle once | **Fixed** | |
 | BX7 | Staging note: the v1.95 receiving test had saved to the staging database, and the attempted put-back was refused (receipt history is permanent by design), which left one browser unable to save. Staging reloaded from its database; the £0 replacement line removed and test return PR-00002 cancelled; PO-1053 on staging keeps the test delivery (23 of 25). Live was never affected | **Resolved** | |
-| BX8 | App release (PR #95) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.96.0-bundles-r1`; `bundles.js` served; retired intelligence file 404) | Data unchanged apart from owner activity: at 09:11 three of the empty orders created on 23 Nov (SO-2065, SO-2066, SO-2067, no lines) were deleted; 30 orders, 17 units of stock, 6,837 products, 26 POs |
+| BX8 | App release (PR #95) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.96.0-bundles-r1`; `bundles.js` served; retired intelligence file 404) | Data unchanged apart from owner activity: at 09:11 three of the empty orders created on 23 Nov (SO-2065, SO-2066, SO-2067, no lines) were deleted; record counts checked |
 | BX6 | Retired the switched-off bundle intelligence layer (file, script, cache entry, its styles); its two tests now check the new engine | **Removed** | |
 
 ## Receive deliveries on the PO, and one "To order" list · v1.95.0 · branch `po-receiving`
@@ -805,11 +805,11 @@ Release 2 of 2 of the approved purchasing concept: top-end receiving with damage
 | RX4 | "Book delivery" wording now "Receive delivery" everywhere on the PO | **Updated** | |
 | RX5 | Release test | **New · Unit tested** | `test-po-receiving-v195` |
 | RX6 | Menu: Purchasing shows To order first; the old Reorder list entry points to To order; `test-navigation-v166` updated for that | **Checked on staging** | Purchasing › To order opens and is highlighted |
-| RX7 | App release (PR #94) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.95.0-receiving-r1`; `po-receive.js` served) | No saves since 23 Nov 22:05: 33 orders, 17 units of stock, 6,837 products, 26 POs (all still Draft - Review until the list is opened on v1.94 or later), 1 supplier return |
+| RX7 | App release (PR #94) | **Deployed · verified on live** 24 Nov 2026 (Vercel check green; live cache `pool-shed-v1.95.0-receiving-r1`; `po-receive.js` served) | No saves since 23 Nov 22:05 (record counts compared) (all still Draft - Review until the list is opened on v1.94 or later), 1 supplier return |
 
 ## Purchase orders lined up, and a tidier PO page · v1.94.0 · branch `po-list`
 
-Owner (screenshot): the purchase order list needs to align better; inside a PO the custom add looks randomly placed; make it like sales orders, best of Shopify and Brightpearl, with a top receiving process, damage handling, and knowing exactly what to order. Concept approved; release 1 of 2. Live finding: all 26 POs still "Draft - Review" although 17 units are booked in (so Goods in said nothing was waiting); no PO line linked to a sales order.
+Owner (screenshot): the purchase order list needs to align better; inside a PO the custom add looks randomly placed; make it like sales orders, best of Shopify and Brightpearl, with a top receiving process, damage handling, and knowing exactly what to order. Concept approved; release 1 of 2. Live finding: every PO still "Draft - Review" although stock is booked in (so Goods in said nothing was waiting); no PO line linked to a sales order.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
@@ -836,11 +836,11 @@ Owner-approved concept, release 3 of 3: Shopify-style one-page product editing w
 | PE6 | "All fields" opens the full record; Back returns to the new catalogue | **Checked on staging** | |
 | PE7 | Old catalogue table retired (functions and about 4 KB of styles); `test-catalogue-paging-v167`, `test-product-hub-visual-guard-v111` and `test-product-hub-command-v111` now check the new list and editor | **Updated** | Both pass |
 | PE8 | Release test | **New · Unit tested** | `test-product-editor-v193` |
-| PE9 | App release (PR #92) | **Deployed · verified on live** 23 Nov 2026 (Vercel check green; live cache `pool-shed-v1.93.0-editor-r1`; `product-editor.js` served) | Data unchanged since 21:27: 33 orders, 17 units of stock, 6,837 products, 26 purchase orders |
+| PE9 | App release (PR #92) | **Deployed · verified on live** 23 Nov 2026 (Vercel check green; live cache `pool-shed-v1.93.0-editor-r1`; `product-editor.js` served) | Data unchanged since 21:27 (record counts compared) |
 
 ## New catalogue list, with reordering built in · v1.92.0 · branch `catalogue-list`
 
-Owner: catalogue looked horrendous; wanted best of Shopify and Brightpearl, easy to edit; add reorder thresholds, a "needs ordering" tag, a report export, a kept-in-stock mark that is not the sales order ★, and ordering plus emailing a PO in a few clicks. Concept approved before building; release 2 of 3. Correction to the concept: the catalogue holds 5,344 products (517 families with variants, 1,838 variants between them, and about 4,800 single products), 6,662 variants in all.
+Owner: catalogue looked horrendous; wanted best of Shopify and Brightpearl, easy to edit; add reorder thresholds, a "needs ordering" tag, a report export, a kept-in-stock mark that is not the sales order ★, and ordering plus emailing a PO in a few clicks. Concept approved before building; release 2 of 3. Correction to the concept: the catalogue is a mix of families with variants and single products, not all families as assumed.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
@@ -851,7 +851,7 @@ Owner: catalogue looked horrendous; wanted best of Shopify and Brightpearl, easy
 | CL5 | Bulk changes: category, supplier, prices by %, keep in stock with levels, archive or restore, export | **New · Checked on staging** | Bulk bar and dialogs open; logic unit tested |
 | CL6 | Style budget raised to 1.12 MB (hygiene) and 1.11 MB (v1.85 ceiling) for the new shell and catalogue; the old catalogue table is retired with the product editor in the next release | **Updated** | Both tests pass |
 | CL7 | Release test | **New · Unit tested** | `test-catalogue-list-v192` |
-| CL8 | App release (PR #91) | **Deployed · verified on live** 23 Nov 2026 (Vercel check green; live cache `pool-shed-v1.92.0-catalogue-r1`; `catalogue-list.js` served) | Data unchanged since 21:27: 33 orders, 17 units of stock, 6,837 products, 26 purchase orders. v1.89 clean-up confirmed on live at 21:25 (108 non-stock allocations cleared; only those 28 orders saved) |
+| CL8 | App release (PR #91) | **Deployed · verified on live** 23 Nov 2026 (Vercel check green; live cache `pool-shed-v1.92.0-catalogue-r1`; `catalogue-list.js` served) | Data unchanged since 21:27 (record counts compared). v1.89 clean-up confirmed on live at 21:25 (108 non-stock allocations cleared; only those 28 orders saved) |
 
 ## A more premium look across the app · v1.91.0 · branch `premium-look`
 
@@ -883,7 +883,7 @@ Owner: redo the order's Fulfilment (Print · Pick · Pack · Ship) like Brightpe
 
 ## Stock connected to sales: ship when invoiced · v1.89.0 · branch `stock-flow`
 
-Owner: make sure stock allocation is the best process and all connected; custom orders should not hold an allocation. Owner chose "ship when invoiced" for normal phone and counter orders. Audit of live data (read only): no stock reserved on any order, none of the 134 units on invoiced or ready-to-invoice orders recorded as shipped, invoicing did not take stock off, all 108 custom and delivery lines marked "allocated" for their full quantity, 17 units of stock recorded in total.
+Owner: make sure stock allocation is the best process and all connected; custom orders should not hold an allocation. Owner chose "ship when invoiced" for normal phone and counter orders. Audit of live data (read only): no stock reserved on any order, none of the 134 units on invoiced or ready-to-invoice orders recorded as shipped, invoicing did not take stock off, all 108 custom and delivery lines marked "allocated" for their full quantity, against very little stock recorded in total.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
@@ -1157,7 +1157,7 @@ Not in this release: loading rarely used parts only when first opened (82 script
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| K1 | Catalogue draws 100 products at a time (it drew all ~6,800, about 10 s on staging); Previous / Next with "Showing x–y of n"; search, filters and sort still cover every product and go back to page 1 | **New · Tested in a real browser on staging** | Draws 100 of 6,662 rows; opening Catalogue from Home went from about 10 s to about 2 s; redraws and page changes 0.15–0.75 s; search "chlorine" found 215 across the whole catalogue, and clearing it brought all 6,662 back. `test-catalogue-paging-v167`; existing Product Hub tests pass; build gate passes. No database change |
+| K1 | Catalogue draws 100 products at a time (it drew all the whole catalogue, about 10 s on staging); Previous / Next with "Showing x–y of n"; search, filters and sort still cover every product and go back to page 1 | **New · Tested in a real browser on staging** | Draws 100 of 6,662 rows; opening Catalogue from Home went from about 10 s to about 2 s; redraws and page changes 0.15–0.75 s; search "chlorine" found 215 across the whole catalogue, and clearing it brought all 6,662 back. `test-catalogue-paging-v167`; existing Product Hub tests pass; build gate passes. No database change |
 | K2 | App release | **Deployed · verified on live** 22 Nov 2026 (live cache `pool-shed-v1.67.0-catalogue-r1`) | The first deploy attempt failed: the pager styles were in the generated app.css, which the CSS build overwrites. They were moved to `system/46-product-hub-command.css` and both checks passed. Live serves the pager code and styles; data unchanged |
 
 ## Navigation and page tidy-up · v1.66.0 · branch `navigation`
@@ -1166,7 +1166,7 @@ Owner: the navigation, the flow and the placement of tabs and buttons were not g
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| N1 | Side menu: 11 areas with at most 7 pages each, every page in one place, the rest under each area's "More"; sections added later still show; the menu follows each person's permissions; "Classic menu" kept | **New · Tested in a real browser on staging** | Every main page opened from the menu with the right title and highlight, mostly in about 0.6 s. "Reorder list" highlights Purchasing (it opens the stock replenishment screen). "Catalogue" (draws all 6,800 products, about 10 s) moved under More. Classic switch works both ways |
+| N1 | Side menu: 11 areas with at most 7 pages each, every page in one place, the rest under each area's "More"; sections added later still show; the menu follows each person's permissions; "Classic menu" kept | **New · Tested in a real browser on staging** | Every main page opened from the menu with the right title and highlight, mostly in about 0.6 s. "Reorder list" highlights Purchasing (it opens the stock replenishment screen). "Catalogue" (draws the whole catalogue, about 10 s) moved under More. Classic switch works both ways |
 | N2 | One title per page ("Area › Page"); Back to Dashboard, repeated banner titles, Accounts' button block, the Reports and Quote Studio tab rows hidden; van reminder banner on Home only; Orders list without the duplicate count boxes | **New · Tested in a real browser on staging** | Accounts home: one title, and work starts at the top. Orders: the list starts about 100 px higher. No console errors |
 | N3 | "+ New" at the top of the menu: sales order, quote, customer, purchase order, product, contract, project | **New · Tested in a real browser on staging** | Contract opened the new contract form; the quote and product start buttons and the order functions were found |
 | N4 | Tests | **New** | `test-navigation-v166` (every existing page reachable, each listed once, at most 7 per area, aliases, + New, tidy-up rules); `test-frame-v155` updated for the new menu. Build gate passes. No database change |
@@ -1189,7 +1189,7 @@ Finding: Reports already had a "Monthly Management Pack" card, but it only expor
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| M1 | Reports → Monthly Pack: any of the last 13 months. Sales and profit from delivered or invoiced orders, against last month and the same month last year, with a six-month trend. Best customers and best sellers. "Worth a look" list. Money from the ledger (finance roles only) plus what is owed from before the ledger. Stock value at average cost by place (each van listed). Purchasing, quotes, projects and contracts. Print or save as PDF (A4 print layout); CSV | **New · Tested in a real browser on staging** | Staging October 2026 drew in full: 13 orders, 47.0% margin, best customers and sellers, ledger money with the largest balances, and "worth a look" flagged 3 orders missing a cost, 1 core line to reorder and 1 low-margin project. Stock showed £0, which is correct for staging, where all positive stock rows are custom charges (not stock) |
+| M1 | Reports → Monthly Pack: any of the last 13 months. Sales and profit from delivered or invoiced orders, against last month and the same month last year, with a six-month trend. Best customers and best sellers. "Worth a look" list. Money from the ledger (finance roles only) plus what is owed from before the ledger. Stock value at average cost by place (each van listed). Purchasing, quotes, projects and contracts. Print or save as PDF (A4 print layout); CSV | **New · Tested in a real browser on staging** | Staging October 2026 drew in full: orders, margin, best customers and sellers, ledger money with the largest balances, and "worth a look" flagged 3 orders missing a cost, 1 core line to reorder and 1 low-margin project. Stock showed £0, which is correct for staging, where all positive stock rows are custom charges (not stock) |
 | M2 | Tests | **New** | `test-monthly-pack-v164`: month maths and the default month, comparisons, stock by place (vans, negative bins ignored, no-cost lines counted), purchasing (drafts and cancelled excluded), quotes, contracts, ledger money (invoices less credits, receipts, aged buckets, overdue bills), money shown to finance roles only. Analytics tests still pass; build gate passes. No database change |
 | M3 | App release | **Deployed · verified on live** 21 Nov 2026 (Vercel check green; live cache `pool-shed-v1.64.0-pack-r1`) | Live site serves `monthly-pack.js` at v1.64.0 with Reports → Monthly Pack; data unchanged since the v1.63 check |
 
@@ -1228,7 +1228,7 @@ Finding: the project page already works out budget against actual (materials, li
 
 ## Blueprint step 6 · core stock and the reorder list · v1.60.0 · branch `stock-control`
 
-Finding (live, read-only): 6,662 products count as stocked but only 18 hold any stock (17 units); none has a reorder level; 6,469 have a cost and all have a supplier. Pool Bros buys mostly to order. Existing features reused: Product Hub replenishment (projected stock with stock on order and orders waiting, pack sizes, grouped by supplier, draft POs) and automatic PO statuses from receiving. Not in this step (moved to step 7, profit): average and landed cost on goods in, and stock journals in the ledger.
+Finding (live, read-only): most products count as stocked but very few hold any stock; none has a reorder level; most have a cost and all have a supplier. Pool Bros buys mostly to order. Existing features reused: Product Hub replenishment (projected stock with stock on order and orders waiting, pack sizes, grouped by supplier, draft POs) and automatic PO statuses from receiving. Not in this step (moved to step 7, profit): average and landed cost on goods in, and stock journals in the ledger.
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
