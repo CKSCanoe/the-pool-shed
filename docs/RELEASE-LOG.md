@@ -244,7 +244,7 @@ v1.132 is live and matches its build, but GitHub's real-browser walk failed on i
 
 | # | Change | Status | Evidence |
 |---|---|---|---|
-| FF1 | At laptop widths the Product and Variant columns of the order lines may narrow further (170 and 104 px at least), so the table fits the card with wide fonts as well | **Fixed · Run in Chrome** | Walk passes with the Mac's fonts and with Verdana forced on every page |
+| FF1 | At laptop widths the order-line table fits the card with wide fonts as well: Product and Variant columns may narrow further (170 and 104 px at least), cell padding is 8 px a side (was 12), and the item name in the Variant column ends in "…" past 120 px as it was meant to | **Fixed · Run in Chrome** | First push: GitHub's walk still 8 px over at 1280 px; after the padding change it fits even with Verdana plus extra letter spacing (wider than Linux fonts) |
 | FF2 | On GitHub, each walk problem is also posted as an annotation, which anyone can read without signing in (the log needs a sign-in, which is why the v1.132 failure could not be read directly) | **New** | — |
 | FF3 | App release | **Built · not yet released** | — |
 

@@ -16349,6 +16349,10 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 @container so-order (max-width: 1240px) {
   #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table th:nth-child(2), #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table td:nth-child(2) { min-width: 170px !important; }
   #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table th:nth-child(3), #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table td:nth-child(3) { min-width: 104px !important; }
+  /* the item name in the Variant column was meant to shorten with "…" but never did, so a long name widened the table */
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table .so2-variant-static strong { max-width: 120px !important; }
+  /* slimmer cell padding (8 px a side, was 12) frees about 80 px across the row for wide fonts and long prices */
+  #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table th, #screen-salesorders.ps-kit-scope:not(#ps-kit-none) .so2-lines-table td { padding-left: 8px !important; padding-right: 8px !important; }
 }
 
 
