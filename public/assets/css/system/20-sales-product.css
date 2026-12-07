@@ -527,6 +527,7 @@ body.dark .so-selected-product strong,
 .goods-note-partial-banner, .partial-balance-panel { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: .8rem 0; padding: .8rem .9rem; border: 1px solid var(--color-action-focus); border-left: 6px solid var(--color-action-focus); border-radius:var(--ps-radius-panel); background:var(--color-surface-default); }
 .goods-note-partial-banner span, .goods-note-partial-banner strong, .goods-note-partial-banner small { display: block; }
 .goods-note-partial-banner span { color: var(--color-action-ink); font-size:var(--ps-font-micro); font-weight: 950; letter-spacing: .07em; text-transform: uppercase; }
+.goods-note-partial-banner .goods-note-invoiced { flex: 0 0 auto; padding: .35rem .7rem; border-radius: 999px; background: var(--color-surface-subtle); color: var(--color-text-primary); letter-spacing: 0; text-transform: none; font-size: var(--ps-font-label); font-weight: 700; } /* v1.135 invoice number on a shipped note */
 .goods-note-partial-banner strong { margin-top: .12rem; color: var(--color-text-primary); }
 .goods-note-partial-banner small { margin-top: .12rem; color: var(--color-text-secondary); font-size:var(--ps-font-micro); }
 .partial-balance-panel p { margin: .2rem 0 0; color: var(--color-text-secondary); font-size:var(--ps-font-micro); line-height: 1.4; }
