@@ -5,6 +5,7 @@ import auditDeviceRecovery from '../server/audit-device-recovery.js';
 import {runFleetReminders,resendEmail} from '../server/fleet-reminders.js';
 import supplierPortal from '../server/supplier-portal.js';
 import marketPrices from '../server/market-prices.js';
+import industryNews,{run as runIndustryNews} from '../server/industry-news.js';
 
 const send=(res,status,value)=>res.status(status).json(value);
 const WORKSPACE_ID='pool-bros-main';
@@ -84,14 +85,18 @@ export default async function handler(req,res){
   if(req.method==='GET'&&new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.get('fleet-reminders')==='1'){
     res.setHeader('Cache-Control','no-store');
     if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return send(res,401,{error:'Unauthorised'});
-    try{return send(res,200,await runFleetReminders({db,send:resendEmail,w:process.env.FINANCE_WORKSPACE_ID||'pool-bros-main'}));}
-    catch(error){return send(res,500,{error:error.message||'Van report reminders failed'});}
+    // v1.138: the same daily run also reads the UK pool industry news; one failing never stops the other
+    let news;try{news=await runIndustryNews();}catch(error){news={error:error.message||'News failed'};}
+    try{return send(res,200,Object.assign(await runFleetReminders({db,send:resendEmail,w:process.env.FINANCE_WORKSPACE_ID||'pool-bros-main'}),{news}));}
+    catch(error){return send(res,500,{error:error.message||'Van report reminders failed',news});}
   }
   if(req.method==='GET'&&new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.get('device-recovery')==='1')return auditDeviceRecovery(req,res);
   // v1.109: supplier portal (links, supplier view and replies) shares this function so the function count stays the same
   if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('supplier-portal'))return supplierPortal(req,res);
   // v1.111: Google Merchant Center market prices, same function
   if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('market-prices'))return marketPrices(req,res);
+  // v1.138: UK pool industry news refresh (signed-in staff; at most every 30 minutes), same function
+  if(new URL(req.url,process.env.APP_ORIGIN||'http://localhost').searchParams.has('industry-news'))return industryNews(req,res);
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   try{

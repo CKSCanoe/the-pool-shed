@@ -16536,6 +16536,22 @@ span.spo-acts { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 #screen-dashboard .ht-todo-list small.late { color: var(--color-status-attention-text); font-weight: 600; }
 #screen-dashboard .ht-todo-list li.done label span { text-decoration: line-through; color: var(--color-text-secondary); }
 
+/* v1.138 UK pool industry news */
+#screen-dashboard .ht-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+#screen-dashboard .ht-chip { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--color-border-default);
+  background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+#screen-dashboard .ht-chip span { color: var(--color-text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; }
+#screen-dashboard .ht-chip:hover { border-color: var(--color-action-primary); }
+#screen-dashboard .ht-chip.on { background: var(--color-action-soft); border-color: var(--color-action-line); color: var(--color-action-ink); }
+#screen-dashboard .ht-news { list-style: none; margin: 0; padding: 0; display: grid; }
+#screen-dashboard .ht-news li { display: grid; gap: 2px; padding: 9px 0; border-top: 1px solid var(--color-border-subtle); }
+#screen-dashboard .ht-news li:first-child { border-top: 0; }
+#screen-dashboard .ht-news a { color: var(--color-text-primary); font-size: 14px; font-weight: 600; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
+#screen-dashboard .ht-news a:hover { color: var(--color-action-ink); text-decoration: underline; }
+#screen-dashboard .ht-news small { color: var(--color-text-secondary); font-size: 12px; }
+#screen-dashboard .ht-more { margin-top: 8px; }
+#screen-dashboard .ht-link:disabled { opacity: .55; cursor: default; text-decoration: none; }
+
 /* narrower rooms: side column under the main one, then two figures a row, then one */
 @container ht-page (max-width: 940px) {
   #screen-dashboard .ht-grid { grid-template-columns: minmax(0, 1fr); }

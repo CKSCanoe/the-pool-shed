@@ -238,6 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## UK pool industry news · v1.138.0 · database `042` · branch `industry-news`
+
+Second of the three steps the owner agreed on 7 Dec 2026 (My Hub, news, tenders). A daily read of free public feeds; headlines and links only.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| IN1 | Database 042 (additive: two new tables, three new functions; nothing existing changed). Stores headline, source, date, topic and link once per story; removes stories older than 60 days. Staff can only read the list; only the server can add stories; the tables cannot be read directly | **New · Proven on staging** | `scripts/ops/test-042-industry-news-staging.sql` on staging, rolled back: a story stored once; bad links, blank titles and old stories skipped; staff list works; staff refused the server-only functions and the tables; the public app key refused. Staging has 042 and no stories |
+| IN2 | Server reader (`server/industry-news.js`, routed through the existing `workspace-health` function, so no new server function): Pool & Spa Scene, Leisure Opportunities, GOV.UK news (swimming pools, legionella) and three news searches. Keeps pool, spa and leisure-water stories only; drops job adverts; tidies all-capitals headlines; news-search links go straight to the story; the same story from two places kept once; sorted into Commercial, Residential & hot tubs, Products & water care, Regulation, Events & trade, Business. One failing feed never stops the others. No keys, no accounts, nothing paid | **New · Unit tested** | `test-industry-news-v1138` |
+| IN3 | When it runs: with the existing 7am daily job (a news failure never stops the van reminders), and when someone presses Refresh or opens their hub and the news is over 12 hours old. The server reads the feeds at most once every 30 minutes, for signed-in staff only | **New · Unit tested** | — |
+| IN4 | Hub card "UK pool industry news": topic chips, six headlines then "Show more" (up to 20), source and age; headlines open the original story in a new tab. Starts on the Admin, Management, Sales, Purchasing and Office hubs; anyone can add or remove it with Customise. Before 042 is on live the card says the news starts once the database update is in place | **New · Unit tested** | headlines escaped; only web links are clickable |
+| IN5 | Live database update 042 | **Not yet applied** · needs owner approval | — |
+| IN6 | App release | **Built · not yet released** | — |
+
+---
+
 ## My Hub · v1.137.0 · branch `my-hub`
 
 Owner asked for a hub "unique to that person and their role" (7 Dec 2026). First of three steps agreed that day: My Hub, then UK pool industry news, then tenders (with Constructionline entries and accreditations). Front end only: no database change; existing records untouched.
