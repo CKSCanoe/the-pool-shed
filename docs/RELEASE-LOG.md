@@ -253,7 +253,7 @@ Third of the three steps the owner agreed on 7 Dec 2026 (My Hub, news, tenders),
 | TD7 | Reminders in My work: Watching and Bidding tenders closing within 7 days (urgent within 2), and accreditations due within 30 days or expired. Hub card "Tenders" on the Admin, Management, Sales and Office hubs (anyone can add or remove it with Customise) | **New · Unit tested** | — |
 | TD8 | Looks: checked in a browser at 1440 and 390 wide, light and dark (page, open tender, add form, hub card), with sample data only | **Checked** | no errors, nothing off the side |
 | TD9 | Live database update 043 | **Applied to live · verified** 7 Dec 2026 (owner approved; schema backup taken first) | Three tables and nine functions added; every record, workspace snapshot, user, existing table and existing function identical before and after (fingerprints compared); row security on all three tables; staff can call only the list and the working functions; the server-only functions are granted to nobody; the public app key gets "permission denied" on every function and the table. Rollback: `database/043-rollback.sql` |
-| TD10 | App release | **Built · not yet released** | — |
+| TD10 | App release | **Released · verified on live** 7 Dec 2026 (PR #143) | Live service worker `pool-shed-v1.139.0-tenders-r1`; `check-live` matches this build (235 files); merge commit "build" and "live" checks passed; signed-out tender check refused |
 
 ---
 
