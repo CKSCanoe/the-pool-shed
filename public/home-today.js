@@ -1,8 +1,10 @@
-/* Pool Shed v1.136.0 — Home › Today, redone.
-   One header, four key figures, then two columns: what needs you, sales over six months and the order pipeline on the
-   left; quick actions, recent records and the biggest projects on the right. The earlier detailed sales analysis is kept
-   behind "Detailed analysis" so nothing is lost. Everything shown comes from the same places as before
-   (PoolShedFrame.tiles / homeFigures for the to-do list and figures, the order data for the chart and pipeline). */
+/* Pool Shed v1.137.0 — My Hub (Home › Today).
+   v1.136 redid Today; v1.137 makes it each person's own hub. The cards and key figures start from the person's role
+   (Sales sees quotes, Warehouse sees picks and goods in, Purchasing sees POs, Admin and Management see the team),
+   and each person can tick, untick and reorder cards, pin records and keep their own to-do list. That is saved as one
+   record per person in data.hubLayouts, synced like every other record, so it follows them to any device.
+   Admins can look at the hub another role starts with ("Hub for"); that preview changes nothing.
+   Everything shown still comes from the same places as before (PoolShedFrame tiles / homeFigures, the order data). */
 (function(global){
   'use strict';
   var OPEN_DETAIL_KEY = 'poolshed:home-detail-open';
@@ -34,20 +36,6 @@
     var pts = values.map(function(v, i){ return (i * step).toFixed(1) + ',' + (h - 2 - (v / max) * (h - 4)).toFixed(1); }).join(' ');
     return '<svg class="ht-spark" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   }
-  function kpis(series){
-    var f = frame() && frame().homeFigures ? frame().homeFigures() : [];
-    var ship = toShip(), late = ship.filter(function(o){ return frame() && frame().isLate ? frame().isLate(o, 'sales') : false; }).length;
-    f = f.slice(0, 3);
-    f.push({ icon: 'truck', tone: late ? 'warn' : 'accent', label: 'Orders to ship', value: String(ship.length), sub: ship.length ? (late ? late + ' waiting too long' : 'ready to pick or ship') : 'nothing waiting', dir: late ? 'down' : '', go: 'fulfilment|Picking List' });
-    return '<div class="ht-kpis">' + f.map(function(x, i){
-      var tag = x.go ? 'button type="button" data-home-go="' + esc(x.go) + '"' : 'div';
-      return '<' + tag + ' class="ht-kpi">' +
-        '<span class="ht-kpi-label"><span class="hm-ico ' + esc(x.tone || 'accent') + '">' + ico(x.icon) + '</span>' + esc(x.label) + '</span>' +
-        '<span class="ht-kpi-value"><strong>' + esc(x.value) + '</strong>' + (i === 0 ? spark(series.map(function(m){ return m.net; })) : '') + '</span>' +
-        '<small class="ht-kpi-sub ' + esc(x.dir || '') + '">' + esc(x.sub || '') + '</small></' + (x.go ? 'button' : 'div') + '>';
-    }).join('') + '</div>';
-  }
-
   // ---------- needs your attention ----------
   var ICONS = { 'accounting|Invoice Ready': ['invoice', 'Invoice'], 'accounting|Credit Control': ['alert', 'Chase'], 'accounting|Payment Runs': ['pound', 'Pay'], 'salesorders|Sales Orders': ['cart', 'Open'],
     'fulfilment|Picking List': ['truck', 'Pick'], 'purchase|Purchase Orders': ['package', 'Open'], 'products|Replenishment': ['box', 'Reorder'], 'salesorders|Contracts': ['calendar', 'Create'], 'fleet|': ['van', 'Start'] };
@@ -119,18 +107,6 @@
   }
 
   // ---------- right column ----------
-  function quickCard(){
-    var Q = [['new-sales-order', 'cart', 'Sales order'], ['add-customer', 'user', 'Customer'], ['new-purchase-order', 'package', 'Purchase order'], ['goods-in', 'truck', 'Goods in'], ['new-project', 'calendar', 'Project'], ['analytics', 'trend', 'Reports']];
-    return '<section class="ht-card ht-quick"><header class="ht-card-head"><h3>Quick actions</h3></header><div class="ht-quick-grid">' +
-      Q.map(function(q){ return '<button type="button" data-dashboard-quick="' + q[0] + '"><span class="hm-ico accent">' + ico(q[1]) + '</span>' + esc(q[2]) + '</button>'; }).join('') + '</div></section>';
-  }
-  function recentCard(){
-    var recent = []; try { recent = JSON.parse(global.localStorage.getItem('poolshed:jump-recent') || '[]').slice(0, 5); } catch (_) {}
-    var rows = recent.map(function(r){ var abbr = { 'Sales order': 'SO', 'Purchase order': 'PO', 'Quote': 'Q', 'Project': 'PJ' }[r.type], icn = { Customer: 'user', Product: 'package', Supplier: 'truck', Page: 'arrow' }[r.type];
-      return '<li><button type="button" class="ht-recent" data-home-recent="' + esc(JSON.stringify({ kind: r.kind, action: r.action || '', id: r.id, tab: r.tab || '', sub: r.sub || '', title: r.title, type: r.type })) + '"><span class="ht-thumb">' + (abbr ? esc(abbr) : ico(icn || 'arrow')) + '</span><span><b>' + esc(r.title) + '</b><small>' + esc(r.type || '') + '</small></span></button></li>'; }).join('');
-    return '<section class="ht-card ht-recents"><header class="ht-card-head"><h3>Recent</h3><button type="button" class="ht-link" data-jump-open>Jump to ' + ico('search') + '</button></header>' +
-      (rows ? '<ul>' + rows + '</ul>' : '<p class="ht-empty small">Records you open with Jump to (Ctrl K) appear here.</p>') + '</section>';
-  }
   function projectsCard(){
     var jobs = (D().jobs || []).filter(function(j){ return ['Completed', 'Invoiced', 'Cancelled'].indexOf(j.status) < 0; });
     var rows = jobs.map(function(j){ var f = { value: 0, margin: 0 }; try { if (typeof dashboardJobFinancialSummary === 'function') f = dashboardJobFinancialSummary(j) || f; } catch (_) {}
@@ -149,18 +125,198 @@
       '<button type="button" class="ht-go" data-dashboard-ai>Review priorities</button><p id="psDashboardAIResult" class="ht-ai-result" aria-live="polite"></p></section>';
   }
 
+  // ---------- v1.137 My Hub: who is looking, and their saved layout ----------
+  var ROLES = ['Admin', 'Management', 'Accounts', 'Sales', 'Purchasing', 'Warehouse', 'Office'];
+  var preview = null, customising = false;
+  function user(){ try { return (global.__POOL_SHED_CURRENT_USER__ && global.__POOL_SHED_CURRENT_USER__()) || {}; } catch (_) { return {}; } }
+  function realRole(){ var r = user().role; try { if (global.PoolShedIdentity && global.PoolShedIdentity.normalizeRole) return global.PoolShedIdentity.normalizeRole(r); } catch (_) {} return ROLES.indexOf(r) >= 0 ? r : 'Office'; }
+  function isAdmin(){ return realRole() === 'Admin'; }
+  function role(){ return preview || (realRole() === 'Engineer' ? 'Office' : realRole()); }
+  function uid(){ var u = user(); return String(u.id || u.email || u.name || 'me'); }
+  function save(){ try { if (global.__POOL_SHED_SAVE_APP_DATA__) global.__POOL_SHED_SAVE_APP_DATA__(); else if (typeof saveData === 'function') saveData(); } catch (_) {} }
+  // Each person's hub is one record in data.hubLayouts (synced like every other record): visible cards in order, to-dos, pins.
+  function hub(create){ var d = D(); if (!Array.isArray(d.hubLayouts)) { if (!create) return {}; d.hubLayouts = []; }
+    var id = uid(), h = d.hubLayouts.find(function(x){ return x && String(x.id) === id; });
+    if (!h && create) { h = { id: id, name: user().name || '', cards: null, todos: [], pins: [] }; d.hubLayouts.push(h); }
+    return h || {}; }
+  function changed(h){ h.updatedAt = new Date().toISOString(); save(); paint(); }
+  function asRole(fn){ var f = frame(); return preview && f && f.withRole ? f.withRole(preview, fn) : fn(); }
+
+  // ---------- cards ----------
+  var CARDS = {
+    attention: { col: 'main', name: 'Needs your attention', about: 'Your to-do list for today, by role' },
+    quotes:    { col: 'main', name: 'Open quotes', about: 'Quotes waiting for the customer' },
+    picks:     { col: 'main', name: 'To pick and ship', about: 'Orders ready to pick, picking or ready to ship' },
+    goodsin:   { col: 'main', name: 'Goods in', about: 'Purchase orders on their way, by due date' },
+    sales:     { col: 'main', name: 'Orders taken · 6 months', about: 'Orders and margin by month' },
+    pipeline:  { col: 'main', name: 'Order pipeline', about: 'Open orders by status' },
+    team:      { col: 'main', name: 'Team today', about: 'Orders each person has moved today' },
+    todos:     { col: 'side', name: 'My to-dos', about: 'Your own list, with due dates' },
+    pins:      { col: 'side', name: 'Pinned', about: 'Records you keep coming back to' },
+    quick:     { col: 'side', name: 'Quick actions', about: 'Start the things you do most' },
+    recent:    { col: 'side', name: 'Recent', about: 'Records you opened lately' },
+    projects:  { col: 'side', name: 'Biggest open projects', about: 'Open projects by value' },
+    ai:        { col: 'side', name: 'Daily briefing', about: 'AI read of today (Admins only)', admin: true }
+  };
+  var DEFAULTS = {
+    Admin:      ['attention', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects', 'ai'],
+    Management: ['attention', 'sales', 'pipeline', 'team', 'todos', 'pins', 'quick', 'recent', 'projects'],
+    Sales:      ['attention', 'quotes', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects'],
+    Accounts:   ['attention', 'sales', 'pipeline', 'todos', 'pins', 'quick', 'recent'],
+    Purchasing: ['attention', 'goodsin', 'pipeline', 'todos', 'pins', 'quick', 'recent'],
+    Warehouse:  ['attention', 'picks', 'goodsin', 'todos', 'pins', 'quick', 'recent'],
+    Office:     ['attention', 'pipeline', 'sales', 'todos', 'pins', 'quick', 'recent', 'projects']
+  };
+  function allowed(id){ return CARDS[id] && (!CARDS[id].admin || isAdmin()); }
+  function layout(){ var saved = !preview && hub().cards; var list = Array.isArray(saved) ? saved : (DEFAULTS[role()] || DEFAULTS.Office); return list.filter(allowed); }
+
+  function openJson(action, id, title, type){ return esc(JSON.stringify({ kind: 'record', action: action, id: id, title: title, type: type })); }
+  function custName(id){ var c = (D().customers || []).find(function(x){ return String(x.id) === String(id); }) || {}; return c.name || c.companyName || ''; }
+  function suppName(id){ var c = (D().suppliers || []).find(function(x){ return String(x.id) === String(id); }) || {}; return c.name || c.companyName || ''; }
+  function day(v){ if (!v) return ''; var d = new Date(String(v).length <= 10 ? v + 'T12:00:00' : v); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function rows(list, empty){ return list.length ? '<ul class="ht-rows">' + list.join('') + '</ul>' : '<p class="ht-empty small">' + ico('check') + '<span>' + esc(empty) + '</span></p>'; }
+  function row(json, thumb, title, sub, right, rightTone){ return '<li><button type="button" class="ht-recent" data-home-recent="' + json + '"><span class="ht-thumb">' + esc(thumb) + '</span><span class="ht-row-text"><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' +
+    (right ? '<span class="ht-pill' + (rightTone ? ' ' + rightTone : '') + '">' + esc(right) + '</span>' : '') + '</button></li>'; }
+  function head(title, sub, link){ return '<header class="ht-card-head"><div><h3>' + esc(title) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (link || '') + '</header>'; }
+
+  function openQuotes(){
+    var so = (D().salesOrders || []).filter(function(o){ return o.status === 'Quote'; }).map(function(o){ return { id: o.id, action: 'salesOrder', who: custName(o.customerId), net: lineSums(o).net, date: o.created, until: o.validUntil || '' }; });
+    var qs = global.PoolShedQuoteStudio, studio = [];
+    if (qs && qs.listQuotes) { try { studio = qs.listQuotes().filter(function(q){ return ['Accepted', 'Won', 'Declined', 'Lost', 'Expired', 'Cancelled', 'Converted'].indexOf(q.status) < 0; })
+      .map(function(q){ var t = {}; try { t = qs.totals(q) || {}; } catch (_) {} return { id: q.id, action: 'quote', who: custName(q.customerId) || q.projectName || '', net: Number(t.net || 0), date: q.updatedAt || q.createdAt, until: q.validUntil || '', status: q.status }; }); } catch (_) {} }
+    return so.concat(studio).sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
+  }
+  function quotesCard(){
+    var list = openQuotes(), total = list.reduce(function(t, q){ return t + q.net; }, 0), t = today();
+    return '<section class="ht-card ht-list" data-card="quotes">' + head('Open quotes', list.length ? plural(list.length, 'quote') + ' · ' + gbp(total) + ' ex VAT' : '', '<button type="button" class="ht-link" data-home-go="quotes|Quotes">All quotes ' + ico('arrow') + '</button>') +
+      rows(list.slice(0, 6).map(function(q){ var late = q.until && String(q.until).slice(0, 10) < t;
+        return row(openJson(q.action, q.id, q.id, q.action === 'quote' ? 'Quote' : 'Sales order'), 'Q', q.id + (q.who ? ' · ' + q.who : ''), (q.net ? gbp(q.net) + ' ex VAT' : (q.status || 'Quote')) + (q.until ? ' · valid to ' + day(q.until) : ''), late ? 'Expired' : (q.status || ''), late ? 'warn' : ''); }), 'No open quotes.') + '</section>';
+  }
+  function picksCard(){
+    var t = today(), list = toShip().sort(function(a, b){ return String(a.due || '9999').localeCompare(String(b.due || '9999')); });
+    return '<section class="ht-card ht-list" data-card="picks">' + head('To pick and ship', plural(list.length, 'order'), '<button type="button" class="ht-link" data-home-go="fulfilment|Picking List">Picking list ' + ico('arrow') + '</button>') +
+      rows(list.slice(0, 8).map(function(o){ var late = o.due && String(o.due).slice(0, 10) < t;
+        return row(openJson('salesOrder', o.id, o.id, 'Sales order'), 'SO', o.id + ' · ' + (custName(o.customerId) || 'No customer'), (o.due ? (late ? 'Was due ' : 'Due ') + day(o.due) : 'No due date') + ' · ' + plural((o.lines || []).length, 'line'), o.status, late ? 'warn' : ''); }), 'Nothing to pick or ship.') + '</section>';
+  }
+  function incoming(){ return (D().purchaseOrders || []).filter(function(o){ return ['Sent', 'Supplier Confirmed', 'Part Received'].indexOf(o.status) >= 0; }).sort(function(a, b){ return String(a.due || '9999').localeCompare(String(b.due || '9999')); }); }
+  function goodsInCard(){
+    var t = today(), list = incoming();
+    return '<section class="ht-card ht-list" data-card="goodsin">' + head('Goods in', plural(list.length, 'purchase order') + ' on the way', '<button type="button" class="ht-link" data-home-go="purchase|Purchase Orders">All POs ' + ico('arrow') + '</button>') +
+      rows(list.slice(0, 8).map(function(o){ var late = o.due && String(o.due).slice(0, 10) < t;
+        return row(openJson('purchaseOrder', o.id, o.id, 'Purchase order'), 'PO', o.id + ' · ' + (suppName(o.supplierId) || 'Supplier'), o.due ? (late ? 'Was due ' : 'Due ') + day(o.due) : 'No due date', late ? 'Overdue' : o.status, late ? 'warn' : ''); }), 'Nothing on order.') + '</section>';
+  }
+  function teamCard(){
+    var t = today(), moved = {};
+    (D().salesOrders || []).concat(D().purchaseOrders || []).forEach(function(o){ if (o.statusUpdatedBy && String(o.statusUpdatedAt || '').slice(0, 10) === t) moved[o.statusUpdatedBy] = (moved[o.statusUpdatedBy] || 0) + 1; });
+    var people = []; try { people = (global.__POOL_SHED_ALL_USERS__ && global.__POOL_SHED_ALL_USERS__()) || []; } catch (_) {}
+    var list = people.filter(function(p){ return p && p.active !== false; }).map(function(p){ return { name: p.name || p.email || 'Team member', role: p.role || '', n: moved[p.name] || moved[p.email] || 0 }; })
+      .sort(function(a, b){ return b.n - a.n || a.name.localeCompare(b.name); });
+    return '<section class="ht-card ht-team" data-card="team">' + head('Team today', 'Orders each person has moved on today') +
+      (list.length ? '<ul class="ht-rows">' + list.map(function(p){ var ini = p.name.split(/\s+/).map(function(w){ return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+        return '<li class="ht-person"><span class="ht-thumb">' + esc(ini) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + '</small></span><span class="ht-pill' + (p.n ? ' good' : '') + '">' + esc(p.n ? plural(p.n, 'order') : 'None yet') + '</span></li>'; }).join('') + '</ul>'
+        : '<p class="ht-empty small">No team members found.</p>') + '</section>';
+  }
+  function todosCard(){
+    var h = preview ? {} : hub(), list = (h.todos || []).slice().sort(function(a, b){ return (a.done - b.done) || String(a.due || '9999').localeCompare(String(b.due || '9999')); }), t = today(), done = list.filter(function(x){ return x.done; }).length;
+    return '<section class="ht-card ht-todos" data-card="todos">' + head('My to-dos', list.length ? (list.length - done) + ' to do' : 'Only you see this on your hub', done ? '<button type="button" class="ht-link" data-hub-clear-done>Clear done</button>' : '') +
+      (preview ? '<p class="ht-empty small">Each person keeps their own list.</p>' :
+      '<form class="ht-todo-add" data-hub-todo-form><input name="text" maxlength="200" placeholder="Add a to-do…" aria-label="New to-do" autocomplete="off"><input name="due" type="date" aria-label="Due date"><button type="submit" class="ht-go">Add</button></form>' +
+      (list.length ? '<ul class="ht-todo-list">' + list.map(function(x){ var late = !x.done && x.due && x.due < t;
+        return '<li class="' + (x.done ? 'done' : '') + '"><label><input type="checkbox" data-hub-todo="' + esc(x.id) + '"' + (x.done ? ' checked' : '') + '><span>' + esc(x.text) + '</span></label>' +
+          (x.due ? '<small class="' + (late ? 'late' : '') + '">' + esc((late ? 'Was due ' : '') + day(x.due)) + '</small>' : '') + '<button type="button" class="ht-x" data-hub-todo-del="' + esc(x.id) + '" aria-label="Delete to-do">×</button></li>'; }).join('') + '</ul>' : '')) + '</section>';
+  }
+  function pinsCard(){
+    var list = preview ? [] : (hub().pins || []);
+    return '<section class="ht-card ht-recents" data-card="pins">' + head('Pinned', list.length ? '' : 'Pin records from Recent with the pin button') +
+      (list.length ? '<ul>' + list.map(function(r){ return '<li class="ht-pin-row">' + recentButton(r) + '<button type="button" class="ht-x" data-hub-unpin="' + esc(r.kind + '|' + r.id) + '" aria-label="Unpin ' + esc(r.title) + '">×</button></li>'; }).join('') + '</ul>' : '') + '</section>';
+  }
+  function recentButton(r){ var abbr = { 'Sales order': 'SO', 'Purchase order': 'PO', 'Quote': 'Q', 'Project': 'PJ' }[r.type], icn = { Customer: 'user', Product: 'package', Supplier: 'truck', Page: 'arrow' }[r.type];
+    return '<button type="button" class="ht-recent" data-home-recent="' + esc(JSON.stringify({ kind: r.kind, action: r.action || '', id: r.id, tab: r.tab || '', sub: r.sub || '', title: r.title, type: r.type })) + '"><span class="ht-thumb">' + (abbr ? esc(abbr) : ico(icn || 'arrow')) + '</span><span><b>' + esc(r.title) + '</b><small>' + esc(r.type || '') + '</small></span></button>'; }
+  function recentCard(){
+    var recent = []; try { recent = JSON.parse(global.localStorage.getItem('poolshed:jump-recent') || '[]').slice(0, 5); } catch (_) {}
+    var pinned = {}; (hub().pins || []).forEach(function(p){ pinned[p.kind + '|' + p.id] = 1; });
+    var list = recent.map(function(r){ var k = r.kind + '|' + r.id, on = !!pinned[k];
+      return '<li class="ht-pin-row">' + recentButton(r) + (preview ? '' : '<button type="button" class="ht-pin' + (on ? ' on' : '') + '" data-hub-pin="' + esc(JSON.stringify({ kind: r.kind, action: r.action || '', id: r.id, tab: r.tab || '', sub: r.sub || '', title: r.title, type: r.type })) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Unpin ' : 'Pin ') + esc(r.title) + '" title="' + (on ? 'Pinned' : 'Pin to your hub') + '">' + ico('pin') + '</button>') + '</li>'; }).join('');
+    return '<section class="ht-card ht-recents" data-card="recent">' + head('Recent', '', '<button type="button" class="ht-link" data-jump-open>Jump to ' + ico('search') + '</button>') +
+      (list ? '<ul>' + list + '</ul>' : '<p class="ht-empty small">Records you open with Jump to (Ctrl K) appear here.</p>') + '</section>';
+  }
+  var QUICK = {
+    Sales:      [['new-sales-order', 'cart', 'Sales order'], ['new-quote', 'invoice', 'Quote'], ['add-customer', 'user', 'Customer'], ['new-project', 'calendar', 'Project'], ['sales-orders', 'receipt', 'All orders'], ['analytics', 'trend', 'Reports']],
+    Accounts:   [['invoice-ready', 'invoice', 'Invoice ready'], ['credit-control', 'alert', 'Credit control'], ['payment-runs', 'pound', 'Payment runs'], ['add-customer', 'user', 'Customer'], ['sales-orders', 'receipt', 'All orders'], ['analytics', 'trend', 'Reports']],
+    Purchasing: [['new-purchase-order', 'package', 'Purchase order'], ['goods-in', 'truck', 'Goods in'], ['replenishment', 'box', 'Reorder stock'], ['suppliers', 'user', 'Suppliers'], ['analytics', 'trend', 'Reports'], ['sales-orders', 'receipt', 'All orders']],
+    Warehouse:  [['picking', 'truck', 'Picking list'], ['goods-in', 'package', 'Goods in'], ['replenishment', 'box', 'Reorder stock'], ['sales-orders', 'receipt', 'All orders']],
+    other:      [['new-sales-order', 'cart', 'Sales order'], ['add-customer', 'user', 'Customer'], ['new-purchase-order', 'package', 'Purchase order'], ['goods-in', 'truck', 'Goods in'], ['new-project', 'calendar', 'Project'], ['analytics', 'trend', 'Reports']]
+  };
+  // quick actions the old Home already knows (data-dashboard-quick); the rest open a page directly
+  var QUICK_GO = { 'new-quote': 'quotes|Quotes', 'invoice-ready': 'accounting|Invoice Ready', 'credit-control': 'accounting|Credit Control', 'payment-runs': 'accounting|Payment Runs', 'replenishment': 'products|Replenishment', 'suppliers': 'purchase|Suppliers', 'picking': 'fulfilment|Picking List' };
+  function quickCard(){
+    var Q = QUICK[role()] || QUICK.other;
+    return '<section class="ht-card ht-quick" data-card="quick">' + head('Quick actions') + '<div class="ht-quick-grid">' +
+      Q.map(function(q){ var attr = QUICK_GO[q[0]] ? 'data-home-go="' + esc(QUICK_GO[q[0]]) + '"' : 'data-dashboard-quick="' + esc(q[0]) + '"';
+        return '<button type="button" ' + attr + '><span class="hm-ico accent">' + ico(q[1]) + '</span>' + esc(q[2]) + '</button>'; }).join('') + '</div></section>';
+  }
+
+  // ---------- key figures by role ----------
+  function fig(icon, tone, label, value, sub, go, dir){ return { icon: icon, tone: tone, label: label, value: String(value), sub: sub, go: go || '', dir: dir || '' }; }
+  function kpis(series){
+    var f = frame() && frame().homeFigures ? asRole(function(){ return frame().homeFigures(); }) : [], r = role(), t = today(), weekAhead = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+    var ship = toShip(), late = ship.filter(function(o){ return frame() && frame().isLate ? frame().isLate(o, 'sales') : false; }).length;
+    var shipFig = fig('truck', late ? 'warn' : 'accent', 'Orders to ship', ship.length, ship.length ? (late ? late + ' waiting too long' : 'ready to pick or ship') : 'nothing waiting', 'fulfilment|Picking List', late ? 'down' : '');
+    var po = incoming(), poLate = po.filter(function(o){ return o.due && String(o.due).slice(0, 10) < t; }).length, poWeek = po.filter(function(o){ return o.due && String(o.due).slice(0, 10) <= weekAhead; }).length;
+    var out;
+    if (r === 'Sales') { var q = openQuotes(), open = openOrders().length;
+      out = [f[0], fig('invoice', 'accent', 'Open quotes', q.length, q.length ? gbp(q.reduce(function(s, x){ return s + x.net; }, 0)) + ' ex VAT' : 'none waiting', 'quotes|Quotes'), f[2], fig('cart', 'accent', 'Open orders', open, 'not yet invoiced', 'salesorders|Sales Orders')]; }
+    else if (r === 'Warehouse') { var c = function(s){ return ship.filter(function(o){ return o.status === s; }).length; };
+      out = [fig('truck', 'accent', 'Ready to pick', c('Ready To Pick'), 'orders waiting', 'fulfilment|Picking List'), fig('box', 'accent', 'Picking', c('Picking'), 'in progress', 'fulfilment|Picking List'),
+             fig('truck', late ? 'warn' : 'good', 'Ready to ship', c('Ready To Ship'), late ? late + ' waiting too long' : 'packed and waiting', 'fulfilment|Picking List', late ? 'down' : ''), fig('package', poLate ? 'warn' : 'accent', 'Goods in this week', poWeek, poLate ? poLate + ' overdue' : 'POs due in 7 days', 'purchase|Purchase Orders', poLate ? 'down' : '')]; }
+    else if (r === 'Purchasing') { var low = []; try { low = global.PoolShedCoreStock && global.PoolShedCoreStock.needsOrder ? global.PoolShedCoreStock.needsOrder() : []; } catch (_) {}
+      out = [fig('package', 'accent', 'Open POs', po.length, 'sent or part received', 'purchase|Purchase Orders'), fig('alert', poLate ? 'warn' : 'good', 'Deliveries overdue', poLate, poLate ? 'chase the supplier' : 'all on time', 'purchase|Purchase Orders', poLate ? 'down' : 'up'),
+             fig('truck', 'accent', 'Due this week', poWeek, 'POs due in 7 days', 'purchase|Purchase Orders'), fig('box', low.length ? 'warn' : 'good', 'Core lines to reorder', low.length, low.length ? 'at or below reorder point' : 'stock is healthy', 'products|Replenishment', low.length ? 'down' : '')]; }
+    else out = f.slice(0, 3).concat([shipFig]);
+    out = out.filter(Boolean);
+    return '<div class="ht-kpis">' + out.map(function(x, i){
+      var tag = x.go ? 'button type="button" data-home-go="' + esc(x.go) + '"' : 'div';
+      return '<' + tag + ' class="ht-kpi">' +
+        '<span class="ht-kpi-label"><span class="hm-ico ' + esc(x.tone || 'accent') + '">' + ico(x.icon) + '</span>' + esc(x.label) + '</span>' +
+        '<span class="ht-kpi-value"><strong>' + esc(x.value) + '</strong>' + (i === 0 && x.label === 'Orders taken this month' ? spark(series.map(function(m){ return m.net; })) : '') + '</span>' +
+        '<small class="ht-kpi-sub ' + esc(x.dir || '') + '">' + esc(x.sub || '') + '</small></' + (x.go ? 'button' : 'div') + '>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- customise ----------
+  function customisePanel(){
+    var on = layout(), off = Object.keys(CARDS).filter(function(id){ return allowed(id) && on.indexOf(id) < 0; });
+    var item = function(id, shown, i, list){ var c = CARDS[id];
+      return '<li class="' + (shown ? '' : 'off') + '"><label><input type="checkbox" data-hub-card="' + id + '"' + (shown ? ' checked' : '') + '><span><b>' + esc(c.name) + '</b><small>' + esc(c.about) + '</small></span></label>' +
+        (shown ? '<span class="ht-move"><button type="button" data-hub-move="' + id + '" data-dir="-1" aria-label="Move ' + esc(c.name) + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-hub-move="' + id + '" data-dir="1" aria-label="Move ' + esc(c.name) + ' down"' + (i === list.length - 1 ? ' disabled' : '') + '>↓</button></span>' : '') + '</li>'; };
+    var group = function(col, title){ var shown = on.filter(function(id){ return CARDS[id].col === col; }), hidden = off.filter(function(id){ return CARDS[id].col === col; });
+      return '<div><h4>' + title + '</h4><ul class="ht-custom-list">' + shown.map(function(id, i){ return item(id, true, i, shown); }).join('') + hidden.map(function(id){ return item(id, false); }).join('') + '</ul></div>'; };
+    return '<section class="ht-card ht-customise" aria-label="Customise your hub">' + head('Customise your hub', 'Tick the cards you want and put them in your order. Saved to your login, so it follows you to any device.',
+        '<span class="ht-custom-actions"><button type="button" class="ht-link" data-hub-reset>Reset to the ' + esc(role()) + ' layout</button><button type="button" class="hm-btn primary" data-hub-customise>Done</button></span>') +
+      '<div class="ht-custom-cols">' + group('main', 'Main column') + group('side', 'Side column') + '</div></section>';
+  }
+
   // ---------- page ----------
+  var RENDER = { attention: function(c){ return attentionCard(c.a); }, quotes: quotesCard, picks: picksCard, goodsin: goodsInCard, sales: function(c){ return salesCard(c.series); }, pipeline: pipelineCard, team: teamCard,
+    todos: todosCard, pins: pinsCard, quick: quickCard, recent: recentCard, projects: projectsCard, ai: aiCard };
   function page(){
-    var series = salesByMonth(), a = attentionItems();
+    var series = salesByMonth(), a = asRole(attentionItems), ctx = { series: series, a: a }, cards = layout();
+    var col = function(which){ return cards.filter(function(id){ return CARDS[id].col === which; }).map(function(id){ try { return RENDER[id](ctx); } catch (e) { return ''; } }).join(''); };
     var hello = typeof dashboardGreeting === 'function' ? dashboardGreeting() : 'Hello';
     var date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var roleSel = isAdmin() ? '<label class="ht-role"><span>Hub for</span><select data-hub-preview aria-label="See the hub as another role">' + ROLES.map(function(r){ return '<option value="' + r + '"' + (r === role() ? ' selected' : '') + '>' + r + (r === realRole() ? ' (you)' : '') + '</option>'; }).join('') + '</select></label>' : '';
+    var main = col('main'), side = col('side');
     return '<div class="ht-page">' +
-      '<header class="ht-head"><div><h2>' + esc(hello) + '</h2><p>' + esc(date) + ' · ' + (a.items.length ? esc(plural(a.items.length, 'thing')) + (a.items.length === 1 ? ' needs' : ' need') + ' you' : 'nothing is waiting') + '</p></div>' +
-        '<div class="ht-head-actions"><button type="button" class="hm-btn" data-jump-open>' + ico('search') + ' Jump to…</button><button type="button" class="hm-btn ghost" data-home-refresh title="Fetch the latest from Accounts">Refresh</button>' +
+      '<header class="ht-head"><div><h2>' + esc(hello) + '</h2><p>' + esc(date) + ' · ' + (a.items.length ? esc(plural(a.items.length, 'thing')) + (a.items.length === 1 ? ' needs' : ' need') + ' you' : 'nothing is waiting') + ' · <span class="ht-role-name">' + esc(role()) + ' hub</span></p></div>' +
+        '<div class="ht-head-actions">' + roleSel + '<button type="button" class="hm-btn" data-jump-open>' + ico('search') + ' Jump to…</button><button type="button" class="hm-btn ghost" data-home-refresh title="Fetch the latest from Accounts">Refresh</button>' +
+        (preview ? '' : '<button type="button" class="hm-btn ghost" data-hub-customise aria-pressed="' + customising + '">Customise</button>') +
         '<button type="button" class="hm-btn primary" data-home-new>' + ico('plus') + ' New</button></div></header>' +
+      (preview ? '<p class="ht-preview">' + ico('eye') + '<span>You are seeing the hub a <b>' + esc(preview) + '</b> user starts with. Only you see this preview; nothing is changed. <button type="button" class="ht-link" data-hub-preview-end>Back to my hub</button></span></p>' : '') +
+      (customising && !preview ? customisePanel() : '') +
       kpis(series) +
-      '<div class="ht-grid"><div class="ht-main">' + attentionCard(a) + salesCard(series) + pipelineCard() + '</div>' +
-      '<aside class="ht-side">' + quickCard() + recentCard() + projectsCard() + aiCard() + '</aside></div></div>';
+      '<div class="ht-grid' + (side ? '' : ' one') + '"><div class="ht-main">' + (main || '<p class="ht-empty small">No cards in this column. Use Customise to add some.</p>') + '</div>' +
+      (side ? '<aside class="ht-side">' + side + '</aside>' : '') + '</div></div>';
   }
   function render(){
     var el = typeof document !== 'undefined' && document.getElementById('screen-dashboard'); if (!el) return false;
@@ -174,7 +330,28 @@
     document.addEventListener('toggle', function(e){ var d = e.target; if (!d || !d.matches || !d.matches('[data-ht-detail]')) return;
       try { global.localStorage.setItem(OPEN_DETAIL_KEY, d.open ? '1' : '0'); } catch (_) {}
       var body = d.querySelector('[data-ht-detail-body]'); if (d.open && body && !body.innerHTML) { paint(); } }, true);
-    document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-ht-review]'); if (!b) return; reviewOpen = !reviewOpen; paint(); });
+    document.addEventListener('click', function(e){ var t = e.target, c = function(sel){ return t.closest && t.closest('#screen-dashboard ' + sel); }, el;
+      if ((el = c('[data-ht-review]'))) { reviewOpen = !reviewOpen; paint(); return; }
+      if ((el = c('[data-hub-customise]'))) { customising = !customising; paint(); return; }
+      if ((el = c('[data-hub-preview-end]'))) { preview = null; paint(); return; }
+      if ((el = c('[data-hub-reset]'))) { var h0 = hub(true); h0.cards = null; changed(h0); return; }
+      if ((el = c('[data-hub-move]'))) { var h1 = hub(true), list = layout().slice(), id = el.dataset.hubMove, dir = Number(el.dataset.dir), same = list.filter(function(x){ return CARDS[x].col === CARDS[id].col; }),
+          j = same.indexOf(id), other = same[j + dir]; if (!other) return; var i1 = list.indexOf(id), i2 = list.indexOf(other); list[i1] = other; list[i2] = id; h1.cards = list; changed(h1); return; }
+      if ((el = c('[data-hub-pin]'))) { var h2 = hub(true), it = null; try { it = JSON.parse(el.dataset.hubPin); } catch (_) {} if (!it) return; h2.pins = h2.pins || [];
+        var k = it.kind + '|' + it.id, at = h2.pins.findIndex(function(p){ return p.kind + '|' + p.id === k; }); if (at >= 0) h2.pins.splice(at, 1); else h2.pins.unshift(it); h2.pins = h2.pins.slice(0, 8); changed(h2); return; }
+      if ((el = c('[data-hub-unpin]'))) { var h3 = hub(true); h3.pins = (h3.pins || []).filter(function(p){ return p.kind + '|' + p.id !== el.dataset.hubUnpin; }); changed(h3); return; }
+      if ((el = c('[data-hub-todo-del]'))) { var h4 = hub(true); h4.todos = (h4.todos || []).filter(function(x){ return x.id !== el.dataset.hubTodoDel; }); changed(h4); return; }
+      if ((el = c('[data-hub-clear-done]'))) { var h5 = hub(true); h5.todos = (h5.todos || []).filter(function(x){ return !x.done; }); changed(h5); return; }
+    });
+    document.addEventListener('change', function(e){ var t = e.target; if (!t.closest || !t.closest('#screen-dashboard')) return;
+      if (t.matches('[data-hub-preview]')) { preview = t.value === realRole() ? null : t.value; customising = false; paint(); return; }
+      if (t.matches('[data-hub-todo]')) { var h = hub(true), x = (h.todos || []).find(function(y){ return y.id === t.dataset.hubTodo; }); if (x) { x.done = t.checked; x.doneAt = t.checked ? new Date().toISOString() : ''; changed(h); } return; }
+      if (t.matches('[data-hub-card]')) { var h2 = hub(true), list = layout().slice(), id = t.dataset.hubCard; list = list.filter(function(x){ return x !== id; }); if (t.checked) list.push(id); h2.cards = list; changed(h2); }
+    });
+    document.addEventListener('submit', function(e){ var f = e.target; if (!f.matches || !f.matches('#screen-dashboard [data-hub-todo-form]')) return; e.preventDefault();
+      var text = String(f.elements.text.value || '').trim().slice(0, 200); if (!text) return; var h = hub(true); h.todos = h.todos || [];
+      h.todos.push({ id: 'TD-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: text, due: f.elements.due.value || '', done: false, at: new Date().toISOString() }); changed(h);
+      setTimeout(function(){ var box = document.querySelector('#screen-dashboard [data-hub-todo-form] input[name="text"]'); if (box) box.focus(); }, 0); });
   }
 
   // Take over the Today page; the restock report and everything else stay as they were.
@@ -182,5 +359,5 @@
     var previous = renderDashboard;
     renderDashboard = function(){ if (typeof dashboardView !== 'undefined' && dashboardView === 'restockReport') return previous(); if (!render()) previous(); };
   }
-  global.PoolShedHomeToday = { page: page, paint: paint, render: render, _salesByMonth: salesByMonth, _attention: attentionItems };
+  global.PoolShedHomeToday = { page: page, paint: paint, render: render, _salesByMonth: salesByMonth, _attention: attentionItems, _layout: layout, _role: role, _preview: function(r){ preview = r || null; }, _customise: function(on){ customising = !!on; } };
 })(typeof window !== 'undefined' ? window : globalThis);

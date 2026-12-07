@@ -1,4 +1,4 @@
-/* Pool Shed v1.136.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.137.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -27,7 +27,10 @@
   function pref(){ try { return global.localStorage && global.localStorage.getItem(PREF) || 'areas'; } catch (_) { return 'areas'; } }
   function enabled(){ return pref() !== 'classic'; }
   function DATA(){ return typeof global.__POOL_SHED_GET_DATA__ === 'function' ? (global.__POOL_SHED_GET_DATA__() || {}) : {}; }
-  function me(){ return typeof global.__POOL_SHED_CURRENT_USER__ === 'function' ? (global.__POOL_SHED_CURRENT_USER__() || {}) : {}; }
+  // v1.137: an Admin can look at the hub another role starts with; only the Home figures and to-do list read this.
+  var roleView = null;
+  function me(){ var u = typeof global.__POOL_SHED_CURRENT_USER__ === 'function' ? (global.__POOL_SHED_CURRENT_USER__() || {}) : {}; return roleView ? Object.assign({}, u, { role: roleView }) : u; }
+  function withRole(r, fn){ var was = roleView; roleView = r || null; try { return fn(); } finally { roleView = was; } }
   function isFinance(){ return FINANCE.indexOf(String(me().role || '')) >= 0; }
   function money(v){ return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(Number(v || 0)); }
 
@@ -339,5 +342,5 @@
       '.ps-areas:not(.ps-on-home) #fleet-reminder{display:none!important}.ps-areas .so-list-command-copy > span,.ps-areas .so-list-command-copy > strong{display:none!important}.ps-areas section.so-list-page[aria-label="Sales order queue"] > .so-list-kpis{display:none!important}';
     document.head.appendChild(st);
   }
-  global.PoolShedFrame = { enabled: enabled, navHtml: navHtml, MENU: MENU, OWNER: OWNER, findPage: findPage, currentPlace: currentPlace, tidy: tidy, create: create, openPage: openPage, classicSwitch: classicSwitch, statusBar: statusBar, isLate: isLate, paintHome: paintHome, homeHtml: homeHtml, homeFigures: homeFigures, statusList: statusList, tiles: tiles, AREAS: AREAS, _cache: cache };
+  global.PoolShedFrame = { enabled: enabled, navHtml: navHtml, MENU: MENU, OWNER: OWNER, findPage: findPage, currentPlace: currentPlace, tidy: tidy, create: create, openPage: openPage, classicSwitch: classicSwitch, statusBar: statusBar, isLate: isLate, paintHome: paintHome, homeHtml: homeHtml, homeFigures: homeFigures, statusList: statusList, withRole: withRole, tiles: tiles, AREAS: AREAS, _cache: cache };
 })(typeof window !== 'undefined' ? window : globalThis);

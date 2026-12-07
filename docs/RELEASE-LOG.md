@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## My Hub · v1.137.0 · branch `my-hub`
+
+Owner asked for a hub "unique to that person and their role" (7 Dec 2026). First of three steps agreed that day: My Hub, then UK pool industry news, then tenders (with Constructionline entries and accreditations). Front end only: no database change; existing records untouched.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| MH1 | Home › Today starts from the person's role: Sales gets open quotes and its own figures; Warehouse gets picks, goods in and pick/ship figures; Purchasing gets PO figures and goods in; Accounts gets the money figures; Admin and Management also get "Team today". Quick actions follow the role too | **New · Unit tested** | `test-my-hub-v1137` |
+| MH2 | Customise: tick or untick cards and move them up or down; "Reset to the role layout". Saved as one record per person (`hubLayouts`, synced like every other record), so it follows them to any device | **New · Unit tested** | one record per person; Admin-only card never offered to others |
+| MH3 | My to-dos (with due dates, shown late when past), Pinned records (pin button on Recent) | **New · Unit tested** | text escaped; blank to-dos ignored |
+| MH4 | New cards: Open quotes, To pick and ship, Goods in, Team today; each row opens its order | **New · Unit tested** | — |
+| MH5 | Admins can choose "Hub for" another role to see the hub that role starts with; the preview changes and saves nothing | **New · Unit tested** | figures and to-do list read as the previewed role; no save |
+| MH6 | Looks: checked in a browser at 1440 and 390 wide, light and dark, Admin / Sales / Warehouse, with sample data only | **Checked** | no errors, nothing off the side |
+| MH7 | App release | **Built · not yet released** | — |
+
+---
+
 ## Home › Today redone · v1.136.0 · branch `home-today`
 
 Owner asked for the Today page "redone on professional level" (7 Dec 2026). Front end only: no database change, nothing saved differently, every figure comes from the same records and checks as before.

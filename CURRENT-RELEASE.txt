@@ -1,3 +1,7 @@
+Pool Shed v1.137.0 - My Hub
+
+Home › Today is now your own hub. It starts with the cards and figures that suit your role (quotes for Sales, picks and goods in for the warehouse, purchase orders for purchasing, the team for managers), and you can choose and reorder the cards with Customise. Keep your own to-do list and pin the records you use most; it follows you to any device. Admins can look at the hub any role starts with.
+
 Pool Shed v1.136.0 - Home › Today redone
 
 Home › Today has a cleaner, more professional layout: four key figures across the top, one "Needs your attention" list with a button for each item, a six-month chart of orders taken with margin, the order pipeline by status, and a side column with quick actions, recent records and the biggest open projects. The detailed sales analysis is still there under "Detailed analysis". Nothing about your data has changed.
