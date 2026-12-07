@@ -1,3 +1,7 @@
+Pool Shed v1.134.0 - Order lines fit with wider fonts
+
+On a sales order at laptop widths, the order-line table now has a little less space inside each cell, so it fits the card even with the widest fonts (it was still a few pixels too wide on Linux and some Windows screens). A long item name in the Variant column now ends in "…" instead of widening the table.
+
 Pool Shed v1.133.0 - Order page fits with wider fonts
 
 On screens with wider fonts (Windows, for example) the order-line table on a sales order could still run past its card at 1280 px, partly hiding the Actions column. It now fits. Behind the scenes, problems found by the automatic browser walk on GitHub are easier to read.
