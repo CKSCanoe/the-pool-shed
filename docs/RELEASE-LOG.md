@@ -250,7 +250,7 @@ Owner asked (7 Dec 2026) for "the My to-dos to be upgraded and colour code it". 
 | TO4 | Filters by when and by colour; click a to-do to edit its text, date, colour and priority; done to-dos folded under "Show done"; header counts overdue and due today | **New · Unit tested** | — |
 | TO5 | Overdue to-dos appear in "Needs your attention" with Show, which jumps to the list filtered to overdue | **New · Unit tested** | role preview never shows your own list |
 | TO6 | Looks: checked in a browser at 1440 and 390 wide, light and dark, with sample data only | **Checked** | no errors, nothing off the side |
-| TO7 | App release | **Built · not yet released** | — |
+| TO7 | App release | **Released · verified on live** 7 Dec 2026 (PR #145) | Live service worker `pool-shed-v1.141.0-todos-r1`; `check-live` matches this build (235 files); merge commit "build" and "live" checks passed |
 
 ---
 
