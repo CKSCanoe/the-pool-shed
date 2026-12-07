@@ -1,4 +1,4 @@
-/* Pool Shed v1.140.0 — My Hub (Home › Today). v1.138: UK pool industry news card (database 042).
+/* Pool Shed v1.141.0 — My Hub (Home › Today). v1.138: UK pool industry news card (database 042).
    v1.136 redid Today; v1.137 makes it each person's own hub. The cards and key figures start from the person's role
    (Sales sees quotes, Warehouse sees picks and goods in, Purchasing sees POs, Admin and Management see the team),
    and each person can tick, untick and reorder cards, pin records and keep their own to-do list. That is saved as one
@@ -51,12 +51,13 @@
     if (nf) items.push({ n: nf, text: plural(nf, 'record') + ' flagged by the daily checks', sub: (review[0] && review[0].text) || '', icon: 'alert', tone: 'warn', btn: 'Review', review: true });
     var restock = typeof restockAlerts === 'function' ? (function(){ try { return restockAlerts() || []; } catch (_) { return []; } })() : [];
     if (restock.length) items.push({ n: restock.length, text: plural(restock.length, 'location stock alert'), sub: 'below the minimum set for a van or store', icon: 'box', tone: 'warn', btn: 'View', quick: 'restock' });
+    var late = overdueTodos(); if (late.length) items.push({ n: late.length, text: late.length === 1 ? '1 of your to-dos is overdue' : late.length + ' of your to-dos are overdue', sub: late[0].text, icon: 'check', tone: 'warn', btn: 'Show', todos: true });
     return { items: items, clear: all.filter(function(x){ return !x.n; }).map(function(x){ return x.label; }), review: review };
   }
   var reviewOpen = false;
   function attentionCard(a){
     var rows = a.items.map(function(x){
-      var act = x.quick ? ' data-dashboard-quick="' + esc(x.quick) + '"' : x.review ? ' data-ht-review' : ' data-home-go="' + esc(x.go) + '"' + (x.filter ? ' data-home-filter="' + esc(x.filter) + '"' : '');
+      var act = x.quick ? ' data-dashboard-quick="' + esc(x.quick) + '"' : x.review ? ' data-ht-review' : x.todos ? ' data-hub-todo-show="overdue"' : ' data-home-go="' + esc(x.go) + '"' + (x.filter ? ' data-home-filter="' + esc(x.filter) + '"' : '');
       return '<li class="ht-item"><span class="hm-ico round ' + esc(x.tone) + '">' + ico(x.icon) + '</span><span class="ht-item-text"><b>' + esc(x.text) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span>' +
         '<button type="button" class="ht-go"' + act + '>' + esc(x.btn) + '</button></li>';
     }).join('');
@@ -153,7 +154,7 @@
     team:      { col: 'main', name: 'Team today', about: 'Orders each person has moved today' },
     news:      { col: 'main', name: 'UK pool industry news', about: 'Headlines from the trade press, GOV.UK and the news, daily' },
     tenders:   { col: 'main', name: 'Tenders', about: 'Pool and spa contracts to bid for, closing dates and renewals' },
-    todos:     { col: 'side', name: 'My to-dos', about: 'Your own list, with due dates' },
+    todos:     { col: 'side', name: 'My to-dos', about: 'Your own list: colours, priority and due dates' },
     pins:      { col: 'side', name: 'Pinned', about: 'Records you keep coming back to' },
     quick:     { col: 'side', name: 'Quick actions', about: 'Start the things you do most' },
     recent:    { col: 'side', name: 'Recent', about: 'Records you opened lately' },
@@ -219,15 +220,64 @@
         return '<li class="ht-person"><span class="ht-thumb">' + esc(ini) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.role) + '</small></span><span class="ht-pill' + (p.n ? ' good' : '') + '">' + esc(p.n ? plural(p.n, 'order') : 'None yet') + '</span></li>'; }).join('') + '</ul>'
         : '<p class="ht-empty small">No team members found.</p>') + '</section>';
   }
+  // v1.141 My to-dos: colour labels (names can be changed), High priority, due dates coloured by urgency, grouped
+  // Overdue / Today / Next 7 days / Later / No date, filters, edit in place. Older to-dos (text, due, done) carry on as they are.
+  var TODO_COLOURS = [['red', 'Urgent'], ['amber', 'Follow up'], ['green', 'Customer'], ['blue', 'Office'], ['purple', 'Personal']];
+  var todoUi = { filter: 'all', showDone: false, editing: null, labels: false };
+  function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function plusDays(n){ var d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+  function todoNames(h){ var out = {}, own = (h && h.todoLabels) || {}; TODO_COLOURS.forEach(function(c){ out[c[0]] = String(own[c[0]] || c[1]).slice(0, 24); }); return out; }
+  function colourOf(x){ return TODO_COLOURS.some(function(c){ return c[0] === x.colour; }) ? x.colour : ''; }
+  function todoState(x){ var t = today(); if (x.done) return 'done'; if (!x.due) return 'none'; if (x.due < t) return 'overdue'; if (x.due === t) return 'today'; return x.due <= plusDays(7) ? 'week' : 'later'; }
+  function dueText(x, state){ if (state === 'done') return 'Done' + (x.doneAt ? ' ' + day(x.doneAt) : ''); if (!x.due) return '';
+    if (state === 'overdue') return 'Overdue · ' + day(x.due); if (state === 'today') return 'Today'; if (x.due === plusDays(1)) return 'Tomorrow';
+    var d = new Date(x.due + 'T12:00:00'); return state === 'week' ? d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : day(x.due); }
+  function overdueTodos(){ if (preview) return []; return ((hub().todos) || []).filter(function(x){ return todoState(x) === 'overdue'; }); }
+  function swatches(names, current, high){
+    return '<div class="ht-swatches" role="radiogroup" aria-label="Colour">' + [['', 'No colour']].concat(TODO_COLOURS).map(function(c){ var label = c[0] ? names[c[0]] : 'No colour';
+      return '<label class="ht-swatch" title="' + esc(label) + '"><input type="radio" name="colour" value="' + c[0] + '"' + ((current || '') === c[0] ? ' checked' : '') + ' aria-label="' + esc(label) + '"><i class="ht-dot' + (c[0] ? '' : ' none') + '"' + (c[0] ? ' data-c="' + c[0] + '"' : '') + '></i></label>'; }).join('') +
+      '<label class="ht-high"><input type="checkbox" name="high"' + (high ? ' checked' : '') + '> High priority</label></div>'; }
+  function todoItem(x, names){
+    var st = todoState(x), c = colourOf(x);
+    if (todoUi.editing === x.id && !x.done) return '<li class="ht-td editing"' + (c ? ' data-c="' + c + '"' : '') + '><form class="ht-td-form" data-hub-todo-edit-form="' + esc(x.id) + '">' +
+      '<input name="text" maxlength="200" required value="' + esc(x.text) + '" aria-label="To-do">' +
+      '<div class="ht-td-row"><input name="due" type="date" value="' + esc(x.due || '') + '" aria-label="Due date"><button type="submit" class="ht-go">Save</button><button type="button" class="ht-link" data-hub-todo-edit-cancel>Cancel</button></div>' +
+      swatches(names, c, x.high) + '</form></li>';
+    return '<li class="ht-td' + (x.done ? ' done' : '') + (x.high && !x.done ? ' high' : '') + '"' + (c ? ' data-c="' + c + '"' : '') + '>' +
+      '<input type="checkbox" data-hub-todo="' + esc(x.id) + '"' + (x.done ? ' checked' : '') + ' aria-label="Done: ' + esc(x.text) + '">' +
+      '<div class="ht-td-body"><button type="button" class="ht-td-text" data-hub-todo-edit="' + esc(x.id) + '"' + (x.done ? ' disabled' : '') + ' title="Edit">' + esc(x.text) + '</button>' +
+      '<span class="ht-td-meta">' + (x.high && !x.done ? '<span class="ht-td-flag">High</span>' : '') + (dueText(x, st) ? '<span class="ht-td-due ' + st + '">' + esc(dueText(x, st)) + '</span>' : '') +
+      (c ? '<span class="ht-td-tag"><i class="ht-dot" data-c="' + c + '"></i>' + esc(names[c]) + '</span>' : '') + '</span></div>' +
+      '<button type="button" class="ht-x" data-hub-todo-del="' + esc(x.id) + '" aria-label="Delete to-do">×</button></li>'; }
   function todosCard(){
-    var h = preview ? {} : hub(), list = (h.todos || []).slice().sort(function(a, b){ return (a.done - b.done) || String(a.due || '9999').localeCompare(String(b.due || '9999')); }), t = today(), done = list.filter(function(x){ return x.done; }).length;
-    return '<section class="ht-card ht-todos" data-card="todos">' + head('My to-dos', list.length ? (list.length - done) + ' to do' : 'Only you see this on your hub', done ? '<button type="button" class="ht-link" data-hub-clear-done>Clear done</button>' : '') +
-      (preview ? '<p class="ht-empty small">Each person keeps their own list.</p>' :
-      '<form class="ht-todo-add" data-hub-todo-form><input name="text" maxlength="200" placeholder="Add a to-do…" aria-label="New to-do" autocomplete="off"><input name="due" type="date" aria-label="Due date"><button type="submit" class="ht-go">Add</button></form>' +
-      (list.length ? '<ul class="ht-todo-list">' + list.map(function(x){ var late = !x.done && x.due && x.due < t;
-        return '<li class="' + (x.done ? 'done' : '') + '"><label><input type="checkbox" data-hub-todo="' + esc(x.id) + '"' + (x.done ? ' checked' : '') + '><span>' + esc(x.text) + '</span></label>' +
-          (x.due ? '<small class="' + (late ? 'late' : '') + '">' + esc((late ? 'Was due ' : '') + day(x.due)) + '</small>' : '') + '<button type="button" class="ht-x" data-hub-todo-del="' + esc(x.id) + '" aria-label="Delete to-do">×</button></li>'; }).join('') + '</ul>' : '')) + '</section>';
+    if (preview) return '<section class="ht-card ht-todos" data-card="todos">' + head('My to-dos', 'Only you see this on your hub', '') + '<p class="ht-empty small">Each person keeps their own list.</p></section>';
+    var h = hub(), all = (h.todos || []), names = todoNames(h), open = all.filter(function(x){ return !x.done; }), done = all.filter(function(x){ return x.done; });
+    var n = { overdue: 0, today: 0, week: 0 }; open.forEach(function(x){ var s1 = todoState(x); if (n[s1] != null) n[s1]++; });
+    var used = TODO_COLOURS.filter(function(c){ return open.some(function(x){ return colourOf(x) === c[0]; }); });
+    if (todoUi.filter.indexOf('c:') === 0 && !used.some(function(c){ return 'c:' + c[0] === todoUi.filter; })) todoUi.filter = 'all';
+    if (n[todoUi.filter] === 0) todoUi.filter = 'all';
+    var sub = open.length ? [n.overdue ? n.overdue + ' overdue' : '', n.today ? n.today + ' due today' : '', open.length + ' to do'].filter(Boolean).join(' · ') : 'Only you see this on your hub';
+    var links = '<button type="button" class="ht-link" data-hub-todo-labels aria-expanded="' + todoUi.labels + '">Colours</button>';
+    var labelsForm = todoUi.labels ? '<form class="ht-td-labels" data-hub-todo-labels-form><p>Name your colours</p>' + TODO_COLOURS.map(function(c){ return '<label><i class="ht-dot" data-c="' + c[0] + '"></i><input name="' + c[0] + '" maxlength="24" value="' + esc(names[c[0]]) + '" aria-label="Name for ' + c[0] + '"></label>'; }).join('') +
+      '<div class="ht-td-row"><button type="submit" class="ht-go">Save names</button><button type="button" class="ht-link" data-hub-todo-labels-reset>Reset</button></div></form>' : '';
+    var add = '<form class="ht-todo-add" data-hub-todo-form><input name="text" maxlength="200" placeholder="Add a to-do…" aria-label="New to-do" autocomplete="off">' +
+      '<div class="ht-td-row"><input name="due" type="date" aria-label="Due date"><button type="submit" class="ht-go">Add</button></div>' +
+      '<div class="ht-td-quick"><button type="button" data-hub-todo-quick="0">Today</button><button type="button" data-hub-todo-quick="1">Tomorrow</button><button type="button" data-hub-todo-quick="7">Next week</button></div>' + swatches(names, '', false) + '</form>';
+    var chip = function(key, label, count, dot){ return '<button type="button" class="ht-chip' + (dot ? ' ht-chip-dot' : '') + (todoUi.filter === key ? ' on' : '') + '" data-hub-todo-filter="' + esc(key) + '" aria-pressed="' + (todoUi.filter === key) + '"' + (dot ? ' title="' + esc(label) + '" aria-label="' + esc(label) + ', ' + count + '"' : '') + '>' +
+      (dot ? '<i class="ht-dot" data-c="' + dot + '"></i>' : esc(label) + ' ') + '<span>' + count + '</span></button>'; };
+    var chips = open.length > 2 ? '<div class="ht-chips ht-td-chips">' + chip('all', 'All', open.length) + (n.overdue ? chip('overdue', 'Overdue', n.overdue) : '') + (n.today ? chip('today', 'Today', n.today) : '') + (n.week ? chip('week', 'Next 7 days', n.week) : '') +
+      used.map(function(c){ return chip('c:' + c[0], names[c[0]], open.filter(function(x){ return colourOf(x) === c[0]; }).length, c[0]); }).join('') + '</div>' : '';
+    var f = todoUi.filter, shown = open.filter(function(x){ return f === 'all' ? true : f.indexOf('c:') === 0 ? colourOf(x) === f.slice(2) : todoState(x) === f; });
+    var order = function(a, b){ return ((b.high ? 1 : 0) - (a.high ? 1 : 0)) || String(a.due || '9999').localeCompare(String(b.due || '9999')) || String(a.at || '').localeCompare(String(b.at || '')); };
+    var groups = [['overdue', 'Overdue'], ['today', 'Today'], ['week', 'Next 7 days'], ['later', 'Later'], ['none', 'No date']].map(function(g){
+      var items = shown.filter(function(x){ return todoState(x) === g[0]; }).sort(order); if (!items.length) return '';
+      return '<li class="ht-td-group ' + g[0] + '">' + esc(g[1]) + ' <span>' + items.length + '</span></li>' + items.map(function(x){ return todoItem(x, names); }).join(''); }).join('');
+    var doneList = done.length ? '<div class="ht-td-done-bar"><button type="button" class="ht-link" data-hub-todo-done-toggle aria-expanded="' + todoUi.showDone + '">' + (todoUi.showDone ? 'Hide done' : 'Show done (' + done.length + ')') + '</button><button type="button" class="ht-link" data-hub-clear-done>Clear done</button></div>' +
+      (todoUi.showDone ? '<ul class="ht-td-list">' + done.slice().sort(function(a, b){ return String(b.doneAt || '').localeCompare(String(a.doneAt || '')); }).map(function(x){ return todoItem(x, names); }).join('') + '</ul>' : '') : '';
+    return '<section class="ht-card ht-todos" data-card="todos" id="ht-todos">' + head('My to-dos', sub, links) + labelsForm + add + chips +
+      (groups ? '<ul class="ht-td-list">' + groups + '</ul>' : '<p class="ht-empty small">' + ico('check') + '<span>' + (open.length ? 'Nothing here. Try another filter.' : 'Nothing to do. Add one above.') + '</span></p>') + doneList + '</section>';
   }
+
   function pinsCard(){
     var list = preview ? [] : (hub().pins || []);
     return '<section class="ht-card ht-recents" data-card="pins">' + head('Pinned', list.length ? '' : 'Pin records from Recent with the pin button') +
@@ -393,6 +443,15 @@
       if ((el = c('[data-hub-news-topic]'))) { news.topic = el.dataset.hubNewsTopic; news.more = false; paint(); return; }
       if ((el = c('[data-hub-news-more]'))) { news.more = !news.more; paint(); return; }
       if ((el = c('[data-hub-news-refresh]'))) { if (!el.disabled) refreshNews(false); return; }
+      if ((el = c('[data-hub-todo-quick]'))) { var fq = el.closest('form'); if (fq && fq.elements.due) fq.elements.due.value = plusDays(Number(el.dataset.hubTodoQuick) || 0); return; }
+      if ((el = c('[data-hub-todo-filter]'))) { todoUi.filter = el.dataset.hubTodoFilter; paint(); return; }
+      if ((el = c('[data-hub-todo-show]'))) { todoUi.filter = el.dataset.hubTodoShow; var hs = hub(true); if (Array.isArray(hs.cards) && hs.cards.indexOf('todos') < 0) { hs.cards.push('todos'); changed(hs); } else paint();
+        setTimeout(function(){ var card = document.getElementById('ht-todos'); if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); return; }
+      if ((el = c('[data-hub-todo-done-toggle]'))) { todoUi.showDone = !todoUi.showDone; paint(); return; }
+      if ((el = c('[data-hub-todo-edit]'))) { todoUi.editing = el.dataset.hubTodoEdit; paint(); setTimeout(function(){ var b = document.querySelector('#screen-dashboard [data-hub-todo-edit-form] input[name="text"]'); if (b) b.focus(); }, 0); return; }
+      if ((el = c('[data-hub-todo-edit-cancel]'))) { todoUi.editing = null; paint(); return; }
+      if ((el = c('[data-hub-todo-labels]'))) { todoUi.labels = !todoUi.labels; paint(); return; }
+      if ((el = c('[data-hub-todo-labels-reset]'))) { var hl = hub(true); delete hl.todoLabels; todoUi.labels = false; changed(hl); return; }
       if ((el = c('[data-hub-clear-done]'))) { var h5 = hub(true); h5.todos = (h5.todos || []).filter(function(x){ return !x.done; }); changed(h5); return; }
     });
     document.addEventListener('change', function(e){ var t = e.target; if (!t.closest || !t.closest('#screen-dashboard')) return;
@@ -400,9 +459,17 @@
       if (t.matches('[data-hub-todo]')) { var h = hub(true), x = (h.todos || []).find(function(y){ return y.id === t.dataset.hubTodo; }); if (x) { x.done = t.checked; x.doneAt = t.checked ? new Date().toISOString() : ''; changed(h); } return; }
       if (t.matches('[data-hub-card]')) { var h2 = hub(true), list = layout().slice(), id = t.dataset.hubCard; list = list.filter(function(x){ return x !== id; }); if (t.checked) list.push(id); h2.cards = list; changed(h2); }
     });
-    document.addEventListener('submit', function(e){ var f = e.target; if (!f.matches || !f.matches('#screen-dashboard [data-hub-todo-form]')) return; e.preventDefault();
+    var pick = function(f){ var r = f.elements && f.elements.colour, v = r ? String(r.value || '') : ''; return TODO_COLOURS.some(function(c){ return c[0] === v; }) ? v : ''; };
+    var dateOk = function(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : ''; };
+    document.addEventListener('submit', function(e){ var f = e.target; if (!f.matches) return;
+      if (f.matches('#screen-dashboard [data-hub-todo-edit-form]')) { e.preventDefault(); var he = hub(true), x = (he.todos || []).find(function(y){ return y.id === f.dataset.hubTodoEditForm; }), tx = String(f.elements.text.value || '').trim().slice(0, 200);
+        if (x && tx) { x.text = tx; x.due = dateOk(f.elements.due.value); x.colour = pick(f); x.high = !!f.elements.high.checked; x.editedAt = new Date().toISOString(); }
+        todoUi.editing = null; changed(he); return; }
+      if (f.matches('#screen-dashboard [data-hub-todo-labels-form]')) { e.preventDefault(); var hn = hub(true), own = {};
+        TODO_COLOURS.forEach(function(c){ var v = String(f.elements[c[0]].value || '').trim().slice(0, 24); if (v && v !== c[1]) own[c[0]] = v; }); hn.todoLabels = own; todoUi.labels = false; changed(hn); return; }
+      if (!f.matches('#screen-dashboard [data-hub-todo-form]')) return; e.preventDefault();
       var text = String(f.elements.text.value || '').trim().slice(0, 200); if (!text) return; var h = hub(true); h.todos = h.todos || [];
-      h.todos.push({ id: 'TD-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: text, due: f.elements.due.value || '', done: false, at: new Date().toISOString() }); changed(h);
+      h.todos.push({ id: 'TD-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: text, due: dateOk(f.elements.due.value), colour: pick(f), high: !!(f.elements.high && f.elements.high.checked), done: false, at: new Date().toISOString() }); changed(h);
       setTimeout(function(){ var box = document.querySelector('#screen-dashboard [data-hub-todo-form] input[name="text"]'); if (box) box.focus(); }, 0); });
   }
 
@@ -411,5 +478,5 @@
     var previous = renderDashboard;
     renderDashboard = function(){ if (typeof dashboardView !== 'undefined' && dashboardView === 'restockReport') return previous(); if (!render()) previous(); };
   }
-  global.PoolShedHomeToday = { page: page, paint: paint, render: render, _salesByMonth: salesByMonth, _attention: attentionItems, _layout: layout, _role: role, _preview: function(r){ preview = r || null; }, _customise: function(on){ customising = !!on; }, _news: news, _loadNews: loadNews };
+  global.PoolShedHomeToday = { page: page, paint: paint, render: render, _salesByMonth: salesByMonth, _attention: attentionItems, _layout: layout, _role: role, _preview: function(r){ preview = r || null; }, _customise: function(on){ customising = !!on; }, _news: news, _loadNews: loadNews, _todoUi: todoUi, _todoState: todoState };
 })(typeof window !== 'undefined' ? window : globalThis);

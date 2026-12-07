@@ -149,7 +149,7 @@ const form = { matches: s => s === '#screen-dashboard [data-hub-todo-form]', ele
 t.listeners.submit({ target: form, preventDefault() {} });
 assert.equal(rec.todos.length, 1); assert.equal(rec.todos[0].text, 'Ring <b>Harbour</b> View');
 html = page(t);
-assert.ok(html.includes('Ring &lt;b&gt;Harbour&lt;/b&gt; View') && html.includes('Was due'), 'to-do escaped and shown late');
+assert.ok(html.includes('Ring &lt;b&gt;Harbour&lt;/b&gt; View') && html.includes('Overdue · '), 'to-do escaped and shown late');
 change(t, '[data-hub-todo]', el({ hubTodo: rec.todos[0].id }, { checked: true }));
 assert.ok(rec.todos[0].done, 'ticked');
 click(t, '[data-hub-clear-done]', el({}));

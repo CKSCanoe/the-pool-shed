@@ -1,3 +1,7 @@
+Pool Shed v1.141.0 - My to-dos upgraded
+
+Your to-dos on My Hub are now colour coded. Give each one a colour (Urgent, Follow up, Customer, Office, Personal; you can rename them) and mark the important ones High. Due dates show in colour (red overdue, amber today, blue this week) and the list is grouped into Overdue, Today, Next 7 days, Later and No date, with quick Today / Tomorrow / Next week dates, filters, and editing by clicking a to-do. Overdue to-dos also appear in "Needs your attention". Your existing to-dos are kept as they were.
+
 Pool Shed v1.140.0 - Tender prices and success rate
 
 Every tender now shows what it is worth (the published value, or your own estimate) and Pool Bros' price. Enter both on an open tender; if you have linked a quote, its total can be used as our price in one click. A new "Pool Bros success rate" panel shows, for the last 12 months, how many bids were won, the win rate by value, the work won, the average bid and what is in play, with public tenders and Constructionline compared.
