@@ -252,7 +252,7 @@ Third of the three steps the owner agreed on 7 Dec 2026 (My Hub, news, tenders),
 | TD6 | Accreditations: Constructionline, CHAS, SafeContractor, insurance and so on, with level, reference and renewal date; amber within 60 days, red once expired | **New · Unit tested** | — |
 | TD7 | Reminders in My work: Watching and Bidding tenders closing within 7 days (urgent within 2), and accreditations due within 30 days or expired. Hub card "Tenders" on the Admin, Management, Sales and Office hubs (anyone can add or remove it with Customise) | **New · Unit tested** | — |
 | TD8 | Looks: checked in a browser at 1440 and 390 wide, light and dark (page, open tender, add form, hub card), with sample data only | **Checked** | no errors, nothing off the side |
-| TD9 | Live database update 043 | **Not applied · waiting for the owner** | Rollback: `database/043-rollback.sql`. Until then the page and card say tenders start once the database update is in place |
+| TD9 | Live database update 043 | **Applied to live · verified** 7 Dec 2026 (owner approved; schema backup taken first) | Three tables and nine functions added; every record, workspace snapshot, user, existing table and existing function identical before and after (fingerprints compared); row security on all three tables; staff can call only the list and the working functions; the server-only functions are granted to nobody; the public app key gets "permission denied" on every function and the table. Rollback: `database/043-rollback.sql` |
 | TD10 | App release | **Built · not yet released** | — |
 
 ---
