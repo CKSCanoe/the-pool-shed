@@ -60,7 +60,7 @@ assert.ok(/with no cost left out/.test(O.kpiPage()));
 
 // wiring
 const idx = read('public/index.html'), jt = read('public/jump-to.js');
-assert.ok(idx.includes('ops-plus.js?v=1.138.0') && read('public/service-worker.js').includes('./ops-plus.js?v=1.138.0') && read('scripts/css-modules.mjs').includes('system/92-ops-plus.css'));
+assert.ok(idx.includes('ops-plus.js?v=1.139.0') && read('public/service-worker.js').includes('./ops-plus.js?v=1.139.0') && read('scripts/css-modules.mjs').includes('system/92-ops-plus.css'));
 assert.ok(/'kpis', 'Operations KPIs'/.test(jt) && /'ageing', 'Aged debtors and creditors'/.test(jt) && /'rules', 'Automation rules'/.test(jt));
 assert.ok(/'pool-shed:app-visible'/.test(read('public/ops-plus.js')), 'rules wait for the app to load');
 console.log('v1.108 scan and rules test passed');

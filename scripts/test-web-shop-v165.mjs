@@ -88,7 +88,7 @@ assert(/sellOnline', 'false'\) = 'true'/.test(sql) && /greatest\(0, coalesce\(ps
 assert(/if\(!cfg\|\|!cfg\.enabled\)return send\(res,503/.test(media) && /check=verifyShop\(req\.headers,raw,cfg\.secret\);if\(!check\.ok\)return send\(res,401/.test(media), 'server: off means off; unsigned refused');
 // Wiring.
 const legacy = fs.readFileSync('public/assets/js/01-legacy-01.js', 'utf8'), set = fs.readFileSync('public/settings-command-workspace.js', 'utf8'), index = fs.readFileSync('public/index.html', 'utf8'), sw = fs.readFileSync('public/service-worker.js', 'utf8');
-assert(/"Contracts", "Web Orders", "Sales Credits"/.test(legacy) && /'Integrations','Web Shop',/.test(set) && /'Web Shop':webShopPage/.test(set));
+assert(/"Contracts", (?:"Tenders", )?"Web Orders", "Sales Credits"/.test(legacy) && /'Integrations','Web Shop',/.test(set) && /'Web Shop':webShopPage/.test(set));
 assert(index.indexOf('web-shop.js') > index.indexOf('customer-emails.js'), 'loads after customer emails so both run on dispatch');
-assert(/web-shop\.js\?v=1\.138\.0/.test(sw));
+assert(/web-shop\.js\?v=1\.139\.0/.test(sw));
 console.log('Web shop v1.65: signed orders only, any platform, web order → sales order, dispatch updates queued, stock feed, starts off.');

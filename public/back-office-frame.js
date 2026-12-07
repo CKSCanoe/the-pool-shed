@@ -1,4 +1,4 @@
-/* Pool Shed v1.138.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.139.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -38,7 +38,7 @@
   // Each page is [section, sub-page, label]. Pages open through the existing screens, so nothing moves or is lost.
   var MENU = [
     { id: 'home', label: 'Home', pages: [['dashboard', '', 'Today'], ['mywork', '', 'My work'], ['audits', 'All Audits', 'Pool audits']] },
-    { id: 'sales', label: 'Sales', pages: [['salesorders', 'Sales Orders', 'Orders'], ['quotes', 'Quotes', 'Quotes'], ['salesorders', 'Contracts', 'Contracts'], ['salesorders', 'Web Orders', 'Web orders'], ['salesorders', 'Sales Credits', 'Returns & credits']] },
+    { id: 'sales', label: 'Sales', pages: [['salesorders', 'Sales Orders', 'Orders'], ['quotes', 'Quotes', 'Quotes'], ['salesorders', 'Contracts', 'Contracts'], ['salesorders', 'Tenders', 'Tenders'], ['salesorders', 'Web Orders', 'Web orders'], ['salesorders', 'Sales Credits', 'Returns & credits']] },
     { id: 'customers', label: 'Customers', pages: [['crm', 'All Customers', 'Customers'], ['crm', 'Follow-ups', 'Follow-ups'], ['crm', 'Segments', 'Segments'], ['crm', 'Statements & chasing', 'Statements & chasing']] },
     { id: 'projects', label: 'Projects', pages: [['jobs', 'Projects', 'Projects'], ['jobs', 'Tool Register', 'Tool register']] },
     { id: 'purchasing', label: 'Purchasing', pages: [['purchase', 'To Order', 'To order'], ['purchase', 'Purchase Orders', 'Purchase orders'], ['purchase', 'Suppliers', 'Suppliers'], ['purchase', 'Supplier Returns & Credits', 'Supplier returns']] },
@@ -125,6 +125,7 @@
   var INTRO = {
     'salesorders|Sales Orders': 'Every customer order: what is waiting, ready to pick, to invoice and to be paid.',
     'salesorders|Contracts': 'Maintenance contracts and repeat orders. Nothing is created until you click.',
+    'salesorders|Tenders': 'Pool and spa contracts to bid for, from public notices and Constructionline, with accreditations.',
     'salesorders|Web Orders': 'Orders from the website, waiting to become sales orders.',
     'salesorders|Sales Credits': 'Customer returns and credit notes: receive the goods, restock or quarantine, credit the customer.',
     'quotes|Quotes': 'Quotes being written, sent and accepted.',

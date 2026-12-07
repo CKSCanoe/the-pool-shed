@@ -1,0 +1,70 @@
+/* v1.139 Sales › Tenders (public/tenders.js). Built on the shared list-page kit (so-list-*, panel); these rules add the
+   tender rows, filters, the add form and the accreditations list. */
+
+.td-page .td-head-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.td-page a.td-btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.td-page a.td-btn svg { width: 14px; height: 14px; }
+.td-page .td-msg { margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--color-border-default); font-size: 14px; }
+.td-page .td-msg.ok { background: var(--color-status-success-bg); border-color: var(--color-status-success-line); color: var(--color-status-success-text); }
+.td-page .td-msg.bad { background: var(--color-status-danger-bg); border-color: var(--color-status-danger-line); color: var(--color-status-danger-text); }
+.td-page .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.td-page .panel-head p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 13px; max-width: 72ch; }
+
+/* accreditations */
+.td-page .td-acc-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.td-page .td-acc { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); }
+.td-page .td-acc div { display: grid; gap: 2px; min-width: 0; }
+.td-page .td-acc b { font-size: 14px; overflow-wrap: anywhere; }
+.td-page .td-acc small { font-size: 12px; color: var(--color-text-secondary); }
+.td-page .td-acc.good small { color: var(--color-status-success-text); }
+.td-page .td-acc.warn { border-color: var(--color-status-attention-line); background: var(--color-status-attention-bg); }
+.td-page .td-acc.warn small { color: var(--color-status-attention-text); }
+.td-page .td-acc.bad { border-color: var(--color-status-danger-line); background: var(--color-status-danger-bg); }
+.td-page .td-acc.bad small { color: var(--color-status-danger-text); }
+.td-page .td-acc-form { grid-column: 1 / -1; display: block; }
+.td-page .td-acc-form form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; align-items: end; }
+
+/* forms */
+.td-page .td-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 12px; }
+.td-page .td-grid .td-wide { grid-column: span 2; }
+.td-page form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+.td-page form input, .td-page form select, .td-page form textarea { font: inherit; font-size: 14px; font-weight: 400; color: var(--color-text-primary); }
+.td-page .td-form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; grid-column: 1 / -1; }
+.td-page .link.danger { color: var(--color-status-danger-text); }
+
+/* filters and search */
+.td-page .td-search { min-width: 220px; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border-default); font: inherit; font-size: 14px; }
+.td-page .td-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.td-page .td-chip { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--color-border-default);
+  background: var(--color-surface-default); color: var(--color-text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.td-page .td-chip span { color: var(--color-text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; }
+.td-page .td-chip:hover { border-color: var(--color-action-primary); }
+.td-page .td-chip.on { background: var(--color-action-soft); border-color: var(--color-action-line); color: var(--color-action-ink); }
+.td-page .td-chip:focus-visible, .td-page .td-row select:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+
+/* tender rows */
+.td-page .td-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.td-page .td-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; padding: 12px 4px; border-top: 1px solid var(--color-border-subtle); }
+.td-page .td-row:first-child { border-top: 0; }
+.td-page .td-row.new { box-shadow: inset 3px 0 0 var(--color-action-line); padding-left: 12px; }
+.td-page .td-row.focus { background: var(--color-action-soft); border-radius: 10px; }
+.td-page .td-main { display: grid; gap: 3px; min-width: 0; }
+.td-page .td-title a, .td-page .td-title b { font-size: 15px; font-weight: 650; line-height: 1.35; color: var(--color-text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.td-page .td-title a:hover { color: var(--color-action-ink); text-decoration: underline; }
+.td-page .td-meta, .td-page .td-when { font-size: 13px; color: var(--color-text-secondary); }
+.td-page .td-when.warn { color: var(--color-status-attention-text); font-weight: 600; }
+.td-page .td-when.muted { opacity: .8; }
+.td-page .td-controls { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.td-page .td-controls select { width: auto; min-width: 0; min-height: 34px; max-width: 170px; font: inherit; font-size: 13px; }
+.td-page .td-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--color-action-soft); color: var(--color-action-ink); }
+.td-page .td-details { grid-column: 1 / -1; display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--color-surface-subtle); }
+.td-page .td-summary { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+.td-page .td-details small { font-size: 12px; }
+.td-page .td-empty { padding: 20px 4px; }
+
+@media (max-width: 720px) {
+  .td-page .td-row { grid-template-columns: minmax(0, 1fr); }
+  .td-page .td-controls { justify-content: flex-start; flex-wrap: wrap; }
+  .td-page .td-grid .td-wide { grid-column: 1 / -1; }
+  .td-page .td-search { min-width: 0; width: 100%; }
+}

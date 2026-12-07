@@ -238,6 +238,25 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Tenders · v1.139.0 · database `043` · branch `tenders`
+
+Third of the three steps the owner agreed on 7 Dec 2026 (My Hub, news, tenders), with the Constructionline additions the owner approved the same day. Constructionline has no public API, so nothing is read from it automatically and the owner's login is never used: jobs found there are added by hand.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| TD1 | Database 043 (additive: three new tables, nine new functions; nothing existing changed). Tenders (public notices and jobs added by hand), the check log, and accreditations. A public notice is stored once; reading it again updates the title, dates and value but never the status, owner or notes. Public notices nobody is working on are removed 14 days after they close. Staff read the list; Admin, Management, Sales and Office work tenders; Admin, Management and Office edit accreditations; only the server stores notices; the tables cannot be read directly | **New · Proven on staging** | `scripts/ops/test-043-tenders-staging.sql` on staging, rolled back: stored once; status kept when re-read; unknown status refused; Constructionline job added and the same job refused as a duplicate; public notices cannot be typed in or removed; accreditation saved and updated; Sales cannot edit accreditations; Warehouse read-only; staff refused the server-only functions and the tables; the public app key refused |
+| TD2 | Server reader (`server/tenders.js`, routed through the existing `workspace-health` function, so no new server function): Contracts Finder and Find a Tender (official, free, no key), open tenders and early "work coming up" notices. Keeps pool, spa, hydrotherapy, pool plant, lido, sauna, hot tub, water treatment and water hygiene work, or the swimming-pool and water-treatment CPV codes; car pools, talent pools and supplier pools are taken out. Closed and cancelled notices skipped. One failing service never stops the other | **New · Unit tested** | `test-tenders-v1139` |
+| TD3 | When it runs: with the existing 7am daily job, alongside the news (a failure never stops the van reminders or the news), and when someone presses "Check for new tenders" or opens the page and the last check is over 12 hours old. At most once every 30 minutes, signed-in staff only | **New · Unit tested** | — |
+| TD4 | Sales › Tenders page: figures (new, bidding, closing soon, won and win rate), filters by status, search, closing date with days left, value, status and owner on each row, notes and the quote or project it became, "Start a quote" / "Start a project". Notices open on the official site in a new tab | **New · Unit tested** | titles escaped; only web links clickable; only real logins can own a tender; Warehouse sees but cannot change |
+| TD5 | Constructionline: "Add from Constructionline" (title, buyer, link, reference, value, closing date, region, notes); the same job is never added twice (same link, or same title and buyer). "Open Constructionline" opens their site in a new tab | **New · Unit tested** | duplicate explained and opened |
+| TD6 | Accreditations: Constructionline, CHAS, SafeContractor, insurance and so on, with level, reference and renewal date; amber within 60 days, red once expired | **New · Unit tested** | — |
+| TD7 | Reminders in My work: Watching and Bidding tenders closing within 7 days (urgent within 2), and accreditations due within 30 days or expired. Hub card "Tenders" on the Admin, Management, Sales and Office hubs (anyone can add or remove it with Customise) | **New · Unit tested** | — |
+| TD8 | Looks: checked in a browser at 1440 and 390 wide, light and dark (page, open tender, add form, hub card), with sample data only | **Checked** | no errors, nothing off the side |
+| TD9 | Live database update 043 | **Applied to live · verified** 7 Dec 2026 (owner approved; schema backup taken first) | Three tables and nine functions added; every record, workspace snapshot, user, existing table and existing function identical before and after (fingerprints compared); row security on all three tables; staff can call only the list and the working functions; the server-only functions are granted to nobody; the public app key gets "permission denied" on every function and the table. Rollback: `database/043-rollback.sql` |
+| TD10 | App release | **Built · not yet released** | — |
+
+---
+
 ## UK pool industry news · v1.138.0 · database `042` · branch `industry-news`
 
 Second of the three steps the owner agreed on 7 Dec 2026 (My Hub, news, tenders). A daily read of free public feeds; headlines and links only.

@@ -1,3 +1,7 @@
+Pool Shed v1.139.0 - Tenders
+
+Sales › Tenders lists pool, spa and water-treatment contracts to bid for. Public ones from Contracts Finder and Find a Tender are checked every morning; add jobs from Constructionline (or anywhere else) with "Add from Constructionline", and the same job is never added twice. Give each tender a status and an owner, keep notes, and see what is closing soon. Accreditations (Constructionline, CHAS, insurance and so on) sit at the top with their renewal dates. Closing dates and renewals also appear in My work, and there is a Tenders card for your hub.
+
 Pool Shed v1.138.0 - UK pool industry news
 
 Your hub now has a "UK pool industry news" card: the day's headlines from the pool and spa trade press, GOV.UK and the news, sorted into topics (commercial, residential and hot tubs, products and water care, regulation, events and trade). It is checked every morning, and you can press Refresh. Each headline opens the full story on its own site.
