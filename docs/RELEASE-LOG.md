@@ -250,7 +250,7 @@ Owner asked for the Today page "redone on professional level" (7 Dec 2026). Fron
 | HT4 | Order pipeline: a stacked bar and every open status, each opening Sales Orders filtered to that status | **New · Unit tested** | — |
 | HT5 | Side column: quick actions, recent records (from Jump to), biggest open projects by value, Daily briefing (Admins only, as before) | **New · Unit tested** | — |
 | HT6 | Layout follows the space it has (two columns on desktop, one on tablet and phone); light and dark; no text under 12px. The restock report screen is unchanged | **Checked in a browser** at 1440, 1280 and 390 wide, light and dark, with sample data only | — |
-| HT7 | App release | **Built · not yet released** | — |
+| HT7 | App release | **Released · verified live** 7 Dec 2026 | PR build check passed; live service worker `pool-shed-v1.136.0-home-today-r1`; all 233 files identical to the release build; signed-out requests still refused; merge "build" and "live" checks passed |
 
 ---
 
