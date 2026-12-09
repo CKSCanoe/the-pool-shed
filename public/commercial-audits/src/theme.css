@@ -146,8 +146,10 @@ button:disabled{cursor:not-allowed}
 .report-card>header h3{margin:0;font-size:17px}
 .report-card>header p{margin:4px 0 0;color:#5f6b7b;font-size:13px}
 .scorecard{display:flex;flex-direction:column}
-.scorecard-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto auto 130px;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #eef1f5;font-size:14px}
-.scorecard-row:first-child{border-top:0}
+.scorecard-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto auto 130px 104px;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #eef1f5;font-size:14px}
+.scorecard-block{border-top:1px solid #eef1f5;padding-bottom:10px}
+.scorecard-block:first-child{border-top:0}
+.scorecard-block .scorecard-row{border-top:0}
 .scorecard-row small{color:#6a7586;font-size:12px;text-align:right}
 .rp-group{padding:14px 0;border-top:1px solid #eef1f5}
 .rp-group-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -159,3 +161,26 @@ button:disabled{cursor:not-allowed}
 .rp-photo.is-excluded .photo-frame{opacity:.4}
 .report-export{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:#5f6b7b;font-size:13px}
 @media(max-width:760px){.mission-grid{grid-template-columns:1fr}.rating-hero{flex-direction:column;align-items:flex-start}.rating-controls{width:100%}.scorecard-row{display:flex;flex-wrap:wrap;gap:6px 8px}.scorecard-row strong{flex:1 1 calc(100% - 30px)}.scorecard-row .count-pill:first-of-type{margin-left:22px}.scorecard-row small{flex:1 1 auto;text-align:left}}
+/* v1.142 report explanations: light guide, last visit and area comments */
+.area-note{display:block;width:calc(100% - 30px);margin-left:30px;border:1px solid #e1e6ed;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;background:#fbfcfd;color:#19202b;resize:vertical;min-height:40px;outline:none}
+.area-note:focus{border-color:#7c93b3;box-shadow:0 0 0 3px rgba(55,95,157,.15);background:#fff}
+.trend-chip{justify-self:end;white-space:nowrap;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#eef1f5;color:#4f5c6d}
+.trend-chip.better{background:#e5f5ed;color:#1b6e50}.trend-chip.worse{background:#fde8e9;color:#a3202a}.trend-chip.new{background:#e8f0fb;color:#2a5a9a}
+.light-guide{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.light-guide-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid #e6eaf0;border-left:4px solid #818c9a;background:#fbfcfd}
+.light-guide-item.red{border-left-color:#c42730;background:#fff6f6}.light-guide-item.amber{border-left-color:#d08a12;background:#fffaf0}.light-guide-item.green{border-left-color:#218561;background:#f4fbf7}
+.light-guide-item .light-dot{margin-top:3px}
+.light-guide-item strong{display:block;font-size:14px}
+.light-guide-item p{margin:3px 0 4px;font-size:13px;color:#3f4b5b}
+.light-guide-item small{display:block;font-size:12px;color:#667284;line-height:1.4}
+.since-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.since-stat{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:#f5f7fa;border-top:3px solid #818c9a}
+.since-stat strong{font-size:24px;line-height:1}
+.since-stat span{font-size:12px;font-weight:700;color:#5b6676}
+.since-stat.better{border-top-color:#218561}.since-stat.open{border-top-color:#d08a12}.since-stat.worse{border-top-color:#c42730}
+.since-lights{display:flex!important;align-items:center;gap:8px;font-size:16px!important;color:#19202b!important}
+.carry-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-radius:16px;border:1px solid #c9d8ee;border-left:5px solid #2563a0;background:#f2f7fd}
+.carry-panel strong{font-size:15px}
+.carry-panel p{margin:4px 0 0;font-size:13px;color:#47566a;max-width:720px}
+.carry-actions{display:flex;gap:8px;flex:none}
+@media(max-width:760px){.light-guide{grid-template-columns:1fr}.since-stats{grid-template-columns:1fr 1fr}.area-note{margin-left:0;width:100%}.carry-panel{flex-direction:column;align-items:flex-start}.trend-chip{margin-left:22px}}

@@ -17,6 +17,7 @@
     <script src="/commercial-audits/src/brand.js"></script>
     <script src="/commercial-audits/src/audit-model.js"></script>
     <script src="/commercial-audits/src/report-studio.js"></script>
+    <script src="/commercial-audits/src/report-explain.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
         h1, h2, h3, .font-lexend { font-family: 'Lexend', sans-serif; }
@@ -131,6 +132,7 @@
         const brand = window.PoolBrosBrand;
         const auditModel = window.PoolAuditModel;
         const reportStudio = window.PoolReportStudio;
+        const reportExplain = window.PoolReportExplain;
 
         // --- Configuration ---
         const checklistConfig = {
@@ -732,7 +734,7 @@
 
         const LightDot = ({ light, big }) => <span className={`light-dot ${light} ${big ? 'big' : ''}`} aria-hidden="true" />;
 
-        const ReportView = ({ surveyData, onSummary, onItemPhotos, onAssetPhotos, onExport }) => {
+        const ReportView = ({ surveyData, comparison, previousVisit, onSummary, onItemPhotos, onAssetPhotos, onExport }) => {
             const summary = reportStudio.normaliseSummary(surveyData.summary);
             const rating = reportStudio.overall(surveyData, checklistConfig);
             const sections = reportStudio.sectionRatings(surveyData, checklistConfig);
@@ -781,16 +783,38 @@
                         </div>
                     </section>
                     <section className="report-card">
-                        <header><h3>Traffic lights by area</h3><p>Each area takes the colour of its worst rated check.</p></header>
+                        <header><h3>How the client reads the lights</h3><p>The report explains each colour and what the site should do next, in plain English.</p></header>
+                        <div className="light-guide">
+                            {['red', 'amber', 'green', 'ni'].map(key => { const info = reportExplain.light(key); return <div key={key} className={`light-guide-item ${key}`}>
+                                <LightDot light={key} />
+                                <div><strong>{info.name} · {info.title}</strong><p>{info.means}</p><small>Next step: {info.next}</small></div>
+                            </div>; })}
+                        </div>
+                    </section>
+                    {comparison && <section className="report-card since-card">
+                        <header><h3>Since the last visit</h3><p>Compared with the visit on {assetReport.formatDate(comparison.date)}. This page is added to the report.</p></header>
+                        <div className="since-stats">
+                            <div className="since-stat better"><strong>{comparison.resolved.length}</strong><span>Resolved</span></div>
+                            <div className="since-stat open"><strong>{comparison.stillOpen.length + comparison.worse.length}</strong><span>Still open</span></div>
+                            <div className="since-stat worse"><strong>{comparison.newIssues.length}</strong><span>New issues</span></div>
+                            <div className="since-stat"><span className="since-lights"><LightDot light={comparison.overallBefore} /> → <LightDot light={comparison.overallNow} /></span><span>Overall · {reportStudio.TRENDS[comparison.overallTrend]}</span></div>
+                        </div>
+                    </section>}
+                    <section className="report-card">
+                        <header><h3>Traffic lights by area</h3><p>Each area takes the colour of its worst rated check. Add a short comment to explain an area in your own words; it is printed on that area's findings page.</p></header>
                         <div className="scorecard">
-                            {sections.map(section => <div key={section.id} className="scorecard-row">
-                                <LightDot light={section.light} />
-                                <strong>{section.title}</strong>
-                                <span className="count-pill green">{section.green} green</span>
-                                <span className="count-pill amber">{section.amber} amber</span>
-                                <span className="count-pill red">{section.red} red</span>
-                                <small>{section.ni ? `${section.ni} not inspected` : 'All checked'}</small>
-                            </div>)}
+                            {sections.map(section => { const change = comparison?.sections.find(row => row.id === section.id); return <div key={section.id} className="scorecard-block">
+                                <div className="scorecard-row">
+                                    <LightDot light={section.light} />
+                                    <strong>{section.title}</strong>
+                                    <span className="count-pill green">{section.green} green</span>
+                                    <span className="count-pill amber">{section.amber} amber</span>
+                                    <span className="count-pill red">{section.red} red</span>
+                                    <small>{section.ni ? `${section.ni} not inspected` : 'All checked'}</small>
+                                    {change && change.trend !== 'unrated' && <span className={`trend-chip ${change.trend}`}>{change.trendLabel}</span>}
+                                </div>
+                                <textarea className="area-note" rows="2" maxLength="600" value={summary.sectionNotes[section.id] || ''} onChange={event => onSummary({ sectionNotes: { ...summary.sectionNotes, [section.id]: event.target.value } })} placeholder={`Inspector's comment on ${section.title} (optional)`} aria-label={`Inspector's comment on ${section.title}`} />
+                            </div>; })}
                         </div>
                     </section>
                     <section className="report-card">
@@ -839,6 +863,7 @@
             const [saveError, setSaveError] = useState('');
             const [storageError, setStorageError] = useState('');
             const [backupMessage, setBackupMessage] = useState('');
+            const [carryDismissed, setCarryDismissed] = useState('');
             const [offlinePrep, setOfflinePrep] = useState('');
             const [offlinePreparing, setOfflinePreparing] = useState(false);
             const [handover, setHandover] = useState({ phase: 'idle', message: '' });
@@ -1220,6 +1245,46 @@
                     doc.setLineWidth(0.3);
                     doc.rect(x, top, box.width, box.height);
                 };
+                const previousVisit = reportStudio.previousAudit(reportData, surveys);
+                const comparison = previousVisit ? reportStudio.compareVisits(reportData, previousVisit, checklistConfig) : null;
+                const lightColour = key => (key === 'none' || !key) ? [129, 140, 154] : reportGuidance.status(key).colour;
+                const lightName = key => ({ red: 'Red', amber: 'Amber', green: 'Green', na: 'N/A' }[key] || 'Not rated');
+                // Numbered sections are listed on the contents page with their page numbers.
+                const contents = [];
+                const section = (title, label, listed = title) => {
+                    contents.push({ title: listed, page: doc.getNumberOfPages() });
+                    return pageHeader(title, `Section ${contents.length} · ${label}`);
+                };
+                // A light dot with its name underneath, for table cells.
+                const dotWithLabel = (data, key, extra) => {
+                    const x = data.cell.x + data.cell.width / 2;
+                    doc.setFillColor(...lightColour(key));
+                    doc.circle(x, data.cell.y + 4.6, 2.4, 'F');
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(6);
+                    doc.setTextColor(68, 76, 88);
+                    doc.text(lightName(key).toUpperCase(), x, data.cell.y + 9.6, { align: 'center' });
+                    if (extra) doc.text(extra, x, data.cell.y + 12.6, { align: 'center' });
+                };
+                const callout = (top, colour, heading, body, width = 180, x = 15) => {
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9);
+                    const lines = doc.splitTextToSize(body, width - 12);
+                    const height = 11 + lines.length * 4.3;
+                    doc.setFillColor(...tint(colour, 0.9));
+                    doc.roundedRect(x, top, width, height, 2, 2, 'F');
+                    doc.setFillColor(...colour);
+                    doc.rect(x, top, 1.6, height, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(...ink);
+                    doc.text(heading.toUpperCase(), x + 6, top + 6.5);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9);
+                    doc.setTextColor(55, 65, 81);
+                    doc.text(lines, x + 6, top + 12);
+                    return top + height;
+                };
 
                 // --- 1. COVER PAGE ---
                 doc.setFillColor(27, 37, 50);
@@ -1278,6 +1343,80 @@
                     doc.text('HISTORICAL EXAMPLE  /  RECONSTRUCTED DATA  /  NOT A CURRENT INSPECTION', 18, 258);
                 }
 
+                // --- GUIDE: HOW TO READ THIS REPORT (contents filled in at the end) ---
+                doc.addPage();
+                const guidePage = doc.getNumberOfPages();
+                let y = pageHeader('How to read this report', 'Guide for the site team');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(...ink);
+                doc.text('Contents', 15, y);
+                doc.setFillColor(246, 199, 67);
+                doc.rect(15, y + 2, 12, 0.9, 'F');
+                const contentsTop = y + 9;
+                y = contentsTop + 44;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(...ink);
+                doc.text('What the traffic lights mean', 15, y);
+                doc.setFillColor(246, 199, 67);
+                doc.rect(15, y + 2, 12, 0.9, 'F');
+                y += 7;
+                ['red', 'amber', 'green', 'ni'].forEach(key => {
+                    const info = reportExplain.light(key);
+                    const colour = lightColour(key === 'ni' ? 'ni' : key);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8.5);
+                    const meansLines = doc.splitTextToSize(info.means, 150);
+                    const nextLines = doc.splitTextToSize(`What to do: ${info.next}`, 150);
+                    const height = 10 + (meansLines.length + nextLines.length) * 3.9;
+                    doc.setFillColor(...tint(colour, 0.9));
+                    doc.roundedRect(15, y, 180, height, 2, 2, 'F');
+                    doc.setFillColor(...colour);
+                    doc.rect(15, y, 1.6, height, 'F');
+                    doc.circle(26, y + height / 2, 4.5, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(10);
+                    doc.setTextColor(...ink);
+                    doc.text(`${info.name} · ${info.title}`, 36, y + 6.5);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(55, 65, 81);
+                    doc.text(meansLines, 36, y + 11.5);
+                    doc.setTextColor(85, 95, 110);
+                    doc.text(nextLines, 36, y + 11.5 + meansLines.length * 3.9);
+                    y += height + 3;
+                });
+                y += 5;
+                y = callout(y, ink, 'How the overall rating is worked out', 'Each area of the pool takes the colour of its most serious finding, and the site takes the colour of its most serious area, so a single red check makes the site red. Grey checks are not counted as passes. The inspector may adjust the overall rating; when they do, the reason is printed on the summary page.');
+                y += 8;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(...ink);
+                doc.text('Getting the most from this report', 15, y);
+                doc.setFillColor(246, 199, 67);
+                doc.rect(15, y + 2, 12, 0.9, 'F');
+                y += 7;
+                reportExplain.howToRead.forEach(([heading, copy], index) => {
+                    const x = 15 + (index % 2) * 92;
+                    const top = y + Math.floor(index / 2) * 25;
+                    doc.setFillColor(244, 246, 249);
+                    doc.roundedRect(x, top, 88, 22, 2, 2, 'F');
+                    doc.setFillColor(199, 42, 52);
+                    doc.circle(x + 6.5, top + 6.5, 3.2, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.setTextColor(255, 255, 255);
+                    doc.text(String(index + 1), x + 6.5, top + 7.6, { align: 'center' });
+                    doc.setTextColor(...ink);
+                    doc.setFontSize(9);
+                    doc.text(heading, x + 12.5, top + 7.6);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(75, 85, 101);
+                    doc.text(doc.splitTextToSize(copy, 80).slice(0, 3), x + 4, top + 13);
+                });
+
                 // --- 2. EXECUTIVE SUMMARY ---
                 const reportItems = checklistConfig.sections.slice(1).flatMap(section => section.items.map(item => [section.id, item]));
                 const stats = { green: 0, amber: 0, red: 0, na: 0, ni: 0 };
@@ -1287,7 +1426,7 @@
                 });
 
                 doc.addPage();
-                let y = pageHeader('Executive summary', 'Section 1 · Overview');
+                y = section('Executive summary', 'Overview');
                 doc.setFillColor(...tint(rating.colour));
                 doc.setDrawColor(...rating.colour);
                 doc.setLineWidth(0.4);
@@ -1333,7 +1472,24 @@
                 block('About this location', summary.location, 'No site overview was entered for this visit.', 'Executive summary (continued)');
                 block('Summary of findings', summary.findings || reportStudio.draftFindings(reportData, checklistConfig), 'No checks were rated on this visit.', 'Executive summary (continued)');
 
-                if (y + 30 > 272) { doc.addPage(); y = pageHeader('Executive summary (continued)', 'Continued'); }
+                if (y + 45 > 272) { doc.addPage(); y = pageHeader('Executive summary (continued)', 'Continued'); }
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(...ink);
+                doc.text('Checks on this visit', 15, y);
+                doc.setFillColor(246, 199, 67);
+                doc.rect(15, y + 2, 12, 0.9, 'F');
+                y += 7;
+                const allChecks = Object.values(stats).reduce((a, b) => a + b, 0) || 1;
+                let barX = 15;
+                ['green', 'amber', 'red', 'na', 'ni'].forEach(key => {
+                    const width = 180 * stats[key] / allChecks;
+                    if (!width) return;
+                    doc.setFillColor(...(key === 'na' ? [190, 197, 207] : reportGuidance.status(key).colour));
+                    doc.rect(barX, y, width, 5, 'F');
+                    barX += width;
+                });
+                y += 9;
                 [['green', 'Acceptable'], ['amber', 'Review planned'], ['red', 'Priority review'], ['na', 'Not applicable'], ['ni', 'Not inspected']].forEach(([key, label], index) => {
                     const x = 15 + index * 36.6;
                     const colour = reportGuidance.status(key).colour;
@@ -1350,10 +1506,20 @@
                     doc.setTextColor(65, 73, 89);
                     doc.text(label, x + 4, y + 18.5);
                 });
+                y += 31;
+                if (comparison) {
+                    const parts = [`Compared with the visit on ${assetReport.formatDate(comparison.date)}, the overall rating is ${lightName(comparison.overallNow).toLowerCase()} (was ${lightName(comparison.overallBefore).toLowerCase()}).`,
+                        `${comparison.resolved.length} issue${comparison.resolved.length === 1 ? ' has' : 's have'} been resolved, ${comparison.stillOpen.length + comparison.worse.length} remain${comparison.stillOpen.length + comparison.worse.length === 1 ? 's' : ''} open and ${comparison.newIssues.length} ${comparison.newIssues.length === 1 ? 'is' : 'are'} new. The full comparison follows the scorecard.`];
+                    if (y + 25 > 272) { doc.addPage(); y = pageHeader('Executive summary (continued)', 'Continued'); }
+                    y = callout(y, [37, 99, 160], 'Since your last visit', parts.join(' ')) + 5;
+                }
+                const nextStep = reportExplain.light(rating.light === 'none' ? 'ni' : rating.light);
+                if (y + 25 > 272) { doc.addPage(); y = pageHeader('Executive summary (continued)', 'Continued'); }
+                callout(y, rating.colour, 'What happens next', rating.light === 'none' ? 'Rate the checks on site before issuing this report.' : `${nextStep.next} The action register lists each amber and red finding with the recommended action, owner and target date.`);
 
                 // --- 2b. SCORECARD, RECOMMENDATIONS AND PRIORITIES ---
                 doc.addPage();
-                y = pageHeader('Traffic-light scorecard', 'Section 2 · Results by area');
+                y = section('Traffic-light scorecard', 'Results by area');
                 doc.setFontSize(9);
                 doc.setTextColor(75, 85, 101);
                 doc.text('Each area takes the colour of its worst rated check. Not inspected checks are not counted as a pass.', 15, y - 3);
@@ -1366,14 +1532,17 @@
                 };
                 doc.autoTable({
                     startY: y + 2,
-                    head: [['', 'Area', 'Green', 'Amber', 'Red', 'N/A', 'Not inspected']],
-                    body: sectionRows.map(row => [row.light, row.title, row.green, row.amber, row.red, row.na, row.ni]),
+                    head: [['', 'Area', 'Green', 'Amber', 'Red', 'N/A', 'Not inspected', ...(comparison ? ['Since last visit'] : [])]],
+                    body: sectionRows.map(row => [row.light, row.title, row.green, row.amber, row.red, row.na, row.ni, ...(comparison ? [comparison.sections.find(c => c.id === row.id)?.trendLabel || ''] : [])]),
                     theme: 'grid',
                     headStyles: { fillColor: ink, fontSize: 8 },
                     styles: { fontSize: 8.5, cellPadding: 3, valign: 'middle' },
-                    columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 78 }, 2: { cellWidth: 17, halign: 'center' }, 3: { cellWidth: 17, halign: 'center' }, 4: { cellWidth: 17, halign: 'center' }, 5: { cellWidth: 15, halign: 'center' }, 6: { cellWidth: 24, halign: 'center' } },
+                    columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: comparison ? 54 : 78 }, 2: { cellWidth: 17, halign: 'center' }, 3: { cellWidth: 17, halign: 'center' }, 4: { cellWidth: 17, halign: 'center' }, 5: { cellWidth: 15, halign: 'center' }, 6: { cellWidth: 24, halign: 'center' }, 7: { cellWidth: 24, halign: 'center', fontSize: 7.5 } },
                     margin: { left: 15, right: 15, bottom: 24 },
-                    didParseCell: data => { if (data.section === 'body' && data.column.index === 0) data.cell.text = ['']; },
+                    didParseCell: data => {
+                        if (data.section === 'body' && data.column.index === 0) data.cell.text = [''];
+                        if (data.section === 'body' && data.column.index === 7) data.cell.styles.textColor = { Improved: [33, 133, 97], Worse: [196, 39, 48] }[data.cell.raw] || [75, 85, 101];
+                    },
                     didDrawCell: data => { if (data.section === 'body' && data.column.index === 0) lightCell(data, raw => raw[0]); }
                 });
                 y = doc.lastAutoTable.finalY + 8;
@@ -1437,9 +1606,91 @@
                     });
                 }
 
+                // --- SINCE THE LAST VISIT ---
+                if (comparison) {
+                    doc.addPage();
+                    y = section('Since your last visit', 'Progress', 'Since your last visit');
+                    doc.setFontSize(9);
+                    doc.setTextColor(75, 85, 101);
+                    doc.text(doc.splitTextToSize(`This page compares the findings with our previous visit on ${assetReport.formatDate(comparison.date)}. It shows what has been put right, what is still open and anything new.`, 180), 15, y - 3);
+                    y += 6;
+                    [['Resolved', comparison.resolved.length, [33, 133, 97]], ['Still open', comparison.stillOpen.length, [181, 116, 17]], ['Got worse', comparison.worse.length, [196, 39, 48]], ['New issues', comparison.newIssues.length, [196, 39, 48]]].forEach(([label, count, colour], index) => {
+                        const x = 15 + index * 46;
+                        doc.setFillColor(...tint(colour, 0.88));
+                        doc.roundedRect(x, y, 42, 21, 2, 2, 'F');
+                        doc.setFillColor(...colour);
+                        doc.rect(x, y, 42, 1.6, 'F');
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(16);
+                        doc.setTextColor(...ink);
+                        doc.text(String(count), x + 4, y + 11.5);
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(8);
+                        doc.setTextColor(65, 73, 89);
+                        doc.text(label, x + 4, y + 17);
+                    });
+                    y += 29;
+                    doc.autoTable({
+                        startY: y,
+                        head: [['Area', 'Last visit', 'This visit', 'Change']],
+                        body: [['Overall site rating', comparison.overallBefore, comparison.overallNow, reportStudio.TRENDS[comparison.overallTrend]],
+                            ...comparison.sections.map(row => [row.title, row.before, row.now, row.trendLabel])],
+                        theme: 'grid',
+                        headStyles: { fillColor: ink, fontSize: 8 },
+                        styles: { fontSize: 8.5, cellPadding: 2.4, valign: 'middle', minCellHeight: 11.5 },
+                        columnStyles: { 0: { cellWidth: 92 }, 1: { cellWidth: 26 }, 2: { cellWidth: 26 }, 3: { cellWidth: 36 } },
+                        margin: { left: 15, right: 15, bottom: 24 },
+                        didParseCell: data => {
+                            if (data.section === 'body' && (data.column.index === 1 || data.column.index === 2)) data.cell.text = [''];
+                            if (data.section === 'body' && data.row.index === 0) data.cell.styles.fontStyle = 'bold';
+                            if (data.section === 'body' && data.column.index === 3) {
+                                const t = data.cell.raw;
+                                if (t === 'Improved') data.cell.styles.textColor = [33, 133, 97];
+                                if (t === 'Worse') data.cell.styles.textColor = [196, 39, 48];
+                            }
+                        },
+                        didDrawCell: data => { if (data.section === 'body' && (data.column.index === 1 || data.column.index === 2)) dotWithLabel(data, data.cell.raw); }
+                    });
+                    y = doc.lastAutoTable.finalY + 10;
+                    const changes = [
+                        ...comparison.worse.map(entry => ['Got worse', entry]),
+                        ...comparison.newIssues.map(entry => ['New', entry]),
+                        ...comparison.stillOpen.map(entry => ['Still open', entry]),
+                        ...comparison.resolved.map(entry => ['Resolved', entry])
+                    ];
+                    if (changes.length) {
+                        if (y + 30 > 270) { doc.addPage(); y = pageHeader('Since your last visit (continued)', 'Continued'); }
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(11);
+                        doc.setTextColor(...ink);
+                        doc.text('Findings that changed or remain open', 15, y);
+                        doc.setFont('helvetica', 'normal');
+                        doc.autoTable({
+                            startY: y + 4,
+                            head: [['Status', 'Finding', 'Area', 'Last visit', 'This visit']],
+                            body: changes.map(([status, entry]) => [status, entry.label, entry.section, entry.before, entry.now]),
+                            theme: 'grid',
+                            headStyles: { fillColor: ink, fontSize: 8 },
+                            styles: { fontSize: 8, cellPadding: 2.4, valign: 'middle', minCellHeight: 11.5, overflow: 'linebreak' },
+                            columnStyles: { 0: { cellWidth: 22, fontStyle: 'bold' }, 1: { cellWidth: 70 }, 2: { cellWidth: 44 }, 3: { cellWidth: 22 }, 4: { cellWidth: 22 } },
+                            margin: { left: 15, right: 15, bottom: 24 },
+                            rowPageBreak: 'avoid',
+                            didParseCell: data => {
+                                if (data.section === 'body' && (data.column.index === 3 || data.column.index === 4)) data.cell.text = [''];
+                                if (data.section === 'body' && data.column.index === 0) data.cell.styles.textColor = { Resolved: [33, 133, 97], 'Still open': [181, 116, 17] }[data.cell.raw] || [196, 39, 48];
+                            },
+                            didDrawCell: data => { if (data.section === 'body' && (data.column.index === 3 || data.column.index === 4)) dotWithLabel(data, data.cell.raw); }
+                        });
+                    } else {
+                        doc.setFontSize(9);
+                        doc.setTextColor(75, 85, 101);
+                        doc.text('No individual findings changed between the two visits.', 15, y);
+                    }
+                }
+
                 // --- 3. PROFESSIONAL CAVEATS ---
                 doc.addPage();
-                pageHeader('Scope of inspection and caveats', 'Section 3 · Method');
+                section('Scope of inspection and caveats', 'Method');
                 doc.setTextColor(100);
                 doc.setFontSize(10);
                 const caveats = "This document records the items selected and information entered for this visit. A blank or not-inspected item is not assessed. The report does not establish conformity with legislation, British Standards or PWTAG guidance. Measurements require date, method and instrument verification before use in a formal judgement. Structural, electrical, fire and chemical design conclusions require appropriate competent specialists and review of the site's records. The cited material is a basis for follow-up, not proof that every cited requirement applies to this facility. The pool operator remains responsible for its risk assessment, decisions and corrective actions.";
@@ -1475,7 +1726,7 @@
                 const assetRows = assetReport.reportRows(reportData.assets, checklistConfig);
                 if (assetRows.length) {
                 doc.addPage();
-                pageHeader('Assets and inspection history', 'Section 4 · Equipment');
+                section('Assets and inspection history', 'Equipment');
                 doc.setFontSize(9);
                 doc.setTextColor(75, 85, 101);
                 doc.text(doc.splitTextToSize('Dates are those entered for this visit. Not recorded means no date or explicit status was entered; Date unavailable and Not applicable are inspector selections. Next due dates are not calculated or verified by this report.', 180), 15, 28);
@@ -1551,7 +1802,7 @@
                 // --- 5. STRATEGIC UPGRADES ---
                 if (reportData.upgrades.length > 0) {
                     doc.addPage();
-                    pageHeader('Strategic upgrade recommendations', 'Section 5 · Investment');
+                    section('Strategic upgrade recommendations', 'Investment');
                     const upgTable = reportData.upgrades.map(u => {
                         const asset = reportData.assets.find(a => a.id === u.assetId);
                         return [asset?.name || 'General', u.proposal, u.benefit, u.urgency];
@@ -1569,7 +1820,7 @@
                 const reportActions = auditModel.actions(reportData, checklistConfig).sort((a, b) => (a.severity === 'red' ? 0 : 1) - (b.severity === 'red' ? 0 : 1));
                 if (reportActions.length) {
                     doc.addPage();
-                    pageHeader('Corrective action register', 'Section 6 · Follow-up');
+                    section('Corrective action register', 'Follow-up');
                     doc.setFontSize(9);
                     doc.setTextColor(75, 85, 101);
                     doc.text(doc.splitTextToSize('Actions remain open for operator review. Ready for review is a follow-up stage, not confirmation that a risk is closed.', 180), 15, 27);
@@ -1604,13 +1855,22 @@
                 }
 
                 // --- 7. DETAILED FINDINGS ---
+                let findingsSectionNo = 0;
                 checklistConfig.sections.forEach(section => {
                     if (section.id === 'site-metadata') return;
                     doc.addPage();
                     const sectionLight = sectionRows.find(row => row.id === section.id)?.light || 'none';
-                    pageHeader(section.title, `Detailed findings · ${reportStudio.light(sectionLight).label}`);
-                    doc.setFillColor(...(sectionLight === 'none' ? [129, 140, 154] : reportGuidance.status(sectionLight).colour));
+                    if (!findingsSectionNo) { contents.push({ title: 'Detailed findings by area', page: doc.getNumberOfPages() }); findingsSectionNo = contents.length; }
+                    pageHeader(section.title, `Section ${findingsSectionNo} · Detailed findings · ${reportStudio.light(sectionLight).label}`);
+                    doc.setFillColor(...lightColour(sectionLight));
                     doc.circle(190, 15, 4, 'F');
+                    const sectionChange = comparison?.sections.find(row => row.id === section.id);
+                    let top = 26;
+                    const about = [reportExplain.sections[section.id], `Rated ${reportStudio.light(sectionLight).label.toLowerCase()}: ${sectionLight === 'none' ? 'no checks in this area were rated on this visit.' : reportExplain.light(sectionLight).means.charAt(0).toLowerCase() + reportExplain.light(sectionLight).means.slice(1)}`,
+                        sectionChange && sectionChange.trend !== 'unrated' ? `Since the last visit: ${sectionChange.trendLabel.toLowerCase()} (was ${lightName(sectionChange.before).toLowerCase()}).` : ''].filter(Boolean).join(' ');
+                    top = callout(top, lightColour(sectionLight), 'About this area', about) + 3;
+                    const areaNote = (summary.sectionNotes[section.id] || '').trim();
+                    if (areaNote) top = callout(top, [37, 99, 160], "Inspector's comment", areaNote) + 3;
 
                     const tableData = section.items.map(item => {
                         const res = reportData.responses[item.id] || {};
@@ -1620,32 +1880,69 @@
                         const photoReference = figures.length ? `\nPhoto evidence: Figure${figures.length > 1 ? 's' : ''} ${figures.join(', ')}. See photographic appendix.` : '';
                         const linkedAssets = assetReport.forFinding(reportData.assets, item.id);
                         const assetReference = linkedAssets.length ? `\nLinked asset${linkedAssets.length > 1 ? 's' : ''}: ${linkedAssets.map(asset => asset.name).join(', ')}. See asset history.` : '';
-                        return [item.label, status, res.value || '', `${res.note || 'No observation recorded.'}${assetReference}${photoReference}`, `${guidance.text} [${guidance.sources.join(', ')}]`];
+                        const value = res.value !== undefined && res.value !== null && String(res.value).trim() ? `${res.value}${item.unit && item.unit !== 'pH' ? ` ${item.unit}` : ''}` : '';
+                        const before = previousVisit ? (previousVisit.responses?.[item.id]?.status || 'ni') : null;
+                        return { cells: [item.label, status, value, `${res.note || 'No observation recorded.'}${assetReference}${photoReference}`, `${guidance.text} [${guidance.sources.join(', ')}]`],
+                            why: reportExplain.forItem(section.id, item.id), before };
                     });
-
+                    const lineHeight = 8 * 1.15 / doc.internal.scaleFactor;
                     doc.autoTable({
-                        startY: 25,
-                        head: [['Item', 'Light', 'Value', 'Recorded finding', 'Reference context']],
-                        body: tableData,
+                        startY: top + 1,
+                        head: [['Check and why it matters', 'Light', 'Value', 'Recorded finding', 'Reference context']],
+                        body: tableData.map(row => row.cells),
                         headStyles: { fillColor: [27, 37, 50] },
                         styles: { fontSize: 8, cellPadding: 2.5, overflow: 'linebreak', minCellWidth: 0 },
-                        columnStyles: { 0: { cellWidth: 43 }, 1: { cellWidth: 17 }, 2: { cellWidth: 17 }, 3: { cellWidth: 47 }, 4: { cellWidth: 56 } },
+                        columnStyles: { 0: { cellWidth: 52 }, 1: { cellWidth: 16 }, 2: { cellWidth: 15 }, 3: { cellWidth: 47 }, 4: { cellWidth: 50, textColor: [90, 100, 114] } },
                         margin: { left: 15, right: 15, bottom: 24 },
                         rowPageBreak: 'avoid',
                         didParseCell: (data) => {
-                            if (data.section === 'body' && data.column.index === 1) data.cell.text = [''];
+                            if (data.section !== 'body') return;
+                            const row = tableData[data.row.index];
+                            if (data.column.index === 1) { data.cell.text = ['', '', '', '']; return; }
+                            if (data.column.index === 0) {
+                                const width = 52 - 5 - 0.5;
+                                doc.setFontSize(8);
+                                doc.setFont('helvetica', 'bold');
+                                const label = doc.splitTextToSize(row.cells[0], width);
+                                doc.setFont('helvetica', 'normal');
+                                const why = row.why ? doc.splitTextToSize(row.why, width) : [];
+                                row.labelLines = label.length;
+                                data.cell.text = why.length ? [...label, ...why] : label;
+                            }
+                        },
+                        willDrawCell: (data) => {
+                            if (data.section === 'body' && data.column.index === 0) { data.cell.customLines = data.cell.text; data.cell.text = []; }
                         },
                         didDrawCell: (data) => {
-                            if (data.section === 'body' && data.column.index === 1) {
-                                const selected = data.row.raw[1];
+                            if (data.section !== 'body') return;
+                            const row = tableData[data.row.index];
+                            if (data.column.index === 0) {
+                                const lines = data.cell.customLines || [];
+                                const x = data.cell.x + data.cell.padding('left');
+                                let lineY = data.cell.y + data.cell.padding('top');
+                                lines.forEach((line, index) => {
+                                    const isLabel = index < row.labelLines;
+                                    doc.setFont('helvetica', isLabel ? 'bold' : 'normal');
+                                    doc.setFontSize(8);
+                                    doc.setTextColor(...(isLabel ? ink : [96, 106, 120]));
+                                    doc.text(line, x, lineY, { baseline: 'top' });
+                                    lineY += lineHeight;
+                                });
+                                doc.setFont('helvetica', 'normal');
+                            }
+                            if (data.column.index === 1) {
+                                const selected = row.cells[1];
                                 const x = data.cell.x + data.cell.width / 2;
-                                const y = data.cell.y + Math.min(data.cell.height / 2, 7);
+                                const cy = data.cell.y + 6;
                                 doc.setFillColor(...reportGuidance.status(selected).colour);
-                                doc.circle(x, y, 2.8, 'F');
-                                if (selected === 'ni' || selected === 'na') {
-                                    doc.setFontSize(6);
-                                    doc.setTextColor(80, 88, 98);
-                                    doc.text(selected === 'na' ? 'N/A' : 'N/I', x, y + 6, { align: 'center' });
+                                doc.circle(x, cy, 2.8, 'F');
+                                doc.setFontSize(6);
+                                doc.setTextColor(80, 88, 98);
+                                doc.text(selected === 'na' ? 'N/A' : selected === 'ni' ? 'N/I' : lightName(selected).toUpperCase(), x, cy + 6, { align: 'center' });
+                                if (row.before && row.before !== selected) {
+                                    doc.setTextColor(120, 128, 140);
+                                    doc.text('Last visit:', x, cy + 10, { align: 'center' });
+                                    doc.text(row.before === 'ni' ? 'N/I' : lightName(row.before), x, cy + 12.6, { align: 'center' });
                                 }
                             }
                         }
@@ -1655,7 +1952,7 @@
                 // --- 7. IMAGE APPENDIX ---
                 if (evidencePhotos.length) {
                     doc.addPage();
-                    pageHeader('Photographic appendix', 'Section 8 · Evidence');
+                    section('Photographic appendix', 'Evidence');
                     doc.setFontSize(9);
                     doc.setTextColor(75, 85, 101);
                     doc.text("Each figure is linked to the numbered reference in its checklist finding.", 15, 27);
@@ -1700,9 +1997,25 @@
                     doc.line(15, imgY - 3, 195, imgY - 3);
                 });
 
+                // --- GLOSSARY ---
+                doc.addPage();
+                section('Glossary of terms', 'Plain English');
+                doc.setFontSize(9);
+                doc.setTextColor(75, 85, 101);
+                doc.text('Pool plant and safety terms used in this report.', 15, 28);
+                doc.autoTable({
+                    startY: 33,
+                    body: reportExplain.glossary,
+                    theme: 'plain',
+                    styles: { fontSize: 8.5, cellPadding: { top: 2.4, bottom: 2.4, left: 3, right: 3 }, overflow: 'linebreak', textColor: [55, 65, 81] },
+                    columnStyles: { 0: { cellWidth: 38, fontStyle: 'bold', textColor: ink }, 1: { cellWidth: 142 } },
+                    alternateRowStyles: { fillColor: [246, 248, 250] },
+                    margin: { left: 15, right: 15, bottom: 24 }
+                });
+
                 // A source register makes each reference on the finding pages traceable.
                 doc.addPage();
-                pageHeader('References and applicability', 'Section 9 · Sources');
+                section('References and applicability', 'Sources');
                 doc.setFontSize(9);
                 doc.setTextColor(70, 80, 94);
                 doc.text(doc.splitTextToSize('References were checked on 23 October 2026. Apply the relevant edition, the site risk assessment and specialist advice when planning work. A source citation does not certify an item as compliant.', 180), 15, 28);
@@ -1729,6 +2042,26 @@
                     sourceY += 5;
                 });
 
+                // Contents, now that every section's page number is known.
+                doc.setPage(guidePage);
+                const half = Math.ceil(contents.length / 2);
+                contents.forEach((entry, index) => {
+                    const x = index < half ? 15 : 108;
+                    const rowY = contentsTop + (index % half) * 6.2;
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(199, 42, 52);
+                    doc.text(String(index + 1).padStart(2, '0'), x, rowY);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(...ink);
+                    doc.text(doc.splitTextToSize(entry.title, 66)[0], x + 7, rowY);
+                    doc.setTextColor(110, 120, 134);
+                    doc.text(String(entry.page), x + 87, rowY, { align: 'right' });
+                    doc.setDrawColor(226, 231, 238);
+                    doc.setLineWidth(0.2);
+                    doc.line(x, rowY + 2, x + 87, rowY + 2);
+                });
+
                 const pageCount = doc.getNumberOfPages();
                 for (let page = 2; page <= pageCount; page++) {
                     doc.setPage(page);
@@ -1744,6 +2077,15 @@
             };
 
             const currentStats = auditModel.stats(surveyData, checklistConfig);
+            const previousVisit = hasActive ? reportStudio.previousAudit(surveyData, surveys) : null;
+            const comparison = previousVisit ? reportStudio.compareVisits(surveyData, previousVisit, checklistConfig) : null;
+            const rawCarryPlan = previousVisit && !surveyData.carriedFrom && carryDismissed !== surveyData.id ? reportStudio.carryForwardPlan(surveyData, previousVisit) : null;
+            const carryPlan = rawCarryPlan && (rawCarryPlan.metadata.length || rawCarryPlan.location || rawCarryPlan.assets) ? rawCarryPlan : null;
+            const bringForward = () => {
+                if (!previousVisit) return;
+                editSurvey(prev => reportStudio.carryForward(prev, previousVisit, makeId));
+                setBackupMessage('Brought forward from the last visit. Check each asset and rate every finding again on this visit.');
+            };
             const completionPercent = currentStats.total ? Math.round((currentStats.total - currentStats.ni) / currentStats.total * 100) : 0;
             const crmCustomers = poolShedBridge ? poolShedBridge.getCustomers().slice().sort((a, b) => a.name.localeCompare(b.name, 'en-GB')) : [];
             const connectedCustomer = crmCustomers.find(customer => customer.id === surveyData.customerId);
@@ -1817,6 +2159,11 @@
                                 <div className="survey-hero"><div><span className="eyebrow">ACTIVE SITE VISIT {surveyData.historicalExample ? '· HISTORICAL EXAMPLE' : ''}</span><h2>{surveyData.metadata['site-name'] || 'New site audit'}</h2><p>{surveyData.metadata['visit-date'] || 'Visit date to be entered'} · {surveyData.metadata['inspector'] || 'Lead inspector to be entered'} · {currentStats.total} inspection points</p><button type="button" className="button soft" onClick={returnToCustomer}>← {poolShedBridge.getCustomers().find(c => c.id === surveyData.customerId)?.name || 'Customer'} profile</button></div><div className="survey-progress"><strong>{completionPercent}%</strong><span>Recorded or marked not applicable</span><div className="progress-track"><i style={{width:`${completionPercent}%`}} /></div></div></div>
                                 <nav className="section-jump" aria-label="Jump to audit section"><a href="#site-details">Site details</a><a href="#site-mission">Mission</a><a href="#site-assets">Assets</a>{checklistConfig.sections.slice(1).map(section => <a href={`#section-${section.id}`} key={section.id}>{section.title}</a>)}</nav>
                                 <div className={`handover-panel ${handover.phase}`} role="status"><div><strong>{handover.phase === 'ready' ? '✓ Safe to switch devices' : 'iPad to office handover'}</strong><p>{handover.message || 'Your answers save on this iPad first. After reconnecting, check that this audit and its photos have reached the shared customer profile.'}</p></div><button type="button" className="button dark" onClick={checkHandover} disabled={handover.phase === 'checking' || !!storageError}>{handover.phase === 'checking' ? 'Checking…' : handover.phase === 'ready' ? 'Check again' : 'Check handover'}</button></div>
+                                {carryPlan && <div className="carry-panel" role="region" aria-label="Last visit">
+                                    <div><strong>Last visit on {assetReport.formatDate(previousVisit.metadata['visit-date'] || previousVisit.createdAt?.slice(0, 10))} found</strong>
+                                        <p>Bring forward {[carryPlan.metadata.length && 'the site details', carryPlan.location && 'the location description', carryPlan.assets && `${carryPlan.assets} equipment asset${carryPlan.assets === 1 ? '' : 's'}`].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Findings, ratings, photos and asset condition are not copied; check them again on this visit.</p></div>
+                                    <div className="carry-actions"><button type="button" className="button primary" onClick={bringForward}>Bring forward</button><button type="button" className="button soft" onClick={() => setCarryDismissed(surveyData.id)}>Not now</button></div>
+                                </div>}
                                 <section className="audit-section" id="site-details"><div className="audit-section-header"><div><small>01 · VISIT SETUP</small><h2>Site details</h2></div><span className="eyebrow">Required for report export</span></div><div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                                     {checklistConfig.sections[0].items.map(item => <div key={item.id} className="space-y-1">
                                         <label htmlFor={`metadata-${item.id}`} className="block text-xs font-bold text-slate-500 uppercase tracking-wide">{item.label}{item.required ? ' *' : ''}</label>
@@ -1864,7 +2211,7 @@
                         )}
 
                         {view === 'report' && hasActive && (
-                            <ReportView surveyData={surveyData} onSummary={updateSummary} onItemPhotos={updateItemPhotos} onAssetPhotos={updateAssetPhotos} onExport={exportReport} />
+                            <ReportView surveyData={surveyData} comparison={comparison} previousVisit={previousVisit} onSummary={updateSummary} onItemPhotos={updateItemPhotos} onAssetPhotos={updateAssetPhotos} onExport={exportReport} />
                         )}
                     </main>
 

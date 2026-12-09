@@ -1,5 +1,5 @@
 // v1.142: opens the commercial audit studio in Chrome with a sample audit (no real data, no server), uses the Report tab
-// (mission, overall rating, photo rotate/brighten/leave out) and downloads the PDF. Saves pictures and the PDF to
+// (mission, overall rating, photo rotate/brighten/leave out, last-visit comparison, bring forward, area comments) and downloads the PDF. Saves pictures and the PDF to
 // qa-browser/audit-report/ (git-ignored). Run: node scripts/test-audit-report-browser-v1142.cjs  (needs Chrome)
 const fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const assert = require('node:assert/strict');
@@ -32,7 +32,14 @@ const audit = {
   upgrades: [], actions: { 'fire-exits': { recommendation: 'Move drums to the bunded store and keep the exit clear.', owner: 'Site manager', dueDate: '2026-12-05' } },
   assetDraft: null, upgradeDraft: null
 };
-let rows = [audit];
+const earlier = {
+  id: 'audit-sample-0', customerId: 'C1', status: 'draft', createdAt: '2026-06-01T09:00:00Z', updatedAt: '2026-06-01T09:00:00Z',
+  metadata: { 'org-name': 'Sample Academy Trust', 'site-name': 'Sample Academy Pool', 'visit-date': '2026-06-01', inspector: 'Sample Inspector', 'facility-type': 'School', 'operating-hours': '07:00 to 21:00' },
+  summary: { location: 'Earlier description' },
+  responses: { 'nop-present': { status: 'red' }, 'staff-training': { status: 'amber' }, 'fire-exits': { status: 'amber' }, 'ph-level': { status: 'green' }, 'free-chlorine': { status: 'green' } },
+  assets: [], upgrades: [], actions: {}, assetDraft: null, upgradeDraft: null
+};
+let rows = [audit, earlier];
 window.savedRecords = [];
 window.__POOL_SHED_AUDIT_BRIDGE__ = {
   getAll: () => JSON.parse(JSON.stringify(rows)),
@@ -80,6 +87,15 @@ function serve() {
     assert.match(await frame.textContent('#section-mgmt-docs'), /03 · INSPECTION/);
     await frame.locator('#site-mission').screenshot({ path: path.join(ART, 'survey-mission.png') });
 
+    // Last visit found: bring forward the missing site details only; the location already written is kept.
+    assert.match(await frame.textContent('.carry-panel'), /Last visit on 01\/06\/2026 found/);
+    assert.match(await frame.textContent('.carry-panel'), /Bring forward the site details\./);
+    await frame.locator('.carry-panel').screenshot({ path: path.join(ART, 'last-visit-banner.png') });
+    await frame.click('.carry-panel button:has-text("Bring forward")');
+    assert.equal(await frame.locator('.carry-panel').count(), 0);
+    assert.equal(await frame.inputValue('#metadata-operating-hours'), '07:00 to 21:00');
+    assert.equal(await frame.inputValue('#site-mission textarea >> nth=1'), '25 m teaching pool used by pupils and two community clubs. Sand filters with automatic dosing.');
+
     // Survey photo tools rotate the preview and keep the original image.
     const firePhoto = frame.locator('#section-fire-safety .photo-frame img').first();
     assert.equal(await firePhoto.evaluate(img => img.style.transform), 'rotate(90deg)');
@@ -96,11 +112,19 @@ function serve() {
     assert.match(scorecard, /Fire & Emergency Precautions/);
     assert.equal(await frame.locator('.scorecard-row .light-dot.red').count(), 1);
     assert.match(await frame.textContent('.report-view'), /3 of 4 photos will be in the report/);
+    // Light guide, comparison with the last visit and an area comment.
+    assert.match(await frame.textContent('.light-guide'), /Red · Priority action/);
+    assert.match(await frame.textContent('.since-card'), /01\/06\/2026/);
+    assert.deepEqual(await frame.locator('.since-stat strong').allTextContents(), ['1', '2', '1']);
+    assert.match(await frame.textContent('.scorecard'), /Worse/);
+    await frame.fill('[aria-label="Inspector\'s comment on Fire & Emergency Precautions"]', 'Exit cleared while we were on site; keep the route free of deliveries.');
+    const FINDINGS = '.report-view textarea[placeholder^="Left blank, the report writes"]';
+    const RECS = '.report-view textarea[placeholder^="Left blank, the report lists"]';
     await frame.click('text=Draft from findings');
-    const findings = await frame.inputValue('.report-view textarea >> nth=2');
+    const findings = await frame.inputValue(FINDINGS);
     assert.match(findings, /We rated 7 of \d+ checks at Sample Academy Pool: 4 green, 2 amber and 1 red\./);
     await frame.click('text=Draft from actions');
-    assert.match(await frame.inputValue('.report-view textarea >> nth=3'), /^1\. Priority: Move drums to the bunded store and keep the exit clear\. \(by 05\/12\/2026\)/);
+    assert.match(await frame.inputValue(RECS), /^1\. Priority: Move drums to the bunded store and keep the exit clear\. \(by 05\/12\/2026\)/);
 
     // Edit the asset photo: rotate right, brighter, large; leave the bunding photo out.
     const pumpCard = frame.locator('.rp-group', { hasText: 'Main circulation pump' }).locator('.rp-photo').first();
@@ -119,6 +143,9 @@ function serve() {
     await page.waitForTimeout(600);
     const saved = await page.evaluate(() => window.savedRecords[window.savedRecords.length - 1]);
     assert.equal(saved.summary.overall, 'amber');
+    assert.equal(saved.summary.sectionNotes['fire-safety'], 'Exit cleared while we were on site; keep the route free of deliveries.');
+    assert.equal(saved.metadata['operating-hours'], '07:00 to 21:00');
+    assert.equal(saved.carriedFrom.auditId, 'audit-sample-0');
     assert.equal(saved.assets[0].photos[0].rotation, 90);
     assert.equal(saved.assets[0].photos[0].brightness, 1.2);
     assert.equal(saved.assets[0].photos[0].size, 'large');
@@ -143,10 +170,17 @@ function serve() {
     const pdfPath = path.join(ART, 'report.pdf');
     await download.saveAs(pdfPath);
     const pdf = fs.readFileSync(pdfPath, 'latin1');
-    for (const text of ['Executive summary', 'Mission for this visit', 'About this location', 'Summary of findings', 'Traffic-light scorecard', 'Key recommendations', 'OVERALL SITE RATING', 'Improvements recommended', 'Exit cleared during the visit', 'Photographic appendix', 'Corrective action register']) {
+    for (const text of ['How to read this report', 'What the traffic lights mean', 'Contents', 'Since your last visit', 'Findings that changed or remain open', 'Check and why it matters', 'Wet floors are the most common', 'ABOUT THIS AREA', "INSPECTOR'S COMMENT", 'Exit cleared while we were on site', 'WHAT HAPPENS NEXT', 'Glossary of terms', 'Executive summary', 'Mission for this visit', 'About this location', 'Summary of findings', 'Traffic-light scorecard', 'Key recommendations', 'OVERALL SITE RATING', 'Improvements recommended', 'Exit cleared during the visit', 'Photographic appendix', 'Corrective action register']) {
       assert.ok(pdf.includes(text), `PDF contains "${text}"`);
     }
     assert.ok(!pdf.includes('Spare photo'), 'a photo left out of the report is not printed');
+    // Phone width: the Report tab fits without sideways scrolling.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    const overflow = await frame.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(overflow <= 1, `no sideways scroll at phone width (${overflow}px)`);
+    await frame.locator('.since-card').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(ART, 'report-tab-phone.png') });
     assert.deepEqual(errors, [], 'no page errors');
     console.log('PASS audit report builder: mission, traffic lights, rating override, photo rotate/brighten/size/leave out, PDF (' + (pdf.match(/\/Type \/Page\b/g) || []).length + ' pages)');
   } finally {

@@ -22,8 +22,18 @@
       visitType: text(s.visitType), purpose: text(s.purpose), location: text(s.location),
       findings: text(s.findings), recommendations: text(s.recommendations),
       overall: ['green', 'amber', 'red'].includes(s.overall) ? s.overall : 'auto',
-      overallReason: text(s.overallReason)
+      overallReason: text(s.overallReason),
+      sectionNotes: notes(s.sectionNotes)
     };
+  }
+
+  // Optional inspector comment per area, printed on that area's findings page.
+  function notes(value) {
+    const out = {};
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      Object.keys(value).forEach(key => { if (typeof value[key] === 'string' && value[key].trim()) out[key] = value[key]; });
+    }
+    return out;
   }
 
   function lightFrom(counts) {
@@ -93,6 +103,91 @@
     return rows.map((row, index) => `${index + 1}. ${row.line}`).join('\n');
   }
 
+  // --- Previous visit -------------------------------------------------------
+  const visitDate = audit => String((audit && audit.metadata && audit.metadata['visit-date']) || (audit && audit.createdAt) || '').slice(0, 10);
+  const siteKey = audit => String((audit && audit.metadata && audit.metadata['site-name']) || '').trim().toLowerCase();
+
+  // The latest earlier visit to the same customer (or, without a customer, the same site name).
+  function previousAudit(audit, audits) {
+    if (!audit || !Array.isArray(audits)) return null;
+    const date = visitDate(audit);
+    const candidates = audits.filter(other => other && other.id !== audit.id && (
+      audit.customerId ? other.customerId === audit.customerId : (!other.customerId && siteKey(other) && siteKey(other) === siteKey(audit))
+    )).filter(other => {
+      const d = visitDate(other);
+      return d && (d < date || (d === date && String(other.createdAt || '') < String(audit.createdAt || '')));
+    });
+    candidates.sort((a, b) => visitDate(b).localeCompare(visitDate(a)) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    return candidates[0] || null;
+  }
+
+  const RANK = { red: 3, amber: 2, green: 1 };
+  function trend(before, now) {
+    if (!RANK[before] || !RANK[now]) return RANK[now] && !RANK[before] ? 'new' : 'unrated';
+    return RANK[now] < RANK[before] ? 'better' : RANK[now] > RANK[before] ? 'worse' : 'same';
+  }
+  const TRENDS = { better: 'Improved', worse: 'Worse', same: 'No change', new: 'Rated this visit', unrated: 'Not compared' };
+
+  function compareVisits(audit, previous, checklist) {
+    if (!previous) return null;
+    const before = sectionRatings(previous, checklist);
+    const now = sectionRatings(audit, checklist);
+    const sections = now.map(section => {
+      const old = before.find(row => row.id === section.id) || { light: 'none' };
+      const t = trend(old.light, section.light);
+      return { id: section.id, title: section.title, before: old.light, now: section.light, trend: t, trendLabel: TRENDS[t] };
+    });
+    const resolved = [], newIssues = [], stillOpen = [], worse = [];
+    const was = (previous.responses || {}), is = (audit.responses || {});
+    (checklist.sections || []).filter(section => section.id !== 'site-metadata').forEach(section => (section.items || []).forEach(item => {
+      const a = was[item.id] && was[item.id].status, b = is[item.id] && is[item.id].status;
+      const entry = { id: item.id, label: item.label, section: section.title, before: a || 'ni', now: b || 'ni' };
+      const wasIssue = a === 'red' || a === 'amber', isIssue = b === 'red' || b === 'amber';
+      if (wasIssue && b === 'green') resolved.push(entry);
+      else if (wasIssue && isIssue) (RANK[b] > RANK[a] ? worse : stillOpen).push(entry);
+      else if (!wasIssue && isIssue) newIssues.push(entry);
+    }));
+    const overallBefore = overall(previous, checklist).light;
+    const overallNow = overall(audit, checklist).light;
+    return { date: visitDate(previous), id: previous.id, overallBefore, overallNow, overallTrend: trend(overallBefore, overallNow),
+      sections, resolved, newIssues, stillOpen, worse };
+  }
+
+  // What can sensibly be brought forward from the last visit: fixed site facts,
+  // the site description and the equipment list. Findings, ratings, photos and
+  // condition are never copied; they must be assessed again.
+  const CARRY_METADATA = ['facility-type', 'occupancy-max', 'operating-hours'];
+  const ASSET_FIELDS = ['name', 'type', 'brand', 'model', 'serialNumber', 'location', 'linkedItemId', 'installDate', 'lastInspected', 'nextInspectionDue', 'lastService', 'nextServiceDue', 'mediaType', 'lastMediaChange', 'nextMediaChangeDue', 'dateStates'];
+
+  function carryForwardPlan(audit, previous) {
+    if (!previous) return { metadata: [], location: false, assets: 0 };
+    const meta = (audit && audit.metadata) || {};
+    const pm = previous.metadata || {};
+    const summary = normaliseSummary(audit && audit.summary);
+    const prevSummary = normaliseSummary(previous.summary);
+    return {
+      metadata: CARRY_METADATA.filter(key => !String(meta[key] || '').trim() && String(pm[key] || '').trim()),
+      location: !summary.location.trim() && !!prevSummary.location.trim(),
+      assets: (audit && Array.isArray(audit.assets) && audit.assets.length) ? 0 : (Array.isArray(previous.assets) ? previous.assets.length : 0)
+    };
+  }
+
+  function carryForward(audit, previous, makeId) {
+    const plan = carryForwardPlan(audit, previous);
+    const next = { ...audit, metadata: { ...(audit.metadata || {}) }, summary: normaliseSummary(audit.summary) };
+    plan.metadata.forEach(key => { next.metadata[key] = previous.metadata[key]; });
+    if (plan.location) next.summary.location = normaliseSummary(previous.summary).location;
+    if (plan.assets) {
+      next.assets = previous.assets.map(asset => {
+        const copy = { id: makeId(), condition: 'Not assessed', note: '', photos: [] };
+        ASSET_FIELDS.forEach(field => { if (asset[field] !== undefined) copy[field] = field === 'dateStates' ? { ...asset[field] } : asset[field]; });
+        return copy;
+      });
+    }
+    next.carriedFrom = { auditId: previous.id, visitDate: visitDate(previous) };
+    return next;
+  }
+
   // Photo edits are stored on the photo record; the original file is never changed.
   function rotation(photo) {
     const value = Number(photo && photo.rotation) || 0;
@@ -140,6 +235,6 @@
     return count;
   }
 
-  return { VISIT_TYPES, LIGHTS, BRIGHTNESS, SIZES, normaliseSummary, sectionRatings, overall, light, draftFindings, draftRecommendations,
+  return { visitDate, previousAudit, compareVisits, carryForwardPlan, carryForward, trend, TRENDS, VISIT_TYPES, LIGHTS, BRIGHTNESS, SIZES, normaliseSummary, sectionRatings, overall, light, draftFindings, draftRecommendations,
     rotation, rotate, brightness, size, inReport, isEdited, previewStyle, reportBox, photoCount };
 });
