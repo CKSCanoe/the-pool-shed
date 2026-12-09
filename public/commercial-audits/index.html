@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pool Bros | Commercial Audit Studio</title>
+    <title>Pool Bros | Audit and Survey Studio</title>
     <link rel="icon" type="image/png" href="/commercial-audits/assets/pb-logo.png">
     <script src="/commercial-audits/vendor/react.production.min.js"></script>
     <script src="/commercial-audits/vendor/react-dom.production.min.js"></script>
@@ -18,6 +18,8 @@
     <script src="/commercial-audits/src/audit-model.js"></script>
     <script src="/commercial-audits/src/report-studio.js"></script>
     <script src="/commercial-audits/src/report-explain.js"></script>
+    <script src="/commercial-audits/src/domestic-survey.js"></script>
+    <script src="/commercial-audits/src/domestic-survey-pdf.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
         h1, h2, h3, .font-lexend { font-family: 'Lexend', sans-serif; }
@@ -33,6 +35,7 @@
 <body class="bg-slate-100 text-slate-900">
     <div id="root"></div>
 
+    <script type="text/babel" src="/commercial-audits/src/domestic-survey-ui.jsx"></script>
     <script type="text/babel">
         const { useState, useEffect, useMemo, useRef } = React;
         const poolShedBridge = (() => { try { return window.parent !== window && window.parent.__POOL_SHED_AUDIT_BRIDGE__ || null; } catch { return null; } })();
@@ -41,6 +44,7 @@
         let linkedCustomerId = poolShedBridge ? (routeParams.get('customer') || '') : '';
         const linkedAuditId = poolShedBridge ? (routeParams.get('audit') || '') : '';
         const startNewFromProfile = poolShedBridge && routeParams.has('new');
+        const startKind = routeParams.get('kind') === 'domestic' ? 'domestic' : 'commercial';
         let activeAuditCustomerId = '';
         let activeAuditId = '';
         const photoUrl = image => poolShedMedia && poolShedMedia.isManagedRef(image) ? poolShedMedia.url(image) : image;
@@ -109,7 +113,7 @@
                 }
                 Object.keys(value).forEach(key => { if (key !== 'image') walk(value[key]); });
             };
-            walk(copy.responses); walk(copy.assets);
+            walk(copy.responses); walk(copy.assets); walk(copy.domestic);
             await Promise.all(jobs);
             return copy;
         };
@@ -133,6 +137,7 @@
         const auditModel = window.PoolAuditModel;
         const reportStudio = window.PoolReportStudio;
         const reportExplain = window.PoolReportExplain;
+        const domesticSurvey = window.PoolDomesticSurvey;
 
         // --- Configuration ---
         const checklistConfig = {
@@ -327,6 +332,21 @@
             </div>
         );
 
+        // Stores photo files against the active customer-linked record (device first, then the shared library).
+        const addPhotoFiles = (files, { itemId, itemLabel, sectionTitle }) => poolShedBridge ? Promise.all(files.map(async file => {
+            if (!activeAuditCustomerId || !activeAuditId || !poolShedMedia) throw new Error('Select a customer before adding photographs.');
+            const media = await poolShedMedia.queueAuditPhoto(activeAuditCustomerId, activeAuditId, itemId, file, {
+                title: itemLabel + ' evidence', notes: sectionTitle + ' / ' + itemLabel,
+                siteKey: activeAuditId + ':' + itemId
+            });
+            return { image: media.ref, caption: '' };
+        })) : Promise.all(files.map(file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ image: reader.result, caption: '' });
+            reader.onerror = () => reject(new Error('The photo could not be read.'));
+            reader.readAsDataURL(file);
+        })));
+
         const ImageUpload = ({ photos, onChange, onBusyChange, onPersist, sectionTitle, itemId, itemLabel }) => {
             const fileInputRef = useRef(null);
             const [error, setError] = useState('');
@@ -344,19 +364,7 @@
                 setIsReading(true);
                 onBusyChange?.(true);
                 try {
-                    const additions = poolShedBridge ? await Promise.all(files.map(async file => {
-                        if (!activeAuditCustomerId || !activeAuditId || !poolShedMedia) throw new Error('Select a customer before adding photographs.');
-                        const media = await poolShedMedia.queueAuditPhoto(activeAuditCustomerId, activeAuditId, itemId, file, {
-                            title: itemLabel + ' evidence', notes: sectionTitle + ' / ' + itemLabel,
-                            siteKey: activeAuditId + ':' + itemId
-                        });
-                        return { image: media.ref, caption: '' };
-                    })) : await Promise.all(files.map(file => new Promise((resolve, reject) => {
-                        const reader = new FileReader();
-                        reader.onload = () => resolve({ image: reader.result, caption: '' });
-                        reader.onerror = () => reject(new Error('The photo could not be read.'));
-                        reader.readAsDataURL(file);
-                    })));
+                    const additions = await addPhotoFiles(files, { itemId, itemLabel, sectionTitle });
                     onChange([...photos, ...additions]);
                     if (onPersist) await onPersist();
                 } catch (readError) {
@@ -852,6 +860,9 @@
             );
         };
 
+        const domesticUI = window.PoolDomesticUI({ React, survey: domesticSurvey, PhotoThumb, PhotoEditTools, ImageUpload, AudioButton, addPhotoFiles, reportStudio, formatDate: assetReport.formatDate });
+        const { DomesticSurvey, DomesticReport } = domesticUI;
+
         const App = () => {
             const [view, setView] = useState('dashboard');
             const [selectedCustomerId, setSelectedCustomerId] = useState(linkedCustomerId || '');
@@ -877,6 +888,15 @@
             const savedEditRevision = useRef(0);
             const relinkInProgress = useRef(false);
             const importInput = useRef(null);
+            const newRecord = (kind, customer) => {
+                const now = new Date().toISOString();
+                const record = kind === 'domestic' ? domesticSurvey.createSurvey(makeId(), now) : auditModel.createAudit(makeId(), now);
+                record.customerId = customer.id;
+                record.createdBy = poolShedBridge.getUser();
+                record.metadata = { 'org-name': customer.name, 'site-name': customer.name, 'visit-date': now.slice(0, 10), 'inspector': record.createdBy.name };
+                if (kind === 'domestic' && customer.address) record.domestic.project.siteAddress = customer.address;
+                return record;
+            };
             const makeId = () => window.crypto?.randomUUID?.() || `visit-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
             const rememberActive = id => { try { localStorage.setItem('poolbros.activeAuditId', id); } catch {} };
             const sortSurveys = rows => rows.slice().sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
@@ -933,11 +953,7 @@
                         } else if (startNewFromProfile) {
                             const customer = poolShedBridge.getCustomers().find(item => item.id === linkedCustomerId);
                             if (!customer) throw new Error('The selected customer is unavailable.');
-                            const now = new Date().toISOString();
-                            const record = auditModel.createAudit(makeId(), now);
-                            record.customerId = customer.id;
-                            record.createdBy = poolShedBridge.getUser();
-                            record.metadata = { 'org-name': customer.name, 'site-name': customer.name, 'visit-date': now.slice(0, 10), 'inspector': record.createdBy.name };
+                            const record = newRecord(startKind, customer);
                             await saveSurvey(record);
                             if (!live) return;
                             upsertSurvey(record);
@@ -1108,16 +1124,11 @@
                 } finally { setDeletingAudit(false); }
             };
 
-            const startNew = () => {
+            const startNew = (kind = 'commercial') => {
                 if (!poolShedBridge) return selectAudit(auditModel.createAudit(makeId(), new Date().toISOString()));
                 const customer = poolShedBridge.getCustomers().find(c => c.id === selectedCustomerId);
-                if (!customer) { setBackupMessage('Select a Pool Shed customer before starting a site audit.'); return; }
-                const now = new Date().toISOString();
-                const record = auditModel.createAudit(makeId(), now);
-                record.customerId = customer.id;
-                record.createdBy = poolShedBridge.getUser();
-                record.metadata = { 'org-name': customer.name, 'site-name': customer.name, 'visit-date': now.slice(0,10), 'inspector': poolShedBridge.getUser().name };
-                selectAudit(record);
+                if (!customer) { setBackupMessage(`Select a Pool Shed customer before starting a ${kind === 'domestic' ? 'site survey' : 'site audit'}.`); return; }
+                selectAudit(newRecord(kind, customer));
             };
             const switchCustomer = async customerId => {
                 if (hasActive && editRevision.current > savedEditRevision.current) { try { await saveNow(); } catch { return; } }
@@ -1210,11 +1221,37 @@
             const addUpgrade = (upg) => { editSurvey(prev => ({ ...prev, upgrades: [...prev.upgrades, upg] })); saveNow().catch(() => {}); };
             const deleteUpgrade = (id) => { editSurvey(prev => ({ ...prev, upgrades: prev.upgrades.filter(u => u.id !== id) })); saveNow().catch(() => {}); };
             const updateUpgradeDraft = draft => editSurvey(prev => ({ ...prev, upgradeDraft: draft }));
+            const updateDomestic = change => editSurvey(prev => ({ ...prev, domestic: change(domesticSurvey.normalise(prev.domestic)) }));
+            const [quoteBusy, setQuoteBusy] = useState(false);
+            const createQuoteFromSurvey = async () => {
+                if (quoteBusy) return;
+                setQuoteBusy(true);
+                try {
+                    const saved = await saveNow();
+                    if (!saved) throw new Error('Open the survey before creating a quote.');
+                    if (!poolShedBridge.createQuoteFromSurvey) throw new Error('Quotes are not available in this workspace.');
+                    const quote = await poolShedBridge.createQuoteFromSurvey(saved, { layout: domesticSurvey.quoteLayout(saved.domestic), lines: domesticSurvey.scopeLines(saved.domestic) });
+                    updateDomestic(prev => ({ ...prev, quoteId: quote.id }));
+                    setTimeout(() => saveNow().catch(() => {}), 0);
+                    setBackupMessage(`Quote ${quote.id} created from this survey with ${quote.lines} line${quote.lines === 1 ? '' : 's'} to price. Open it from the Report tab.`);
+                } catch (error) {
+                    setBackupMessage(error.message || 'The quote could not be created.');
+                } finally { setQuoteBusy(false); }
+            };
+            const openQuote = async id => {
+                try { await saveNow(); poolShedBridge.openQuote(id); }
+                catch (error) { setBackupMessage(error.message || 'The quote could not be opened.'); }
+            };
             const updateSummary = patch => editSurvey(prev => ({ ...prev, summary: { ...reportStudio.normaliseSummary(prev.summary), ...patch } }));
             const updateItemPhotos = (itemId, photos) => updateResponse(itemId, previous => ({ ...previous, image: null, imageCaption: null, photos }));
             const updateAssetPhotos = (assetId, photos) => editSurvey(prev => ({ ...prev, assets: prev.assets.map(asset => asset.id === assetId ? { ...asset, image: null, imageCaption: null, photos } : asset) }));
             const updateAction = (itemId, patch) => editSurvey(prev => ({ ...prev, actions: { ...(prev.actions || {}), [itemId]: { ...(prev.actions?.[itemId] || {}), ...patch } } }));
 
+            const generateDomesticPDF = async saved => {
+                const reportData = await applyPhotoEdits(await prepareReportMedia(saved));
+                const { doc, fileName } = window.PoolDomesticPDF.build(reportData, { jsPDF: window.jspdf.jsPDF, brand, reportStudio, survey: domesticSurvey, formatDate: assetReport.formatDate });
+                doc.save(fileName);
+            };
             const generatePDF = async savedAudit => {
                 const reportData = await applyPhotoEdits(await prepareReportMedia(savedAudit));
                 const { jsPDF } = window.jspdf;
@@ -2077,6 +2114,8 @@
             };
 
             const currentStats = auditModel.stats(surveyData, checklistConfig);
+            const isDomesticActive = hasActive && domesticSurvey.isDomestic(surveyData);
+            const shownView = isDomesticActive && ['assets', 'upgrades', 'actions'].includes(view) ? 'survey' : view;
             const previousVisit = hasActive ? reportStudio.previousAudit(surveyData, surveys) : null;
             const comparison = previousVisit ? reportStudio.compareVisits(surveyData, previousVisit, checklistConfig) : null;
             const rawCarryPlan = previousVisit && !surveyData.carriedFrom && carryDismissed !== surveyData.id ? reportStudio.carryForwardPlan(surveyData, previousVisit) : null;
@@ -2091,6 +2130,15 @@
             const connectedCustomer = crmCustomers.find(customer => customer.id === surveyData.customerId);
             const exportReport = async () => {
                 if (!hasActive || storageError) return;
+                if (isDomesticActive) {
+                    if (!surveyData.metadata['site-name'] || !surveyData.metadata['visit-date']) { setBackupMessage('Enter the site name and visit date before exporting the survey report.'); setView('survey'); return; }
+                    try {
+                        const saved = await saveNow();
+                        await generateDomesticPDF(saved);
+                        setBackupMessage('Survey report download started. Check it before sending it to the client.');
+                    } catch (error) { setBackupMessage(error.message || 'Report export failed.'); }
+                    return;
+                }
                 const missing = checklistConfig.sections[0].items.filter(item => item.required && !(item.id === 'org-name' ? connectedCustomer : surveyData.metadata[item.id]));
                 if (missing.length) {
                     setBackupMessage(`Complete the required site details before exporting: ${missing.map(item => item.label).join(', ')}.`);
@@ -2114,9 +2162,9 @@
             return (
                 <div className="app-shell" onBlurCapture={saveOnFieldExit}>
                     <header className="app-header"><div className="header-inner">
-                        <div className="brand-lockup"><img className="brand-mark" src="/commercial-audits/assets/pb-logo.png" alt="Pool Bros logo" /><div><strong>POOL BROS</strong><small>COMMERCIAL AUDIT STUDIO</small></div></div>
+                        <div className="brand-lockup"><img className="brand-mark" src="/commercial-audits/assets/pb-logo.png" alt="Pool Bros logo" /><div><strong>POOL BROS</strong><small>{isDomesticActive ? 'DOMESTIC SITE SURVEY' : 'AUDIT AND SURVEY STUDIO'}</small></div></div>
                         <nav className="app-nav" aria-label="Main navigation">
-                            {[['dashboard','Overview'],['survey','Site survey'],['assets','Assets'],['upgrades','Upgrades'],['actions','Actions'],['report','Report']].map(([key,label]) => <button key={key} className={`nav-button ${view === key ? 'active' : ''}`} onClick={() => setView(key)} disabled={key !== 'dashboard' && !hasActive}>{label}</button>)}
+                            {(isDomesticActive ? [['dashboard','Overview'],['survey','Site survey'],['report','Report and quote']] : [['dashboard','Overview'],['survey','Site survey'],['assets','Assets'],['upgrades','Upgrades'],['actions','Actions'],['report','Report']]).map(([key,label]) => <button key={key} className={`nav-button ${shownView === key ? 'active' : ''}`} onClick={() => setView(key)} disabled={key !== 'dashboard' && !hasActive}>{label}</button>)}
                         </nav>
                         <div className="header-actions"><button className="button soft hide-small" onClick={downloadBackup} disabled={!hasActive || !!storageError}>↓ Backup</button><button className="button primary" onClick={exportReport} disabled={!hasActive || !!storageError}>Export report</button></div>
                     </div></header>
@@ -2129,7 +2177,7 @@
                         {offlinePrep && <div className="review-strip" role="status">{offlinePrep}</div>}
                         {view === 'dashboard' && (
                             <div>
-                                <div className="dashboard-hero"><div><span className="eyebrow">POOL BROS · COMMERCIAL POOL ASSURANCE</span><h2>Every visit, clearly accounted for.</h2><p>Capture site findings, photograph evidence, asset condition and follow-up actions in one connected audit record.</p></div><div className="hero-actions"><button className="button primary" onClick={startNew} disabled={!!storageError}>+ New site audit</button></div></div>
+                                <div className="dashboard-hero"><div><span className="eyebrow">POOL BROS · AUDITS AND SITE SURVEYS</span><h2>Every visit, clearly accounted for.</h2><p>Commercial audits record findings, evidence, assets and actions. Domestic site surveys capture measurements, condition, access and the works to quote for refurbishments and new builds.</p></div><div className="hero-actions"><button className="button primary" onClick={() => startNew('commercial')} disabled={!!storageError}>+ Commercial audit</button><button className="button primary ds-new" onClick={() => startNew('domestic')} disabled={!!storageError}>+ Domestic site survey</button></div></div>
                                 <div className="metric-grid">
                                     <div className="metric-card"><small>{poolShedBridge ? "Customer audits" : "Audits on this device"}</small><strong>{poolShedBridge ? surveys.filter(a => !linkedCustomerId || a.customerId === linkedCustomerId).length : surveys.length}</strong><p>{poolShedBridge ? "Linked Pool Shed visits" : "Saved local visit records"}</p></div>
                                     <div className="metric-card red"><small>Critical findings</small><strong>{hasActive ? currentStats.red : 0}</strong><p>Current selected visit</p></div>
@@ -2145,8 +2193,8 @@
                                 <div className="review-strip"><strong>Working at a site without internet?</strong> While connected, open the customer audit and select <button type="button" className="button soft" disabled={offlinePreparing || !hasActive} onClick={prepareOffline}>{offlinePreparing ? 'Preparing…' : 'Prepare this iPad for offline use'}</button> before you leave. Answers, assets, actions and photographs save on this device first. Browser speech recognition may need internet, so type notes when offline.</div>
                                 {hasActive && <div className={`handover-panel ${handover.phase}`} role="status"><div><strong>{handover.phase === 'ready' ? '✓ Handover confirmed' : 'Moving from iPad to office?'}</strong><p>{handover.message || 'When you reconnect, check this visit and every linked photo against the shared customer record before changing devices.'}</p></div><button type="button" className="button dark" onClick={checkHandover} disabled={handover.phase === 'checking' || !!storageError}>{handover.phase === 'checking' ? 'Checking…' : handover.phase === 'ready' ? 'Check again' : 'Check handover'}</button></div>}
                                 <div className="dashboard-grid">
-                                    <section className="workspace-panel"><div className="workspace-panel-head"><div><span className="eyebrow">VISIT LIBRARY</span><h3>Saved audits</h3><p>Select a visit to continue, review or export.</p></div></div><div className="visit-list">
-                                        {surveys.filter(a => !poolShedBridge || (linkedCustomerId ? a.customerId === linkedCustomerId : a.customerId === selectedCustomerId)).length === 0 ? <div className="empty-state">No audits are linked to this customer yet. Start a new site audit.</div> : surveys.filter(a => !poolShedBridge || (linkedCustomerId ? a.customerId === linkedCustomerId : a.customerId === selectedCustomerId)).map(audit => { const counts = auditModel.stats(audit, checklistConfig); const complete = counts.total ? Math.round((counts.total - counts.ni) / counts.total * 100) : 0; return <div className="visit-row" key={audit.id}><div className="visit-info"><strong>{audit.metadata?.['site-name'] || 'Untitled audit'}{audit.historicalExample && <span className="sample-tag">Historical example</span>}</strong><small>Visit {audit.metadata?.['visit-date'] || 'date pending'} · Updated {audit.updatedAt ? new Date(audit.updatedAt).toLocaleString('en-GB') : 'date pending'} · {counts.red} red / {counts.amber} amber</small><div className="visit-meter"><span style={{width:`${complete}%`}} /></div></div><div className="visit-actions"><button className="button" onClick={() => selectAudit(audit)} disabled={!!storageError || deletingAudit}>{audit.id === surveyData.id && hasActive ? 'Continue' : 'Open'}</button>{poolShedBridge?.canDelete(audit) && <button type="button" className="button danger-outline" onClick={() => setAuditToDelete(audit)} disabled={!!storageError || deletingAudit} aria-label={`Delete audit for ${audit.metadata?.['site-name'] || 'Untitled audit'}`}>Delete</button>}</div></div>; })}
+                                    <section className="workspace-panel"><div className="workspace-panel-head"><div><span className="eyebrow">VISIT LIBRARY</span><h3>Saved audits and surveys</h3><p>Select a visit to continue, review or export.</p></div></div><div className="visit-list">
+                                        {surveys.filter(a => !poolShedBridge || (linkedCustomerId ? a.customerId === linkedCustomerId : a.customerId === selectedCustomerId)).length === 0 ? <div className="empty-state">No audits or surveys are linked to this customer yet. Start a commercial audit or a domestic site survey.</div> : surveys.filter(a => !poolShedBridge || (linkedCustomerId ? a.customerId === linkedCustomerId : a.customerId === selectedCustomerId)).map(audit => { const domestic = domesticSurvey.isDomestic(audit); const counts = auditModel.stats(audit, checklistConfig); const prog = domestic ? domesticSurvey.progress(audit) : null; const dcalc = domestic ? domesticSurvey.calculate(audit.domestic) : null; const complete = domestic ? Math.round(prog.done / prog.total * 100) : counts.total ? Math.round((counts.total - counts.ni) / counts.total * 100) : 0; return <div className="visit-row" key={audit.id}><div className="visit-info"><strong>{audit.metadata?.['site-name'] || 'Untitled audit'}<span className={`kind-tag ${domestic ? 'domestic' : 'commercial'}`}>{domestic ? 'Domestic survey' : 'Commercial audit'}</span>{audit.historicalExample && <span className="sample-tag">Historical example</span>}</strong><small>Visit {audit.metadata?.['visit-date'] || 'date pending'} · Updated {audit.updatedAt ? new Date(audit.updatedAt).toLocaleString('en-GB') : 'date pending'} · {domestic ? `${domesticSurvey.label(domesticSurvey.PROJECT_TYPES, domesticSurvey.normalise(audit.domestic).project.type, 'Project type to choose')}${dcalc.area ? ` · ${dcalc.area} m², ${dcalc.volume} m³` : ''}` : `${counts.red} red / ${counts.amber} amber`}</small><div className="visit-meter"><span style={{width:`${complete}%`}} /></div></div><div className="visit-actions"><button className="button" onClick={() => selectAudit(audit)} disabled={!!storageError || deletingAudit}>{audit.id === surveyData.id && hasActive ? 'Continue' : 'Open'}</button>{poolShedBridge?.canDelete(audit) && <button type="button" className="button danger-outline" onClick={() => setAuditToDelete(audit)} disabled={!!storageError || deletingAudit} aria-label={`Delete audit for ${audit.metadata?.['site-name'] || 'Untitled audit'}`}>Delete</button>}</div></div>; })}
                                     </div></section>
                                     <aside className="workspace-panel backup-panel"><div className="workspace-panel-head"><div><span className="eyebrow">DATA CONTROL</span><h3>Audit backups</h3><p>Keep an independent copy after every visit.</p></div></div><div className="backup-copy"><strong>Audits save on this device before they sync to the customer profile.</strong> JSON backups include answers and asset details. Photographs remain in the protected device media store until uploaded; a JSON backup alone does not contain their image files. Keep this iPad until the handover check passes.</div><div className="backup-actions"><button className="button dark" onClick={downloadBackup} disabled={!hasActive || !!storageError}>Download current backup</button><button className="button" onClick={() => importInput.current?.click()} disabled={!!storageError}>Restore backup</button><input ref={importInput} type="file" accept=".json,application/json" onChange={restoreBackup} hidden /></div><p className="backup-message">Run Check handover before switching devices. Keep the iPad and its browser data until the audit and photos are confirmed.</p></aside>
                                 </div>
@@ -2154,7 +2202,8 @@
                             </div>
                         )}
 
-                        {view === 'survey' && hasActive && (
+                        {shownView === 'survey' && isDomesticActive && <DomesticSurvey record={surveyData} customer={connectedCustomer} onDomestic={updateDomestic} onMetadata={updateMetadata} onPersist={saveNow} />}
+                        {shownView === 'survey' && hasActive && !isDomesticActive && (
                             <div className="space-y-5 pb-24">
                                 <div className="survey-hero"><div><span className="eyebrow">ACTIVE SITE VISIT {surveyData.historicalExample ? '· HISTORICAL EXAMPLE' : ''}</span><h2>{surveyData.metadata['site-name'] || 'New site audit'}</h2><p>{surveyData.metadata['visit-date'] || 'Visit date to be entered'} · {surveyData.metadata['inspector'] || 'Lead inspector to be entered'} · {currentStats.total} inspection points</p><button type="button" className="button soft" onClick={returnToCustomer}>← {poolShedBridge.getCustomers().find(c => c.id === surveyData.customerId)?.name || 'Customer'} profile</button></div><div className="survey-progress"><strong>{completionPercent}%</strong><span>Recorded or marked not applicable</span><div className="progress-track"><i style={{width:`${completionPercent}%`}} /></div></div></div>
                                 <nav className="section-jump" aria-label="Jump to audit section"><a href="#site-details">Site details</a><a href="#site-mission">Mission</a><a href="#site-assets">Assets</a>{checklistConfig.sections.slice(1).map(section => <a href={`#section-${section.id}`} key={section.id}>{section.title}</a>)}</nav>
@@ -2183,7 +2232,7 @@
                             </div>
                         )}
 
-                        {view === 'assets' && (
+                        {shownView === 'assets' && (
                             <AssetRegistry
                                 assets={surveyData.assets}
                                 onAdd={addAsset}
@@ -2195,7 +2244,7 @@
                             />
                         )}
 
-                        {view === 'upgrades' && (
+                        {shownView === 'upgrades' && (
                             <UpgradeModule
                                 assets={surveyData.assets}
                                 upgrades={surveyData.upgrades}
@@ -2206,11 +2255,12 @@
                             />
                         )}
 
-                        {view === 'actions' && (
+                        {shownView === 'actions' && (
                             <ActionRegister surveyData={surveyData} onUpdate={updateAction} />
                         )}
 
-                        {view === 'report' && hasActive && (
+                        {view === 'report' && isDomesticActive && <DomesticReport record={surveyData} onDomestic={updateDomestic} onExport={exportReport} onCreateQuote={createQuoteFromSurvey} onOpenQuote={openQuote} quoteBusy={quoteBusy} draftSummary={domesticSurvey.draftSummary} />}
+                        {view === 'report' && hasActive && !isDomesticActive && (
                             <ReportView surveyData={surveyData} comparison={comparison} previousVisit={previousVisit} onSummary={updateSummary} onItemPhotos={updateItemPhotos} onAssetPhotos={updateAssetPhotos} onExport={exportReport} />
                         )}
                     </main>
