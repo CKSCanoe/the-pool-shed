@@ -254,7 +254,7 @@ Owner asked (9 Dec 2026) for a "normal site survey" next to the commercial pool 
 | DS8 | Recommended works (24 common items plus your own lines), next steps, quote-by date, office notes | **New · Browser tested** | — |
 | DS9 | Report and quote: client summary with "Draft from survey"; "Create quote from this survey" makes a draft project quote in the Quote Studio with the pool layout filled in and each recommended work as a line to price; opening it again goes to the same quote. Nothing is sent to the customer | **New · Browser tested in the real app** | sample data only |
 | DS10 | Client PDF: cover with pool size, project and brief, at-a-glance figures, plan and profile drawings, measured and worked-out tables, condition and equipment, site and access, works and next steps, photos and sketches, notes. The budget and office notes are never printed | **New · Browser tested** | 8-page sample PDF checked page by page |
-| DS11 | App release | **Built · not yet released** | — |
+| DS11 | App release | **Deployed · verified on live** 9 Dec 2026 (merge commit build, live and Vercel checks green; live cache `pool-shed-v1.143.0-domestic-survey`) | check-live: live matches this build, 240 files; `domestic-survey.js`, `domestic-survey-ui.jsx` and `domestic-survey-pdf.js` served and identical to the build; no database change |
 
 ---
 
@@ -271,7 +271,7 @@ Owner asked (9 Dec 2026) for the pool audit to be "more professional", to "use t
 | AR5 | PDF: cover shows the overall rating and a report reference; new executive summary (rating banner, mission, location, summary, counts) and traffic-light scorecard pages; every page has a section heading; photos framed; footer shows the site and reference. Finding tables now fill the page width (removes a table warning) | **New · Browser tested** | 19-page sample PDF checked page by page, sample data only |
 | AR7 | Last visit: a new audit offers to bring forward the site details, location description and equipment list from the customer's previous visit (findings, ratings, photos and asset condition are never copied; nothing already entered is overwritten). The Report tab and PDF compare with the last visit: resolved, still open, got worse and new, area by area | **New · Unit and browser tested** | earlier audit unchanged |
 | AR8 | Explanations: a "How to read this report" page with contents, what each light means and what to do next, how the overall rating is worked out; "What happens next" on the summary; every area has an "About this area" panel and an optional inspector's comment; every check says why it matters in plain English; glossary of pool terms | **New · Unit and browser tested** | every checklist item has an explanation |
-| AR6 | App release | **Built · not yet released** | — |
+| AR6 | App release | **Deployed · verified on live** 9 Dec 2026 (merge commit build and live checks green; live cache `pool-shed-v1.142.0-audit-report-r2`) | check-live: live matches this build, 237 files; `report-explain.js` and `report-studio.js` served; no database change |
 
 ---
 
