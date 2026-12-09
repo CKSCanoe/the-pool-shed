@@ -63,7 +63,9 @@ function serve() {
     // A new domestic survey starts from the customer with the address filled in.
     assert.match(await frame.textContent('.ds-hero'), /DOMESTIC SITE SURVEY/);
     assert.equal(await frame.inputValue('#ds-project input[placeholder^="Customer address"]'), '1 Sample Lane, Exampletown, AB1 2CD');
-    assert.equal(await frame.locator('nav.app-nav button').allTextContents().then(t => t.join('|')), 'Overview|Site survey|Report and quote');
+    // v1.144: the survey opens in its own record page with tabs and a way back to the list.
+    assert.equal(await frame.locator('nav.record-tabs button').allTextContents().then(t => t.join('|')), 'Site survey|Water tests|Photos and sign-off|Report and quote');
+    assert.match(await frame.textContent('.record-back'), /Domestic surveys/);
     await frame.click('#ds-project .ds-card:has-text("Pool refurbishment")');
     await frame.fill('#ds-project input[placeholder^="For example: £40k"]', 'SECRET-BUDGET-40K');
     await frame.click('#ds-brief .ds-chip:has-text("Lower running costs")');
@@ -133,6 +135,41 @@ function serve() {
     assert.equal(saved.domestic.sketches.length, 1);
     assert.deepEqual(Object.keys(saved.domestic.scope.items).sort(), ['heat-pump', 'liner']);
 
+    // v1.144 water tests: guide lights for a domestic pool.
+    await frame.click('nav.record-tabs >> text=Water tests');
+    await frame.fill('[data-water="ph"]', '8.2');
+    await frame.fill('[data-water="freeChlorine"]', '2');
+    assert.match(await frame.getAttribute('.pv-reading:has([data-water="ph"])', 'class'), /red|amber/);
+    assert.match(await frame.getAttribute('.pv-reading:has([data-water="freeChlorine"])', 'class'), /green/);
+    // Required photos, signatures and completing the visit.
+    await frame.click('nav.record-tabs >> text=Photos and sign-off');
+    const png = fs.readFileSync(path.join(ROOT, 'commercial-audits/assets/pool-bros-logo-small.png'));
+    await frame.setInputFiles('[data-shot="whole-pool"]', { name: 'pool.png', mimeType: 'image/png', buffer: png });
+    await frame.waitForSelector('.pv-shot.done');
+    const surveyor = frame.locator('.pv-signer').nth(0);
+    await surveyor.locator('input').nth(0).fill('Sample Surveyor');
+    assert.match(await frame.textContent('.pv-complete'), /Still needed: surveyor signature/);
+    await surveyor.locator('button:has-text("Sign here")').click();
+    const pad = surveyor.locator('.pv-sign-canvas');
+    await pad.scrollIntoViewIfNeeded();
+    const sb = await pad.boundingBox();
+    await page.mouse.move(sb.x + 20, sb.y + 40); await page.mouse.down();
+    await page.mouse.move(sb.x + 160, sb.y + 20, { steps: 10 }); await page.mouse.move(sb.x + 260, sb.y + 60, { steps: 10 }); await page.mouse.up();
+    await surveyor.locator('button:has-text("Save signature")').click();
+    await surveyor.locator('.pv-signature').waitFor();
+    await frame.check('.pv-signer:nth-child(2) input[type=checkbox]');
+    await frame.click('button:has-text("Mark as complete")');
+    await frame.waitForSelector('.pv-complete.done');
+    await frame.locator('#pv-signoff').screenshot({ path: path.join(ART, 'sign-off.png') });
+    await page.waitForTimeout(600);
+    saved = await last();
+    assert.equal(saved.waterTests.readings.ph, '8.2');
+    assert.equal(saved.shots['whole-pool'].length, 1);
+    assert.equal(saved.signoff.surveyor.name, 'Sample Surveyor');
+    assert.ok(saved.signoff.surveyor.signature && saved.signoff.surveyor.signature.image, 'surveyor signature saved as a photo');
+    assert.equal(saved.signoff.client.absent, true);
+    assert.ok(saved.workflow.completedAt, 'visit marked complete');
+
     // Report tab: summary draft, quote hand-off, PDF.
     await frame.click('nav.app-nav >> text=Report and quote');
     await frame.waitForSelector('.ds-report-figures');
@@ -158,20 +195,36 @@ function serve() {
     const pdfPath = path.join(ART, 'survey.pdf');
     await download.saveAs(pdfPath);
     const pdf = fs.readFileSync(pdfPath, 'latin1');
-    for (const text of ['SITE SURVEY', 'Your project', 'Your pool', 'Condition of your pool', 'Site and access', 'Recommended works and next steps', 'Photographs and sketches', 'About this survey',
+    for (const text of ['Domestic Site Survey', 'Your project', 'Water test results', 'Whole pool from each end', 'Photo 1. ', 'For Pool Bros Limited', 'Customer not available on the day', 'Sample Surveyor', 'Page 1 of', 'Your pool', 'Condition of your pool', 'Site and access', 'Recommended works and next steps', 'Photographs and sketches', 'Survey record and sign-off',
       'New liner', 'Blue 0.75 mm liner with new beading', '32 ft 10 in', 'Micro digger', 'Overhead cables', 'Liner faded and wrinkled', 'Sample Pumps SP-100', 'Prepare the quotation']) {
       assert.ok(pdf.includes(text), `PDF contains "${text}"`);
     }
     for (const text of ['SECRET-BUDGET-40K', 'OFFICE-ONLY-NOTE']) assert.ok(!pdf.includes(text), `PDF never prints "${text}"`);
 
-    // The library shows both kinds.
-    await frame.click('nav.app-nav >> text=Overview');
-    assert.match(await frame.textContent('.visit-list'), /Domestic survey/);
-    assert.match(await frame.textContent('.visit-list'), /Commercial audit/);
-    assert.match(await frame.textContent('.hero-actions'), /\+ Domestic site survey/);
+    // Downloading the report of a completed visit marks it issued.
+    await page.waitForTimeout(600);
+    saved = await last();
+    assert.ok(saved.workflow.issuedAt, 'report marked issued');
+
+    // v1.144 list pages: back to Domestic surveys, then the overview and the commercial list.
+    await frame.click('.record-back');
+    await frame.waitForSelector('.pv-table');
+    assert.match(await frame.textContent('.pv-table'), /Sample Garden Pool/);
+    assert.equal(await frame.locator('.pv-table .pv-stage.issued').count(), 1);
+    await page.screenshot({ path: path.join(ART, 'domestic-list.png') });
+    await frame.evaluate(() => window.__POOL_AUDIT_NAVIGATE__('overview'));
+    await frame.waitForSelector('.pv-kpis');
+    assert.match(await frame.textContent('.pv-page'), /Sample Garden Pool/);
+    await page.screenshot({ path: path.join(ART, 'overview.png') });
+    await frame.evaluate(() => window.__POOL_AUDIT_NAVIGATE__('commercial'));
+    await frame.waitForSelector('.pv-table');
+    assert.equal(await frame.locator('.pv-table tbody tr').count(), 1, 'only the commercial audit is in the commercial list');
+    await frame.evaluate(() => window.__POOL_AUDIT_NAVIGATE__('domestic'));
+    await frame.waitForSelector('.pv-table .pv-stage.issued');
 
     // Phone width: the survey fits without sideways scrolling.
-    await frame.click('.visit-row:has-text("Domestic survey") button:has-text("Continue")');
+    await frame.click('.pv-table tbody tr button:has-text("Open")');
+    await frame.waitForSelector('.ds-survey');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(300);
     const overflow = await frame.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -1,4 +1,4 @@
-/* Pool Shed v1.143.0 — back-office frame (blueprint step 1).
+/* Pool Shed v1.144.0 — back-office frame (blueprint step 1).
    1. The menu grouped into eight areas (plus Reports and Settings). Every existing page stays where it was, under its area;
       a "Classic menu" switch brings back the old flat menu for anyone who prefers it.
    2. Home queues: what needs doing today, by role, each opening the list to act on.
@@ -7,10 +7,11 @@
 (function(global){
   'use strict';
   var AREAS = [
-    { id: 'home', label: 'Home & My Work', tabs: ['dashboard', 'mywork', 'audits'] },
+    { id: 'home', label: 'Home & My Work', tabs: ['dashboard', 'mywork'] },
     { id: 'customers', label: 'Customers', tabs: ['crm'] },
     { id: 'sales', label: 'Sales', tabs: ['salesorders', 'quotes'] },
     { id: 'projects', label: 'Projects', tabs: ['jobs'] },
+    { id: 'audits', label: 'Audits & surveys', tabs: ['audits'] },
     { id: 'purchasing', label: 'Purchasing', tabs: ['purchase'] },
     { id: 'stock', label: 'Stock', tabs: ['products', 'locations', 'warehouse', 'fulfilment'] },
     { id: 'team', label: 'Team & Vans', tabs: ['fleet'] },
@@ -18,7 +19,7 @@
     { id: 'reports', label: 'Reports', tabs: ['analytics'] },
     { id: 'settings', label: 'Settings', tabs: ['settings', 'automation'] }
   ];
-  var LABELS = { dashboard: 'Home', mywork: 'My Work', audits: 'Pool Audits', quotes: 'Quotes', salesorders: 'Sales Orders', products: 'Products',
+  var LABELS = { dashboard: 'Home', mywork: 'My Work', audits: 'Audits & surveys', quotes: 'Quotes', salesorders: 'Sales Orders', products: 'Products',
                  locations: 'Inventory', warehouse: 'Warehouse', fulfilment: 'Fulfilment', settings: 'Settings', automation: 'Automation' };
   var PREF = 'poolshed:menu-style';
   var FINANCE = ['Admin', 'Management', 'Manager', 'Accounts'];
@@ -37,10 +38,12 @@
   // ---------- 1. Menu (v1.66): 11 areas, each page in one place, everything else under the area's "More" ----------
   // Each page is [section, sub-page, label]. Pages open through the existing screens, so nothing moves or is lost.
   var MENU = [
-    { id: 'home', label: 'Home', pages: [['dashboard', '', 'Today'], ['mywork', '', 'My work'], ['audits', 'All Audits', 'Pool audits']] },
+    { id: 'home', label: 'Home', pages: [['dashboard', '', 'Today'], ['mywork', '', 'My work']] },
+    // v1.144: audits and site surveys have their own area: commercial and domestic each have a page.
     { id: 'sales', label: 'Sales', pages: [['salesorders', 'Sales Orders', 'Orders'], ['quotes', 'Quotes', 'Quotes'], ['salesorders', 'Contracts', 'Contracts'], ['salesorders', 'Tenders', 'Tenders'], ['salesorders', 'Web Orders', 'Web orders'], ['salesorders', 'Sales Credits', 'Returns & credits']] },
     { id: 'customers', label: 'Customers', pages: [['crm', 'All Customers', 'Customers'], ['crm', 'Follow-ups', 'Follow-ups'], ['crm', 'Segments', 'Segments'], ['crm', 'Statements & chasing', 'Statements & chasing']] },
     { id: 'projects', label: 'Projects', pages: [['jobs', 'Projects', 'Projects'], ['jobs', 'Tool Register', 'Tool register']] },
+    { id: 'audits', label: 'Audits & surveys', pages: [['audits', 'Overview', 'Overview'], ['audits', 'Commercial Audits', 'Commercial audits'], ['audits', 'Domestic Surveys', 'Domestic surveys'], ['audits', 'Action Register', 'Action register']] },
     { id: 'purchasing', label: 'Purchasing', pages: [['purchase', 'To Order', 'To order'], ['purchase', 'Purchase Orders', 'Purchase orders'], ['purchase', 'Suppliers', 'Suppliers'], ['purchase', 'Supplier Returns & Credits', 'Supplier returns']] },
     { id: 'stock', label: 'Stock', pages: [['products', 'Product Command', 'Products'], ['locations', 'Stock', 'Stock levels'], ['products', 'Core Stock', 'Core stock'], ['products', 'Stock Insights', 'Insights'], ['locations', 'Cycle Counts', 'Counts'], ['locations', 'Transfers & Top-Ups', 'Transfers'], ['locations', 'Stock Movements', 'Movements']] },
     { id: 'warehouse', label: 'Warehouse', pages: [['warehouse', 'Work Queue', 'Today’s work'], ['warehouse', 'Inbound', 'Goods in'], ['warehouse', 'Phone Picking', 'Phone picking'], ['fulfilment', 'Pick Queue', 'Pick & pack'], ['fulfilment', 'Dispatch', 'Dispatch & collections'], ['warehouse', 'Returns & Quarantine', 'Returns & quarantine'], ['fulfilment', 'Delivery Exceptions', 'Problems']] },
@@ -50,7 +53,7 @@
     { id: 'settings', label: 'Settings', pages: [['settings', 'Company Settings', 'Company'], ['settings', 'Users', 'Users'], ['settings', 'Roles & Permissions', 'Roles'], ['settings', 'Statuses', 'Statuses'], ['settings', 'Notifications', 'Emails & alerts'], ['settings', 'Web Shop', 'Web shop'], ['settings', 'Integrations', 'Integrations']] }
   ];
   // Which area each section belongs to (for "More" and for pages opened from elsewhere).
-  var OWNER = { dashboard: 'home', mywork: 'home', audits: 'home', salesorders: 'sales', quotes: 'sales', crm: 'customers', jobs: 'projects', purchase: 'purchasing',
+  var OWNER = { dashboard: 'home', mywork: 'home', audits: 'audits', salesorders: 'sales', quotes: 'sales', crm: 'customers', jobs: 'projects', purchase: 'purchasing',
     products: 'stock', locations: 'stock', warehouse: 'warehouse', fulfilment: 'warehouse', fleet: 'team', accounting: 'accounts', analytics: 'reports', settings: 'settings', automation: 'settings' };
   // Sub-pages these screens have but do not list in the old side menu.
   var EXTRA = { accounting: ['Month End', 'Customer Accounts', 'Credits & Returns', 'Record a Purchase', 'Payables', 'Supplier Accounts', 'Three-Way Match', 'Xero Sync', 'Reconciliation', 'Reports'],
@@ -73,7 +76,7 @@
     return { tab: a, sub: s, area: area || null, label: hit ? hit.page[2] : (s || '') };
   }
   // v1.91: one outline icon per menu area, drawn in the menu's text colour
-  var AREA_ICON = { home: 'home', sales: 'receipt', customers: 'users', projects: 'pool', purchasing: 'cart', stock: 'package', warehouse: 'truck', team: 'van', accounts: 'pound', reports: 'chart', settings: 'settings' };
+  var AREA_ICON = { home: 'home', sales: 'receipt', customers: 'users', projects: 'pool', audits: 'clipboard', purchasing: 'cart', stock: 'package', warehouse: 'truck', team: 'van', accounts: 'pound', reports: 'chart', settings: 'settings' };
   function areaIcon(id){ return typeof global.PoolShedIcon === 'function' && AREA_ICON[id] ? global.PoolShedIcon(AREA_ICON[id], { size: 17 }) : ''; }
   function navHtml(tabs, active, activeSub, subGroups, defaultSub){
     var allowed = {}; tabs.forEach(function(t){ allowed[t.id] = t; });
@@ -129,6 +132,10 @@
     'salesorders|Web Orders': 'Orders from the website, waiting to become sales orders.',
     'salesorders|Sales Credits': 'Customer returns and credit notes: receive the goods, restock or quarantine, credit the customer.',
     'quotes|Quotes': 'Quotes being written, sent and accepted.',
+    'audits|Overview': 'Commercial audits and domestic site surveys for every customer: what is in progress, due and waiting.',
+    'audits|Commercial Audits': 'Site inspections with traffic-light findings, water tests, actions and a client report.',
+    'audits|Domestic Surveys': 'First visits for pool refurbishments and new pools: measurements, condition, access and the works to quote.',
+    'audits|Action Register': 'Every amber and red finding from the commercial audits, with who is responsible and when it is due.',
     'purchase|Purchase Orders': 'Orders to suppliers: sent, confirmed, received, billed and paid.',
     'products|Product Command': 'Your catalogue at a glance, with what needs attention first.'
   };

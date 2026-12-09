@@ -9,15 +9,15 @@ const auditHtml = read('public/commercial-audits/index.html');
 const permissionSource = read('public/settings-permissions-engine.js');
 const worker = read('public/service-worker.js');
 
-assert.match(shell, /id: "audits", label: "Pool Audits"/);
+assert.match(shell, /id: "audits", label: "Audits & Surveys"/);
 assert.match(html, /id="screen-audits"/);
-assert.match(html, /commercial-audits\/embedded\.css\?v=1\.143\.0/);
+assert.match(html, /commercial-audits\/embedded\.css\?v=1\.144\.0/);
 assert.match(shell, /data-crm-profile-tab="audits"/);
 assert.match(shell, /data-new-pool-audit/);
 assert.match(shell, /data-open-pool-audit/);
 assert.match(auditHtml, /poolShedBridge\.save\(survey, options\)/);
 assert.match(auditHtml, /useState\(linkedCustomerId \|\| ''\)/, 'new visits require an explicit CRM customer selection');
-assert.match(auditHtml, /Choose the customer before starting an audit/);
+assert.match(read('public/commercial-audits/src/audit-pages-ui.jsx'), /Choose the customer\. The visit is saved to their profile\./, 'v1.144: new visits start from a customer picker');
 assert.match(auditHtml, /catch \{ record = auditModel\.normalise\(surveyDataRef\.current\); emergency = true; \}/, 'visible answers can be backed up if save fails');
 assert.match(auditHtml, /Audit save failed: \$\{error\.message\}/, 'save failures show the actual cause');
 assert.match(auditHtml, /id="metadata-org-name" value=\{surveyData\.customerId \|\| ''\}/, 'organisation dropdown uses the CRM customer ID');

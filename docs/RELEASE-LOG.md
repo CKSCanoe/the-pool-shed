@@ -238,6 +238,30 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Audits and site surveys · v1.144.0 · branch `audits-surveys-pages`
+
+Owner asked (9 Dec 2026) for the commercial audit and the domestic survey to "have its own pages and layouts so it has its own location on the side menus", to "look on other systems for the same sort of systems and add anything we think will work for us", for "all singing and dancing audits for both commercial and domestic" that "work and look like the system", a "better and more professional" PDF in the style of the Pool Bros care agreement, and the full Pool Bros logo on a transparent background, not black. Ideas taken from field-inspection and pool-service apps (scored inspections, action registers with owners and due dates, e-signatures, photo mark-up, required photos, water-test logs, scheduled next visits) and from PWTAG guidance for the water ranges. Front end only: no database change. New fields (`workflow`, `waterTests`, `shots`, `signoff`) are added to an audit or survey only when used; every existing audit, survey, finding and photo carries on as it was.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| AS1 | Own side-menu area "Audits & surveys" (after Projects, clipboard icon) with four pages: Overview, Commercial audits, Domestic surveys, Action register. Removed from Home. Old saved page names (All Audits, Site Visits) open the matching new page. The menu moves the open studio without reloading it | **New · Unit and browser tested** | `test-audits-system-v1144`, `test-navigation-v166` |
+| AS2 | Overview page: commercial audits and domestic surveys this month, visits in progress, open and overdue actions, surveys awaiting a quote, average audit score; recently worked on; next visits due; device, offline and backup tools | **New · Browser tested** | `test-audits-pages-browser-v1144` |
+| AS3 | Commercial audits and Domestic surveys list pages: search by site, customer or inspector; filter by stage (In progress, Completed, Report issued) with counts; progress, score, red/amber/green counts, next visit, quote link; open or delete | **New · Browser tested** | — |
+| AS4 | Action register across every commercial audit: open, overdue, priority (red), ready for review, all; owner, due date, follow-up; opens the audit at its actions | **New · Browser tested** | — |
+| AS5 | New visit starts from a searchable customer picker (name, code or address) | **New · Browser tested** | — |
+| AS6 | Each visit opens as its own record page: back to its list, kind, site name, stage and score, Download report, and tabs (commercial: Site survey, Water tests, Assets, Upgrades, Actions, Photos and sign-off, Report; domestic: Site survey, Water tests, Photos and sign-off, Report and quote) | **New · Browser tested** | — |
+| AS7 | Water tests: free, combined (worked out from total when left blank) and total chlorine, pH, alkalinity, calcium, TDS (against fill water + 1,000), stabiliser, salt, temperature; a guide light and a plain-English reason on each reading; commercial ranges from PWTAG, domestic from common UK service ranges | **New · Unit and browser tested** | — |
+| AS8 | Required photo checklist (7 shots each for commercial and domestic) and photo mark-up (draw in red, yellow, blue or white; the original is kept) | **New · Browser tested** | — |
+| AS9 | Sign-off: arrival and leaving times, inspector or surveyor and customer names and on-screen signatures (or "customer not available"), next visit (3, 6 or 12 months quick picks), Mark as complete (locks the sign-off), Reopen. Downloading the report of a completed visit marks it "Report issued" | **New · Unit and browser tested** | — |
+| AS10 | Compliance score for commercial audits (green 1, amber ½, red 0, not-rated left out) on the list, record and report | **New · Unit tested** | — |
+| AS11 | Studio in the Pool Shed look: system colours, font, buttons, cards, tabs and inputs; light and dark follow Pool Shed; sits in the page without a box; fits a phone | **New · Browser tested** | dark and 390 px screenshots |
+| AS12 | Reports in the Pool Bros document style (as the care agreement): full Pool Bros logo, blue client line and rule, report information table, key figures in large type, "01 \| Title" sections, steel-blue striped tables, running header and "Pool Bros © year · Page x of y" footer. Commercial adds the score and priority actions on page 1, water test results and visit record and sign-off with signatures; domestic adds water tests, required photos and sign-off | **New · Browser tested** | 19-page commercial and 9-page domestic sample PDFs checked page by page |
+| AS13 | Full Pool Bros logo cut out of its black background (transparent PNG, two sizes) | **New** | 960×584 RGBA |
+| AS14 | Fixed: opening a visit no longer re-saves it with a new date | **Fixed · Browser tested** | — |
+| AS15 | App release | **Built · not yet released** | — |
+
+---
+
 ## Domestic site survey · v1.143.0 · branch `domestic-site-survey`
 
 Owner asked (9 Dec 2026) for a "normal site survey" next to the commercial pool audit, "for when I'm quoting domestic jobs", to get "the pool measurements etc" on the first site visit for pool refurbishments and new pool builds, built as "the best professional tool for this". Front end only: no database change. A survey is stored in the same Pool Audits library with `kind: 'domestic'`; every existing audit (no `kind`) stays a commercial audit and carries on as it was.

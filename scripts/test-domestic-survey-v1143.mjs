@@ -87,7 +87,7 @@ for (const file of ['domestic-survey.js', 'domestic-survey-pdf.js']) { assert.ok
 assert.ok(html.includes('<script type="text/babel" src="/commercial-audits/src/domestic-survey-ui.jsx"></script>'));
 assert.ok(html.indexOf('domestic-survey-ui.jsx') < html.indexOf('<script type="text/babel">\n'), 'survey screens load before the main audit script');
 assert.ok(worker.includes("'./commercial-audits/src/domestic-survey-ui.jsx'"));
-assert.match(html, /startNew\('domestic'\)/); assert.match(html, /routeParams\.get\('kind'\) === 'domestic'/); assert.match(html, /walk\(copy\.domestic\)/);
+assert.match(fs.readFileSync('public/commercial-audits/src/audit-pages-ui.jsx', 'utf8'), /onNew\('domestic'\)/); assert.match(html, /openRecord\(newRecord\(kind, customer\)\)/); assert.match(html, /routeParams\.get\('kind'\) === 'domestic'/); assert.match(html, /walk\(copy\.domestic\)/);
 assert.match(legacy, /createQuoteFromSurvey: async function\(record, plan\)/); assert.match(legacy, /openQuote: function\(quoteId\)/);
 assert.match(legacy, /data-new-pool-survey=/); assert.match(legacy, /params\.set\('kind', 'domestic'\)/);
 assert.match(legacy, /canAccessTab\('quotes'\)/, 'quote hand-off checks Quotes access');

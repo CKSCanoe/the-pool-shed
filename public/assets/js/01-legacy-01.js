@@ -82,7 +82,7 @@ const seed = {
       const tabs = [
         { id: "dashboard", label: "Dashboard", title: "The Pool Shed", intro: "A clear live view of sales, stock, vans, purchasing, fulfilment and anything that needs action today." },
         { id: "mywork", label: "My Work", title: "My Work", intro: "Owned actions, approvals and operational exceptions that need attention." },
-        { id: "audits", label: "Pool Audits", title: "Pool Audits and Site Surveys", intro: "Commercial site audits, and domestic site surveys for refurbishments and new builds, linked to the customer." },
+        { id: "audits", label: "Audits & Surveys", title: "Audits and Site Surveys", intro: "Commercial site audits, and domestic site surveys for refurbishments and new builds, linked to the customer." },
         { id: "crm", label: "CRM", title: "CRM", intro: "Customers, contacts, account context, supplier relationships and connected commercial history." },
         { id: "salesorders", label: "Sales Orders", title: "Sales Orders", intro: "Quotient, WooCommerce and manual orders with custom tags, allocation and status flow." },
         { id: "quotes", label: "Quotes", title: "Quotes · Quote Studio", intro: "Create Quick Quotes or full Project Proposals, send the customer presentation, track engagement and convert accepted work without re-keying." },
@@ -3089,7 +3089,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.143.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.144.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -3470,7 +3470,7 @@ const seed = {
           warehouse: ["Goods In", "QC Checks", "Label Printing", "Guided Putaway", "Transfers", "Returns", "Damaged", "Stock Counts"],
           fulfilment: ["Goods Notes", "Picking List", "Pick", "Pack", "Ship", "Tracking"],
           crm: ["All Customers", "Create Customer"],
-          audits: ["All Audits", "Site Visits", "Action Register"],
+          audits: ["Overview", "Commercial Audits", "Domestic Surveys", "Action Register"],
           jobs: ["Job List", "Create Job", "Project Costing"],
           accounting: ["Invoice Ready", "Draft Invoices", "Xero Linked", "Supplier Bills", "COGS", "Stock Valuation", "Credits"],
           settings: isAdminUser() ? ["Users", "Permissions", "Menu Layout", "My Profile", "My Settings", "Company", "Notifications", "Training", "Automation Rules", "Statuses", "Tags", "Integrations"] : ["Menu Layout", "My Profile", "My Settings", "Training"]
@@ -10814,6 +10814,16 @@ const seed = {
             record: { type: 'quote', id: q.id, label: q.projectName }, before: null, after: { surveyId: saved.id, lines: lines.length }, reason: 'Domestic site survey' });
           return { id: q.id, lines: lines.length };
         },
+        // v1.144: the studio tells Pool Shed which page it is on, so the menu shows the right place.
+        setAuditPage: function(page){
+          const subs = { overview: 'Overview', commercial: 'Commercial Audits', domestic: 'Domestic Surveys', actions: 'Action Register' };
+          if (!subs[page] || active !== 'audits') return false;
+          activeSubPage.audits = subs[page];
+          const frame = document.querySelector('#screen-audits iframe[data-commercial-audits]');
+          if (frame) frame.setAttribute('data-page', page);
+          render();
+          return true;
+        },
         openQuote: function(quoteId){
           requirePoolAuditSession();
           if (!(data.quotes || []).some(function(q){ return String(q.id) === String(quoteId); })) throw Error('That quote is no longer available.');
@@ -10902,15 +10912,31 @@ const seed = {
         if (poolAuditRoute.auditId) params.set('audit', poolAuditRoute.auditId);
         if (poolAuditRoute.newAudit) params.set('new', poolAuditRoute.newAudit);
         if (poolAuditRoute.newAudit && poolAuditRoute.kind === 'domestic') params.set('kind', 'domestic');
-        const src = './commercial-audits/index.html' + (params.toString() ? '?' + params.toString() : '');
+        // v1.144: each menu page (Overview, Commercial audits, Domestic surveys, Action register) is a page of the studio.
+        // Moving between pages keeps the studio open; only a new customer, visit or start reloads it.
+        const page = poolAuditPageFor(activeSubPage.audits);
+        const routeKey = params.toString();
         const frame = screen.querySelector('iframe[data-commercial-audits]');
-        if (frame && frame.getAttribute('src') === src) return;
-        screen.innerHTML = '<div class="pool-audit-embed"><iframe data-commercial-audits title="Pool Bros commercial audit studio" src="' + escapeHtml(src) + '" loading="eager"></iframe></div>';
+        if (frame && frame.getAttribute('data-route') === routeKey) {
+          if (frame.getAttribute('data-page') !== page) {
+            frame.setAttribute('data-page', page);
+            try { if (frame.contentWindow && typeof frame.contentWindow.__POOL_AUDIT_NAVIGATE__ === 'function') frame.contentWindow.__POOL_AUDIT_NAVIGATE__(page); } catch (error) { void error; }
+          }
+          return;
+        }
+        params.set('page', page);
+        const src = './commercial-audits/index.html?' + params.toString();
+        screen.innerHTML = '<div class="pool-audit-embed"><iframe data-commercial-audits data-route="' + escapeHtml(routeKey) + '" data-page="' + escapeHtml(page) + '" title="Pool Bros audits and site surveys" src="' + escapeHtml(src) + '" loading="eager"></iframe></div>';
+      }
+      function poolAuditPageFor(sub) {
+        const pages = { 'Overview': 'overview', 'All Audits': 'overview', 'Commercial Audits': 'commercial', 'Site Visits': 'commercial', 'Domestic Surveys': 'domestic', 'Action Register': 'actions' };
+        return pages[sub] || 'overview';
       }
       function openCommercialAudit(customerId, auditId, newAudit, kind) {
         if (!canAccessTab('audits')) return toast('You do not have permission to open Pool Audits.');
         poolAuditRoute = { customerId: customerId || '', auditId: auditId || '', newAudit: newAudit ? (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : String(Date.now()) + '-' + Math.random()) : '', kind: kind === 'domestic' ? 'domestic' : '' };
         active = 'audits';
+        if (!auditId || kind) activeSubPage.audits = kind === 'domestic' ? 'Domestic Surveys' : 'Commercial Audits';
         render();
       }
 
@@ -11163,7 +11189,7 @@ const seed = {
           button.addEventListener('click', function(){ openCommercialAudit(button.dataset.newPoolSurvey, '', true, 'domestic'); });
         });
         document.querySelectorAll('[data-open-pool-audit]').forEach(function(button){
-          button.addEventListener('click', function(){ openCommercialAudit(button.dataset.auditCustomer, button.dataset.openPoolAudit); });
+          button.addEventListener('click', function(){ const record = (data.poolAudits || []).find(function(row){ return row.id === button.dataset.openPoolAudit; }); openCommercialAudit(button.dataset.auditCustomer, button.dataset.openPoolAudit, false, record && record.kind === 'domestic' ? 'domestic' : 'commercial'); });
         });
         document.querySelectorAll("[data-open-crm-customer]").forEach(function(button) {
           button.addEventListener("click", function() {
@@ -16704,5 +16730,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.143.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.144.0", { updateViaCache:"none" }).catch(function() {});
       });
