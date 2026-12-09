@@ -16,6 +16,7 @@
         if (Array.isArray(response.photos)) photos.push(...response.photos);
         for (const photo of photos) {
           if (!photo || typeof photo.image !== 'string' || !photo.image) continue;
+          if (photo.inReport === false) continue;
           result.push({
             figure: result.length + 1,
             sectionId: section.id,
@@ -24,6 +25,9 @@
             itemLabel: item.label,
             image: photo.image,
             caption: typeof photo.caption === 'string' ? photo.caption.trim() : '',
+            rotation: photo.rotation || 0,
+            brightness: photo.brightness || 1,
+            size: photo.size || 'standard',
             status: response.status || 'ni'
           });
         }
