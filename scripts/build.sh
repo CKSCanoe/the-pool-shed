@@ -124,6 +124,7 @@ run_node_stage "workspace and sales safety" \
   test-no-unused-legacy-v1131.mjs \
   test-workspace-audit-v1451.mjs \
   test-commercial-audits-v146.mjs \
+  test-audit-report-v1142.mjs \
   test-audit-device-recovery.mjs \
   test-quiet-shared-autosave-v1462.mjs \
   test-workspace-sync.mjs \

@@ -16,6 +16,7 @@
     <script src="/commercial-audits/src/asset-report.js"></script>
     <script src="/commercial-audits/src/brand.js"></script>
     <script src="/commercial-audits/src/audit-model.js"></script>
+    <script src="/commercial-audits/src/report-studio.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
         h1, h2, h3, .font-lexend { font-family: 'Lexend', sans-serif; }
@@ -68,6 +69,50 @@
             return copy;
         };
 
+        // Applies the stored rotation and brightness to a copy of each photo for the PDF. Large photos are scaled to 2000 px.
+        const processPhoto = (source, photo) => new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const turn = reportStudio.rotation(photo);
+                    const scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+                    const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = turn % 180 ? h : w;
+                    canvas.height = turn % 180 ? w : h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.translate(canvas.width / 2, canvas.height / 2);
+                    ctx.rotate(turn * Math.PI / 180);
+                    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                    const gain = reportStudio.brightness(photo);
+                    if (gain !== 1) {
+                        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const d = pixels.data;
+                        for (let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] * gain); d[i + 1] = Math.min(255, d[i + 1] * gain); d[i + 2] = Math.min(255, d[i + 2] * gain); }
+                        ctx.putImageData(pixels, 0, 0);
+                    }
+                    resolve(canvas.toDataURL('image/jpeg', 0.9));
+                } catch (error) { reject(new Error('A photo could not be prepared for the report.')); }
+            };
+            img.onerror = () => reject(new Error('A photo could not be prepared for the report.'));
+            img.src = source;
+        });
+        const applyPhotoEdits = async audit => {
+            const copy = JSON.parse(JSON.stringify(audit));
+            const jobs = [];
+            const walk = value => {
+                if (Array.isArray(value)) return value.forEach(walk);
+                if (!value || typeof value !== 'object') return;
+                if (typeof value.image === 'string' && value.image && reportStudio.isEdited(value) && value.inReport !== false) {
+                    jobs.push(processPhoto(photoUrl(value.image), value).then(image => { value.image = image; value.rotation = 0; value.brightness = 1; }));
+                }
+                Object.keys(value).forEach(key => { if (key !== 'image') walk(value[key]); });
+            };
+            walk(copy.responses); walk(copy.assets);
+            await Promise.all(jobs);
+            return copy;
+        };
+
         // The signed-in Pool Shed workspace owns audit persistence and customer links.
         const saveSurvey = async (survey, options) => {
             if (!poolShedBridge) throw new Error('Open Pool Audits from a signed-in Pool Shed workspace.');
@@ -85,6 +130,7 @@
         const assetReport = window.PoolAssetReport;
         const brand = window.PoolBrosBrand;
         const auditModel = window.PoolAuditModel;
+        const reportStudio = window.PoolReportStudio;
 
         // --- Configuration ---
         const checklistConfig = {
@@ -260,6 +306,25 @@
             );
         };
 
+        // Photo edits (rotation, brightness, size, in-report) are stored on the photo record; the original file is unchanged.
+        const PhotoThumb = ({ photo, alt, className = '', ratio = 1 }) => (
+            <span className={`photo-frame ${className}`}><img src={photoUrl(photo.image)} data-business-media-ref={poolShedMedia?.isManagedRef(photo.image) ? photo.image : undefined} alt={alt} style={reportStudio.previewStyle(photo, ratio)} /></span>
+        );
+
+        const PhotoEditTools = ({ photo, onChange, disabled, label, full }) => (
+            <div className="photo-tools">
+                <button type="button" disabled={disabled} onClick={() => onChange(reportStudio.rotate(photo, 'left'))} aria-label={`Rotate ${label} left`} title="Rotate left">⟲</button>
+                <button type="button" disabled={disabled} onClick={() => onChange(reportStudio.rotate(photo, 'right'))} aria-label={`Rotate ${label} right`} title="Rotate right">⟳</button>
+                {full && <select disabled={disabled} value={String(reportStudio.brightness(photo))} onChange={event => onChange({ ...photo, brightness: Number(event.target.value) })} aria-label={`Brightness of ${label}`}>
+                    {reportStudio.BRIGHTNESS.map(([value, text]) => <option key={value} value={String(value)}>{text}</option>)}
+                </select>}
+                {full && <select disabled={disabled} value={reportStudio.size(photo)} onChange={event => onChange({ ...photo, size: event.target.value })} aria-label={`Size of ${label} in the report`}>
+                    {reportStudio.SIZES.map(([value, text]) => <option key={value} value={value}>{text} size</option>)}
+                </select>}
+                <label className="photo-include"><input type="checkbox" disabled={disabled} checked={reportStudio.inReport(photo)} onChange={event => onChange({ ...photo, inReport: event.target.checked })} /> In report</label>
+            </div>
+        );
+
         const ImageUpload = ({ photos, onChange, onBusyChange, onPersist, sectionTitle, itemId, itemLabel }) => {
             const fileInputRef = useRef(null);
             const [error, setError] = useState('');
@@ -315,10 +380,11 @@
                     {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
                     {photos.map((photo, index) => (
                         <div key={`${index}-${photo.image.slice(0, 40)}`} className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-2">
-                            <img src={photoUrl(photo.image)} data-business-media-ref={poolShedMedia?.isManagedRef(photo.image) ? photo.image : undefined} alt={`Evidence ${index + 1} for ${itemLabel}`} className="w-14 h-14 object-cover rounded border border-slate-200 flex-none" />
+                            <PhotoThumb photo={photo} alt={`Evidence ${index + 1} for ${itemLabel}`} className="photo-frame-sm" />
                             <div className="min-w-0 flex-1 space-y-1">
                                 <label className="block text-[10px] font-bold text-slate-500" htmlFor={`caption-${itemId}-${index}`}>Caption for photo {index + 1}</label>
                                 <input id={`caption-${itemId}-${index}`} type="text" disabled={isReading} maxLength="240" value={photo.caption || ''} onChange={e => onChange(photos.map((entry, i) => i === index ? { ...entry, caption: e.target.value } : entry))} placeholder="What does this show?" className="w-full px-2 py-1 text-xs border border-slate-200 rounded" />
+                                <PhotoEditTools photo={photo} disabled={isReading} label={`photo ${index + 1}`} onChange={next => onChange(photos.map((entry, i) => i === index ? next : entry))} />
                                 <button type="button" disabled={isReading} onClick={() => onChange(photos.filter((_, i) => i !== index))} className="text-[11px] font-semibold text-red-700 hover:underline">Remove photo</button>
                             </div>
                         </div>
@@ -643,6 +709,121 @@
                             </div>
                         </article>
                     ))}
+                </div>
+            );
+        };
+
+        const MissionFields = ({ summary, onChange }) => (
+            <div className="mission-grid">
+                <label className="mission-field"><span>Type of visit</span>
+                    <select value={summary.visitType} onChange={event => onChange({ visitType: event.target.value })}>
+                        <option value="">Choose the visit type</option>
+                        {reportStudio.VISIT_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
+                    </select>
+                </label>
+                <label className="mission-field mission-wide"><span>Mission for this visit</span>
+                    <textarea rows="4" value={summary.purpose} onChange={event => onChange({ purpose: event.target.value })} placeholder="Why we visited and what we were asked to check. For example: annual review of pool safety, water treatment and plant condition before the summer term." />
+                </label>
+                <label className="mission-field mission-wide"><span>About this location</span>
+                    <textarea rows="4" value={summary.location} onChange={event => onChange({ location: event.target.value })} placeholder="The pools, who uses them, opening pattern and plant. For example: 25 m school pool and learner pool, used by pupils and community clubs, sand filters and automatic dosing." />
+                </label>
+            </div>
+        );
+
+        const LightDot = ({ light, big }) => <span className={`light-dot ${light} ${big ? 'big' : ''}`} aria-hidden="true" />;
+
+        const ReportView = ({ surveyData, onSummary, onItemPhotos, onAssetPhotos, onExport }) => {
+            const summary = reportStudio.normaliseSummary(surveyData.summary);
+            const rating = reportStudio.overall(surveyData, checklistConfig);
+            const sections = reportStudio.sectionRatings(surveyData, checklistConfig);
+            const draft = (field, maker) => {
+                const text = maker(surveyData, checklistConfig);
+                if (!text) return;
+                if (summary[field].trim() && !window.confirm('Replace the text you have written with a fresh draft?')) return;
+                onSummary({ [field]: text });
+            };
+            const groups = [];
+            checklistConfig.sections.slice(1).forEach(section => section.items.forEach(item => {
+                const response = surveyData.responses[item.id] || {};
+                const photos = [...(response.image ? [{ image: response.image, caption: response.imageCaption || '' }] : []), ...(Array.isArray(response.photos) ? response.photos : [])].filter(photo => photo && photo.image);
+                if (photos.length) groups.push({ key: `item-${item.id}`, title: item.label, sub: section.title, light: response.status || 'ni', photos, save: next => onItemPhotos(item.id, next) });
+            }));
+            surveyData.assets.forEach(asset => {
+                const photos = assetReport.photosForAsset(asset);
+                if (photos.length) groups.push({ key: `asset-${asset.id}`, title: asset.name || 'Unnamed asset', sub: 'Asset register', light: null, photos, save: next => onAssetPhotos(asset.id, next) });
+            });
+            const included = groups.reduce((n, group) => n + group.photos.filter(reportStudio.inReport).length, 0);
+            const total = groups.reduce((n, group) => n + group.photos.length, 0);
+            return (
+                <div className="report-view space-y-5">
+                    <div className="section-intro">
+                        <span className="eyebrow">CLIENT REPORT</span>
+                        <h2>Report builder</h2>
+                        <p>Write the mission and summary, check the traffic lights and prepare the photographs. Everything here goes into the PDF.</p>
+                    </div>
+                    <section className={`rating-hero ${rating.light}`}>
+                        <LightDot light={rating.light} big />
+                        <div className="rating-copy">
+                            <span className="eyebrow">OVERALL SITE RATING</span>
+                            <h3>{rating.label} · {rating.headline}</h3>
+                            <p>{rating.meaning}</p>
+                        </div>
+                        <div className="rating-controls">
+                            <label><span>Rating shown on the report</span>
+                                <select value={summary.overall} onChange={event => onSummary({ overall: event.target.value })}>
+                                    <option value="auto">Use the findings ({reportStudio.light(rating.auto).label})</option>
+                                    <option value="green">Green · Good</option>
+                                    <option value="amber">Amber · Improvements recommended</option>
+                                    <option value="red">Red · Priority action required</option>
+                                </select>
+                            </label>
+                            {summary.overall !== 'auto' && <label><span>Reason for the rating</span><input value={summary.overallReason} maxLength="300" onChange={event => onSummary({ overallReason: event.target.value })} placeholder="Shown under the rating in the report" /></label>}
+                        </div>
+                    </section>
+                    <section className="report-card">
+                        <header><h3>Traffic lights by area</h3><p>Each area takes the colour of its worst rated check.</p></header>
+                        <div className="scorecard">
+                            {sections.map(section => <div key={section.id} className="scorecard-row">
+                                <LightDot light={section.light} />
+                                <strong>{section.title}</strong>
+                                <span className="count-pill green">{section.green} green</span>
+                                <span className="count-pill amber">{section.amber} amber</span>
+                                <span className="count-pill red">{section.red} red</span>
+                                <small>{section.ni ? `${section.ni} not inspected` : 'All checked'}</small>
+                            </div>)}
+                        </div>
+                    </section>
+                    <section className="report-card">
+                        <header><h3>Mission and site overview</h3><p>This opens the report, so the client knows why we visited and what the site is.</p></header>
+                        <MissionFields summary={summary} onChange={onSummary} />
+                    </section>
+                    <section className="report-card">
+                        <header><h3>Summary and recommendations</h3><p>Write your own words, or start from a draft built from the findings and actions.</p></header>
+                        <div className="mission-grid">
+                            <label className="mission-field mission-wide"><span>Summary of findings</span>
+                                <textarea rows="5" value={summary.findings} onChange={event => onSummary({ findings: event.target.value })} placeholder="Left blank, the report writes a short summary from the traffic lights." />
+                            </label>
+                            <div className="mission-wide draft-row"><button type="button" className="button soft" onClick={() => draft('findings', reportStudio.draftFindings)}>Draft from findings</button></div>
+                            <label className="mission-field mission-wide"><span>Key recommendations</span>
+                                <textarea rows="5" value={summary.recommendations} onChange={event => onSummary({ recommendations: event.target.value })} placeholder="Left blank, the report lists the amber and red actions." />
+                            </label>
+                            <div className="mission-wide draft-row"><button type="button" className="button soft" onClick={() => draft('recommendations', reportStudio.draftRecommendations)}>Draft from actions</button></div>
+                        </div>
+                    </section>
+                    <section className="report-card">
+                        <header><h3>Report photographs</h3><p>{total ? `${included} of ${total} photos will be in the report. Rotate, brighten, resize or leave a photo out; the original photo is kept.` : 'No photographs have been added to this audit yet.'}</p></header>
+                        {groups.map(group => <div key={group.key} className="rp-group">
+                            <div className="rp-group-head">{group.light && <LightDot light={group.light} />}<div><strong>{group.title}</strong><small>{group.sub}</small></div></div>
+                            <div className="rp-photo-grid">{group.photos.map((photo, index) => <figure key={`${index}-${photo.image.slice(0, 40)}`} className={`rp-photo ${reportStudio.inReport(photo) ? '' : 'is-excluded'}`}>
+                                <PhotoThumb photo={photo} alt={`${group.title} photo ${index + 1}`} className="photo-frame-lg" ratio={4 / 3} />
+                                <figcaption>
+                                    <input value={photo.caption || ''} maxLength="240" onChange={event => group.save(group.photos.map((entry, i) => i === index ? { ...entry, caption: event.target.value } : entry))} placeholder="Caption shown in the report" aria-label={`Caption for ${group.title} photo ${index + 1}`} />
+                                    <PhotoEditTools photo={photo} full label={`${group.title} photo ${index + 1}`} onChange={next => group.save(group.photos.map((entry, i) => i === index ? next : entry))} />
+                                </figcaption>
+                            </figure>)}</div>
+                        </div>)}
+                    </section>
+                    <div className="report-export"><button type="button" className="button primary" onClick={onExport}>Download PDF report</button><span>The PDF uses the rating, summary and photo settings above.</span></div>
                 </div>
             );
         };
@@ -1004,13 +1185,41 @@
             const addUpgrade = (upg) => { editSurvey(prev => ({ ...prev, upgrades: [...prev.upgrades, upg] })); saveNow().catch(() => {}); };
             const deleteUpgrade = (id) => { editSurvey(prev => ({ ...prev, upgrades: prev.upgrades.filter(u => u.id !== id) })); saveNow().catch(() => {}); };
             const updateUpgradeDraft = draft => editSurvey(prev => ({ ...prev, upgradeDraft: draft }));
+            const updateSummary = patch => editSurvey(prev => ({ ...prev, summary: { ...reportStudio.normaliseSummary(prev.summary), ...patch } }));
+            const updateItemPhotos = (itemId, photos) => updateResponse(itemId, previous => ({ ...previous, image: null, imageCaption: null, photos }));
+            const updateAssetPhotos = (assetId, photos) => editSurvey(prev => ({ ...prev, assets: prev.assets.map(asset => asset.id === assetId ? { ...asset, image: null, imageCaption: null, photos } : asset) }));
             const updateAction = (itemId, patch) => editSurvey(prev => ({ ...prev, actions: { ...(prev.actions || {}), [itemId]: { ...(prev.actions?.[itemId] || {}), ...patch } } }));
 
             const generatePDF = async savedAudit => {
-                const reportData = await prepareReportMedia(savedAudit);
+                const reportData = await applyPhotoEdits(await prepareReportMedia(savedAudit));
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF();
                 const evidencePhotos = reportEvidence.collect(checklistConfig, reportData);
+                const summary = reportStudio.normaliseSummary(reportData.summary);
+                const rating = reportStudio.overall(reportData, checklistConfig);
+                const sectionRows = reportStudio.sectionRatings(reportData, checklistConfig);
+                const ink = [27, 37, 50];
+                const tint = (colour, amount = 0.86) => colour.map(v => Math.round(v + (255 - v) * amount));
+                const reportRef = `PB-SR-${String(reportData.metadata['visit-date'] || '').replace(/-/g, '') || 'DRAFT'}-${String(reportData.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 4).toUpperCase()}`;
+                const pageHeader = (title, eyebrow) => {
+                    doc.setFillColor(199, 42, 52);
+                    doc.rect(15, 6.5, 14, 1.2, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(127, 43, 52);
+                    doc.text(String(eyebrow).toUpperCase(), 15, 12);
+                    doc.setFontSize(18);
+                    doc.setTextColor(...ink);
+                    doc.text(title, 15, 20);
+                    doc.setFont('helvetica', 'normal');
+                    return 32;
+                };
+                const drawPhoto = (image, x, top, box) => {
+                    doc.addImage(image, undefined, x, top, box.width, box.height);
+                    doc.setDrawColor(210, 218, 228);
+                    doc.setLineWidth(0.3);
+                    doc.rect(x, top, box.width, box.height);
+                };
 
                 // --- 1. COVER PAGE ---
                 doc.setFillColor(27, 37, 50);
@@ -1039,12 +1248,28 @@
                 doc.text('SITE / CLIENT', 27, 159);
                 doc.setTextColor(27, 37, 50);
                 doc.setFontSize(18);
-                doc.text(doc.splitTextToSize(reportData.metadata['site-name'] || 'Unnamed site', 150), 27, 170);
+                doc.text(doc.splitTextToSize(reportData.metadata['site-name'] || 'Unnamed site', 112).slice(0, 2), 27, 170);
                 doc.setFontSize(10);
                 doc.setFont('helvetica', 'normal');
-                doc.text(`Organisation: ${reportData.metadata['org-name'] || 'Not entered'}`, 27, 192);
-                doc.text(`Visit date: ${reportData.metadata['visit-date'] || 'Not entered'}`, 27, 204);
-                doc.text(`Lead inspector: ${reportData.metadata['inspector'] || 'Not entered'}`, 27, 216);
+                [
+                    `Organisation: ${reportData.metadata['org-name'] || 'Not entered'}`,
+                    `Type of visit: ${summary.visitType || 'Site audit'}`,
+                    `Visit date: ${reportData.metadata['visit-date'] ? assetReport.formatDate(reportData.metadata['visit-date']) : 'Not entered'}`,
+                    `Lead inspector: ${reportData.metadata['inspector'] || 'Not entered'}`,
+                    `Report reference: ${reportRef}`
+                ].forEach((line, index) => doc.text(doc.splitTextToSize(line, 112)[0], 27, 188 + index * 8.5));
+                doc.setFillColor(...rating.colour);
+                doc.circle(167, 175, 13, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8);
+                doc.text(rating.label.toUpperCase(), 167, 176.5, { align: 'center' });
+                doc.setTextColor(...ink);
+                doc.setFontSize(7);
+                doc.text('OVERALL RATING', 167, 196, { align: 'center' });
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.text(doc.splitTextToSize(rating.headline, 40), 167, 201, { align: 'center' });
                 doc.setTextColor(221, 229, 237);
                 doc.setFontSize(9);
                 doc.text('DRAFT FOR MANAGER REVIEW  |  ISSUE ONLY AFTER CHECKING THE RECORDED EVIDENCE', 18, 272);
@@ -1054,11 +1279,6 @@
                 }
 
                 // --- 2. EXECUTIVE SUMMARY ---
-                doc.addPage();
-                doc.setTextColor(0, 0, 0);
-                doc.setFontSize(22);
-                doc.text("Executive Summary", 15, 20);
-
                 const reportItems = checklistConfig.sections.slice(1).flatMap(section => section.items.map(item => [section.id, item]));
                 const stats = { green: 0, amber: 0, red: 0, na: 0, ni: 0 };
                 reportItems.forEach(([, item]) => {
@@ -1066,62 +1286,140 @@
                     stats[selected && Object.prototype.hasOwnProperty.call(stats, selected) ? selected : 'ni']++;
                 });
 
-                doc.autoTable({
-                    startY: 30,
-                    head: [['Metric', 'Count']],
-                    body: [
-                        ['Acceptable at visit', stats.green],
-                        ['Review planned', stats.amber],
-                        ['Priority review', stats.red],
-                        ['Not applicable', stats.na],
-                        ['Not inspected', stats.ni]
-                    ],
-                    theme: 'grid',
-                    headStyles: { fillColor: [27, 37, 50] }
+                doc.addPage();
+                let y = pageHeader('Executive summary', 'Section 1 · Overview');
+                doc.setFillColor(...tint(rating.colour));
+                doc.setDrawColor(...rating.colour);
+                doc.setLineWidth(0.4);
+                doc.roundedRect(15, y, 180, 31, 3, 3, 'FD');
+                doc.setFillColor(...rating.colour);
+                doc.circle(31, y + 15.5, 9, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7);
+                doc.text(rating.label.toUpperCase(), 31, y + 17, { align: 'center' });
+                doc.setTextColor(...ink);
+                doc.setFontSize(7.5);
+                doc.text('OVERALL SITE RATING', 46, y + 9);
+                doc.setFontSize(15);
+                doc.text(rating.headline, 46, y + 17);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(55, 65, 81);
+                doc.text(doc.splitTextToSize(rating.overridden && rating.reason ? rating.reason : rating.meaning, 143).slice(0, 2), 46, y + 23.5);
+                y += 41;
+
+                const block = (heading, body, empty, continued) => {
+                    const lines = doc.splitTextToSize(String(body || '').trim() || empty, 180);
+                    if (y + 18 > 270) { doc.addPage(); y = pageHeader(continued, 'Continued'); }
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(11);
+                    doc.setTextColor(...ink);
+                    doc.text(heading, 15, y);
+                    doc.setFillColor(246, 199, 67);
+                    doc.rect(15, y + 2, 12, 0.9, 'F');
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(55, 65, 81);
+                    y += 8;
+                    lines.forEach(line => {
+                        if (y > 272) { doc.addPage(); y = pageHeader(continued, 'Continued'); doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(55, 65, 81); }
+                        doc.text(line, 15, y);
+                        y += 4.6;
+                    });
+                    y += 7;
+                };
+                block('Mission for this visit', [summary.visitType && `Type of visit: ${summary.visitType}`, summary.purpose].filter(Boolean).join('\n'), 'No mission statement was entered for this visit.', 'Executive summary (continued)');
+                block('About this location', summary.location, 'No site overview was entered for this visit.', 'Executive summary (continued)');
+                block('Summary of findings', summary.findings || reportStudio.draftFindings(reportData, checklistConfig), 'No checks were rated on this visit.', 'Executive summary (continued)');
+
+                if (y + 30 > 272) { doc.addPage(); y = pageHeader('Executive summary (continued)', 'Continued'); }
+                [['green', 'Acceptable'], ['amber', 'Review planned'], ['red', 'Priority review'], ['na', 'Not applicable'], ['ni', 'Not inspected']].forEach(([key, label], index) => {
+                    const x = 15 + index * 36.6;
+                    const colour = reportGuidance.status(key).colour;
+                    doc.setFillColor(...tint(colour, 0.88));
+                    doc.roundedRect(x, y, 33, 23, 2, 2, 'F');
+                    doc.setFillColor(...colour);
+                    doc.rect(x, y, 33, 1.6, 'F');
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(17);
+                    doc.setTextColor(...ink);
+                    doc.text(String(stats[key]), x + 4, y + 12.5);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(65, 73, 89);
+                    doc.text(label, x + 4, y + 18.5);
                 });
 
-                let legendY = doc.lastAutoTable.finalY + 17;
-                doc.setTextColor(27, 37, 50);
-                doc.setFontSize(14);
-                doc.text("How to read the assessment", 15, legendY);
-                legendY += 11;
-                const legend = [
-                    ['green', 'Acceptable at visit. No issue recorded in the reviewed scope.'],
-                    ['amber', 'Review or planned improvement is recommended.'],
-                    ['red', 'Priority manager review and proportionate risk control are recommended.'],
-                    ['ni', 'Not inspected or no assessment recorded; no pass is implied.']
-                ];
-                legend.forEach(([key, description]) => {
+                // --- 2b. SCORECARD, RECOMMENDATIONS AND PRIORITIES ---
+                doc.addPage();
+                y = pageHeader('Traffic-light scorecard', 'Section 2 · Results by area');
+                doc.setFontSize(9);
+                doc.setTextColor(75, 85, 101);
+                doc.text('Each area takes the colour of its worst rated check. Not inspected checks are not counted as a pass.', 15, y - 3);
+                const lightCell = (data, keyFor, label) => {
+                    const key = keyFor(data.row.raw);
+                    const x = data.cell.x + data.cell.width / 2;
+                    doc.setFillColor(...(key === 'none' ? [129, 140, 154] : reportGuidance.status(key).colour));
+                    doc.circle(x, data.cell.y + data.cell.height / 2, 2.6, 'F');
+                    if (label) { doc.setFontSize(5.5); doc.setTextColor(255, 255, 255); }
+                };
+                doc.autoTable({
+                    startY: y + 2,
+                    head: [['', 'Area', 'Green', 'Amber', 'Red', 'N/A', 'Not inspected']],
+                    body: sectionRows.map(row => [row.light, row.title, row.green, row.amber, row.red, row.na, row.ni]),
+                    theme: 'grid',
+                    headStyles: { fillColor: ink, fontSize: 8 },
+                    styles: { fontSize: 8.5, cellPadding: 3, valign: 'middle' },
+                    columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 78 }, 2: { cellWidth: 17, halign: 'center' }, 3: { cellWidth: 17, halign: 'center' }, 4: { cellWidth: 17, halign: 'center' }, 5: { cellWidth: 15, halign: 'center' }, 6: { cellWidth: 24, halign: 'center' } },
+                    margin: { left: 15, right: 15, bottom: 24 },
+                    didParseCell: data => { if (data.section === 'body' && data.column.index === 0) data.cell.text = ['']; },
+                    didDrawCell: data => { if (data.section === 'body' && data.column.index === 0) lightCell(data, raw => raw[0]); }
+                });
+                y = doc.lastAutoTable.finalY + 8;
+                [
+                    ['green', 'Green: acceptable at visit. No issue recorded in the reviewed scope.'],
+                    ['amber', 'Amber: review or planned improvement is recommended.'],
+                    ['red', 'Red: priority manager review and proportionate risk control are recommended.'],
+                    ['ni', 'Grey: not inspected or not applicable; no pass is implied.']
+                ].forEach(([key, description]) => {
                     doc.setFillColor(...reportGuidance.status(key).colour);
-                    doc.circle(19, legendY - 1.5, 2.3, 'F');
+                    doc.circle(18, y - 1.2, 1.8, 'F');
                     doc.setTextColor(40, 52, 72);
-                    doc.setFontSize(9);
-                    doc.text(doc.splitTextToSize(description, 168), 27, legendY);
-                    legendY += 12;
+                    doc.setFontSize(8.5);
+                    doc.text(description, 23, y);
+                    y += 5.5;
                 });
                 doc.setTextColor(75, 85, 101);
-                doc.setFontSize(9);
-                doc.text(doc.splitTextToSize("The colours are the inspector's recorded judgement. They are not a certificate of legal or PWTAG compliance, and a red finding does not itself authorise closure. The operator should assess immediate hazards under its own risk procedures.", 178), 15, legendY + 4);
+                doc.setFontSize(8);
+                const judgement = doc.splitTextToSize("The colours are the inspector's recorded judgement. They are not a certificate of legal or PWTAG compliance, and a red finding does not itself authorise closure. The operator should assess immediate hazards under its own risk assessment.", 180);
+                doc.text(judgement, 15, y + 2);
+                y += judgement.length * 3.8 + 10;
                 if (reportData.historicalExample) {
                     doc.setTextColor(145, 72, 29);
-                    doc.text(doc.splitTextToSize('Imported historical material is illustrative only. Reassess each item on site before using it as a current finding.', 178), 15, legendY + 27);
+                    doc.text(doc.splitTextToSize('Imported historical material is illustrative only. Reassess each item on site before using it as a current finding.', 180), 15, y - 4);
+                    y += 6;
                 }
+                block('Key recommendations', summary.recommendations || reportStudio.draftRecommendations(reportData, checklistConfig), 'No amber or red findings were recorded, so no corrective recommendations are made.', 'Scorecard (continued)');
+
                 const priorityFindings = reportItems.map(([sectionId, item]) => ({
                     sectionId, item, response: reportData.responses[item.id] || {}
                 })).filter(entry => entry.response.status === 'red' || entry.response.status === 'amber')
-                    .sort((a, b) => (a.response.status === 'red' ? 0 : 1) - (b.response.status === 'red' ? 0 : 1)).slice(0, 5);
+                    .sort((a, b) => (a.response.status === 'red' ? 0 : 1) - (b.response.status === 'red' ? 0 : 1)).slice(0, 6);
                 if (priorityFindings.length) {
-                    const priorityY = legendY + (reportData.historicalExample ? 46 : 24);
-                    doc.setTextColor(27, 37, 50);
-                    doc.setFontSize(14);
-                    doc.text('Priority findings for manager review', 15, priorityY);
+                    if (y + 30 > 270) { doc.addPage(); y = pageHeader('Scorecard (continued)', 'Continued'); }
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(...ink);
+                    doc.setFontSize(11);
+                    doc.text('Priority findings for manager review', 15, y);
+                    doc.setFont('helvetica', 'normal');
                     doc.autoTable({
-                        startY: priorityY + 7,
+                        startY: y + 4,
                         head: [['Light', 'Finding', 'Recorded evidence']],
                         body: priorityFindings.map(({ item, response }) => [response.status.toUpperCase(), item.label, response.note || 'No observation recorded']),
                         theme: 'grid',
-                        headStyles: { fillColor: [27, 37, 50] },
-                        styles: { fontSize: 8, cellPadding: 3, overflow: 'linebreak' },
+                        headStyles: { fillColor: ink },
+                        styles: { fontSize: 8, cellPadding: 3, overflow: 'linebreak', minCellHeight: 13 },
                         columnStyles: { 0: { cellWidth: 19 }, 1: { cellWidth: 63 }, 2: { cellWidth: 98 } },
                         margin: { left: 15, right: 15, bottom: 23 },
                         rowPageBreak: 'avoid',
@@ -1141,9 +1439,7 @@
 
                 // --- 3. PROFESSIONAL CAVEATS ---
                 doc.addPage();
-                doc.setFontSize(18);
-                doc.setTextColor(27, 37, 50);
-                doc.text("Scope of Inspection & Caveats", 15, 20);
+                pageHeader('Scope of inspection and caveats', 'Section 3 · Method');
                 doc.setTextColor(100);
                 doc.setFontSize(10);
                 const caveats = "This document records the items selected and information entered for this visit. A blank or not-inspected item is not assessed. The report does not establish conformity with legislation, British Standards or PWTAG guidance. Measurements require date, method and instrument verification before use in a formal judgement. Structural, electrical, fire and chemical design conclusions require appropriate competent specialists and review of the site's records. The cited material is a basis for follow-up, not proof that every cited requirement applies to this facility. The pool operator remains responsible for its risk assessment, decisions and corrective actions.";
@@ -1179,9 +1475,7 @@
                 const assetRows = assetReport.reportRows(reportData.assets, checklistConfig);
                 if (assetRows.length) {
                 doc.addPage();
-                doc.setFontSize(18);
-                doc.setTextColor(27, 37, 50);
-                doc.text("Assets and Inspection History", 15, 20);
+                pageHeader('Assets and inspection history', 'Section 4 · Equipment');
                 doc.setFontSize(9);
                 doc.setTextColor(75, 85, 101);
                 doc.text(doc.splitTextToSize('Dates are those entered for this visit. Not recorded means no date or explicit status was entered; Date unavailable and Not applicable are inspector selections. Next due dates are not calculated or verified by this report.', 180), 15, 28);
@@ -1208,7 +1502,8 @@
                         ['Next media change due', asset.mediaDue]
                     );
                     details.push(['Recorded observation', asset.note]);
-                    details.push(['Asset photographs', asset.photoCount ? `${asset.photoCount} attached below` : 'None recorded']);
+                    const assetPhotos = assetReport.photosForAsset(reportData.assets[index]).filter(reportStudio.inReport);
+                    details.push(['Asset photographs', assetPhotos.length ? `${assetPhotos.length} attached below` : 'None in this report']);
                     doc.autoTable({
                         startY: assetY + 4,
                         head: [['Record field', 'Entered detail']],
@@ -1220,11 +1515,10 @@
                         margin: { left: 15, right: 15, bottom: 24 }
                     });
                     assetY = doc.lastAutoTable.finalY + 12;
-                    const assetPhotos = assetReport.photosForAsset(reportData.assets[index]);
                     assetPhotos.forEach((photo, photoIndex) => {
                         const properties = doc.getImageProperties(photo.image);
-                        const photoWidth = Math.min(165, 65 * properties.width / properties.height);
-                        const photoHeight = photoWidth * properties.height / properties.width;
+                        const box = reportStudio.reportBox(photo, properties.width, properties.height);
+                        const photoHeight = box.height;
                         doc.setFontSize(9);
                         const titleLines = doc.splitTextToSize(`Asset photo ${index + 1}.${photoIndex + 1} | ${asset.name}`, 180);
                         const captionLines = doc.splitTextToSize(photo.caption || 'No caption recorded.', 180);
@@ -1240,7 +1534,7 @@
                         doc.setTextColor(28, 43, 64);
                         doc.text(titleLines, 15, assetY);
                         assetY += titleLines.length * 4.5 + 2;
-                        doc.addImage(photo.image, undefined, 15, assetY, photoWidth, photoHeight);
+                        drawPhoto(photo.image, 15, assetY, box);
                         assetY += photoHeight + 6;
                         doc.setFontSize(8);
                         doc.setTextColor(78, 88, 103);
@@ -1257,9 +1551,7 @@
                 // --- 5. STRATEGIC UPGRADES ---
                 if (reportData.upgrades.length > 0) {
                     doc.addPage();
-                    doc.setFontSize(18);
-                    doc.setTextColor(27, 37, 50);
-                    doc.text("Strategic Upgrade Recommendations", 15, 20);
+                    pageHeader('Strategic upgrade recommendations', 'Section 5 · Investment');
                     const upgTable = reportData.upgrades.map(u => {
                         const asset = reportData.assets.find(a => a.id === u.assetId);
                         return [asset?.name || 'General', u.proposal, u.benefit, u.urgency];
@@ -1277,9 +1569,7 @@
                 const reportActions = auditModel.actions(reportData, checklistConfig).sort((a, b) => (a.severity === 'red' ? 0 : 1) - (b.severity === 'red' ? 0 : 1));
                 if (reportActions.length) {
                     doc.addPage();
-                    doc.setFontSize(18);
-                    doc.setTextColor(27, 37, 50);
-                    doc.text('Corrective Action Register', 15, 20);
+                    pageHeader('Corrective action register', 'Section 6 · Follow-up');
                     doc.setFontSize(9);
                     doc.setTextColor(75, 85, 101);
                     doc.text(doc.splitTextToSize('Actions remain open for operator review. Ready for review is a follow-up stage, not confirmation that a risk is closed.', 180), 15, 27);
@@ -1317,9 +1607,10 @@
                 checklistConfig.sections.forEach(section => {
                     if (section.id === 'site-metadata') return;
                     doc.addPage();
-                    doc.setFontSize(18);
-                    doc.setTextColor(27, 37, 50);
-                    doc.text(section.title, 15, 20);
+                    const sectionLight = sectionRows.find(row => row.id === section.id)?.light || 'none';
+                    pageHeader(section.title, `Detailed findings · ${reportStudio.light(sectionLight).label}`);
+                    doc.setFillColor(...(sectionLight === 'none' ? [129, 140, 154] : reportGuidance.status(sectionLight).colour));
+                    doc.circle(190, 15, 4, 'F');
 
                     const tableData = section.items.map(item => {
                         const res = reportData.responses[item.id] || {};
@@ -1338,7 +1629,7 @@
                         body: tableData,
                         headStyles: { fillColor: [27, 37, 50] },
                         styles: { fontSize: 8, cellPadding: 2.5, overflow: 'linebreak', minCellWidth: 0 },
-                        columnStyles: { 0: { cellWidth: 43 }, 1: { cellWidth: 17 }, 2: { cellWidth: 17 }, 3: { cellWidth: 45 }, 4: { cellWidth: 56 } },
+                        columnStyles: { 0: { cellWidth: 43 }, 1: { cellWidth: 17 }, 2: { cellWidth: 17 }, 3: { cellWidth: 47 }, 4: { cellWidth: 56 } },
                         margin: { left: 15, right: 15, bottom: 24 },
                         rowPageBreak: 'avoid',
                         didParseCell: (data) => {
@@ -1364,19 +1655,17 @@
                 // --- 7. IMAGE APPENDIX ---
                 if (evidencePhotos.length) {
                     doc.addPage();
-                    doc.setFontSize(22);
-                    doc.setTextColor(27, 37, 50);
-                    doc.text("Photographic Appendix", 15, 20);
+                    pageHeader('Photographic appendix', 'Section 8 · Evidence');
                     doc.setFontSize(9);
                     doc.setTextColor(75, 85, 101);
                     doc.text("Each figure is linked to the numbered reference in its checklist finding.", 15, 27);
                 }
-                let imgY = 34;
+                let imgY = 38;
                 let lastPhotoSection = null;
                 evidencePhotos.forEach(photo => {
                     const properties = doc.getImageProperties(photo.image);
-                    const imageWidth = Math.min(165, 76 * properties.width / properties.height);
-                    const imageHeight = imageWidth * properties.height / properties.width;
+                    const box = reportStudio.reportBox(photo, properties.width, properties.height);
+                    const imageHeight = box.height;
                     doc.setFontSize(9);
                     const titleLines = doc.splitTextToSize(`Figure ${photo.figure} | ${photo.itemLabel}`, 180);
                     const captionLines = doc.splitTextToSize(photo.caption || 'No caption recorded.', 180);
@@ -1401,7 +1690,7 @@
                     doc.setTextColor(28, 43, 64);
                     doc.text(titleLines, 15, imgY);
                     imgY += titleLines.length * 4.5 + 2;
-                    doc.addImage(photo.image, undefined, 15, imgY, imageWidth, imageHeight);
+                    drawPhoto(photo.image, 15, imgY, box);
                     imgY += imageHeight + 6;
                     doc.setFontSize(8);
                     doc.setTextColor(78, 88, 103);
@@ -1413,9 +1702,7 @@
 
                 // A source register makes each reference on the finding pages traceable.
                 doc.addPage();
-                doc.setFontSize(20);
-                doc.setTextColor(27, 37, 50);
-                doc.text('References and applicability', 15, 20);
+                pageHeader('References and applicability', 'Section 9 · Sources');
                 doc.setFontSize(9);
                 doc.setTextColor(70, 80, 94);
                 doc.text(doc.splitTextToSize('References were checked on 23 October 2026. Apply the relevant edition, the site risk assessment and specialist advice when planning work. A source citation does not certify an item as compliant.', 180), 15, 28);
@@ -1450,7 +1737,7 @@
                     doc.addImage(brand.logoData, 'PNG', 15, 284, 8, 8);
                     doc.setFontSize(8);
                     doc.setTextColor(95, 105, 120);
-                    doc.text('POOL BROS  |  DRAFT SITE REVIEW', 27, 289);
+                    doc.text(doc.splitTextToSize(`POOL BROS  |  DRAFT SITE REVIEW  |  ${reportData.metadata['site-name'] || 'Site'}  |  ${reportRef}`, 150)[0], 27, 289);
                     doc.text(`${page} / ${pageCount}`, 195, 289, { align: 'right' });
                 }
                 doc.save(`PoolBros_Site_Review_${reportData.metadata['site-name'] || 'Export'}.pdf`);
@@ -1487,7 +1774,7 @@
                     <header className="app-header"><div className="header-inner">
                         <div className="brand-lockup"><img className="brand-mark" src="/commercial-audits/assets/pb-logo.png" alt="Pool Bros logo" /><div><strong>POOL BROS</strong><small>COMMERCIAL AUDIT STUDIO</small></div></div>
                         <nav className="app-nav" aria-label="Main navigation">
-                            {[['dashboard','Overview'],['survey','Site survey'],['assets','Assets'],['upgrades','Upgrades'],['actions','Actions']].map(([key,label]) => <button key={key} className={`nav-button ${view === key ? 'active' : ''}`} onClick={() => setView(key)} disabled={key !== 'dashboard' && !hasActive}>{label}</button>)}
+                            {[['dashboard','Overview'],['survey','Site survey'],['assets','Assets'],['upgrades','Upgrades'],['actions','Actions'],['report','Report']].map(([key,label]) => <button key={key} className={`nav-button ${view === key ? 'active' : ''}`} onClick={() => setView(key)} disabled={key !== 'dashboard' && !hasActive}>{label}</button>)}
                         </nav>
                         <div className="header-actions"><button className="button soft hide-small" onClick={downloadBackup} disabled={!hasActive || !!storageError}>↓ Backup</button><button className="button primary" onClick={exportReport} disabled={!hasActive || !!storageError}>Export report</button></div>
                     </div></header>
@@ -1528,7 +1815,7 @@
                         {view === 'survey' && hasActive && (
                             <div className="space-y-5 pb-24">
                                 <div className="survey-hero"><div><span className="eyebrow">ACTIVE SITE VISIT {surveyData.historicalExample ? '· HISTORICAL EXAMPLE' : ''}</span><h2>{surveyData.metadata['site-name'] || 'New site audit'}</h2><p>{surveyData.metadata['visit-date'] || 'Visit date to be entered'} · {surveyData.metadata['inspector'] || 'Lead inspector to be entered'} · {currentStats.total} inspection points</p><button type="button" className="button soft" onClick={returnToCustomer}>← {poolShedBridge.getCustomers().find(c => c.id === surveyData.customerId)?.name || 'Customer'} profile</button></div><div className="survey-progress"><strong>{completionPercent}%</strong><span>Recorded or marked not applicable</span><div className="progress-track"><i style={{width:`${completionPercent}%`}} /></div></div></div>
-                                <nav className="section-jump" aria-label="Jump to audit section"><a href="#site-details">Site details</a><a href="#site-assets">Assets</a>{checklistConfig.sections.slice(1).map(section => <a href={`#section-${section.id}`} key={section.id}>{section.title}</a>)}</nav>
+                                <nav className="section-jump" aria-label="Jump to audit section"><a href="#site-details">Site details</a><a href="#site-mission">Mission</a><a href="#site-assets">Assets</a>{checklistConfig.sections.slice(1).map(section => <a href={`#section-${section.id}`} key={section.id}>{section.title}</a>)}</nav>
                                 <div className={`handover-panel ${handover.phase}`} role="status"><div><strong>{handover.phase === 'ready' ? '✓ Safe to switch devices' : 'iPad to office handover'}</strong><p>{handover.message || 'Your answers save on this iPad first. After reconnecting, check that this audit and its photos have reached the shared customer profile.'}</p></div><button type="button" className="button dark" onClick={checkHandover} disabled={handover.phase === 'checking' || !!storageError}>{handover.phase === 'checking' ? 'Checking…' : handover.phase === 'ready' ? 'Check again' : 'Check handover'}</button></div>
                                 <section className="audit-section" id="site-details"><div className="audit-section-header"><div><small>01 · VISIT SETUP</small><h2>Site details</h2></div><span className="eyebrow">Required for report export</span></div><div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                                     {checklistConfig.sections[0].items.map(item => <div key={item.id} className="space-y-1">
@@ -1543,8 +1830,9 @@
                                         </> : item.type === 'select' ? <select id={`metadata-${item.id}`} value={surveyData.metadata[item.id] || ''} onChange={event => updateMetadata(item.id,event.target.value)} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"><option value="">Select facility type</option>{item.options.map(option => <option key={option}>{option}</option>)}</select> : <input id={`metadata-${item.id}`} type={item.type || 'text'} value={surveyData.metadata[item.id] || ''} onChange={event => updateMetadata(item.id,event.target.value)} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm" />}
                                     </div>)}
                                 </div></section>
+                                <section className="audit-section" id="site-mission"><div className="audit-section-header"><div><small>02 · MISSION</small><h2>Mission and site overview</h2></div><span className="eyebrow">Opens the client report</span></div><div className="p-6"><MissionFields summary={reportStudio.normaliseSummary(surveyData.summary)} onChange={updateSummary} /></div></section>
                                 <div id="site-assets" className="audit-section"><AssetRegistry assets={surveyData.assets} onAdd={addAsset} onUpdate={updateAsset} onDelete={deleteAsset} savedDraft={surveyData.assetDraft} onDraftChange={updateAssetDraft} onPersist={saveNow} /></div>
-                                {checklistConfig.sections.slice(1).map((section,index) => <section key={section.id} id={`section-${section.id}`} className="audit-section"><div className="audit-section-header"><div><small>{String(index+2).padStart(2,'0')} · INSPECTION</small><h2>{section.title}</h2></div><div className="count-row"><span className="count-pill green">● {section.items.filter(item => surveyData.responses[item.id]?.status === 'green').length} green</span><span className="count-pill amber">● {section.items.filter(item => surveyData.responses[item.id]?.status === 'amber').length} amber</span><span className="count-pill red">● {section.items.filter(item => surveyData.responses[item.id]?.status === 'red').length} red</span></div></div><div>{section.items.map(item => <SurveyItem key={item.id} sectionId={section.id} sectionTitle={section.title} item={item} value={surveyData.responses[item.id]} linkedAssets={assetReport.forFinding(surveyData.assets,item.id)} onChange={value => updateResponse(item.id,value)} onPersist={saveNow} />)}</div></section>)}
+                                {checklistConfig.sections.slice(1).map((section,index) => <section key={section.id} id={`section-${section.id}`} className="audit-section"><div className="audit-section-header"><div><small>{String(index+3).padStart(2,'0')} · INSPECTION</small><h2>{section.title}</h2></div><div className="count-row"><span className="count-pill green">● {section.items.filter(item => surveyData.responses[item.id]?.status === 'green').length} green</span><span className="count-pill amber">● {section.items.filter(item => surveyData.responses[item.id]?.status === 'amber').length} amber</span><span className="count-pill red">● {section.items.filter(item => surveyData.responses[item.id]?.status === 'red').length} red</span></div></div><div>{section.items.map(item => <SurveyItem key={item.id} sectionId={section.id} sectionTitle={section.title} item={item} value={surveyData.responses[item.id]} linkedAssets={assetReport.forFinding(surveyData.assets,item.id)} onChange={value => updateResponse(item.id,value)} onPersist={saveNow} />)}</div></section>)}
                             </div>
                         )}
 
@@ -1573,6 +1861,10 @@
 
                         {view === 'actions' && (
                             <ActionRegister surveyData={surveyData} onUpdate={updateAction} />
+                        )}
+
+                        {view === 'report' && hasActive && (
+                            <ReportView surveyData={surveyData} onSummary={updateSummary} onItemPhotos={updateItemPhotos} onAssetPhotos={updateAssetPhotos} onExport={exportReport} />
                         )}
                     </main>
 

@@ -238,6 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Pool audit reports · v1.142.0 · branch `audit-report-builder`
+
+Owner asked (9 Dec 2026) for the pool audit to be "more professional", to "use the traffic light system", to "enter a summary to explain what the mission is for that location" and to "edit the images and rotate them on the report". Front end only: no database change. New fields are added to each audit record; every existing audit, finding and photo carries on as it was.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| AR1 | Mission and site overview: type of visit, mission for this visit, about this location. On the Site survey (new section 02) and the Report tab; opens the PDF | **New · Unit and browser tested** | `test-audit-report-v1142`, `test-audit-report-browser-v1142` |
+| AR2 | Traffic lights: overall site rating (worst rated check, grey when nothing rated) with an optional manual rating and reason; a light for every area | **New · Unit tested** | — |
+| AR3 | Summary of findings and key recommendations, with "Draft from findings" and "Draft from actions"; left blank, the PDF writes them from the findings | **New · Unit tested** | — |
+| AR4 | Photo editing: rotate left/right, brightness, size in the report (small, standard, large), leave out of the report. Stored with the photo; the original file is never changed. The PDF applies the edits to a copy | **New · Browser tested** | rotated portrait photo prints landscape; a left-out photo is not printed |
+| AR5 | PDF: cover shows the overall rating and a report reference; new executive summary (rating banner, mission, location, summary, counts) and traffic-light scorecard pages; every page has a section heading; photos framed; footer shows the site and reference. Finding tables now fill the page width (removes a table warning) | **New · Browser tested** | 16-page sample PDF checked page by page, sample data only |
+| AR6 | App release | **Built · not yet released** | — |
+
+---
+
 ## My to-dos upgraded · v1.141.0 · branch `todos-upgrade`
 
 Owner asked (7 Dec 2026) for "the My to-dos to be upgraded and colour code it". Front end only: no database change. To-dos stay in each person's own hub record; every existing to-do carries on as it was.
