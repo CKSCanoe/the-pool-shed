@@ -238,6 +238,26 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Domestic site survey · v1.143.0 · branch `domestic-site-survey`
+
+Owner asked (9 Dec 2026) for a "normal site survey" next to the commercial pool audit, "for when I'm quoting domestic jobs", to get "the pool measurements etc" on the first site visit for pool refurbishments and new pool builds, built as "the best professional tool for this". Front end only: no database change. A survey is stored in the same Pool Audits library with `kind: 'domestic'`; every existing audit (no `kind`) stays a commercial audit and carries on as it was.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| DS1 | Start a domestic site survey from Pool Audits or from the customer profile (new "Domestic site survey" button next to "Commercial audit"). The site address fills in from the customer. The library and the customer's list show which is which | **New · Browser tested** | `test-domestic-survey-browser-v1143`, `test-survey-quote-v1143` |
+| DS2 | Project and brief: refurbishment, new build, renovation and extras, conversion or repair; setting, decision makers, timescale, budget (office only), how it will be used, what the customer wants | **New · Browser tested** | — |
+| DS3 | Pool measurements in metres or feet (switching converts what was typed): rectangle, Roman end, oval, kidney, L-shape or freeform; flat floor, constant slope or hopper; live plan and side-profile drawing with dimensions | **New · Unit and browser tested** | `test-domestic-survey-v1143` |
+| DS4 | Worked out for you: surface area, coping length, average depth, volume in m³, litres and UK gallons, liner or finish area, flow for the turnover, filter size, heat-up energy, fill time, surround area, excavation, spoil and skip loads for new builds. Assumptions can be changed. Figures are marked indicative | **New · Unit tested** | 10 × 5 m, 1–2 m slope → 50 m², 75 m³, 16,498 gallons, 12.5 m³/h |
+| DS5 | Condition of an existing pool (16 parts, traffic-light ratings with notes and photos) and the plant room equipment list (make, model, size, age, keep or replace) | **New · Browser tested** | — |
+| DS6 | Site and access: narrowest access suggests the machine size (hand dig to large digger); ground, water table, buried services, overhead cables, power supply, water, drainage, listed building or conservation area, works near a boundary, neighbours. Anything that affects the price is flagged | **New · Unit and browser tested** | — |
+| DS7 | Sketch pad on site (finger, stylus or mouse; colours; undo) saved with the survey's photos | **New · Browser tested** | — |
+| DS8 | Recommended works (24 common items plus your own lines), next steps, quote-by date, office notes | **New · Browser tested** | — |
+| DS9 | Report and quote: client summary with "Draft from survey"; "Create quote from this survey" makes a draft project quote in the Quote Studio with the pool layout filled in and each recommended work as a line to price; opening it again goes to the same quote. Nothing is sent to the customer | **New · Browser tested in the real app** | sample data only |
+| DS10 | Client PDF: cover with pool size, project and brief, at-a-glance figures, plan and profile drawings, measured and worked-out tables, condition and equipment, site and access, works and next steps, photos and sketches, notes. The budget and office notes are never printed | **New · Browser tested** | 8-page sample PDF checked page by page |
+| DS11 | App release | **Built · not yet released** | — |
+
+---
+
 ## Pool audit reports · v1.142.0 · branch `audit-report-builder`
 
 Owner asked (9 Dec 2026) for the pool audit to be "more professional", to "use the traffic light system", to "enter a summary to explain what the mission is for that location" and to "edit the images and rotate them on the report". Front end only: no database change. New fields are added to each audit record; every existing audit, finding and photo carries on as it was.

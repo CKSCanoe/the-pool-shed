@@ -111,7 +111,8 @@
   function previousAudit(audit, audits) {
     if (!audit || !Array.isArray(audits)) return null;
     const date = visitDate(audit);
-    const candidates = audits.filter(other => other && other.id !== audit.id && (
+    const kind = record => record && record.kind === 'domestic' ? 'domestic' : 'commercial';
+    const candidates = audits.filter(other => other && other.id !== audit.id && kind(other) === kind(audit) && (
       audit.customerId ? other.customerId === audit.customerId : (!other.customerId && siteKey(other) && siteKey(other) === siteKey(audit))
     )).filter(other => {
       const d = visitDate(other);
