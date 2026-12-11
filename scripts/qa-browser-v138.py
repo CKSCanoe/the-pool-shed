@@ -29,7 +29,7 @@ with sync_playwright() as pw:
   # Commercial controls
   p.locator('[data-qs-tab="Commercial"]').click(); p.wait_for_timeout(120)
   assert p.locator('#qsCommercialForm').count()==1
-  assert p.locator('text=Bespoke quote strategy').count()>=1
+  assert p.locator('text=This quote\'s pricing').count()>=1
   assert p.locator('input[name="targetMargin"]').count()==1
   assert p.locator('select[name="depositType"]').count()==1
   p.screenshot(path=str(ART/'commercial-control-1366.png'),full_page=True)

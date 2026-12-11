@@ -55,8 +55,8 @@ assert.match(ws, /prefers-reduced-motion: reduce/);
 const index = read('public/index.html');
 assert.ok(index.indexOf('quote-starter-templates.js') > index.indexOf('quote-looks.js') && index.indexOf('quote-starter-templates.js') < index.indexOf('quote-studio-engine.js'), 'starters load before the engine');
 const sw = read('public/service-worker.js');
-assert.match(sw, /const CACHE = 'pool-shed-v1\.148\.0-quote-experience'/);
-for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.148.0'), f + ' kept for offline use');
+assert.match(sw, /const CACHE = 'pool-shed-v1\.149\.0-/);
+for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.149.0'), f + ' kept for offline use');
 
 // ---- customer page: opening screen and motion, under its security policy
 const html = read('public/proposal.html');
