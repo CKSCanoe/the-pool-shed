@@ -132,6 +132,7 @@ run_node_stage "workspace and sales safety" \
   test-uninvoice-v1147.mjs \
   test-quote-experience-v1148.mjs \
   test-quote-editor-v1149.mjs \
+  test-pool-sketch-v1150.mjs \
   test-audit-device-recovery.mjs \
   test-quiet-shared-autosave-v1462.mjs \
   test-workspace-sync.mjs \

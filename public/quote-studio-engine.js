@@ -175,7 +175,7 @@ function pageDefaults(type){const d={
  letter:{label:'A note from us',heading:'Thank you for inviting us to design your pool',body:'It was a pleasure to meet you and talk through the plans for your garden.\n\nThis proposal sets out the pool we would build for you, the choices still open to you and exactly what it costs. Take your time, choose the options that suit you, and get in touch with any questions.',name:'',role:''},
  gallery:{label:'Our work',heading:'Pools we have built',intro:'',images:[]},
  text:{label:'',heading:'Built to last',body:'Every pool we build is designed around how you will use it.',image:'',side:'right'},
- layout:{heading:'Your pool layout',intro:'This drawing reflects the layout saved against this exact proposal version.'},
+ layout:{heading:'Your pool layout',intro:'Drawn for you from your layout and the choices you have made.'},
  timeline:{label:'How it works',heading:'From your go-ahead to your first swim',intro:'',steps:[{title:'Accept and deposit',text:'Sign online and pay your deposit to book your build slot.'},{title:'Survey and design sign-off',text:'We confirm levels, access and the final drawing with you.'},{title:'Build',text:'Excavation, structure, plumbing, finish and commissioning.'},{title:'Handover',text:'We show you how everything works and hand over your documents.'}]},
  documents:{heading:'Everything useful, kept with the proposal.',intro:'Brochures, specifications and controlled documents supplied with this exact proposal version.'},
  reviews:{label:'Customers',heading:'What our customers say',items:[{text:'',name:''}]},

@@ -1,4 +1,4 @@
-/* Pool Shed v1.149.0 — Motion for the customer's proposal page.
+/* Pool Shed v1.150.0 — Motion for the customer's proposal page.
    A branded opening (the Pool Bros logo floating on pool water, like Pool Shed's own opening screen) that dissolves
    into the proposal; sections rise in as they scroll into view; the price counts to its new figure when a choice
    changes; the chosen card gives a small pop. Runs after each render of the page without changing what it shows.
@@ -75,9 +75,17 @@
     h.setAttribute('aria-label', h.textContent);
     h.innerHTML = words.map(function(w, i){ return /^\s+$/.test(w) ? w : '<span class="pc-word" aria-hidden="true" style="--pc-i:' + i + '">' + w.replace(/[&<>]/g, function(c){ return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }) + '</span>'; }).join('');
   }
+  // v1.150: when a choice changes, paint in only what is new on the watercolour pool and its key.
+  var lastSketch = null;
+  function sketchChanges(){
+    var wrap = app.querySelector('.pc-sketch-wrap'); if (!wrap) return;
+    var keys = (wrap.getAttribute('data-sketch-keys') || '').split(' ').filter(Boolean);
+    if (lastSketch && !still) keys.forEach(function(k){ if (lastSketch.indexOf(k) < 0) wrap.querySelectorAll('[data-sketch-key="' + k + '"]').forEach(function(el){ el.classList.add('pc-sketch-new'); }); });
+    lastSketch = keys;
+  }
   function afterRender(){
     if (app.querySelector('.pc-loading')) return; // still loading
-    heroWords(); reveal(); countUp(); pop();
+    heroWords(); reveal(); countUp(); pop(); sketchChanges();
     firstRender = false;
     dismissOpening();
   }
