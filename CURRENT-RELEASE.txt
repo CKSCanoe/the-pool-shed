@@ -1,3 +1,7 @@
+Pool Shed v1.146.0 - Opening screen
+
+Pool Shed has a new animated opening screen. "The Pool Shed" is the large title, with the Pool Bros logo above it floating on gently rolling pool water, a status line that shows what is loading and a progress bar that fills when Pool Shed is ready. It then fades into Pool Shed or the sign-in page. The full animation shows the first time Pool Shed opens in a browser tab; after that it goes as soon as Pool Shed is ready. On devices set to reduce motion it stays still.
+
 Pool Shed v1.145.0 - Quote gradients and clips
 
 Customer quotes can now have gradient backgrounds and short video clips. In the quote editor, each choice card and each choice group has a row of background swatches (Aurora, Soft wash, Pool blue, Sunset, Lagoon, Midnight, your brand colour or none), and Theme sets the default for the whole quote. Each choice can also have a short clip next to its photo: paste a YouTube or Vimeo link, or upload a video of up to 30 seconds (MP4 works on every phone). On the customer's quote, uploaded clips play silently on a loop in the card and both kinds open full screen with sound. Saved templates keep them. The rest of Pool Shed and existing quotes are unchanged.

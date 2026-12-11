@@ -20,6 +20,8 @@
     var loginVisible=login&&!login.classList.contains('hidden');
     if(!force&&!appVisible&&!loginVisible)return;
     bootDone=true;
+    // v1.146: the opening screen dissolves itself (index.html); fall back to removing it at once
+    if(typeof window.__psBootDismiss==='function'){window.__psBootDismiss();return;}
     var boot=document.getElementById('psBootScreen');
     if(boot){boot.classList.add('is-ready');setTimeout(function(){if(boot&&boot.parentNode)boot.parentNode.removeChild(boot);},180);}
     document.documentElement.classList.remove('ps-booting');

@@ -1,0 +1,26 @@
+// v1.146: the opening screen. "The Pool Shed" is the title with the Pool Bros logo above it, on animated pool water;
+// it dissolves itself, holds briefly only on the first open of a session, and is still when motion is reduced.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const html = read('public/index.html'), css = read('public/assets/css/system/84-login-premium.css'), over = read('public/pool-shed-overhaul.js');
+const boot = html.slice(html.indexOf('<div id="psBootScreen"'), html.indexOf('<script>', html.indexOf('<div id="psBootScreen"')));
+assert.ok(boot.includes('role="status" aria-live="polite" aria-label="Opening The Pool Shed"'));
+assert.ok(boot.includes('<strong>The <em>Pool Shed</em></strong>'), 'The Pool Shed is the title');
+assert.ok(boot.includes('<img src="./commercial-audits/assets/pool-bros-logo-small.png" alt="Pool Bros"'), 'Pool Bros logo, from the offline copy');
+assert.ok(read('public/service-worker.js').includes("'./commercial-audits/assets/pool-bros-logo-small.png'"));
+assert.ok(boot.includes('<span data-boot-status>Connecting securely</span>'));
+assert.ok(/<svg class="ps-boot-water"[^>]*aria-hidden="true"/.test(boot), 'water is decoration only');
+assert.equal((boot.match(/<path class="w[123]"/g) || []).length, 3, 'three wave layers');
+for (const d of boot.match(/ d="[^"]+"/g)) assert.ok(d.includes('L2880,220 L0,220 Z'), 'each wave covers two screen widths so it loops without a seam');
+assert.ok(html.includes("window.__psBootDismiss=function(){\n          var boot=document.getElementById('psBootScreen');\n          document.documentElement.classList.remove('ps-booting');"), 'the app is ready underneath at once; the opening screen plays over it');
+assert.ok(html.includes("first=!sessionStorage.getItem('psBootSeen')") && html.includes('Math.max(0,1400-(Date.now()-started))'), 'brief hold on the first open of a session only');
+assert.ok(html.includes("matchMedia('(prefers-reduced-motion: reduce)')"), 'no hold and no dissolve when motion is reduced');
+assert.ok(over.includes("if(typeof window.__psBootDismiss==='function'){window.__psBootDismiss();return;}"), 'sign-in path uses the same exit');
+const v146 = css.slice(css.indexOf('/* v1.146 Opening screen'));
+assert.ok(v146.length > 500);
+assert.ok(!/#[0-9a-f]{3,6}\b/i.test(v146), 'colours come from tokens only');
+assert.ok(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*animation: none !important/.test(v146), 'still when motion is reduced');
+assert.ok(v146.includes('html body #psBootScreen.is-ready { opacity: 0; visibility: hidden;'), 'dissolves');
+assert.ok(v146.includes('font-size: clamp(40px, 6.2vw, 68px)'), 'title is large');
+console.log('v1.146 opening screen ok');
