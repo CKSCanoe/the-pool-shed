@@ -12,7 +12,7 @@ const css=read('public/assets/css/system/59-quote-studio.css');
 const eng=read('public/quote-studio-engine.js');
 const api=read('api/quote.js');
 const server=read('server/quote.js');
-assert.equal(pkg.version,'1.148.0');
+assert.equal(pkg.version,'1.149.0');
 assert.match(ws,/builderPanel='elements'/,'Design Lab should open on Elements');
 assert.match(ws,/Elements<\/button>.*Products<\/button>.*Sections<\/button>.*Uploads<\/button>/s,'Left library order must match Design Lab interaction model');
 assert.match(ws,/toggle-builder-left/);assert.match(ws,/toggle-builder-right/);assert.match(ws,/focus-canvas/);
@@ -20,7 +20,7 @@ assert.match(ws,/canvas-desktop/);assert.match(ws,/canvas-tablet/);assert.match(
 assert.match(css,/\.qs-builder\.elite\.focus-canvas/,'Focus canvas layout must exist');
 assert.match(css,/\.qs-studio-root\.qs-build-mode/,'Build Quote must use a dedicated compact design workspace');
 assert.match(css,/\.qs-canvas-stage\.device-tablet/);assert.match(css,/\.qs-canvas-stage\.device-mobile/);
-assert.match(css,/\.qs-artboard-shell/);assert.match(css,/LIVE CLIENT CANVAS|qs-canvas-toolbar-left/);
+assert.match(css,/\.qs-artboard-shell/);assert.match(css,/Customer view|qs-canvas-toolbar-left/);
 // Automation authority must remain intact through the visual rebuild.
 assert.match(api,/customerConfirmation:contact/);
 assert.match(server,/confirmedCustomer\(acceptance\)/);

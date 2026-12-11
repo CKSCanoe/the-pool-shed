@@ -1,3 +1,13 @@
+Pool Shed v1.149.0 - Quote editor checked
+
+Every button, link and screen on the quote editing side has been checked and tidied.
+
+Fixed: Undo now reverses one change per press (before, the first press sometimes seemed to do nothing). A quote's work type such as "New Pool Build" is kept when you save the quote details (before, it could be swapped for the first choice in the list). "Create revision" only appears once a quote has been sent, so it no longer makes a copy of a draft by mistake. The checks before sending no longer warn about a supplier SKU or cost for lines you typed in yourself or for items included at no charge; they still do for products from the catalogue.
+
+Clearer: the button is called "Send to customer" everywhere, and the send window says in plain words what will happen. The editor uses plain words instead of technical terms (for example "Customer view", "Pricing & payments", "Items, sell and cost"). The quotes list shows "Not sent yet" and "No costs entered" instead of "V0" and "100% margin". Removing a choice, block, picture, section or layout feature says so and tells you Undo brings it back, and approving a price says it can now be sent. The Engagement and Approvals pages explain themselves when they are empty.
+
+Tidier: in the editor the customer page appears straight away without its opening screen, and its bottom bar fits on one line on tablet-sized screens. Hiding the cover is no longer a red button because it can be undone. Labels in the option panel read left to right, the pool size boxes sit two to a row, and Azzy moves to the bottom right while you edit a quote, so it no longer covers the menu.
+
 Pool Shed v1.148.0 - Quote experience and pool build template
 
 Customer quotes now open like a premium brochure. A branded opening screen shows the Pool Bros logo floating on pool water while the quote loads. The cover has gently moving pool water and the headline rises in word by word. Sections rise into view as the customer scrolls, the card they choose pops and shows a tick, and the total counts to its new figure. Everything stays still on devices set to reduce motion, and Save PDF prints the whole quote.

@@ -438,3 +438,18 @@ body:has(#screen-quotes:not(.hidden)) #screen-quotes>.qs-root:not(.qs-studio-roo
   #screen-quotes .qs-template-card, #screen-quotes .qs-card, #screen-quotes .qs-btn { transition: none; }
   #screen-quotes .qs-template-card:hover { transform: none; }
 }
+
+/* v1.149 Quote editing polish: inspector text reads left to right, the pricing summary is plain text, pool
+   dimensions sit two to a row, and the assistant button moves out of the way while a quote is open. */
+#screen-quotes .qs-builder-side.right, #screen-quotes .qs-builder-side.right label, #screen-quotes .qs-builder-side.right .qs-field { text-align: left; }
+#screen-quotes .qs-builder-side.right .qs-editor-group legend, #screen-quotes .qs-builder-side.right h4 { text-align: left; }
+#screen-quotes .qs-commercial-health small { letter-spacing: .08em; font-weight: 800; }
+#screen-quotes .qs-commercial-health strong { letter-spacing: 0; font-weight: 700; font-size: 14px; }
+#screen-quotes .qs-commercial-health span { display: block; letter-spacing: 0; font-weight: 500; line-height: 1.5; }
+#screen-quotes .qs-layout-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#screen-quotes .qs-layout-form > .qs-field:has(textarea), #screen-quotes .qs-layout-form > button { grid-column: 1 / -1; }
+#screen-quotes .qs-canvas-toolbar-left { display: flex; align-items: baseline; gap: 8px; }
+#screen-quotes .qs-canvas-toolbar-left small::before { content: "·"; margin-right: 8px; color: var(--color-text-secondary); }
+/* Azzy lives in its own shadow root and reads its position from this property on its host. */
+body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHost { --azzy-launcher-left: calc(100vw - 100px) !important; }
+@media (max-width: 700px) { #screen-quotes .qs-layout-form { grid-template-columns: 1fr; } }

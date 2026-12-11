@@ -374,3 +374,16 @@ html body .pc-shell .pc-accept-trust { font-size: 12px; }
 html body .pc-shell .pc-accept-top .pc-back-link { color: var(--color-shell-text); font-size: 14px; text-decoration: none; padding: 8px 14px 8px 12px; border: 1px solid color-mix(in srgb, var(--color-shell-text) 30%, transparent); border-radius: 999px; transition: background-color .2s ease, border-color .2s ease; }
 html body .pc-shell .pc-accept-top .pc-back-link:hover, html body .pc-shell .pc-accept-top .pc-back-link:focus-visible { background: color-mix(in srgb, var(--color-shell-text) 10%, transparent); border-color: color-mix(in srgb, var(--color-shell-text) 55%, transparent); }
 html body .pc-shell .pc-investment-close .pc-total span { color: var(--color-shell-text-muted); font-size: 13px; }
+/* v1.149 The summary bar on tablet-width screens (and in the staff editor's preview): one tidy row, buttons never wrap */
+html body .pc-shell .pc-review-btn { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  html body .pc-shell .pc-project-bar { padding: 11px 12px 11px 16px; gap: 10px; }
+  html body .pc-shell .pc-project-bar .left span { display: none; }
+  html body .pc-shell .pc-project-bar .total { margin-right: 4px; }
+  html body .pc-shell .pc-project-bar .total small { letter-spacing: .04em; }
+  html body .pc-shell .pc-project-bar .total strong { font-size: 20px; }
+  html body .pc-shell .pc-project-bar .pc-review-btn { padding: 10px 12px; letter-spacing: .04em; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  html body .pc-shell .pc-project-bar .pc-ask-btn { display: none; }
+}

@@ -24,12 +24,12 @@ ctx.setTimeout=()=>0;ctx.setInterval=()=>0;ctx.FormData=class{constructor(form){
 vm.runInContext(fs.readFileSync('public/quote-studio-workspace.js','utf8'),ctx);
 const click=async entries=>{for(const fn of listeners.click||[])await fn({target:{closest:selector=>entries[selector]||null}})};
 await click({'[data-qs-open]':{dataset:{qsOpen:q.id}}});
-assert(screen.innerHTML.includes('LIVE CLIENT CANVAS'),'Opening a quote must show its real visual builder');
+assert(screen.innerHTML.includes('<span>Customer view</span>'),'Opening a quote must show its real visual builder');
 assert(screen.innerHTML.includes('data-workspace-theme="mineral"'));assert(screen.innerHTML.includes('Pool works'),'Saved quote data must populate the builder');
 await click({'[data-qs-inspector]':{dataset:{qsInspector:'design'}}});assert(screen.innerHTML.includes('id="qsSectionForm"'),'Design tab must expose the real section form');
 await click({'[data-qs-action]':{dataset:{qsAction:'focus-canvas'}}});assert(screen.innerHTML.includes('qs-focus-mode'),'Focus canvas must alter the actual workspace');
 await click({'[data-qs-tab]':{dataset:{qsTab:'Commercial'}}});assert(screen.innerHTML.includes('qsCommercialPreview'));assert(screen.innerHTML.includes('qsCommercialForm'));
-await click({'[data-qs-action]':{dataset:{qsAction:'quote-back'}}});assert(screen.innerHTML.includes('LIVE CLIENT CANVAS'),'Back should restore the last quote stage');
+await click({'[data-qs-action]':{dataset:{qsAction:'quote-back'}}});assert(screen.innerHTML.includes('<span>Customer view</span>'),'Back should restore the last quote stage');
 await click({'[data-qs-action]':{dataset:{qsAction:'quote-back'}}});assert(screen.innerHTML.includes('Quote Pipeline'),'First-stage Back should reach the real pipeline');
 await click({'[data-qs-open]':{dataset:{qsOpen:q.id}}});
 await click({'[data-qs-tab]':{dataset:{qsTab:'Commercial'}}});

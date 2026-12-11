@@ -1,4 +1,4 @@
-/* Pool Shed v1.148.0 — Motion for the customer's proposal page.
+/* Pool Shed v1.149.0 — Motion for the customer's proposal page.
    A branded opening (the Pool Bros logo floating on pool water, like Pool Shed's own opening screen) that dissolves
    into the proposal; sections rise in as they scroll into view; the price counts to its new figure when a choice
    changes; the chosen card gives a small pop. Runs after each render of the page without changing what it shows.
@@ -8,6 +8,10 @@
   var app = document.getElementById('proposalApp');
   var opening = document.getElementById('pcOpening');
   if (!app) return;
+  // v1.149: inside Quote Studio's editor (or any frame) the page is a working preview: no opening screen, no motion.
+  var embedded = false;
+  try { embedded = /(?:^|[?&])edit=1(?:&|$)/.test(location.search) || window.self !== window.top; } catch (_) { embedded = true; }
+  if (embedded) { if (opening && opening.parentNode) opening.parentNode.removeChild(opening); document.documentElement.classList.remove('pc-opening'); return; }
   var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var started = Date.now(), first = true, revealed = new Set(), lastTotals = {}, lastSelected = null, observer = null, firstRender = true;
   try { first = !sessionStorage.getItem('pcOpeningSeen'); sessionStorage.setItem('pcOpeningSeen', '1'); } catch (_) {}

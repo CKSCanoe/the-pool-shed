@@ -141,7 +141,7 @@ function sectionSettings(qt,p){const s='page.'+p.id+'.',L=libFor(p.type);let bod
  return '<div class="be-panel-head"><b>'+esc(p.title||L.title)+'</b><span>'+esc(L.help||'')+'</span></div>'+(locked(qt)?'<p class="be-note">This quote is accepted. Create a revision to change it.</p>':'')+
  (hidden?'<p class="be-note">Hidden from the customer. <button type="button" class="be-btn small" data-be-toggle="'+esc(p.id)+'">Show it</button></p>':'')+
  '<div class="be-fields">'+(single?'':inp(qt,'Section name (only you see this)','pagemeta.'+p.id+'.title'))+body+'</div>'+
- (locked(qt)?'':'<div class="be-row-actions be-section-actions">'+(single?'':'<button type="button" class="be-btn ghost small" data-be-duplicate="'+esc(p.id)+'">Duplicate</button>')+'<button type="button" class="be-btn ghost small be-danger" data-be-remove="'+esc(p.id)+'">'+(single?'Hide section':'Remove section')+'</button></div>')}
+ (locked(qt)?'':'<div class="be-row-actions be-section-actions">'+(single?'':'<button type="button" class="be-btn ghost small" data-be-duplicate="'+esc(p.id)+'">Duplicate</button>')+'<button type="button" class="be-btn ghost small'+(single?'':' be-danger')+'" data-be-remove="'+esc(p.id)+'">'+(single?'Hide from the customer':'Remove section')+'</button></div>')}
 function themeSettings(qt){const th=(qt.presentation||{}).theme||{},colour=/^#[0-9a-f]{6}$/i.test(th.brandColour||'')?th.brandColour:'';
  return '<div class="be-panel-head"><b>Theme</b><span>Applies to the whole brochure</span></div><div class="be-fields">'+
  sel(qt,'Style','theme.style',[['architectural','Architectural'],['waterline','Waterline (softer corners)'],['minimal','Minimal (flat)'],['contrast','High contrast']],{fallback:'architectural'})+

@@ -238,6 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Quote editor checked · v1.149.0 · built, not yet released
+
+Owner asked (11 Dec 2026) for "the back end to edit the quote to be professionally checked", to "go through all the pages and buttons on the editing side" and "check through eveery button and link and make sure its works as it should". Findings: screenshots of 24 editing screens and an automated test that clicked every editing control and checked the quote after each one. Four real faults: Undo sometimes needed two presses (every change was saved twice, the second save differing only in its time stamp); the work type "New Pool Build" was not in the list, so the form showed the first choice and saving overwrote it; "Create revision" on an unsent draft quietly made a duplicate quote; the send checks warned about a supplier SKU and cost for typed-in lines and included £0 items. Also mixed names for sending, developer wording on several screens, removals with no feedback, empty pages with only a table header, the customer page's bottom bar wrapping in the editor and on tablets, and Azzy covering the editor's menu.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| QE1 | One Undo press reverses one change: a save that changes nothing but the time stamp no longer adds an undo step | **Fixed · Tested in a real browser** | `test-quote-editor-v1149`; three hides then one Undo shows exactly one again |
+| QE2 | Work type kept on save: one shared list including New Pool Build, and a saved value missing from the list stays selected | **Fixed · Tested in a real browser** | Proposal save keeps "New Pool Build" |
+| QE3 | Create revision appears only after a version has been sent; the Versions card explains sent versions | **Fixed · Tested in a real browser** | no Create revision on a draft |
+| QE4 | Send checks warn about supplier SKU and cost only for catalogue products | **Fixed · Tested** | unit test with typed-in, included £0 and catalogue lines |
+| QE5 | "Send to customer" everywhere; send window in plain words; plain wording on the editor, Pricing & payments, Handover, Engagement and Approvals; list shows "Not sent yet" and "No costs entered"; empty Engagement page explains itself | **Changed · Tested** | old phrases checked absent |
+| QE6 | Removing a choice, block, picture, section or layout feature says so and that Undo brings it back; approving a price says so | **New · Tested in a real browser** | toast after removing a choice |
+| QE7 | Editor preview has no opening screen or motion; customer bottom bar on one line from 761 to 1180 px; Hide on the cover is not a danger button; option panel labels left aligned; pool size boxes two to a row; Azzy at the bottom right while editing a quote | **Fixed · Tested in a real browser** | `test-quote-editor-browser-v1149` (69 checks) |
+| QE8 | App release | Built · not yet released | — |
+
 ## Quote experience and pool build template · v1.148.0 · deployed
 
 Owner asked (11 Dec 2026) to "go through every bit of detail and all the pages and links and buttons and make sure everythign works on the quote section", make it as professional and user friendly as possible with animations like the opening screen, and "create the best template layout for a pol build". Findings: an automated walk clicked 1,137 buttons across 42 Quote Studio screens and every button on the customer page. No errors, but "Back to quotes" on Templates did nothing, Refresh gave no sign of working, and on the customer page the header text, logo mark and Save PDF were dark on dark, the running total was cut off and covered by the staff preview label, many labels were 7 to 10 px, the menu lost its place between sections, every choice group was labelled "Your project", and the signing page talked about a "CRM record".
