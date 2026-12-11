@@ -1,4 +1,4 @@
-import('./project-labour.js?v=1.146.0').catch(error=>console.error('Project labour module failed to load',error));
+import('./project-labour.js?v=1.147.0').catch(error=>console.error('Project labour module failed to load',error));
 /* Project presentation authority. Financial records and transactions remain in project-engine.js. */
 const psProjectLabSections={'Overview':'Dashboard','Reports':'Reports','Orders & Pricing':'Orders & pricing','Extras & Approvals':'Extras & approvals','Costing & Margin':'Costs & margin','Billing & Variations':'Invoices','Correspondence':'Correspondence','Scope & Tasks':'Scope & tasks','Materials':'Materials','Procurement':'Purchasing','Stock & Job Bin':'Stock & job bin','Tools':'Tools','Site Notes & Files':'Files & site notes','Activity':'Activity','Settings':'Settings'};
 function psProjectLabPanel(title,body,subtitle=''){return '<section class="pl-panel"><header><h3>'+psProjectEsc(title)+'</h3>'+(subtitle?'<p>'+psProjectEsc(subtitle)+'</p>':'')+'</header>'+body+'</section>';}

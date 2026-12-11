@@ -1,3 +1,9 @@
+Pool Shed v1.147.0 - Un-invoice and tidy delete
+
+An invoiced sales order can now be un-invoiced to correct it, as long as nothing has been paid. Open the order and press Un-invoice, then say what needs correcting. An invoice made on the order keeps its number when you invoice it again; an invoice in the accounts is cancelled with a credit note and the corrected order gets a new invoice number. Paid orders stay locked and are corrected in Accounting.
+
+Deleting a sales order now also closes its open warnings and removes its notifications, so nothing is left pointing at an order that no longer exists. An invoiced order must be un-invoiced before it can be deleted.
+
 Pool Shed v1.146.0 - Opening screen
 
 Pool Shed has a new animated opening screen. "The Pool Shed" is the large title, with the Pool Bros logo above it floating on gently rolling pool water, a status line that shows what is loading and a progress bar that fills when Pool Shed is ready. It then fades into Pool Shed or the sign-in page. The full animation shows the first time Pool Shed opens in a browser tab; after that it goes as soon as Pool Shed is ready. On devices set to reduce motion it stays still.
