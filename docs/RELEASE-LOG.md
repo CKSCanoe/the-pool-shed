@@ -252,7 +252,7 @@ Owner asked (11 Dec 2026) for gradient background colours for "a professional lo
 | QL6 | Database `045`: quote-media accepts the three video types, limit 20 MB (store and its record table). Additive; rollback `045-rollback.sql` | **Applied to live 11 Dec 2026** (owner approved; store limit 20 MB with the three video types, both rules widened, private, row security on, no records changed) · tested on a throwaway database | fresh install + every change loads; a 15 MB MP4 is accepted, a 30 MB one and other types refused; rollback restores 12 MB |
 | QL7 | Customer page security rules: video may play from storage (`media-src`), and only the YouTube privacy-enhanced and Vimeo players may be shown in a frame (`frame-src`); everything else unchanged | **Changed · Unit tested** | `vercel.json`, both proposal addresses |
 | QL8 | Saved quote templates and copied groups keep their gradients and clips | **Unchanged behaviour** | templates copy whole groups |
-| QL9 | App release | **Built · not yet released** | — |
+| QL9 | App release | **Deployed · verified on live** 11 Dec 2026 via PR #149 (merge commit `fe1c300`; build, live and Vercel checks green; live cache `pool-shed-v1.145.0-quote-looks`) | check-live: live matches this build, 247 files; quote-looks.js, the editor, customer page script and styles, Quote Studio engine and workspace, and proposal.html byte-identical on live; proposal page sends the new media-src and frame-src rules; clip upload refuses signed-out requests (401) |
 
 ## Audits and site surveys · v1.144.0 · branch `audits-surveys-pages`
 
@@ -274,7 +274,7 @@ Owner asked (9 Dec 2026) for the commercial audit and the domestic survey to "ha
 | AS12 | Reports in the Pool Bros document style (as the care agreement): full Pool Bros logo, blue client line and rule, report information table, key figures in large type, "01 \| Title" sections, steel-blue striped tables, running header and "Pool Bros © year · Page x of y" footer. Commercial adds the score and priority actions on page 1, water test results and visit record and sign-off with signatures; domestic adds water tests, required photos and sign-off | **New · Browser tested** | 19-page commercial and 9-page domestic sample PDFs checked page by page |
 | AS13 | Full Pool Bros logo cut out of its black background (transparent PNG, two sizes) | **New** | 960×584 RGBA |
 | AS14 | Fixed: opening a visit no longer re-saves it with a new date | **Fixed · Browser tested** | — |
-| AS15 | App release | **Built · not yet released** | — |
+| AS15 | App release | **Deployed · verified on live** 11 Dec 2026 via PR #148 (merge commit `8ca48d6`; build, live and Vercel checks green; live cache `pool-shed-v1.144.0-audits-surveys`) | check-live: live matches this build, 246 files; `visit-extras.js`, `report-kit.js`, `audit-pages-ui.jsx`, `system-skin.css`, both Pool Bros logo PNGs, `domestic-survey-pdf.js`, `embedded.css` and `back-office-frame.js` byte-identical on live |
 
 ---
 
@@ -294,7 +294,7 @@ Owner asked (9 Dec 2026) for a "normal site survey" next to the commercial pool 
 | DS8 | Recommended works (24 common items plus your own lines), next steps, quote-by date, office notes | **New · Browser tested** | — |
 | DS9 | Report and quote: client summary with "Draft from survey"; "Create quote from this survey" makes a draft project quote in the Quote Studio with the pool layout filled in and each recommended work as a line to price; opening it again goes to the same quote. Nothing is sent to the customer | **New · Browser tested in the real app** | sample data only |
 | DS10 | Client PDF: cover with pool size, project and brief, at-a-glance figures, plan and profile drawings, measured and worked-out tables, condition and equipment, site and access, works and next steps, photos and sketches, notes. The budget and office notes are never printed | **New · Browser tested** | 8-page sample PDF checked page by page |
-| DS11 | App release | **Built · not yet released** | — |
+| DS11 | App release | **Deployed · verified on live** 9 Dec 2026 (merge commit build, live and Vercel checks green; live cache `pool-shed-v1.143.0-domestic-survey`) | check-live: live matches this build, 240 files; `domestic-survey.js`, `domestic-survey-ui.jsx` and `domestic-survey-pdf.js` served and identical to the build; no database change |
 
 ---
 
@@ -311,7 +311,7 @@ Owner asked (9 Dec 2026) for the pool audit to be "more professional", to "use t
 | AR5 | PDF: cover shows the overall rating and a report reference; new executive summary (rating banner, mission, location, summary, counts) and traffic-light scorecard pages; every page has a section heading; photos framed; footer shows the site and reference. Finding tables now fill the page width (removes a table warning) | **New · Browser tested** | 19-page sample PDF checked page by page, sample data only |
 | AR7 | Last visit: a new audit offers to bring forward the site details, location description and equipment list from the customer's previous visit (findings, ratings, photos and asset condition are never copied; nothing already entered is overwritten). The Report tab and PDF compare with the last visit: resolved, still open, got worse and new, area by area | **New · Unit and browser tested** | earlier audit unchanged |
 | AR8 | Explanations: a "How to read this report" page with contents, what each light means and what to do next, how the overall rating is worked out; "What happens next" on the summary; every area has an "About this area" panel and an optional inspector's comment; every check says why it matters in plain English; glossary of pool terms | **New · Unit and browser tested** | every checklist item has an explanation |
-| AR6 | App release | **Built · not yet released** | — |
+| AR6 | App release | **Deployed · verified on live** 9 Dec 2026 (merge commit build and live checks green; live cache `pool-shed-v1.142.0-audit-report-r2`) | check-live: live matches this build, 237 files; `report-explain.js` and `report-studio.js` served; no database change |
 
 ---
 
