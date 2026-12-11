@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## The customer's garden, to scale · v1.151.0 · built, not yet released
+## The customer's garden, to scale · v1.151.0 · deployed
 
 Owner asked (11 Dec 2026) whether the painting changes live while the quote is being edited (it did in the brochure editor's preview, but the Pool layout step only showed the plain plan), then asked to "add plantroom location and other parts in the image, and boundry lines etc" so that it is "custom to every detail as the customer needs to be able to see it that its theres in their location". Findings: pool features on the plan were added at fixed spots and could not be moved; there was no garden around the pool.
 
@@ -250,7 +250,7 @@ Owner asked (11 Dec 2026) whether the painting changes live while the quote is b
 | LP3b | Owner spotted (11 Dec 2026) the pool going over the boundary at its scale. Fixed: the pool, its coping and the paving round it always stay inside the boundaries, whether the position is typed or dragged; in a tight garden the paving narrows to fit and the panel says so; the panel shows how far the pool can move; items stay inside the garden (gates sit on the boundary line); a cover pit or roller never crosses a boundary | **Fixed before release · Tested** | 400 random gardens and positions checked; dragging and typing past the boundary stop at it |
 | LP4 | Pool features (skimmers, returns, lights…) can now be dragged into place on the pool plan | **New · Tested in a real browser** | skimmer moved and put back with Undo |
 | LP5 | Saving a quote as a template leaves the customer's garden out, so one customer's site never reaches another's quote | **Fixed before release · Tested** | template made from a quote with a garden has none |
-| LP6 | App release | Built · not yet released | — |
+| LP6 | App release | **Deployed 11 Dec 2026** | PR 156 merged; live serves v1.151.0; check-live 251 files match; garden, painting and Quote Studio files identical to the build; GitHub checks and Vercel passed |
 
 ## Watercolour pool painting · v1.150.0 · deployed
 
