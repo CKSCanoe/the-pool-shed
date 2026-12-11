@@ -1,3 +1,11 @@
+Pool Shed v1.150.0 - Your pool, painted in watercolour
+
+The "Your pool layout" section of a customer quote now shows the customer's pool as a watercolour painting of their garden seen from above, like an artist's impression. It is painted from the quote's pool layout (shape, size and depths) and from the choices the customer has made: the water colour follows the interior finish, the paving follows the coping choice, and steps, sun ledge, bench, cover, lights, heating, filtration, automation, jets, cleaner and alarm are painted in place. A numbered key beside the painting lists each one in the quote's own words.
+
+When the customer changes a choice, the painting changes with it and the new feature is painted in. Each customer's garden is their own and looks the same every time they open the quote. The painting is signed with the customer's name, the pool size and shape, and says it is an artist's impression, not to scale.
+
+On a phone the painting keeps a readable size and the customer swipes across it. It stays still on devices set to reduce motion and prints in full with Save PDF. If it ever cannot load, the plain layout plan is shown instead.
+
 Pool Shed v1.149.0 - Quote editor checked
 
 Every button, link and screen on the quote editing side has been checked and tidied.

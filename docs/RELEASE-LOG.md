@@ -238,7 +238,18 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Quote editor checked · v1.149.0 · built, not yet released
+## Watercolour pool painting · v1.150.0 · built, not yet released
+
+Owner asked (11 Dec 2026) for the "Your pool layout" to be "a proper hand sketch effect pool drawing" with "a posh, high end look", unique to the customer's choices and changing when they change a choice. After screenshots the owner chose an illustrated garden plan seen from above, then asked for it to look "more like water colour art work done by a professional artist". The drawing is original artwork made in code; no outside images or services.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| WP1 | The customer's pool painted as a watercolour garden plan on paper: transparent washes with darker edges and granulation, water tinted by the chosen finish (liner, mosaic, quartz), stone or porcelain terrace and coping, loosely painted planting, boulders, loungers and a plant room, a fine pen line over the top, signed in the margin with the customer's name, size and shape. Every pool shape, including freeform | **New · Tested in a real browser** | `test-pool-sketch-v1150`, `test-pool-sketch-browser-v1150` |
+| WP2 | Painted from the customer's current choices: steps, sun ledge, bench, cover, lights, heating, filtration, automation, jets, cleaner, alarm and water feature drawn in place, with a numbered key in the quote's own wording. Changing a choice repaints the drawing and paints in only what is new; the garden is seeded by the quote, so each customer's is their own and stays the same between visits | **New · Tested in a real browser** | seven choices changed; the painting and key follow, replaced items gone |
+| WP3 | Washes go down first, then the water, pen lines and features as the drawing comes into view; still for reduced motion; whole in print; on a phone it keeps a readable size and swipes inside its frame. Runs under the customer page's security policy; falls back to the plain plan if it cannot load. Damaged custom shapes are painted as a rectangle instead of failing | **New · Tested in a real browser** | desktop, 390 px phone, reduced motion, editor preview, fallback |
+| WP4 | App release | Built · not yet released | — |
+
+## Quote editor checked · v1.149.0 · deployed
 
 Owner asked (11 Dec 2026) for "the back end to edit the quote to be professionally checked", to "go through all the pages and buttons on the editing side" and "check through eveery button and link and make sure its works as it should". Findings: screenshots of 24 editing screens and an automated test that clicked every editing control and checked the quote after each one. Four real faults: Undo sometimes needed two presses (every change was saved twice, the second save differing only in its time stamp); the work type "New Pool Build" was not in the list, so the form showed the first choice and saving overwrote it; "Create revision" on an unsent draft quietly made a duplicate quote; the send checks warned about a supplier SKU and cost for typed-in lines and included £0 items. Also mixed names for sending, developer wording on several screens, removals with no feedback, empty pages with only a table header, the customer page's bottom bar wrapping in the editor and on tablets, and Azzy covering the editor's menu.
 
@@ -251,7 +262,7 @@ Owner asked (11 Dec 2026) for "the back end to edit the quote to be professional
 | QE5 | "Send to customer" everywhere; send window in plain words; plain wording on the editor, Pricing & payments, Handover, Engagement and Approvals; list shows "Not sent yet" and "No costs entered"; empty Engagement page explains itself | **Changed · Tested** | old phrases checked absent |
 | QE6 | Removing a choice, block, picture, section or layout feature says so and that Undo brings it back; approving a price says so | **New · Tested in a real browser** | toast after removing a choice |
 | QE7 | Editor preview has no opening screen or motion; customer bottom bar on one line from 761 to 1180 px; Hide on the cover is not a danger button; option panel labels left aligned; pool size boxes two to a row; Azzy at the bottom right while editing a quote | **Fixed · Tested in a real browser** | `test-quote-editor-browser-v1149` (69 checks) |
-| QE8 | App release | Built · not yet released | — |
+| QE8 | App release | **Deployed** | merged as pull request 154; live service worker `pool-shed-v1.149.0-quote-editor`; changed files identical on live; GitHub checks and Vercel success |
 
 ## Quote experience and pool build template · v1.148.0 · deployed
 

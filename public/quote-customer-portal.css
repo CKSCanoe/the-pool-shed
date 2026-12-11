@@ -387,3 +387,40 @@ html body .pc-shell .pc-review-btn { white-space: nowrap; }
 @media (min-width: 761px) and (max-width: 960px) {
   html body .pc-shell .pc-project-bar .pc-ask-btn { display: none; }
 }
+/* v1.150 The customer's pool as a watercolour painting with its numbered drawing key. When it first comes into view the
+   washes go down first, then the water, the pen lines and each feature; a newly chosen feature is painted in when the
+   customer changes a choice. Still for reduced motion and in print. */
+html body .pc-shell .pc-layout-card:has(.pc-sketch-wrap) { padding: 18px; }
+html body .pc-shell .pc-sketch-wrap { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 22px; align-items: start; }
+html body .pc-shell .pc-sketch { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 0 var(--color-border-default), 0 18px 40px -28px var(--color-shell); }
+html body .pc-shell .pc-sketch-wrap figcaption { padding-top: 6px; }
+html body .pc-shell .pc-sketch-wrap figcaption > b { display: block; font-family: var(--serif); font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+html body .pc-shell .pc-sketch-key { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+html body .pc-shell .pc-sketch-key li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; line-height: 1.45; color: var(--color-text-secondary); }
+html body .pc-shell .pc-sketch-key li i { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--color-text-primary); border-radius: 50%; font-style: normal; font-weight: 700; font-size: 12px; color: var(--color-text-primary); }
+html body .pc-shell .pc-sketch-wrap figcaption p { margin: 16px 0 0; font-size: 13px; line-height: 1.5; font-style: italic; color: var(--color-text-muted); }
+@media (max-width: 980px) { html body .pc-shell .pc-sketch-wrap { grid-template-columns: 1fr; } html body .pc-shell .pc-sketch-key { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+@media (max-width: 760px) { html body .pc-shell .pc-layout-card:has(.pc-sketch-wrap) { padding: 10px; } }
+@keyframes pcSketchWash { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pcSketchKey { 0% { background: var(--color-status-success-bg); } 100% { background: transparent; } }
+@keyframes pcSketchRise { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes pcSketchPop { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html body .pc-shell .pc-section.pc-reveal:not(.pc-in) .pc-sketch :is(.pc-sketch-terrace, .pc-sketch-planting, .pc-sketch-coping, .pc-sketch-water, .pc-sketch-ink, .pc-sketch-feature, .pc-sketch-marks, .pc-sketch-title) { opacity: 0; }
+  html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-sketch .pc-sketch-terrace { animation: pcSketchWash .9s ease both; }
+  html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-sketch .pc-sketch-planting { animation: pcSketchWash 1.1s ease .25s both; }
+  html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-sketch :is(.pc-sketch-coping, .pc-sketch-water) { animation: pcSketchWash 1.1s ease .55s both; }
+  html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-sketch .pc-sketch-ink { animation: pcSketchWash 1s ease .9s both; }
+  html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-sketch .pc-sketch-feature { animation: pcSketchRise .8s cubic-bezier(.2, .8, .2, 1) 1s both; transform-box: fill-box; transform-origin: center; }
+  html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-sketch :is(.pc-sketch-marks, .pc-sketch-title) { animation: pcSketchWash .8s ease 1.4s both; }
+  html body .pc-shell .pc-sketch .pc-sketch-new { animation: pcSketchPop .7s cubic-bezier(.2, .8, .2, 1) both; transform-box: fill-box; transform-origin: center; }
+  html body .pc-shell .pc-sketch-key li.pc-sketch-new { animation: pcSketchKey 2.4s ease both; border-radius: 6px; }
+  html body .pc-shell .pc-sketch :is(.pc-sketch-water, .pc-sketch-terrace).pc-sketch-new { animation: pcSketchWash 1.2s ease both; transform: none; }
+}
+@media print { html body .pc-shell .pc-sketch * { animation: none !important; opacity: 1 !important; } html body .pc-shell .pc-sketch-wrap { grid-template-columns: 1fr; } }
+html body .pc-shell .pc-sketch-swipe { display: none; }
+@media (max-width: 760px) {
+  html body .pc-shell .pc-sketch-sheet { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; border-radius: 4px; }
+  html body .pc-shell .pc-sketch-sheet .pc-sketch { min-width: 640px; }
+  html body .pc-shell .pc-sketch-swipe { display: block; margin: 8px 0 0; font-size: 12px; font-style: italic; color: var(--color-text-muted); text-align: center; }
+}
