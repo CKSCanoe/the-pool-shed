@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Watercolour pool painting · v1.150.0 · built, not yet released
+## Watercolour pool painting · v1.150.0 · deployed
 
 Owner asked (11 Dec 2026) for the "Your pool layout" to be "a proper hand sketch effect pool drawing" with "a posh, high end look", unique to the customer's choices and changing when they change a choice. After screenshots the owner chose an illustrated garden plan seen from above, then asked for it to look "more like water colour art work done by a professional artist". The drawing is original artwork made in code; no outside images or services.
 
@@ -247,7 +247,7 @@ Owner asked (11 Dec 2026) for the "Your pool layout" to be "a proper hand sketch
 | WP1 | The customer's pool painted as a watercolour garden plan on paper: transparent washes with darker edges and granulation, water tinted by the chosen finish (liner, mosaic, quartz), stone or porcelain terrace and coping, loosely painted planting, boulders, loungers and a plant room, a fine pen line over the top, signed in the margin with the customer's name, size and shape. Every pool shape, including freeform | **New · Tested in a real browser** | `test-pool-sketch-v1150`, `test-pool-sketch-browser-v1150` |
 | WP2 | Painted from the customer's current choices: steps, sun ledge, bench, cover, lights, heating, filtration, automation, jets, cleaner, alarm and water feature drawn in place, with a numbered key in the quote's own wording. Changing a choice repaints the drawing and paints in only what is new; the garden is seeded by the quote, so each customer's is their own and stays the same between visits | **New · Tested in a real browser** | seven choices changed; the painting and key follow, replaced items gone |
 | WP3 | Washes go down first, then the water, pen lines and features as the drawing comes into view; still for reduced motion; whole in print; on a phone it keeps a readable size and swipes inside its frame. Runs under the customer page's security policy; falls back to the plain plan if it cannot load. Damaged custom shapes are painted as a rectangle instead of failing | **New · Tested in a real browser** | desktop, 390 px phone, reduced motion, editor preview, fallback |
-| WP4 | App release | Built · not yet released | — |
+| WP4 | App release | **Deployed** | merged as pull request 155; live service worker `pool-shed-v1.150.0-pool-sketch`; check-live: live matches this build (251 files); the painting, customer page, motion, styles and engine files identical on live; /proposal loads the painting under `script-src 'self'`; GitHub checks and Vercel success |
 
 ## Quote editor checked · v1.149.0 · deployed
 
