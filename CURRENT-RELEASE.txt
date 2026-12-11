@@ -1,3 +1,13 @@
+Pool Shed v1.148.0 - Quote experience and pool build template
+
+Customer quotes now open like a premium brochure. A branded opening screen shows the Pool Bros logo floating on pool water while the quote loads. The cover has gently moving pool water and the headline rises in word by word. Sections rise into view as the customer scrolls, the card they choose pops and shows a tick, and the total counts to its new figure. Everything stays still on devices set to reduce motion, and Save PDF prints the whole quote.
+
+The customer page is also easier to read: the header is readable with the real Pool Bros logo, the menu marks where you are on the page, all text is at least 12px, the running total at the bottom is never cut off and the staff preview label no longer covers it. The signing page now explains in plain words what the customer's details are used for and has a clear Back to proposal button, and the quote's valid-until date is written out in full.
+
+Quote Studio has a new built-in template, "New pool build": a complete brochure for an in-ground pool with eleven specification choice groups (construction, interior finish, steps and features, filtration, heating, cover, lighting, control, coping, extras and what is included), the seven build stages, what is and is not included, common questions, terms, investment and signing. It comes without prices. To keep your own prices in it, use it for a quote, add your prices, then choose Quote steps, Save as a template. "Make it yours" puts a copy in your templates that you can rename or delete. A quote warns you about any choice that still has no price.
+
+Also fixed in Quote Studio: "Back to quotes" on the Templates screen now goes back to your quotes, and Refresh fetches the latest changes and says so. Screens fade in gently as you move between them.
+
 Pool Shed v1.147.0 - Un-invoice and tidy delete
 
 An invoiced sales order can now be un-invoiced to correct it, as long as nothing has been paid. Open the order and press Un-invoice, then say what needs correcting. An invoice made on the order keeps its number when you invoice it again; an invoice in the accounts is cancelled with a credit note and the corrected order gets a new invoice number. Paid orders stay locked and are corrected in Accounting.
