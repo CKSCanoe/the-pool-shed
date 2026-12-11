@@ -3089,7 +3089,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.146.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.147.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -13329,6 +13329,7 @@ const seed = {
             toast("Tick the confirmation box before invoicing.");
             return;
           }
+          if (!["Invoiced", "Completed"].includes(order.status)) order.statusBeforeInvoice = order.status; // v1.147: for Un-invoice
           if (!order.xeroRef || order.xeroRef === "Draft") {
             order.xeroRef = "INV-" + order.id.replace("SO-", "");
             order.invoiceSource = "Local";
@@ -16226,18 +16227,71 @@ const seed = {
 
         if (blocked.length) {
           const first = blocked[0];
-          toast(first.order.id + " cannot be deleted because " + first.blockers.join(", ") + ".");
+          const invoiced = first.blockers.indexOf("invoice or accounting history exists") >= 0;
+          toast(first.order.id + " cannot be deleted because " + first.blockers.join(", ") + "." + (invoiced && first.blockers.length === 1 ? " Un-invoice it first (on the order), then delete it." : ""));
           return false;
         }
 
-        if (!confirm("Are you sure you want to permanently delete " + orders.length + " selected sales order" + (orders.length === 1 ? "" : "s") + "? This cannot be undone.")) return false;
+        if (!confirm("Are you sure you want to permanently delete " + orders.length + " selected sales order" + (orders.length === 1 ? "" : "s") + "? This cannot be undone. Open warnings for " + (orders.length === 1 ? "it" : "them") + " are closed and " + (orders.length === 1 ? "its" : "their") + " notifications removed.")) return false;
         const deleteIds = new Set(orders.map(function(order) { return order.id; }));
+        const tidy = tidyAfterSalesOrderDelete(orders);
         data.salesOrders = data.salesOrders.filter(function(order) { return !deleteIds.has(order.id); });
         if (deleteIds.has(selectedSalesOrderId)) selectedSalesOrderId = "";
         saveAppData();
-        toast(orders.length + " sales order" + (orders.length === 1 ? "" : "s") + " deleted.");
+        toast(orders.length + " sales order" + (orders.length === 1 ? "" : "s") + " deleted" + (tidy.actions || tidy.notifications ? " · " + tidy.actions + " warning" + (tidy.actions === 1 ? "" : "s") + " closed, " + tidy.notifications + " notification" + (tidy.notifications === 1 ? "" : "s") + " removed" : "") + ".");
         render();
+        if (typeof flushSharedWorkspaceSave === "function") flushSharedWorkspaceSave("Sales order deleted").catch(function() {});
         return true;
+      }
+
+      // v1.147: deleting a sales order leaves nothing pointing at it. Open warnings for it are cancelled (their
+      // history is kept), its notifications and their read marks are removed, and the deletion is audited.
+      function tidyAfterSalesOrderDelete(orders) {
+        const ids = new Set(orders.map(function(order) { return String(order.id); }));
+        const result = { actions: 0, notifications: 0 };
+        const authority = window.PoolShedActionAuthority;
+        const actions = data.actionAuthority && Array.isArray(data.actionAuthority.actions) ? data.actionAuthority.actions : [];
+        actions.forEach(function(action) {
+          const source = action && action.source || {};
+          const context = action && action.context || {};
+          const linked = (source.type === "sales_order" && ids.has(String(source.id))) || ids.has(String(context.salesOrderId || ""));
+          if (!linked || ["completed", "cancelled"].includes(action.status)) return;
+          const done = authority && typeof authority.cancel === "function" ? authority.cancel(action.id, "Sales order deleted") : null;
+          if (!done || !done.ok) {
+            action.status = "cancelled"; action.updatedAt = new Date().toISOString();
+            action.history = Array.isArray(action.history) ? action.history : [];
+            action.history.push({ at: action.updatedAt, by: (currentUser() && currentUser().id) || "", event: "cancelled", note: "Sales order deleted" });
+          }
+          result.actions++;
+        });
+        const before = (data.notifications || []).length;
+        const goneNotes = new Set();
+        data.notifications = (data.notifications || []).filter(function(note) {
+          if (note && ids.has(String(note.salesOrderId || ""))) { goneNotes.add(String(note.id)); return false; }
+          return true;
+        });
+        result.notifications = before - data.notifications.length;
+        const command = data.notificationCommand;
+        if (command && typeof command === "object") {
+          ["readByUser", "mutedByUser", "archivedByUser"].forEach(function(bucket) {
+            const byUser = command[bucket];
+            if (!byUser || typeof byUser !== "object") return;
+            Object.keys(byUser).forEach(function(user) {
+              const marks = byUser[user];
+              if (!marks || typeof marks !== "object") return;
+              Object.keys(marks).forEach(function(key) {
+                const hit = goneNotes.has(key) || Array.from(ids).some(function(id) { return key.indexOf(":" + id + ":") >= 0 || key.endsWith(":" + id); });
+                if (hit) delete marks[key];
+              });
+            });
+          });
+        }
+        if (!Array.isArray(data.auditLog)) data.auditLog = [];
+        orders.forEach(function(order) {
+          const totals = salesOrderTotals(order);
+          data.auditLog.push({ id: "AUD-" + Date.now() + "-" + order.id, date: new Date().toISOString(), user: (currentUser() && currentUser().name) || "Current user", action: "Sales order deleted", product: order.id, previousValue: { customerId: order.customerId, status: order.status, gross: Number(totals.gross.toFixed(2)), lines: (order.lines || []).length }, newValue: "Deleted", reason: result.actions + " warning(s) closed, " + result.notifications + " notification(s) removed." });
+        });
+        return result;
       }
 
       function runSalesListAction(action) {
@@ -16730,5 +16784,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.146.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.147.0", { updateViaCache:"none" }).catch(function() {});
       });

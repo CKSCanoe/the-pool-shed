@@ -238,6 +238,18 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Un-invoice and tidy delete · v1.147.0 · branch `admin-delete-invoiced`
+
+Owner asked (11 Dec 2026) to remove a sales order "even if its invoiced", whether deleting would "correct the links to it and warnings", and then: "we should be able to un invoice orders and be able to correct them until payment has been made". Findings: an invoiced order could not be un-invoiced at all. Deleting an order removed only the order, leaving its open warnings in the action queue and its notifications pointing at nothing.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| UI1 | **Un-invoice** on the order page (in place of Invoice) for an invoiced order with no payment, for Admin or Accounts. It asks what needs correcting, then puts the order back to its earlier step (Shipped if everything has gone) and on the invoice-ready list | **New · Tested in a real browser** | `test-uninvoice-browser-v1147` |
+| UI2 | An invoice made on the order is reopened and keeps its number when invoiced again. A ledger invoice is cancelled with a full credit note (the ledger is never edited, so VAT and sales stay right); invoicing again gives a new number. Shipped stock stays shipped | **New · Tested in a real browser** | credit note raised for the ledger invoice only, with the reason |
+| UI3 | Paid, part paid or part credited stays locked and points to Accounting; a reason is required. The reason, old invoice and credit note are kept on the order, in its notes and in the audit log | **New · Tested in a real browser** | paid on the order and paid in the ledger both refused; blank reason refused |
+| UI4 | Deleting a sales order (unchanged rules) now cancels its open warnings with "Sales order deleted" (history kept), removes its notifications and their read marks, and records the deletion in the audit log. An invoiced order says to un-invoice it first | **New · Tested in a real browser** | after delete nothing else in the workspace mentions the order |
+| UI5 | App release | **Built · not yet released** | — |
+
 ## Opening screen · v1.146.0 · branch `opening-screen`
 
 Owner asked (11 Dec 2026) for "more of a animation loading screen and on a much professional level", then: "pool bros is the brand but the system title is the pool shed, i would like pool shed to be bigger". Finding: the opening screen was a white card with a small logo and a sliding bar, and it vanished in 0.18 s.
