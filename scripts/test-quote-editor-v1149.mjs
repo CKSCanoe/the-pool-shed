@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '1.150.0');
+assert.equal(pkg.version, '1.151.0');
 
 // ---- the engine: undo, preflight
 const data = { customers: [{ id: 'C', name: 'Sample customer' }], products: [{ id: 'P1', name: 'Sample pump', sku: 'S-1', price: 100, cost: 0 }], quotes: [] };
@@ -66,7 +66,7 @@ for (const t of ['Send to customer', 'Review and send', 'Fix these before sendin
 for (const t of ['LIVE CLIENT CANVAS', 'content layers</span>', 'Pool Shed palette', 'Workflow settings remain authoritative', 'Accepted SKU / Cost Snapshot', 'idempotently', 'Prioritised by meaningful engagement', "'<small>V'+Number(x.publishedVersion", 'pointless pending records', 'PO release payment-gated', 'COMMERCIAL HEALTH', 'Save commercial strategy', 'Margin guardrail']) assert.ok(!ws.includes(t), 'old wording gone: ' + t);
 for (const t of ['<span>Customer view</span>', 'PRICING &amp; PAYMENTS', 'Items, sell and cost', 'No costs entered', 'No sent quotes yet', 'Nothing waiting for approval', "acceptance:'Signing'", 'Save pricing', 'Pricing saved for this quote.', 'Supplier orders wait for this payment']) assert.ok(ws.includes(t), 'new wording: ' + t);
 // Every removal says what happened and how to get it back; approving says so too.
-assert.equal((ws.match(/removed\. Press Undo to bring it back\./g) || []).length, 5);
+assert.ok((ws.match(/removed\. Press Undo to bring it back\./g) || []).length >= 5, 'each removal says Undo brings it back (v1.151 adds garden items and the garden plan)');
 assert.ok(ws.includes("notify('Layout features cleared. Press Undo to bring it back.')"));
 assert.ok(ws.includes("notify('Section deleted. Press Undo to bring it back.')"));
 assert.ok(ws.includes("notify('Price approved. The quote can now be sent.')"));

@@ -44,7 +44,7 @@ t = run(); t.docListeners.visibilitychange(); await new Promise(r => setImmediat
 
 // wiring
 const idx = read('public/index.html');
-assert.ok(idx.includes('update-notice.js?v=1.150.0'), 'loaded by the app'); assert.ok(read('public/service-worker.js').includes('./update-notice.js?v=1.150.0'), 'in the offline copy');
+assert.ok(idx.includes('update-notice.js?v=1.151.0'), 'loaded by the app'); assert.ok(read('public/service-worker.js').includes('./update-notice.js?v=1.151.0'), 'in the offline copy');
 assert.ok(/skipWaiting/.test(read('public/service-worker.js')) && /clients\.claim/.test(read('public/service-worker.js')), 'new versions take over at once, so the bar can show');
 assert.ok(read('scripts/css-modules.mjs').includes('system/95-update-notice.css'));
 const css = read('public/assets/css/system/95-update-notice.css'); assert.ok(!/#[0-9a-f]{3,6}\b/i.test(css) && !/font-size:\s*(1[01]|[0-9])px/.test(css));
