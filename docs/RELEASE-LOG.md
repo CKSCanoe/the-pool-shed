@@ -238,7 +238,8 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Quote experience and pool build template · v1.148.0 · branch `quote-experience`
+<<<<<<< HEAD
+## Quote experience and pool build template · v1.148.0 · deployed
 
 Owner asked (11 Dec 2026) to "go through every bit of detail and all the pages and links and buttons and make sure everythign works on the quote section", make it as professional and user friendly as possible with animations like the opening screen, and "create the best template layout for a pol build". Findings: an automated walk clicked 1,137 buttons across 42 Quote Studio screens and every button on the customer page. No errors, but "Back to quotes" on Templates did nothing, Refresh gave no sign of working, and on the customer page the header text, logo mark and Save PDF were dark on dark, the running total was cut off and covered by the staff preview label, many labels were 7 to 10 px, the menu lost its place between sections, every choice group was labelled "Your project", and the signing page talked about a "CRM record".
 
@@ -249,9 +250,12 @@ Owner asked (11 Dec 2026) to "go through every bit of detail and all the pages a
 | QX3 | Motion on the customer page: pool water on a cover with no photo, headline words rise, sections and cards rise into view, the chosen card pops with a tick, totals count. None while staff edit, none for reduced motion, all shown when printing | **New · Tested in a real browser** | desktop and 390 px phone |
 | QX4 | Readability: header readable with the real logo, menu marks the section you are in, all text 12 px or more, running total never clipped, staff preview label moved, proper labels on choice groups, plain-words signing page, Back to proposal is a clear button on the dark signing panel, the valid-until date is written out (10 January 2027) | **Fixed · Tested in a real browser** | no text under 12 px; menu Overview, Vision, Choices, Investment in order |
 | QX5 | Quote Studio: "Back to quotes" leaves Templates; Refresh fetches the latest changes and says so; screens fade in when you move between them; starter cards stand out | **Fixed · Tested in a real browser** | walk of 1,137 clicks, no errors |
-| QX6 | App release | **Built · not yet released** | — |
+| QX6 | App release | **Deployed** | merged as pull request 152; live service worker `pool-shed-v1.148.0-quote-experience`; check-live: live matches this build (250 files); new and changed quote files identical on live; /proposal serves the opening screen under `script-src 'self'`; checks success |
 
 ## Un-invoice and tidy delete · v1.147.0 · branch `admin-delete-invoiced`
+=======
+## Un-invoice and tidy delete · v1.147.0 · deployed
+>>>>>>> 0f91400 (Release notes: v1.147.0 un-invoice and tidy delete deployed)
 
 Owner asked (11 Dec 2026) to remove a sales order "even if its invoiced", whether deleting would "correct the links to it and warnings", and then: "we should be able to un invoice orders and be able to correct them until payment has been made". Findings: an invoiced order could not be un-invoiced at all. Deleting an order removed only the order, leaving its open warnings in the action queue and its notifications pointing at nothing.
 
@@ -261,9 +265,9 @@ Owner asked (11 Dec 2026) to remove a sales order "even if its invoiced", whethe
 | UI2 | An invoice made on the order is reopened and keeps its number when invoiced again. A ledger invoice is cancelled with a full credit note (the ledger is never edited, so VAT and sales stay right); invoicing again gives a new number. Shipped stock stays shipped | **New · Tested in a real browser** | credit note raised for the ledger invoice only, with the reason |
 | UI3 | Paid, part paid or part credited stays locked and points to Accounting; a reason is required. The reason, old invoice and credit note are kept on the order, in its notes and in the audit log | **New · Tested in a real browser** | paid on the order and paid in the ledger both refused; blank reason refused |
 | UI4 | Deleting a sales order (unchanged rules) now cancels its open warnings with "Sales order deleted" (history kept), removes its notifications and their read marks, and records the deletion in the audit log. An invoiced order says to un-invoice it first | **New · Tested in a real browser** | after delete nothing else in the workspace mentions the order |
-| UI5 | App release | **Built · not yet released** | — |
+| UI5 | App release | **Deployed** | merged as pull request 151; live service worker `pool-shed-v1.147.0-uninvoice`; check-live: live matches this build (248 files); un-invoice and delete files identical on live; checks success |
 
-## Opening screen · v1.146.0 · branch `opening-screen`
+## Opening screen · v1.146.0 · deployed
 
 Owner asked (11 Dec 2026) for "more of a animation loading screen and on a much professional level", then: "pool bros is the brand but the system title is the pool shed, i would like pool shed to be bigger". Finding: the opening screen was a white card with a small logo and a sliding bar, and it vanished in 0.18 s.
 
@@ -272,7 +276,7 @@ Owner asked (11 Dec 2026) for "more of a animation loading screen and on a much 
 | OS1 | New opening screen in the sign-in colourway: "The Pool Shed" as the large title ("Pool Shed" in the brand gradient), the full Pool Bros logo above it floating with ripples beneath, three layers of pool water rolling along the bottom, soft drifting light, a status line ("Connecting securely", "Loading your workspace", "Ready") and a brand-gradient progress bar that fills when ready | **New · Tested in a real browser** | desktop and 390 px phone frames |
 | OS2 | It dissolves (lift, fade and soft blur, 0.5 s) into the app or sign-in. The first open in a browser session holds it for at least 1.4 s so the animation is seen; later opens go as soon as Pool Shed is ready. With reduced motion it is still and goes at once | **New · Tested in a real browser** | `test-opening-screen-browser-v1146`: first open about 2.3 s, later opens about 0.7 s, reduced motion about 0.3 s; sign-in shows; no errors |
 | OS3 | Logo comes from the offline copy, colours from the colour tokens only; the water and light are hidden from screen readers | **New · Unit tested** | `test-opening-screen-v1146` |
-| OS4 | App release | **Built · not yet released** | — |
+| OS4 | App release | **Deployed** | merged as pull request 150; live service worker `pool-shed-v1.146.0-opening-screen`; check-live: live matches this build (247 files); opening screen files identical on live; checks success |
 
 ## Quote gradients and clips · v1.145.0 · database `045` · branch `quote-gradients-clips`
 
