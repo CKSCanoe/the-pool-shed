@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Quote experience and pool build template · v1.148.0 · branch `quote-experience`
+
+Owner asked (11 Dec 2026) to "go through every bit of detail and all the pages and links and buttons and make sure everythign works on the quote section", make it as professional and user friendly as possible with animations like the opening screen, and "create the best template layout for a pol build". Findings: an automated walk clicked 1,137 buttons across 42 Quote Studio screens and every button on the customer page. No errors, but "Back to quotes" on Templates did nothing, Refresh gave no sign of working, and on the customer page the header text, logo mark and Save PDF were dark on dark, the running total was cut off and covered by the staff preview label, many labels were 7 to 10 px, the menu lost its place between sections, every choice group was labelled "Your project", and the signing page talked about a "CRM record".
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| QX1 | Built-in "New pool build" starter template: 14 brochure sections, 11 specification choice groups, 7 build stages, included and not included, questions, terms, investment and signing. No prices shipped; "Make it yours" copies it into your own templates (prices are kept by saving a priced quote as a template); the starter cannot be deleted; a quote warns about choices with no price | **New · Tested in a real browser** | `test-quote-experience-v1148`, `test-quote-experience-browser-v1148` |
+| QX2 | Customer opening screen (logo on pool water, status, progress) held 1.5 s on the first open in a session, gone at once later; a 12 s failsafe; still for reduced motion | **New · Tested in a real browser** | first open over 1.4 s, later opens quicker, reduced motion still |
+| QX3 | Motion on the customer page: pool water on a cover with no photo, headline words rise, sections and cards rise into view, the chosen card pops with a tick, totals count. None while staff edit, none for reduced motion, all shown when printing | **New · Tested in a real browser** | desktop and 390 px phone |
+| QX4 | Readability: header readable with the real logo, menu marks the section you are in, all text 12 px or more, running total never clipped, staff preview label moved, proper labels on choice groups, plain-words signing page, Back to proposal is a clear button on the dark signing panel, the valid-until date is written out (10 January 2027) | **Fixed · Tested in a real browser** | no text under 12 px; menu Overview, Vision, Choices, Investment in order |
+| QX5 | Quote Studio: "Back to quotes" leaves Templates; Refresh fetches the latest changes and says so; screens fade in when you move between them; starter cards stand out | **Fixed · Tested in a real browser** | walk of 1,137 clicks, no errors |
+| QX6 | App release | **Built · not yet released** | — |
+
 ## Un-invoice and tidy delete · v1.147.0 · branch `admin-delete-invoiced`
 
 Owner asked (11 Dec 2026) to remove a sales order "even if its invoiced", whether deleting would "correct the links to it and warnings", and then: "we should be able to un invoice orders and be able to correct them until payment has been made". Findings: an invoiced order could not be un-invoiced at all. Deleting an order removed only the order, leaving its open warnings in the action queue and its notifications pointing at nothing.

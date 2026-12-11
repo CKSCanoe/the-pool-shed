@@ -419,3 +419,22 @@ body:has(#screen-quotes:not(.hidden)) #screen-quotes>.qs-root:not(.qs-studio-roo
  #screen-quotes .qs-modal-foot .qs-btn{flex:1 1 auto}
 }
 @media(prefers-reduced-motion:reduce){#screen-quotes .qs-root *{transition:none!important;animation:none!important}}
+
+/* v1.148 Quote Studio motion: a screen fades up when you move to it, cards lift under the pointer, the template
+   gallery arrives in sequence, and starter templates stand out. Still when reduced motion is asked for. */
+#screen-quotes .qs-enter { animation: qsEnter .45s cubic-bezier(.2,.8,.2,1) both; }
+#screen-quotes .qs-enter .qs-template-card { animation: qsEnter .5s cubic-bezier(.2,.8,.2,1) both; }
+#screen-quotes .qs-enter .qs-template-card:nth-child(2) { animation-delay: .05s; }
+#screen-quotes .qs-enter .qs-template-card:nth-child(3) { animation-delay: .1s; }
+#screen-quotes .qs-enter .qs-template-card:nth-child(n+4) { animation-delay: .15s; }
+@keyframes qsEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+#screen-quotes .qs-template-card, #screen-quotes .qs-card, #screen-quotes .qs-btn { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .2s ease, background-color .2s ease; }
+#screen-quotes .qs-template-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px color-mix(in srgb, var(--color-shell) 12%, transparent); }
+#screen-quotes .qs-btn:active { transform: scale(.98); }
+#screen-quotes .qs-template-card.is-starter { border-color: color-mix(in srgb, var(--color-action-primary) 45%, var(--color-border-default)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-action-primary) 20%, transparent), 0 10px 26px color-mix(in srgb, var(--color-action-primary) 10%, transparent); }
+#screen-quotes .qs-template-card.is-starter .kicker { color: var(--color-action-primary); }
+@media (prefers-reduced-motion: reduce) {
+  #screen-quotes .qs-enter, #screen-quotes .qs-enter .qs-template-card { animation: none; }
+  #screen-quotes .qs-template-card, #screen-quotes .qs-card, #screen-quotes .qs-btn { transition: none; }
+  #screen-quotes .qs-template-card:hover { transform: none; }
+}
