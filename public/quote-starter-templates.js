@@ -1,4 +1,4 @@
-/* Pool Shed v1.150.0 — Built-in starter templates for Quote Studio.
+/* Pool Shed v1.151.0 — Built-in starter templates for Quote Studio.
    "New pool build" is a complete customer brochure for an in-ground pool: cover, letter, about, the full
    specification as choice groups, layout, build stages, what is and is not included, questions, terms,
    investment and signing. Prices are left for you to set ("Make it yours" copies it into your own templates);

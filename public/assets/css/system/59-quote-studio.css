@@ -453,3 +453,24 @@ body:has(#screen-quotes:not(.hidden)) #screen-quotes>.qs-root:not(.qs-studio-roo
 /* Azzy lives in its own shadow root and reads its position from this property on its host. */
 body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHost { --azzy-launcher-left: calc(100vw - 100px) !important; }
 @media (max-width: 700px) { #screen-quotes .qs-layout-form { grid-template-columns: 1fr; } }
+/* v1.151 The customer's watercolour painting under the layout plan, with its numbered key. */
+#screen-quotes .qs-layout-painting { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-border-default); }
+#screen-quotes .qs-layout-painting .qs-toolbar { margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+#screen-quotes .qs-layout-unsaved { font-size: 12px; font-weight: 600; color: var(--color-status-warning-text, var(--color-text-primary)); background: var(--color-status-warning-bg, transparent); border-radius: 999px; padding: 4px 10px; }
+#screen-quotes .qs-layout-unsaved[hidden] { display: none; }
+#screen-quotes .qs-layout-painting-art { border-radius: 8px; overflow: hidden; box-shadow: 0 1px 0 var(--color-border-default); }
+#screen-quotes .qs-layout-painting-art svg { display: block; width: 100%; height: auto; max-width: none; }
+#screen-quotes .qs-layout-painting-key { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+#screen-quotes .qs-layout-painting-key li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-text-secondary); }
+#screen-quotes .qs-layout-painting-key i { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--color-text-primary); border-radius: 50%; font-style: normal; font-weight: 700; font-size: 12px; color: var(--color-text-primary); }
+/* v1.151 The customer's garden to scale: add buttons, the plan, and dragging. */
+#screen-quotes .qs-site { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-border-default); }
+#screen-quotes .qs-site .qs-toolbar { margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+#screen-quotes .qs-site-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+#screen-quotes .qs-site-add > span { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); margin-right: 2px; }
+#screen-quotes .qs-chip { font: inherit; font-size: 12px; line-height: 1; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-surface-raised, var(--color-bg-surface, transparent)); color: var(--color-text-primary); cursor: pointer; }
+#screen-quotes .qs-chip:hover, #screen-quotes .qs-chip:focus-visible { border-color: var(--color-text-primary); }
+#screen-quotes .qs-site-svg { display: block; width: 100%; height: auto; max-height: 640px; border: 1px solid var(--color-border-default); border-radius: 8px; background: var(--color-bg-surface, transparent); }
+#screen-quotes [data-qs-drag] { cursor: grab; touch-action: none; }
+#screen-quotes [data-qs-drag].dragging { cursor: grabbing; opacity: .85; }
+#screen-quotes .qs-site-fit { font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--color-status-warning-text, var(--color-text-primary)); background: var(--color-status-warning-bg, transparent); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }

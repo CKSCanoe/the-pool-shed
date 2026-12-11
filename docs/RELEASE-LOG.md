@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## The customer's garden, to scale · v1.151.0 · built, not yet released
+
+Owner asked (11 Dec 2026) whether the painting changes live while the quote is being edited (it did in the brochure editor's preview, but the Pool layout step only showed the plain plan), then asked to "add plantroom location and other parts in the image, and boundry lines etc" so that it is "custom to every detail as the customer needs to be able to see it that its theres in their location". Findings: pool features on the plan were added at fixed spots and could not be moved; there was no garden around the pool.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| LP1 | "What the customer sees" under the plan on the Pool layout step: the customer's painting and numbered key, from this layout and the choices currently selected, with the same garden the customer sees; repaints as sizes, depths, garden settings or item details are typed (before saving, with a "Not saved yet" note) and when the shape, a feature or a choice changes | **New · Tested in a real browser** | `test-layout-painting-v1151`, `test-layout-painting-browser-v1151` (44 checks) |
+| LP2 | "The customer's garden", to scale in metres: garden width and depth, pool position, paving round the pool, north, and each boundary as fence, wall, hedge, open or the house. Add and drag into place a plant room, house, garage, building, shed, patio, decking, path, flower bed, tree, hedge, pergola, hot tub, gate, access route or note; set each one's name and exact size; turn, duplicate or remove. New items land in the first clear spot. Every change is one Undo step | **New · Tested in a real browser** | tree, pool and pool features dragged with the mouse; exact sizes saved; Undo reverses a drag and the removal of the garden plan |
+| LP3 | The painting draws the garden to scale: boundaries in their materials, the house along its side, the plant room where it was placed with its kit and the pipe run to the pool, each item painted and named, planting along fences and walls, a scale bar and north arrow, "drawn to scale from the site measurements". Covers' rollers move to the open end when the pool is against a boundary. Quotes without a garden plan paint as before. Damaged garden data never breaks the painting; names are escaped | **New · Tested in a real browser** | the customer page paints the garden from a staff preview |
+| LP3b | Owner spotted (11 Dec 2026) the pool going over the boundary at its scale. Fixed: the pool, its coping and the paving round it always stay inside the boundaries, whether the position is typed or dragged; in a tight garden the paving narrows to fit and the panel says so; the panel shows how far the pool can move; items stay inside the garden (gates sit on the boundary line); a cover pit or roller never crosses a boundary | **Fixed before release · Tested** | 400 random gardens and positions checked; dragging and typing past the boundary stop at it |
+| LP4 | Pool features (skimmers, returns, lights…) can now be dragged into place on the pool plan | **New · Tested in a real browser** | skimmer moved and put back with Undo |
+| LP5 | Saving a quote as a template leaves the customer's garden out, so one customer's site never reaches another's quote | **Fixed before release · Tested** | template made from a quote with a garden has none |
+| LP6 | App release | Built · not yet released | — |
+
 ## Watercolour pool painting · v1.150.0 · deployed
 
 Owner asked (11 Dec 2026) for the "Your pool layout" to be "a proper hand sketch effect pool drawing" with "a posh, high end look", unique to the customer's choices and changing when they change a choice. After screenshots the owner chose an illustrated garden plan seen from above, then asked for it to look "more like water colour art work done by a professional artist". The drawing is original artwork made in code; no outside images or services.
