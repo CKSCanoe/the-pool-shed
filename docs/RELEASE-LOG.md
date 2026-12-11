@@ -258,7 +258,7 @@ Owner asked (9 Dec 2026) for the commercial audit and the domestic survey to "ha
 | AS12 | Reports in the Pool Bros document style (as the care agreement): full Pool Bros logo, blue client line and rule, report information table, key figures in large type, "01 \| Title" sections, steel-blue striped tables, running header and "Pool Bros © year · Page x of y" footer. Commercial adds the score and priority actions on page 1, water test results and visit record and sign-off with signatures; domestic adds water tests, required photos and sign-off | **New · Browser tested** | 19-page commercial and 9-page domestic sample PDFs checked page by page |
 | AS13 | Full Pool Bros logo cut out of its black background (transparent PNG, two sizes) | **New** | 960×584 RGBA |
 | AS14 | Fixed: opening a visit no longer re-saves it with a new date | **Fixed · Browser tested** | — |
-| AS15 | App release | **Built · not yet released** | — |
+| AS15 | App release | **Deployed · verified on live** 11 Dec 2026 via PR #148 (merge commit `8ca48d6`; build, live and Vercel checks green; live cache `pool-shed-v1.144.0-audits-surveys`) | check-live: live matches this build, 246 files; `visit-extras.js`, `report-kit.js`, `audit-pages-ui.jsx`, `system-skin.css`, both Pool Bros logo PNGs, `domestic-survey-pdf.js`, `embedded.css` and `back-office-frame.js` byte-identical on live |
 
 ---
 
