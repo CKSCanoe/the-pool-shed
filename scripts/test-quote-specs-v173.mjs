@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(f, 'utf8');
 const ed = read('public/quote-brochure-editor.js'), eng = read('public/quote-studio-engine.js'), srv = read('server/quote.js'), css = read('public/assets/css/system/69-quote-brochure-editor.css');
 
 // Editor: every choice field the owner asked for.
-assert.ok(ed.includes("const OPTION_KEYS=['title','description','subtitle','unitPrice','qty','selected','recommended','badge','image','costSnapshot','supplierSnapshot','benefits'];"));
+assert.ok(ed.includes("const OPTION_KEYS=['title','description','subtitle','unitPrice','qty','selected','recommended','badge','image','costSnapshot','supplierSnapshot','benefits'"), 'every v1.73 choice field is still editable (v1.145 adds gradient and clip after them)');
 for (const label of ["'Photo'", "'Description'", "'Highlights (one per line, up to 6)'", "'Cost each (only you see this)'", "'Order from supplier'", "'From the catalogue'"]) assert.ok(ed.includes(label), label);
 assert.ok(ed.includes('function marginText(o)') && ed.includes("return m<20?'bad':m<30?'warn':'good'"), 'margin shown and coloured');
 assert.ok(ed.includes('function catalogueResults(term)') && ed.includes('if(out.length>=8)break'), 'catalogue search stops at 8');

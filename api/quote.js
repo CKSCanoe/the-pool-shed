@@ -4,7 +4,7 @@ import {signedInUser} from '../server/auth.js';
 import {plain} from '../server/plain-text.js';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {db,eq,audit} from '../server/accounting.js';
-import {tokenHash,safeHash,validateQuoteSignature,selectedOptionIds,acceptedTotals,acceptedLines,convertSnapshot,saveQuoteWorkspace,tryQueueDeposit,uploadQuoteMedia,signQuoteMedia,assertQuoteMediaRefs,resolveQuoteMedia} from '../server/quote.js';
+import {tokenHash,safeHash,validateQuoteSignature,selectedOptionIds,acceptedTotals,acceptedLines,convertSnapshot,saveQuoteWorkspace,tryQueueDeposit,uploadQuoteMedia,startQuoteClip,finishQuoteClip,signQuoteMedia,assertQuoteMediaRefs,resolveQuoteMedia} from '../server/quote.js';
 import {assertBusinessMediaRefs} from '../server/business-media.js';
 export const config={api:{bodyParser:false},maxDuration:60};
 const send=(res,status,value)=>res.status(status).json(value);
@@ -29,6 +29,12 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
   if(!process.env.SUPABASE_URL||!supabaseServerKey(process.env))throw Object.assign(Error('Quote Studio secure backend is not configured'),{statusCode:503});
   if(action==='media-upload'){
    if(req.method!=='POST')return send(res,405,{error:'POST required'});if(!appOriginAllowed(req,process.env))return send(res,403,{error:'Invalid origin'});const u=await identity(req,w,true),quoteId=String(url.searchParams.get('quoteId')||'').trim();if(!quoteId)throw Error('Quote ID is required');const mime=String(req.headers['content-type']||'').split(';')[0].trim().toLowerCase(),name=decodeURIComponent(String(req.headers['x-file-name']||'quote-image.jpg')).slice(0,180),buffer=await rawBuffer(req,12582912);const media=await uploadQuoteMedia({workspaceId:w,quoteId,userId:u.id,fileName:name,mimeType:mime,buffer});await audit(w,u.id,'quote_media_uploaded',{quoteId,mediaId:media.id,mimeType:mime,size:buffer.length});return send(res,201,{media});
+  }
+  // v1.145: a short clip goes straight to private storage; Pool Shed starts and then checks the upload
+  if(action==='clip-start'||action==='clip-finish'){
+   if(req.method!=='POST')return send(res,405,{error:'POST required'});if(!appOriginAllowed(req,process.env))return send(res,403,{error:'Invalid origin'});const u=await identity(req,w,true),body=JSON.parse(await rawBody(req,8000)||'{}'),quoteId=String(body.quoteId||'').trim().slice(0,80);if(!quoteId)throw Error('Quote ID is required');
+   if(action==='clip-start'){const plan=await startQuoteClip({workspaceId:w,quoteId,mimeType:body.mimeType,size:body.size,fileName:body.fileName});return send(res,200,{clip:plan})}
+   const media=await finishQuoteClip({workspaceId:w,quoteId,userId:u.id,id:String(body.id||''),mimeType:body.mimeType,fileName:body.fileName});await audit(w,u.id,'quote_clip_uploaded',{quoteId,mediaId:media.id,mimeType:media.type,size:media.size});return send(res,201,{media});
   }
   if(action==='media-sign'){
    if(req.method!=='GET')return send(res,405,{error:'GET required'});await identity(req,w,false);const ids=String(url.searchParams.get('mediaIds')||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,100),urls=await signQuoteMedia(w,ids,3600);return send(res,200,{urls});
