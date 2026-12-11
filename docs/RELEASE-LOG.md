@@ -238,7 +238,6 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-<<<<<<< HEAD
 ## Quote experience and pool build template · v1.148.0 · deployed
 
 Owner asked (11 Dec 2026) to "go through every bit of detail and all the pages and links and buttons and make sure everythign works on the quote section", make it as professional and user friendly as possible with animations like the opening screen, and "create the best template layout for a pol build". Findings: an automated walk clicked 1,137 buttons across 42 Quote Studio screens and every button on the customer page. No errors, but "Back to quotes" on Templates did nothing, Refresh gave no sign of working, and on the customer page the header text, logo mark and Save PDF were dark on dark, the running total was cut off and covered by the staff preview label, many labels were 7 to 10 px, the menu lost its place between sections, every choice group was labelled "Your project", and the signing page talked about a "CRM record".
@@ -252,10 +251,7 @@ Owner asked (11 Dec 2026) to "go through every bit of detail and all the pages a
 | QX5 | Quote Studio: "Back to quotes" leaves Templates; Refresh fetches the latest changes and says so; screens fade in when you move between them; starter cards stand out | **Fixed · Tested in a real browser** | walk of 1,137 clicks, no errors |
 | QX6 | App release | **Deployed** | merged as pull request 152; live service worker `pool-shed-v1.148.0-quote-experience`; check-live: live matches this build (250 files); new and changed quote files identical on live; /proposal serves the opening screen under `script-src 'self'`; checks success |
 
-## Un-invoice and tidy delete · v1.147.0 · branch `admin-delete-invoiced`
-=======
 ## Un-invoice and tidy delete · v1.147.0 · deployed
->>>>>>> 0f91400 (Release notes: v1.147.0 un-invoice and tidy delete deployed)
 
 Owner asked (11 Dec 2026) to remove a sales order "even if its invoiced", whether deleting would "correct the links to it and warnings", and then: "we should be able to un invoice orders and be able to correct them until payment has been made". Findings: an invoiced order could not be un-invoiced at all. Deleting an order removed only the order, leaving its open warnings in the action queue and its notifications pointing at nothing.
 
