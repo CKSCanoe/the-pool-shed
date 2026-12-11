@@ -238,6 +238,17 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Opening screen · v1.146.0 · branch `opening-screen`
+
+Owner asked (11 Dec 2026) for "more of a animation loading screen and on a much professional level", then: "pool bros is the brand but the system title is the pool shed, i would like pool shed to be bigger". Finding: the opening screen was a white card with a small logo and a sliding bar, and it vanished in 0.18 s.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OS1 | New opening screen in the sign-in colourway: "The Pool Shed" as the large title ("Pool Shed" in the brand gradient), the full Pool Bros logo above it floating with ripples beneath, three layers of pool water rolling along the bottom, soft drifting light, a status line ("Connecting securely", "Loading your workspace", "Ready") and a brand-gradient progress bar that fills when ready | **New · Tested in a real browser** | desktop and 390 px phone frames |
+| OS2 | It dissolves (lift, fade and soft blur, 0.5 s) into the app or sign-in. The first open in a browser session holds it for at least 1.4 s so the animation is seen; later opens go as soon as Pool Shed is ready. With reduced motion it is still and goes at once | **New · Tested in a real browser** | `test-opening-screen-browser-v1146`: first open about 2.3 s, later opens about 0.7 s, reduced motion about 0.3 s; sign-in shows; no errors |
+| OS3 | Logo comes from the offline copy, colours from the colour tokens only; the water and light are hidden from screen readers | **New · Unit tested** | `test-opening-screen-v1146` |
+| OS4 | App release | **Built · not yet released** | — |
+
 ## Quote gradients and clips · v1.145.0 · database `045` · branch `quote-gradients-clips`
 
 Owner asked (11 Dec 2026) for gradient background colours for "a professional look" and to "be able to add short clips", then made clear this is "only for making the quote side but be able to choose which one when editing the choices for the customers". Chose both YouTube/Vimeo links and uploaded clips. Finding: the private quote-media store took pictures and PDFs only (12 MB), and requests through Pool Shed's server stop at about 4.5 MB, so uploaded clips go straight to storage with a one-time address; the customer page's security rules blocked video and outside players.
