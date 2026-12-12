@@ -1,4 +1,4 @@
-/* Pool Shed v1.151.0 — Un-invoice a sales order so it can be corrected, until a payment is made.
+/* Pool Shed v1.152.0 — Un-invoice a sales order so it can be corrected, until a payment is made.
    An invoice made on the order itself is simply reopened and gets the same number when it is invoiced again.
    An invoice posted to the ledger is cancelled with a full credit note (the ledger is never edited, so VAT and
    sales stay right); invoicing again raises a new invoice number. Anything paid or part credited stays locked and

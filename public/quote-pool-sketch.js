@@ -1,4 +1,4 @@
-/* Pool Shed v1.151.0 — The customer's pool, painted as a watercolour garden plan seen from above.
+/* Pool Shed v1.152.0 — The customer's pool, painted as a watercolour garden plan seen from above.
    Turns a quote's pool layout and the customer's current choices into an artist's watercolour impression on paper:
    the pool's own shape and size with water tinted by the chosen finish, coping and a stone or porcelain terrace,
    loosely painted planting, boulders and loungers, and each chosen feature (steps, sun ledge, bench, cover, lights, heating, plant
@@ -197,11 +197,220 @@
       boundary: { top: side('top', 'fence'), right: side('right', 'fence'), bottom: side('bottom', 'house'), left: side('left', 'fence') }, items: items };
   }
 
+  // ---- Pool finishes: the liner, tiles or render chosen on the Pool layout step set the colour of the water in the
+  // painting (a sand liner reads turquoise, a dark one reads deep blue) and its pattern. Without one, the finish is read
+  // from the quote's choices as before. family keeps the older liner / mosaic / quartz names for the customer page.
+  var FINISHES = [
+    ['liner-blue', 'Blue liner', 'liner', ['#9fdcef', '#2f86cc'], 'plain'], ['liner-lightblue', 'Light blue liner', 'liner', ['#bdeef6', '#4aa8d8'], 'plain'],
+    ['liner-darkblue', 'Dark blue liner', 'liner', ['#7cc2e6', '#1b5a9c'], 'plain'], ['liner-white', 'White liner', 'liner', ['#d8f6fb', '#6cc6e3'], 'plain'],
+    ['liner-sand', 'Sand liner', 'liner', ['#c6f1e7', '#43b0b4'], 'plain'], ['liner-grey', 'Grey liner', 'liner', ['#acd8de', '#3a7d91'], 'plain'],
+    ['liner-green', 'Green liner', 'liner', ['#b5efd8', '#2c9c8c'], 'plain'], ['liner-black', 'Black liner', 'liner', ['#709fb0', '#173d51'], 'plain'],
+    ['liner-mosaic', 'Mosaic-print liner', 'liner', ['#8fd3ee', '#2276be'], 'print'], ['liner-stone', 'Stone-effect liner', 'liner', ['#a5d2d7', '#3a7f8c'], 'stone'],
+    ['tile-blue', 'Blue glass mosaic', 'mosaic', ['#7fcbef', '#1b62b0'], 'mosaic'], ['tile-turquoise', 'Turquoise mosaic', 'mosaic', ['#a4e8e8', '#1f9fb3'], 'mosaic'],
+    ['tile-green', 'Green mosaic', 'mosaic', ['#abe9cf', '#22937f'], 'mosaic'], ['tile-white', 'White tiles', 'mosaic', ['#d6f5fb', '#5fc1e0'], 'tile'],
+    ['tile-sand', 'Sand tiles', 'mosaic', ['#caf1e6', '#3fb0ae'], 'tile'], ['tile-grey', 'Grey porcelain tiles', 'mosaic', ['#a9d4da', '#3a7b8e'], 'tile'],
+    ['tile-black', 'Black tiles', 'mosaic', ['#6c98a8', '#153a4c'], 'tile'],
+    ['render-white', 'White quartz render', 'quartz', ['#a2e8da', '#20a0a0'], 'quartz'], ['render-blue', 'Blue quartz render', 'quartz', ['#9fd8ec', '#2a7fbf'], 'quartz'],
+    ['render-grey', 'Grey quartz render', 'quartz', ['#a6d0d7', '#387888'], 'quartz'], ['painted-blue', 'Painted finish, blue', 'liner', ['#a7dcee', '#3388c4'], 'plain'], ['liner-epdm', 'Black EPDM liner', 'liner', ['#9cc7b6', '#28524b'], 'plain']
+  ].map(function(f){ return Object.freeze({ id: f[0], label: f[1], family: f[2], water: Object.freeze(f[3].slice()), pattern: f[4], group: f[0].split('-')[0] }); });
+  var FINISH_GROUPS = Object.freeze({ liner: 'Liners', tile: 'Tiles', render: 'Renders', painted: 'Painted' });
+  var FINISH_BY = {}; FINISHES.forEach(function(f){ FINISH_BY[f.id] = f; });
+  // A swatch of the water as it will look in the painting.
+  function finishPicture(id, o){
+    var f = FINISH_BY[id]; if (!f) return '';
+    var sz = (o && o.size) || 30, g = 'pcFin-' + f.id, pat = '';
+    if (f.pattern === 'mosaic') for (var a = 4; a < 48; a += 4) pat += 'M' + a + ' 0V48M0 ' + a + 'H48';
+    else if (f.pattern === 'tile') for (var b = 12; b < 48; b += 12) pat += 'M' + b + ' 0V48M0 ' + b + 'H48';
+    else if (f.pattern === 'print') pat = 'M3 3H45V45H3Z M7 7H41V41H7Z';
+    var dots = f.pattern === 'quartz' ? [[8, 9], [30, 6], [40, 20], [14, 26], [26, 34], [38, 40], [6, 40], [22, 16]].map(function(d){ return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="1.3" fill="#ffffff" fill-opacity=".7"/>'; }).join('') : '';
+    var stone = f.pattern === 'stone' ? '<path d="M6 8h14v10H6zM24 6h16v12H24zM8 24h18v12H8zM30 24h12v16H30z" fill="#ffffff" fill-opacity=".14"/>' : '';
+    return '<svg class="pc-finish-picture" viewBox="0 0 48 48" width="' + sz + '" height="' + sz + '" aria-hidden="true" focusable="false"><defs><linearGradient id="' + g + '" x1="0" x2="1" y1=".1" y2=".9"><stop offset="0" stop-color="' + f.water[0] + '"/><stop offset="1" stop-color="' + f.water[1] + '"/></linearGradient></defs><rect width="48" height="48" fill="url(#' + g + ')"/>' + stone + dots + (pat ? '<path d="' + pat + '" stroke="#ffffff" stroke-opacity="' + (f.pattern === 'print' ? '.55' : '.3') + '" stroke-width="' + (f.pattern === 'print' ? 2 : 1) + '" fill="none"/>' : '') + '<path d="M8 30q8-4 16 0t16 0" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+  }
+
+  // ---- Pool components. One drawing per component, used for the button in Quote Studio, the marker on the pool plan and
+  // the customer's painting, so each looks the same everywhere. Drawn round (0,0) in a 48-unit square: for parts that sit
+  // on the pool wall, y = 0 is the wall, the water is below (y > 0) and the paving above; the painting turns them to face
+  // the water wherever they are placed. m = how many metres the 40-unit drawing stands for, so the painting is to scale.
+  var COMPONENTS = [
+    ['skimmer', 'Skimmer', 'water', 'wall', .8], ['return', 'Return inlet', 'water', 'wall', .4], ['drain', 'Main drain', 'water', 'floor', .7],
+    ['floorinlet', 'Floor inlet', 'water', 'floor', .5], ['vacuum', 'Vacuum point', 'water', 'wall', .4], ['light', 'Light', 'water', 'wall', .5],
+    ['jet', 'Massage jet', 'water', 'wall', .4], ['swimjet', 'Swim jet', 'water', 'wall', 1], ['bubbler', 'Bubbler', 'water', 'floor', .8],
+    ['topup', 'Auto top-up', 'water', 'wall', .5], ['overflow', 'Overflow grating', 'water', 'wall', 2.4],
+    ['steps', 'Steps', 'entry', 'wall', 2.4], ['ladder', 'Ladder', 'entry', 'wall', .9], ['rail', 'Grab rail', 'entry', 'wall', 1.2],
+    ['bench', 'Bench seat', 'entry', 'wall', 2.4], ['ledge', 'Sun ledge', 'entry', 'wall', 2.6],
+    ['waterfall', 'Waterfall', 'play', 'wall', 1.4], ['deckjet', 'Deck jet', 'play', 'wall', 1.2], ['diveboard', 'Diving board', 'play', 'wall', 2.4], ['slide', 'Slide', 'play', 'wall', 3],
+    ['cover', 'Cover pit', 'safety', 'wall', 2.4], ['roller', 'Cover roller', 'safety', 'wall', 2.6], ['alarm', 'Pool alarm', 'safety', 'wall', .5],
+    ['shower', 'Outdoor shower', 'around', 'deck', 1.1], ['balance', 'Balance tank', 'around', 'deck', 1.6], ['cleaner', 'Robot cleaner', 'around', 'floor', .7],
+    ['gravelskimmer', 'In-gravel skimmer', 'natural', 'floor', .7], ['airlift', 'Airlift', 'natural', 'floor', .5], ['gravelpipes', 'Gravel filter pipes', 'natural', 'floor', 2.4],
+    ['pump', 'Circulation pump', 'natural', 'deck', .8], ['sieve', 'Sieve pre-filter', 'natural', 'deck', .9], ['phosphate', 'Phosphate filter', 'natural', 'deck', .8],
+    ['flushvalve', 'Flush valve', 'natural', 'deck', .4], ['swimentry', 'Swim entry strip', 'natural', 'wall', 1.6], ['jetty', 'Timber jetty', 'natural', 'wall', 2.4], ['boulders', 'Edge boulders', 'natural', 'wall', 1.8]
+  ].map(function(c){ return Object.freeze({ type: c[0], label: c[1], group: c[2], kind: c[3], m: c[4] }); });
+  var COMPONENT_GROUPS = Object.freeze({ water: 'In the water', entry: 'Getting in and seating', play: 'Water features and play', safety: 'Covers and safety', around: 'Around the pool', natural: 'Natural pool parts' });
+  var COMP_BY = {}; COMPONENTS.forEach(function(c){ COMP_BY[c.type] = c; });
+  function cR(x, y, w, h, f, o, rx){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + ' fill="' + f + '"' + op(o == null ? .9 : o) + '/>'; }
+  function cC(x, y, rr, f, o){ return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + f + '"' + op(o == null ? .9 : o) + '/>'; }
+  function cS(d, f, w, o){ return '<path d="' + d + '" stroke="' + f + '" stroke-width="' + w + '" stroke-opacity="' + (o == null ? .85 : o) + '" fill="none" stroke-linecap="round"/>'; }
+  var IK = ' fill="none" stroke="' + INK + '" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"';
+  function iR(x, y, w, h, rx){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (rx ? ' rx="' + rx + '"' : '') + IK + '/>'; }
+  function iC(x, y, rr){ return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '"' + IK + '/>'; }
+  function iP(d){ return '<path d="' + d + '"' + IK + '/>'; }
+  var FOAM = '#fffdf6', STEEL = '#c9d3d9', METAL = '#8f9ca5', DEEP = '#2c5d7a';
+  // c = on the paving, w = in the water (kept inside the pool), i = pen lines.
+  function compArt(type, o){
+    o = o || {}; var hue = o.hue || '#fff0a8';
+    switch (type) {
+      case 'skimmer': return { c: cC(0, -11, 8, '#f3efe6', .95) + cR(-10, -3, 20, 3, '#c9c0ae'), w: cR(-9, 0, 18, 5, DEEP, .4), i: iC(0, -11, 8) + iC(0, -11, 4.5) + iP('M-10 0 V-3 H10 V0 M-8 4 H8') };
+      case 'return': return { c: '', w: cC(0, 6, 6, FOAM, .95) + cS('M-5 15 q5 5 0 10 M5 15 q-5 5 0 10 M0 15 v11', FOAM, 2, .7), i: iC(0, 6, 6) + iC(0, 6, 2.5) };
+      case 'vacuum': return { c: '', w: cR(-5, 1, 10, 9, '#e8eef0', .95, 1), i: iR(-5, 1, 10, 9, 1) + iC(0, 5.5, 2.5) };
+      case 'drain': return { c: '', w: cR(-14, -14, 28, 28, '#e9eef0', .85, 3), i: iR(-14, -14, 28, 28, 3) + iP('M-9 -8 H9 M-9 -3 H9 M-9 2 H9 M-9 7 H9') };
+      case 'floorinlet': return { c: '', w: cC(0, 0, 9, '#f2f6f7', .95), i: iC(0, 0, 9) + iC(0, 0, 4) + iP('M0 -9 V-13 M0 9 V13 M-9 0 H-13 M9 0 H13') };
+      case 'light': return { c: '', w: cC(0, 11, 19, hue, .2) + cC(0, 10, 12, hue, .32) + cC(0, 7, 7, '#fffbe6', .95), i: iC(0, 7, 7) + iC(0, 7, 3.5) };
+      case 'jet': return { c: '', w: cC(0, 5, 4.5, FOAM, .95) + cC(-4, 13, 2, FOAM, .85) + cC(3, 16, 2.5, FOAM, .85) + cC(-2, 21, 1.8, FOAM, .8) + cC(5, 24, 2.2, FOAM, .75) + cC(0, 28, 1.5, FOAM, .7), i: iC(0, 5, 4.5) };
+      case 'swimjet': return { c: '', w: cR(-9, 1, 18, 8, '#e6edf0', .95, 3) + cS('M-13 15 q13 7 26 0 M-17 22 q17 9 34 0 M-20 29 q20 10 40 0', FOAM, 2.4, .8), i: iR(-9, 1, 18, 8, 3) + iC(-4, 5, 2) + iC(4, 5, 2) };
+      case 'bubbler': return { c: '', w: cC(0, 0, 15, FOAM, .25) + cC(0, 0, 9, FOAM, .35) + cC(-6, -4, 2, FOAM) + cC(5, -6, 1.6, FOAM) + cC(7, 4, 2.2, FOAM) + cC(-4, 7, 1.8, FOAM) + cC(1, 1, 3, FOAM, .95), i: iC(0, 0, 3) + '<circle r="12"' + IK + ' stroke-dasharray="2 3"/>' };
+      case 'topup': return { c: cR(-8, -15, 16, 12, '#eef0f1', .95, 3), w: cC(0, 4, 3, '#e8eef0', .95), i: iR(-8, -15, 16, 12, 3) + iP('M0 -13 q-3.5 4.5 0 7 q3.5 -2.5 0 -7') + iC(0, 4, 3) };
+      case 'overflow': { var sl = ''; for (var k = 0; k < 10; k++) sl += 'M' + (-17.5 + k * 3.9) + ' -5 V-1 '; return { c: cR(-20, -6, 40, 6, '#dfe5e8', .95), w: cR(-20, 0, 40, 3, FOAM, .55), i: iR(-20, -6, 40, 6, 1) + iP(sl) }; }
+      case 'steps': return { c: '', w: cR(-20, 0, 40, 10, FOAM, .55) + cR(-20, 10, 40, 10, FOAM, .38) + cR(-20, 20, 40, 10, FOAM, .22), i: iP('M-20 10 H20 M-20 20 H20 M-20 30 H20 M-20 0 V30 M20 0 V30') };
+      case 'ladder': return { c: cC(-7, -8, 2.6, METAL) + cC(7, -8, 2.6, METAL), w: cR(-8, 0, 2, 22, STEEL) + cR(6, 0, 2, 22, STEEL) + cR(-7, 6, 14, 1.6, STEEL) + cR(-7, 14, 14, 1.6, STEEL), i: iP('M-7 -8 V22 M7 -8 V22 M-7 6 H7 M-7 14 H7 M-7 22 H7') + iC(-7, -8, 2.6) + iC(7, -8, 2.6) };
+      case 'rail': return { c: cS('M-15 -3 Q0 -24 15 -3', STEEL, 4.5, .95) + cC(-15, -3, 2.6, METAL) + cC(15, -3, 2.6, METAL), w: '', i: iP('M-15 -3 Q0 -24 15 -3') + iC(-15, -3, 2.6) + iC(15, -3, 2.6) };
+      case 'bench': return { c: '', w: cR(-20, 0, 40, 12, '#effbfd', .7), i: iP('M-20 12 H20 M-20 0 V12 M20 0 V12') };
+      case 'ledge': return { c: '', w: cR(-20, 0, 40, 24, '#e4f6f9', .6) + cR(-11, 5, 8, 15, '#3f9fb0', .6, 2) + cR(3, 5, 8, 15, '#3f9fb0', .6, 2), i: iP('M-20 24 H20 M-20 0 V24 M20 0 V24') + iR(-11, 5, 8, 15, 2) + iR(3, 5, 8, 15, 2) };
+      case 'waterfall': return { c: cR(-16, -12, 32, 10, '#a3968a', .85, 2), w: cR(-12, 0, 24, 6, FOAM, .85) + cS('M-13 12 q13 6 26 0 M-17 19 q17 8 34 0', FOAM, 2, .75), i: iR(-16, -12, 32, 10, 2) + iP('M-12 0 V5 M-6 0 V6 M0 0 V6 M6 0 V6 M12 0 V5') };
+      case 'deckjet': return { c: cC(0, -11, 3.2, METAL) + cS('M0 -11 C3 -4 1 6 0 20', '#bfe8f5', 3, .9), w: cS('M0 -11 C3 -4 1 6 0 20', '#e9f8fd', 3, .9) + cC(0, 22, 5, FOAM, .6) + cC(0, 22, 2.5, FOAM, .9), i: iC(0, -11, 3.2) + iP('M0 -8 C3 -2 1 8 0 18') };
+      case 'diveboard': { var bd = cR(-5, -22, 10, 40, '#f3f0e8', .95, 3); return { c: bd + cR(-8, -24, 16, 8, METAL, .9, 1), w: bd + cR(-2, 6, 10, 14, DEEP, .12, 3), i: iR(-5, -22, 10, 40, 3) + iR(-8, -24, 16, 8, 1) }; }
+      case 'slide': { var ch = cS('M-11 -18 C-11 -2 10 -6 4 15', '#4fa3d9', 8, .85); return { c: ch + cR(-15, -24, 8, 6, METAL, .9, 1), w: ch + cC(4, 18, 4, FOAM, .7), i: iP('M-15 -18 C-15 1 7 -3 0 15 M-7 -18 C-7 -5 13 -9 8 15') + iR(-15, -24, 8, 6, 1) }; }
+      case 'cover': return { c: cR(-20, -14, 40, 14, '#d9cbb0', .9), w: '', i: iR(-20, -14, 40, 14, 1) + iP('M-10 -14 V0 M0 -14 V0 M10 -14 V0') };
+      case 'roller': return { c: cR(-20, -14, 40, 8, '#b9c6ce', .9, 4) + cR(-19, -12, 38, 2, FOAM, .6) + cR(-22, -16, 3, 12, '#6f7a82', .8) + cR(19, -16, 3, 12, '#6f7a82', .8), w: cR(-20, 0, 40, 4, '#dbe8ee', .5), i: iR(-20, -14, 40, 8, 4) + iR(-22, -16, 3, 12, 1) + iR(19, -16, 3, 12, 1) };
+      case 'alarm': return { c: cR(-6, -13, 12, 9, '#fffaf0', .95, 2) + cC(0, -8.5, 2, '#d4553f', .95), w: '', i: iR(-6, -13, 12, 9, 2) + iP('M0 -4 V6') };
+      case 'shower': return { c: cC(0, 0, 14, '#cfd8dc', .85) + cC(0, 0, 10, '#e9eef0', .9) + cC(-3, -2, 1, '#7d8b94') + cC(3, 1, 1, '#7d8b94') + cC(0, 4, 1, '#7d8b94') + cC(0, 0, 3, METAL, .95), w: '', i: iC(0, 0, 14) + iC(0, 0, 3) };
+      case 'balance': return { c: cR(-16, -12, 32, 24, '#c9c0ae', .9, 2) + cR(-12, -8, 24, 16, '#b3a994', .6, 1), w: '', i: iR(-16, -12, 32, 24, 2) + iR(-12, -8, 24, 16, 1) + iP('M-4 -3 H4 M-4 3 H4') };
+      case 'gravelskimmer': return { c: '', w: cC(0, 0, 17, '#cdbf8f', .6) + cC(-9, -7, 1.6, '#a8996c') + cC(8, -9, 1.4, '#a8996c') + cC(10, 6, 1.7, '#a8996c') + cC(-8, 9, 1.5, '#a8996c') + cC(0, 0, 8, '#e6edf0', .95), i: iC(0, 0, 8) + iC(0, 0, 4) + iP('M-3 -1 H3 M-3 1.5 H3') };
+      case 'airlift': return { c: '', w: cC(0, 0, 5, '#e6edf0', .95) + cC(-3, 8, 2, FOAM) + cC(3, 12, 2.4, FOAM) + cC(-1, 17, 1.7, FOAM) + cC(2, 22, 1.4, FOAM), i: iC(0, 0, 5) + iC(0, 0, 2) };
+      case 'gravelpipes': return { c: '', w: cR(-20, -14, 40, 28, '#cdbf8f', .55, 3) + cS('M-16 -7 H16 M-16 0 H16 M-16 7 H16', '#3d4a52', 2.2, .35), i: iR(-20, -14, 40, 28, 3) + '<path d="M-16 -7 H16 M-16 0 H16 M-16 7 H16"' + IK + ' stroke-dasharray="1.5 2.5"/>' + iP('M-16 -9 V9') };
+      case 'pump': return { c: cR(-12, -9, 24, 18, '#6f8a97', .85, 4) + cC(-3, 0, 6, '#a9bcc6', .95) + cR(6, -4, 7, 8, '#4c5d66', .8, 1), w: '', i: iR(-12, -9, 24, 18, 4) + iC(-3, 0, 6) + iR(6, -4, 7, 8, 1) };
+      case 'sieve': return { c: cR(-14, -11, 28, 22, '#d7dfe3', .9, 3) + cS('M-9 8 Q0 -14 9 8', '#7c8c95', 2, .7), w: '', i: iR(-14, -11, 28, 22, 3) + iP('M-9 8 Q0 -14 9 8 M-6 8 Q0 -7 6 8') };
+      case 'phosphate': return { c: cC(0, 0, 12, '#e3e6d8', .95) + cC(0, 0, 7, '#c9d1a8', .8), w: '', i: iC(0, 0, 12) + iP('M-2.5 4 V-4.5 H1 Q4 -4.5 4 -1.5 Q4 1.5 1 1.5 H-2.5') };
+      case 'flushvalve': return { c: cC(0, 0, 9, '#c9a24a', .9) + cC(0, 0, 3, '#7a5a1e', .9), w: '', i: iC(0, 0, 9) + iP('M0 -9 V9 M-9 0 H9') };
+      case 'swimentry': return { c: cR(-9, -16, 18, 16, '#b98a5e', .85, 1), w: cR(-9, 0, 18, 22, '#b98a5e', .55, 1), i: iR(-9, -16, 18, 38, 1) + iP('M-9 -8 H9 M-9 0 H9 M-9 8 H9 M-9 15 H9') };
+      case 'jetty': { var jt = cR(-14, -18, 28, 38, '#b98a5e', .9, 1); return { c: jt, w: jt + cR(-11, 20, 22, 4, DEEP, .15), i: iR(-14, -18, 28, 38, 1) + iP('M-14 -10 H14 M-14 -2 H14 M-14 6 H14 M-14 13 H14') }; }
+      case 'boulders': return { c: cC(-11, -6, 8, '#a3968a', .9) + cC(3, -8, 6.5, '#b5a99b', .9) + cC(14, -5, 5.5, '#9a8c7f', .9), w: cC(-4, 2, 5, '#8f8376', .5), i: iC(-11, -6, 8) + iC(3, -8, 6.5) + iC(14, -5, 5.5) };
+      case 'cleaner': return { c: '', w: cR(-14, -10, 28, 20, '#4b5964', .6, 5) + cR(-9, -6, 18, 12, '#5cc0dc', .75, 3), i: iR(-14, -10, 28, 20, 5) + iP('M14 0 q5 -4 9 0 q4 4 9 0') };
+    }
+    return { c: '', w: '', i: '' };
+  }
+  // A small standalone picture of one component: paving above the wall and water below, the way it sits in the painting.
+  function componentPicture(type, o){
+    var def = COMP_BY[type]; if (!def) return '';
+    var a = compArt(type), bg = def.kind === 'floor' ? cR(-24, -24, 48, 48, '#8fcfe6', .55) : def.kind === 'deck' ? cR(-24, -24, 48, 48, '#efe4cc', .9) : cR(-24, -24, 48, 24, '#efe4cc', .9) + cR(-24, 0, 48, 24, '#8fcfe6', .55) + iP('M-24 0 H24');
+    var sz = (o && o.size) || 28;
+    return '<svg class="pc-comp-picture" viewBox="-24 -24 48 48" width="' + sz + '" height="' + sz + '" aria-hidden="true" focusable="false">' + bg + a.c + a.w + a.i + '</svg>';
+  }
+  // The drawing only, for a marker on the pool plan (no backdrop).
+  function componentMark(type){ var a = compArt(type); return a.c + a.w + a.i; }
+
+  // ---- Natural pools. Plants grouped by where they grow, from UK sources: Devon Pond Plants' natural swimming pond
+  // helpsheet (zones, depths, density), the GB Non-Native Species Secretariat's "Be Plant Wise" pond list (plants to use
+  // in place of invasive ones, with native status), Lume's natural pool plant guide, and the 2014 England sale ban.
+  // habit = how it is painted from above; flower = its flower colour; native = native to the UK.
+  var NATURAL_ZONES = Object.freeze({ marginal: 'Shallow planted edge (0 to 10 cm over gravel)', lily: 'Water lilies (40 to 80 cm)', oxygenator: 'Underwater oxygenators', floating: 'Floating plants', bog: 'Moist edge beside the pool' });
+  var NATURAL_PLANTS = [
+    ['marsh-marigold', 'Marsh marigold', 'Caltha palustris', 'marginal', 1, '0 to 15 cm', 'clump', '#f2c230', 'Yellow flowers in spring; one of the first to flower.'],
+    ['forget-me-not', 'Water forget-me-not', 'Myosotis scorpioides', 'marginal', 1, 'up to 10 cm', 'clump', '#6f9bea', 'Bright blue flowers all summer; creeps between taller plants.'],
+    ['water-mint', 'Water mint', 'Mentha aquatica', 'marginal', 1, 'up to 15 cm', 'clump', '#b48ad8', 'Lilac flowers, scented leaves. Spreads: plant in a basket.'],
+    ['brooklime', 'Brooklime', 'Veronica beccabunga', 'marginal', 1, 'shallow water only', 'clump', '#5f86e0', 'Blue flowers spring and summer; good for the very edge.'],
+    ['water-plantain', 'Water-plantain', 'Alisma plantago-aquatica', 'marginal', 1, '15 to 30 cm', 'spike', '#f3c9d6', 'Airy pale pink flower sprays in summer.'],
+    ['flowering-rush', 'Flowering rush', 'Butomus umbellatus', 'marginal', 1, 'up to 25 cm', 'sword', '#e88fb0', 'Pink flower heads in late summer.'],
+    ['yellow-flag', 'Yellow flag iris', 'Iris pseudacorus', 'marginal', 1, 'up to 25 cm', 'sword', '#f2c230', 'Vigorous, up to 1.5 m. Large pools only.'],
+    ['pickerel-weed', 'Pickerel weed', 'Pontederia cordata', 'marginal', 0, 'up to 15 cm', 'clump', '#6f74d8', 'Blue flower spikes from August into autumn.'],
+    ['arrowhead', 'Arrowhead', 'Sagittaria sagittifolia', 'marginal', 1, 'shallow water', 'clump', '#fbfaf2', 'White flowers; arrow-shaped leaves. Large pools only.'],
+    ['jointed-rush', 'Jointed rush', 'Juncus articulatus', 'marginal', 1, 'shallow water', 'sword', '#6b4a2f', 'Dark seed heads; some winter green.'],
+    ['cottongrass', 'Common cottongrass', 'Eriophorum angustifolium', 'marginal', 1, 'up to 5 cm', 'sword', '#fbfaf2', 'Cotton-like summer heads; likes acid conditions.'],
+    ['golden-sedge', 'Bowles’s golden sedge', 'Carex elata ‘Aurea’', 'marginal', 0, 'very shallow', 'sword', null, 'Golden leaves; clump-forming, not a spreader.'],
+    ['sweet-flag', 'Dwarf sweet flag', 'Acorus gramineus', 'marginal', 0, 'very shallow', 'sword', null, 'Evergreen, gives winter interest.'],
+    ['purple-loosestrife', 'Purple loosestrife', 'Lythrum salicaria', 'marginal', 1, 'moist to 10 cm', 'spike', '#c0459a', 'Tall pink-purple spikes in summer; loved by pollinators.'],
+    ['alligator-flag', 'Powdery alligator-flag', 'Thalia dealbata', 'marginal', 0, 'shallow water', 'sword', '#7b4fb0', 'Tall and striking; not fully hardy.'],
+    ['hardy-lily', 'Hardy water lily', 'Nymphaea hybrids', 'lily', 0, '40 to 80 cm', 'pad', '#f4a6c3', 'Colour and shade on the water. Plant in its pot, plunged into the gravel.'],
+    ['white-lily', 'Hardy water lily, white', 'Nymphaea hybrids', 'lily', 0, '40 to 80 cm', 'pad', '#fffdf6', 'White flowers all summer. Plant in its pot, plunged into the gravel.'],
+    ['miniature-lily', 'Miniature water lily', 'Nymphaea ‘Pygmaea Helvola’', 'lily', 0, 'shallow end of the lily zone', 'pad', '#f6e27a', 'Small leaves and pale yellow flowers; for smaller pools.'],
+    ['yellow-lily', 'Yellow water-lily', 'Nuphar lutea', 'lily', 1, 'lily zone', 'pad', '#f2c230', 'Large leaves, round yellow flowers. Large pools only.'],
+    ['water-hawthorn', 'Water hawthorn', 'Aponogeton distachyos', 'lily', 0, 'lily zone', 'pad', '#fffdf6', 'Scented white flowers; often green in winter.'],
+    ['hornwort', 'Hornwort', 'Ceratophyllum demersum', 'oxygenator', 1, 'lily zone and deeper', 'sub', null, 'Competes with algae for nutrients; trim in summer.'],
+    ['spiked-milfoil', 'Spiked water-milfoil', 'Myriophyllum spicatum', 'oxygenator', 1, 'lily zone and deeper', 'sub', null, 'Often stays through winter, giving year-round cover.'],
+    ['whorled-milfoil', 'Whorled water-milfoil', 'Myriophyllum verticillatum', 'oxygenator', 1, 'lily zone and deeper', 'sub', null, 'Native oxygenator; tiny yellowish summer flowers.'],
+    ['starwort', 'Common water-starwort', 'Callitriche stagnalis', 'oxygenator', 1, 'shallow to lily zone', 'sub', null, 'Fine oxygenator for sun or part shade.'],
+    ['water-violet', 'Water-violet', 'Hottonia palustris', 'oxygenator', 1, 'clear shallow water', 'sub', '#c7a6e8', 'Lilac flowers above the water in spring; full sun.'],
+    ['water-crowfoot', 'Common water-crowfoot', 'Ranunculus aquatilis', 'oxygenator', 1, 'shallow water', 'float', '#fffdf6', 'White flowers at the surface in summer.'],
+    ['curled-pondweed', 'Curled pondweed', 'Potamogeton crispus', 'oxygenator', 1, 'lily zone and deeper', 'sub', null, 'Native oxygenator with wavy leaves.'],
+    ['frogbit', 'Frogbit', 'Hydrocharis morsus-ranae', 'floating', 1, 'surface', 'float', '#fffdf6', 'Small round leaves, white flowers. Keep floating cover to a quarter of the planted water.'],
+    ['water-soldier', 'Water soldier', 'Stratiotes aloides', 'floating', 1, 'surface', 'rosette', null, 'Rises in summer and sinks in winter.'],
+    ['bogbean', 'Bogbean', 'Menyanthes trifoliata', 'floating', 1, 'edge, floating mats', 'clump', '#fbfaf2', 'White starry flowers; needs trimming. Large pools only.'],
+    ['meadowsweet', 'Meadowsweet', 'Filipendula ulmaria', 'bog', 1, 'moist ground', 'spike', '#f6efd2', 'Creamy scented flowers in summer.'],
+    ['hemp-agrimony', 'Hemp agrimony', 'Eupatorium cannabinum', 'bog', 1, 'moist ground', 'spike', '#e6a3c2', 'Pink flower heads; a butterfly magnet.'],
+    ['ragged-robin', 'Ragged-robin', 'Lychnis flos-cuculi', 'bog', 1, 'moist ground', 'clump', '#e98ab4', 'Starry pink flowers in late spring.'],
+    ['water-avens', 'Water avens', 'Geum rivale', 'bog', 1, 'moist ground', 'clump', '#d98c7a', 'Nodding dusky pink flowers.'],
+    ['willow-loosestrife', 'Willow-leaved loosestrife', 'Lysimachia ephemerum', 'bog', 0, 'moist ground', 'spike', '#fbfaf2', 'Slender white spikes; grey leaves.'],
+    ['astilbe', 'Astilbe ‘Fanal’', 'Astilbe × arendsii ‘Fanal’', 'bog', 0, 'moist ground', 'spike', '#c0304a', 'Deep red plumes in summer.'],
+    ['hosta', 'Hosta ‘Halcyon’', 'Hosta (Tardiana Group) ‘Halcyon’', 'bog', 0, 'moist, part shade', 'clump', '#b7a6d8', 'Blue-grey leaves.'],
+    ['lobelia', 'Lobelia ‘Queen Victoria’', 'Lobelia cardinalis ‘Queen Victoria’', 'bog', 0, 'reliably wet ground', 'spike', '#d8263a', 'Scarlet flowers, dark leaves.']
+  ].map(function(p){ return Object.freeze({ id: p[0], name: p[1], latin: p[2], zone: p[3], native: !!p[4], depth: p[5], habit: p[6], flower: p[7], note: p[8] }); });
+  var NATURAL_AVOID = Object.freeze([
+    ['Floating pennywort', 'Hydrocotyle ranunculoides', 'Banned from sale in England since 2014; smothers water.'],
+    ['Parrot’s feather', 'Myriophyllum aquaticum', 'Banned from sale in England since 2014.'],
+    ['New Zealand pygmyweed', 'Crassula helmsii', 'Banned from sale in England since 2014.'],
+    ['Water fern', 'Azolla filiculoides', 'Banned from sale in England since 2014.'],
+    ['Water primrose', 'Ludwigia grandiflora', 'Banned from sale in England since 2014.'],
+    ['Broadleaf watermilfoil', 'Myriophyllum heterophyllum', 'Invasive non-native.'],
+    ['American skunk-cabbage', 'Lysichiton americanus', 'Invasive non-native.'],
+    ['Reed mace (bulrush)', 'Typha', 'Too vigorous: takes over and its shoots can pierce a liner.'],
+    ['Norfolk reed', 'Phragmites australis', 'Too vigorous: takes over and its shoots can pierce a liner.'],
+    ['Lake bulrush', 'Schoenoplectus lacustris', 'Too tall and vigorous for a swimming pool.'],
+    ['Reed canary grass', 'Phalaris arundinacea', 'Too vigorous; makes a lot of debris quickly.'],
+    ['Reed sweet-grass', 'Glyceria maxima', 'Too vigorous; makes a lot of debris quickly.'],
+    ['Duckweed', 'Lemna', 'Spreads over the whole surface.'],
+    ['Canadian pondweed', 'Elodea canadensis', 'Can become invasive.'],
+    ['Water hyacinth', 'Eichhornia crassipes', 'Not winter-hardy in the UK.']
+  ].map(function(a){ return Object.freeze({ name: a[0], latin: a[1], why: a[2] }); }));
+  // Design figures from the Devon Pond Plants helpsheet, shown in Quote Studio beside the zones.
+  var NATURAL_GUIDE = Object.freeze({ marginalMin: 25, marginalIdeal: [25, 40], lilyMin: 10, lilyIdeal: [10, 25], swim: [35, 65], swimDepth: [1, 2], lapDepth: 1.8,
+    density: Object.freeze({ marginal: 5, lily: 1, oxygenator: 5, floating: 2, bog: 5 }), gravel: '10 to 20 mm gravel, at least 15 cm deep (or 5 cm over 15 cm of subsoil)', liner: '1 mm EPDM liner with underlay above and below', entry: 'Leave a ramp or entry strip so swimmers do not wade through the planting.' });
+  var PLANT_BY = {}; NATURAL_PLANTS.forEach(function(p){ PLANT_BY[p.id] = p; });
+  function natOf(layout){
+    if (!layout || layout.kind !== 'natural') return null;
+    var n = layout.natural && typeof layout.natural === 'object' ? layout.natural : {};
+    var side = ['left', 'right', 'top', 'bottom', 'around'].indexOf(n.side) >= 0 ? n.side : 'left';
+    var planted = clampN(n.planted, 10, 70, 30), lily = clampN(n.lily, 0, 50, 15);
+    if (planted + lily > 80) lily = Math.max(0, 80 - planted);
+    var plants = (Array.isArray(n.plants) ? n.plants : []).map(function(x){ return x && PLANT_BY[String(x.id || '')] ? { id: x.id, qty: Number(x.qty) > 0 ? Math.min(9999, Math.round(Number(x.qty))) : null } : null; }).filter(Boolean).slice(0, 60);
+    return { side: side, planted: planted, lily: lily, plants: plants };
+  }
+  // One plant painted from above, round (0,0), about 40 units across.
+  function plantArt(p, k){
+    var leaf = p.id === 'golden-sedge' || p.id === 'sweet-flag' ? '#b9b54a' : p.id === 'hosta' ? '#7d9fa6' : p.id === 'water-mint' ? '#4f8a52' : '#5e9a52', f = p.flower, c = '', i = '', a, j;
+    k = k || 0;
+    if (p.habit === 'sword') { for (j = 0; j < 9; j++) { a = (j / 9) * Math.PI * 2 + k; c += cS('M0 0 L' + n1(Math.cos(a) * 18) + ' ' + n1(Math.sin(a) * 18), leaf, 2.6, .8); } if (f) for (j = 0; j < 3; j++) { a = (j / 3) * Math.PI * 2 + k + .5; c += cC(n1(Math.cos(a) * 12), n1(Math.sin(a) * 12), 3.4, f, .95); } }
+    else if (p.habit === 'clump') { for (j = 0; j < 6; j++) { a = (j / 6) * Math.PI * 2 + k; c += cC(n1(Math.cos(a) * 9), n1(Math.sin(a) * 9), 8, leaf, .55); } c += cC(0, 0, 7, leaf, .6); if (f) for (j = 0; j < 5; j++) { a = (j / 5) * Math.PI * 2 + k + .3; c += cC(n1(Math.cos(a) * 7), n1(Math.sin(a) * 7), 2.8, f, .95); } i = iC(0, 0, 15); }
+    else if (p.habit === 'spike') { for (j = 0; j < 7; j++) { a = (j / 7) * Math.PI * 2 + k; c += cS('M0 0 L' + n1(Math.cos(a) * 15) + ' ' + n1(Math.sin(a) * 15), leaf, 3, .7); } for (j = 0; j < 9; j++) c += cC(n1(-6 + (j % 3) * 6), n1(-8 + Math.floor(j / 3) * 8), 2.6, f || '#f6efd2', .95); }
+    else if (p.habit === 'pad') { c = '<path d="M0 0 L16 -4 A16.5 16.5 0 1 1 15 7 Z" fill="#5f9b4f"' + op(.75) + ' transform="rotate(' + Math.round(k * 57) + ')"/>' + '<circle cx="-22" cy="10" r="9" fill="#6aa457"' + op(.6) + '/>'; for (j = 0; j < 8; j++) { a = j / 8 * Math.PI * 2; c += '<ellipse cx="' + n1(Math.cos(a) * 5) + '" cy="' + n1(Math.sin(a) * 5) + '" rx="5" ry="2.4" transform="rotate(' + Math.round(a * 57) + ' ' + n1(Math.cos(a) * 5) + ' ' + n1(Math.sin(a) * 5) + ')" fill="' + (f || '#fffdf6') + '"' + op(.95) + '/>'; } c += cC(0, 0, 2.6, '#f2c230', .95); i = '<path d="M0 0 L16 -4 A16.5 16.5 0 1 1 15 7 Z"' + IK + ' transform="rotate(' + Math.round(k * 57) + ')"/>'; }
+    else if (p.habit === 'float') { [[-8, -5], [6, -7], [1, 7], [12, 5]].forEach(function(o){ c += cC(o[0], o[1], 5.5, '#6aa457', .7); }); if (f) c += cC(1, 0, 2.6, f, .95) + cC(1, 0, 1, '#f2c230', .95); }
+    else if (p.habit === 'rosette') { for (j = 0; j < 10; j++) { a = j / 10 * Math.PI * 2 + k; c += cS('M0 0 L' + n1(Math.cos(a) * 13) + ' ' + n1(Math.sin(a) * 13), '#4f8a52', 3, .75); } }
+    else { for (j = 0; j < 4; j++) { var ox = -12 + j * 8; c += cS('M' + ox + ' 14 q-4 -7 0 -14 q4 -7 0 -14', '#3f7d55', 1.8, .5); } if (f) c += cC(0, -14, 3, f, .9) + cC(6, -12, 2.4, f, .9); }
+    return { c: c, i: i };
+  }
+  function plantPicture(id, o){
+    var p = PLANT_BY[id]; if (!p) return '';
+    var sz = (o && o.size) || 40, bg = p.zone === 'bog' ? cR(-24, -24, 48, 48, '#d9e6c0', .9) : p.zone === 'marginal' ? cR(-24, -24, 48, 48, '#d6cf9f', .75) + cR(-24, -24, 48, 48, '#9cc7b6', .35) : cR(-24, -24, 48, 48, '#9cc7b6', .7);
+    var a = plantArt(p, .4);
+    return '<svg class="pc-plant-picture" viewBox="-24 -24 48 48" width="' + sz + '" height="' + sz + '" aria-hidden="true" focusable="false">' + bg + a.c + a.i + '</svg>';
+  }
+
   function draw(opts){
     opts = opts || {};
     var layout = opts.layout || {}, seed = hash((opts.seed || '') + '|' + (layout.shape || '')), r = rng(seed);
     var L = num(layout.length, 10), Wd = num(layout.width, 4), shallow = num(layout.shallowDepth, 1.1), deep = num(layout.deepDepth, 1.8);
-    var info = interpret(opts.choices), P = info.picked, wat = WC.water[info.finish];
+    var info = interpret(opts.choices), P = info.picked, fin = FINISH_BY[String(layout.finish || '')] || null, nat = natOf(layout);
+    if (nat && !fin) fin = FINISH_BY['liner-epdm']; // a natural pool is lined in black EPDM unless another finish is chosen
+    if (fin) info.finish = fin.family;
+    var wat = fin ? fin.water : WC.water[info.finish], pattern = fin ? fin.pattern : info.finish === 'mosaic' ? 'mosaic' : info.finish === 'quartz' ? 'quartz' : 'plain';
     var pick = function(g){ return P[g]; };
     var site = siteOf(layout, L, Wd), sc = 0, G = null;
     var aspect = Math.max(1.25, Math.min(3.4, L / Wd)), pw = 560, ph = pw / aspect; if (ph > 300) { ph = 300; pw = ph * aspect; }
@@ -224,7 +433,7 @@
     var tx0 = x0 - copW - 125, tx1 = x1 + copW + 92, ty0 = y0 - copW - 78, ty1 = y1 + copW + 96;
     var yardW = needPlant ? 160 : 0, band = 84;
     var vx = tx0 - band, vy = ty0 - band, vr = tx1 + yardW + band - (needPlant ? 26 : 0), vb = ty1 + band + 92;
-    var artB = ty1 + band - 6, vw, vh, uid = 'pcSk' + (seed % 100000);
+    var artB = ty1 + band - 6, vw, vh, uid = 'pcSk' + (hash(seed + '|' + (fin ? fin.id : info.finish)) % 100000); // differs per finish, so two paintings on one page keep their own water
     var yard = needPlant ? { x: tx1 + 8, y: ty0 + 4, w: yardW - 22, h: Math.min(ty1 - ty0 - 8, 96 + (pick('heat') ? 88 : 0) + (pick('auto') ? 74 : 0) + 22) } : null;
     var room = yard ? { x: yard.x + 10, y: yard.y + 10, w: yard.w - 20, h: 78 } : null, eqUp = false, items = [];
     if (site) {
@@ -279,35 +488,106 @@
     inPoolC.push('<path d="' + shapePath + '" fill="none" stroke="' + WC.shadow + '" stroke-opacity=".3" stroke-width="16" transform="translate(5 6)"/>');
     for (var bl = 0; bl < 5; bl++) inPoolC.push('<path d="' + blob(x0 + pw * (.12 + r() * .6), y0 + ph * (.15 + r() * .5), 22 + r() * 34, 12 + r() * 18, r, .3) + '" fill="#ffffff"' + op(.2 + r() * .14) + '/>');
     for (var k = 0; k < 14; k++) { var ry = y0 + ph * (.12 + r() * .76), rx = x0 + pw * (.06 + r() * .7), len = pw * (.06 + r() * .14); inPoolC.push('<path d="M' + n1(rx) + ' ' + n1(ry) + ' q' + n1(len * .25) + ' -6 ' + n1(len * .5) + ' 0 t' + n1(len * .5) + ' 0" stroke="#fffdf6" stroke-width="' + n1(1.6 + r() * 2.2) + '" stroke-opacity="' + n1(.5 + r() * .35) + '" fill="none" stroke-linecap="round"/>'); }
-    if (info.finish === 'mosaic') for (var mx = x0; mx < x1; mx += 12) inPoolC.push('<path d="M' + n1(mx) + ' ' + n1(y0) + ' V' + n1(y1) + '" stroke="#ffffff" stroke-opacity=".1" stroke-width="1"/>');
-    if (info.finish === 'quartz') for (var qd = 0; qd < 90; qd++) inPoolC.push('<circle cx="' + n1(x0 + r() * pw) + '" cy="' + n1(y0 + r() * ph) + '" r="' + n1(.6 + r() * 1.1) + '" fill="#ffffff"' + op(.35) + '/>');
+    if (pattern === 'mosaic' || pattern === 'tile') { var tg = pattern === 'tile' ? Math.max(12, .6 * (site ? sc : pw / L)) : 12, tp = ''; for (var mx = x0 + tg; mx < x1; mx += tg) tp += 'M' + n1(mx) + ' ' + n1(y0) + 'V' + n1(y1); if (pattern === 'tile') for (var my = y0 + tg; my < y1; my += tg) tp += 'M' + n1(x0) + ' ' + n1(my) + 'H' + n1(x1); inPoolC.push('<path d="' + tp + '" stroke="#ffffff" stroke-opacity="' + (pattern === 'tile' ? '.16' : '.1') + '" stroke-width="1"/>'); }
+    if (pattern === 'print') inPoolC.push('<path d="' + shapePath + '" fill="none" stroke="#ffffff" stroke-opacity=".32" stroke-width="10" stroke-dasharray="4 3"/>');
+    if (pattern === 'stone') for (var st2 = 0; st2 < 26; st2++) inPoolC.push('<rect x="' + n1(x0 + r() * pw) + '" y="' + n1(y0 + r() * ph) + '" width="' + n1(14 + r() * 26) + '" height="' + n1(10 + r() * 18) + '" rx="3" fill="#ffffff"' + op(.07 + r() * .06) + '/>');
+    if (pattern === 'quartz') for (var qd = 0; qd < 90; qd++) inPoolC.push('<circle cx="' + n1(x0 + r() * pw) + '" cy="' + n1(y0 + r() * ph) + '" r="' + n1(.6 + r() * 1.1) + '" fill="#ffffff"' + op(.35) + '/>');
     if (String(layout.shape || '').toLowerCase() === 'hopper') inPoolC.push('<rect x="' + n1(x0 + pw * .55) + '" y="' + n1(y0 + ph * .22) + '" width="' + n1(pw * .36) + '" height="' + n1(ph * .56) + '" rx="22" fill="' + wat[1] + '"' + op(.25) + '/>');
     inkL.push(ink_(outline, true, 1.5), ink_(samples.map(function(p, i){ return outward(i, copW); }), true, 1));
     for (var ci = 0; ci < samples.length; ci += 6 + Math.floor(r() * 3)) { var ca = outward(ci, 1), cb = outward(ci, copW); if (r() < .7) inkL.push(line(ca[0], ca[1], cb[0], cb[1], r, { width: .7, amt: .4, color: WC.ink, single: true })); }
     function ink_(pts, closed, w){ return ink(pts, closed, r, { step: 14, amt: 1, width: w, color: WC.ink }); }
 
     function feature(key, col, inkSvg, anchor, label, pool){ var n = legend.length + 1; legend.push({ n: n, key: key, label: label }); marks.push({ n: n, x: anchor[0], y: anchor[1] }); (pool ? inPoolC : colour).push('<g class="pc-sketch-feature" data-sketch-key="' + esc(key) + '">' + col + '</g>'); if (inkSvg) inkL.push('<g class="pc-sketch-feature" data-sketch-key="' + esc(key) + '">' + inkSvg + '</g>'); }
+    // Natural pool: a shallow planted gravel shelf, a lily zone and the open swim zone, with the chosen plants painted
+    // where they grow, in drifts, the way they would be planted.
+    var natZone = null, natPlantedAt = null;
+    if (nat) (function(){
+      var pp = site ? sc : pw / L, pA = Math.abs(signedArea(outline)), per = 0, areaM = pA / (pp * pp);
+      for (var a = 0; a < outline.length; a++) { var A = outline[a], B = outline[(a + 1) % outline.length]; per += Math.hypot(B[0] - A[0], B[1] - A[1]); }
+      var pf = nat.planted / 100, lf = nat.lily / 100, side = nat.side, ring = side === 'around';
+      var wp = pf * pA / per, wl = lf * pA / per;
+      function rect(f0, f1){ return side === 'left' ? [x0 + pw * f0, y0, pw * (f1 - f0), ph] : side === 'right' ? [x1 - pw * f1, y0, pw * (f1 - f0), ph] : side === 'top' ? [x0, y0 + ph * f0, pw, ph * (f1 - f0)] : [x0, y1 - ph * f1, pw, ph * (f1 - f0)]; }
+      var RP = ring ? null : rect(0, pf), RL = ring ? null : rect(pf, pf + lf);
+      function edgeDist(x, y){ var p = samples[nearest(x, y)]; return Math.hypot(p[0] - x, p[1] - y); }
+      function zoneOf(x, y){ if (!inPool(x, y)) return ''; if (ring) { var d = edgeDist(x, y); return d < wp ? 'p' : d < wp + wl ? 'l' : 's'; } var inR = function(R){ return x >= R[0] && x <= R[0] + R[2] && y >= R[1] && y <= R[1] + R[3]; }; return inR(RP) ? 'p' : RL[2] > 0 && RL[3] > 0 && inR(RL) ? 'l' : 's'; }
+      function fillZone(R, w, fill, o){ if (ring) inPoolC.push('<path d="' + shapePath + '" fill="none" stroke="' + fill + '" stroke-opacity="' + o + '" stroke-width="' + n1(w * 2) + '" stroke-linejoin="round"/>'); else inPoolC.push('<rect x="' + n1(R[0]) + '" y="' + n1(R[1]) + '" width="' + n1(R[2]) + '" height="' + n1(R[3]) + '" fill="' + fill + '"' + op(o) + '/>'); }
+      natZone = zoneOf; natPlantedAt = function(px, py){ if (ring) return inward(nearest(px, py), wp / 2); return [Math.max(RP[0] + 8, Math.min(RP[0] + RP[2] - 8, px)), Math.max(RP[1] + 8, Math.min(RP[1] + RP[3] - 8, py))]; };
+      if (lf > 0) fillZone(RL, wp + wl, '#3f7a6a', .2);
+      fillZone(RP, wp, '#d4c48f', .78); fillZone(RP, wp, '#9cc7b6', .22);
+      // gravel
+      var gv = '';
+      for (var g = 0; g < 260; g++) { var gx = x0 + r() * pw, gy = y0 + r() * ph; if (zoneOf(gx, gy) === 'p') gv += '<circle cx="' + n1(gx) + '" cy="' + n1(gy) + '" r="' + n1(.8 + r() * 1.6) + '" fill="' + (r() < .5 ? '#a8996c' : '#efe6c8') + '"' + op(.6) + '/>'; }
+      inPoolC.push(gv);
+      // the submerged wall between the planted water and the swim zone
+      if (!ring) { var wx = side === 'left' ? x0 + pw * (pf + lf) : side === 'right' ? x1 - pw * (pf + lf) : 0, wy = side === 'top' ? y0 + ph * (pf + lf) : side === 'bottom' ? y1 - ph * (pf + lf) : 0;
+        inkL.push('<g clip-path="url(#' + uid + 'Pool)">' + (side === 'left' || side === 'right' ? line(wx, y0, wx, y1, r, { width: 1, color: WC.ink, single: true, amt: .6 }) : line(x0, wy, x1, wy, r, { width: 1, color: WC.ink, single: true, amt: .6 })).replace('stroke-width="1"', 'stroke-width="1" stroke-dasharray="7 5" stroke-opacity=".7"') + '</g>'); }
+      var chosen = nat.plants.map(function(x){ return PLANT_BY[x.id]; }), byZone = function(z, dflt){ var l = chosen.filter(function(p){ return p.zone === z; }); return l.length ? l : dflt.map(function(id){ return PLANT_BY[id]; }); };
+      var marg = byZone('marginal', ['marsh-marigold', 'forget-me-not', 'water-mint', 'flowering-rush']), lil = byZone('lily', ['hardy-lily', 'white-lily']), oxy = byZone('oxygenator', ['hornwort']);
+      var flo = chosen.filter(function(p){ return p.zone === 'floating'; }), bog = chosen.filter(function(p){ return p.zone === 'bog'; }), first = {};
+      function paint(p, x, y, k, rot){ var art = plantArt(p, rot); var tr = ' transform="translate(' + n1(x) + ' ' + n1(y) + ') scale(' + (Math.round(k * 100) / 100) + ')"'; inPoolC.push('<g data-sketch-plant="' + esc(p.id) + '"' + tr + '>' + art.c + '</g>'); if (art.i) inkL.push('<g' + tr + '>' + art.i + '</g>'); (first[p.id] = first[p.id] || []).push([x, y]); }
+      // marginals in drifts across the gravel shelf
+      // Each drift (a patch of one plant) is sized so every chosen plant gets at least one.
+      var sp = Math.max(17, .55 * pp), zA = ring ? wp * per : RP[2] * RP[3], drift = Math.max(sp * 1.6, Math.min(sp * 3.4, Math.sqrt(zA / (marg.length * 1.3)))), cells = {}, nextC = 0;
+      for (var yy = y0 + sp / 2; yy < y1; yy += sp) for (var xx = x0 + sp / 2 + (Math.round((yy - y0) / sp) % 2) * sp / 2; xx < x1; xx += sp) {
+        var jx = xx + (r() - .5) * sp * .5, jy = yy + (r() - .5) * sp * .5; if (zoneOf(jx, jy) !== 'p') continue;
+        var ck = Math.floor((jx - x0) / drift) + ':' + Math.floor((jy - y0) / drift); if (cells[ck] == null) cells[ck] = nextC++ % marg.length; paint(marg[cells[ck]], jx, jy, sp / 30, r() * 6);
+      }
+      // lilies, oxygenators and floating plants in the deeper planted water
+      var ls = Math.max(36, 1.25 * pp), li = 0;
+      for (var y2 = y0 + ls / 2; y2 < y1; y2 += ls) for (var x2 = x0 + ls / 2; x2 < x1; x2 += ls) {
+        var kx = x2 + (r() - .5) * ls * .6, ky = y2 + (r() - .5) * ls * .6, z = zoneOf(kx, ky);
+        if (z === 'l' || (lf === 0 && z === 's' && r() < .12)) { var turn = li++ % 5; if (turn === 3 && oxy.length) paint(oxy[li % oxy.length], kx, ky, ls / 60, 0); else if (turn === 4 && flo.length) paint(flo[li % flo.length], kx, ky, ls / 66, r() * 6); else paint(lil[li % lil.length], kx, ky, ls / 46, r() * 6); }
+        else if (z === 's' && oxy.length && r() < .05) paint(oxy[li++ % oxy.length], kx, ky, ls / 64, 0);
+      }
+      // a moist planted edge beside the planted side, on the paving
+      if (bog.length) { var bw = Math.max(26, .9 * pp), bi = 0, bs = Math.max(20, .6 * pp), bx0, by0, bx1, by1;
+        if (side === 'left') { bx0 = x0 - copW - bw; bx1 = x0 - copW - 3; by0 = y0; by1 = y1; } else if (side === 'right') { bx0 = x1 + copW + 3; bx1 = x1 + copW + bw; by0 = y0; by1 = y1; } else if (side === 'bottom') { bx0 = x0; bx1 = x1; by0 = y1 + copW + 3; by1 = y1 + copW + bw; } else { bx0 = x0; bx1 = x1; by0 = y0 - copW - bw; by1 = y0 - copW - 3; }
+        colour.push('<rect x="' + n1(bx0) + '" y="' + n1(by0) + '" width="' + n1(bx1 - bx0) + '" height="' + n1(by1 - by0) + '" rx="10" fill="#6f8a55"' + op(.45) + '/>');
+        for (var y3 = by0 + bs / 2; y3 < by1; y3 += bs) for (var x3 = bx0 + bs / 2; x3 < bx1; x3 += bs) { var p3 = bog[Math.abs(Math.floor(x3 / (bs * 3)) + Math.floor(y3 / (bs * 3))) % bog.length], art3 = plantArt(p3, r() * 6), tr3 = ' transform="translate(' + n1(x3 + (r() - .5) * 6) + ' ' + n1(y3 + (r() - .5) * 6) + ') scale(' + (Math.round(bs / 30 * 100) / 100) + ')"'; colour.push('<g data-sketch-plant="' + esc(p3.id) + '"' + tr3 + '>' + art3.c + '</g>'); (first[p3.id] = first[p3.id] || []).push([x3, y3]); }
+      }
+      // The key: the three zones with their areas, then every chosen plant
+      var m2 = function(f){ return Math.max(0, Math.round(areaM * f * 10) / 10).toString().replace(/\.0$/, '') + ' m²'; };
+      var cen = function(R, f){ if (!ring) return [R[0] + R[2] / 2, R[1] + R[3] / 2]; var q = inward(nearest(x0 + pw * .5, y0), f); return q; };
+      feature('natural-planted', '', '', cen(RP, wp / 2), 'Planted zone, 0 to 10 cm of water over gravel · ' + m2(pf));
+      if (lf > 0) feature('natural-lily', '', '', ring ? inward(nearest(x0 + pw * .5, y1), wp + wl / 2) : cen(RL), 'Lily zone, 40 to 80 cm · ' + m2(lf));
+      feature('natural-swim', '', '', ring ? [cx, cy] : side === 'left' ? [x0 + pw * (pf + lf + (1 - pf - lf) / 2), cy] : side === 'right' ? [x0 + pw * (1 - pf - lf) / 2, cy] : side === 'top' ? [cx, y0 + ph * (pf + lf + (1 - pf - lf) / 2)] : [cx, y0 + ph * (1 - pf - lf) / 2], 'Swim zone, ' + metres(deep) + ' deep · ' + m2(1 - pf - lf));
+      chosen.forEach(function(p){ var at = first[p.id]; if (at && at.length) feature('plant-' + p.id, '', '', at[Math.floor(at.length / 2)], p.name); }); // the marker sits on a plant in the middle of its drift
+    })();
+
+    // A component placed on the plan stands for the matching choice: it is drawn where it was put, with that choice's
+    // number in the key, instead of in the default spot.
+    var placedComps = (Array.isArray(layout.components) ? layout.components : []).filter(function(c){ return c && COMP_BY[String(c.type || '')]; }).slice(0, 40);
+    var placedType = {}; placedComps.forEach(function(c){ placedType[c.type] = true; });
+    var CHOICE_OF = { light: 'lights', steps: 'steps', swimjet: 'swim', jet: 'massage', alarm: 'alarm', cleaner: 'cleaner', waterfall: 'feature', deckjet: 'feature', ledge: 'ledge', bench: 'bench' };
+    function ownerOf(g){
+      if (!pick(g)) return null;
+      if (g === 'cover') { var k = pick('cover').key; return k === 'cover-pit' ? (placedType.cover ? 'cover' : null) : (placedType.roller ? 'roller' : null); }
+      for (var t in CHOICE_OF) if (CHOICE_OF[t] === g && placedType[t]) return t;
+      return null;
+    }
     var stepsW = 0;
-    if (pick('steps')) {
+    if (pick('steps') && !ownerOf('steps')) {
       var s = pick('steps');
       if (s.key === 'steps-full') { stepsW = 54; var fs = '', fi = ''; for (var q = 0; q < 3; q++) { fs += '<rect x="' + n1(x0 + q * 18) + '" y="' + n1(y0) + '" width="18" height="' + n1(ph) + '" fill="#fffdf6"' + op(.42 - q * .11) + '/>'; fi += line(x0 + q * 18 + 18, y0 + 2, x0 + q * 18 + 18, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }); } feature(s.key, fs, fi, [x0 + 27, cy], s.label, true); }
-      else { var c = samples[nearest(x0, y1)], cs = '', cin = ''; for (var q2 = 3; q2 >= 1; q2--) { cs += '<circle cx="' + n1(c[0]) + '" cy="' + n1(c[1]) + '" r="' + (24 * q2) + '" fill="#fffdf6"' + op(.26) + '/>'; cin += '<g clip-path="url(#' + uid + 'Pool)">' + ink(circlePts(c[0], c[1], 24 * q2, 24 * q2, -Math.PI / 2, 0, 10), false, r, { step: 8, amt: .5, width: .9, color: WC.ink, single: true }) + '</g>'; } feature(s.key, cs, cin, [c[0] + 40, c[1] - 36], s.label, true); }
+      else { var c = samples[nearest(x0, y1)], cs = '', cin = '';
+        // In a natural pool, swimmers get in from the swim zone, never through the planting: use the wall point nearest the shallow corner that opens onto swimming water.
+        if (natZone) { var bestS = null; samples.forEach(function(p){ var dx = cx - p[0], dy = cy - p[1], dd = Math.sqrt(dx * dx + dy * dy) || 1; if (natZone(p[0] + dx / dd * 40, p[1] + dy / dd * 40) === 's') { var sc = Math.abs(p[0] - x0) + Math.abs(p[1] - y1); if (!bestS || sc < bestS[1]) bestS = [p, sc]; } }); if (bestS) c = bestS[0]; } for (var q2 = 3; q2 >= 1; q2--) { cs += '<circle cx="' + n1(c[0]) + '" cy="' + n1(c[1]) + '" r="' + (24 * q2) + '" fill="#fffdf6"' + op(.26) + '/>'; cin += '<g clip-path="url(#' + uid + 'Pool)">' + ink(circlePts(c[0], c[1], 24 * q2, 24 * q2, -Math.PI / 2, 0, 10), false, r, { step: 8, amt: .5, width: .9, color: WC.ink, single: true }) + '</g>'; } feature(s.key, cs, cin, [c[0] + 40, c[1] - 36], s.label, true); }
     }
-    if (pick('ledge')) { var lw = pw * .16, lx = x0 + stepsW; feature('sun-ledge', '<rect x="' + n1(lx) + '" y="' + n1(y0) + '" width="' + n1(lw) + '" height="' + n1(ph) + '" fill="#e4f6f9"' + op(.55) + '/>', line(lx + lw, y0 + 2, lx + lw, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }) + wcLoungerInk(lx + 10, y0 + ph * .2, false, r), [lx + lw * .5, y0 + ph * .64], pick('ledge').label, true); inPoolC.push(wcLounger(lx + 10, y0 + ph * .2, false, '#3f9fb0', r)); }
-    if (pick('bench')) { var bi0 = nearest(x0 + pw * .55, y0), bi1 = nearest(x0 + pw * .85, y0), seg = []; for (var bi = Math.min(bi0, bi1); bi <= Math.max(bi0, bi1); bi++) seg.push(inward(bi, 13)); feature('bench', '<path d="' + smooth(seg, false) + '" stroke="#effbfd" stroke-opacity=".7" stroke-width="16" fill="none" stroke-linecap="round"/>', '<g clip-path="url(#' + uid + 'Pool)">' + ink(seg.map(function(p){ return [p[0], p[1] + 8]; }), false, r, { width: .8, color: WC.ink, single: true, amt: .5 }) + '</g>', [seg[Math.floor(seg.length / 2)][0], seg[Math.floor(seg.length / 2)][1] + 28], pick('bench').label, true); }
-    if (pick('massage')) { var mv = ''; for (var m = 0; m < 5; m++) { var mp = inward(nearest(x0 + pw * (.57 + m * .07), y0), 20); for (var bb = 0; bb < 5; bb++) mv += '<circle cx="' + n1(mp[0] + (r() - .5) * 14) + '" cy="' + n1(mp[1] + (r() - .5) * 10) + '" r="' + n1(1.6 + r() * 2.4) + '" fill="#fffdf6"' + op(.85) + '/>'; } feature('massage', mv, '', [x0 + pw * .72, y0 + 58], pick('massage').label, true); }
-    if (pick('swim')) { var sp = inward(nearest(x1, cy), 7), sw = ''; for (var a2 = 0; a2 < 3; a2++) sw += '<path d="M' + n1(sp[0] - 22 - a2 * 22) + ' ' + n1(sp[1] - 15) + ' q-10 15 0 30" stroke="#fffdf6" stroke-width="3" fill="none" stroke-linecap="round" stroke-opacity="' + (.9 - a2 * .22) + '"/>'; feature('swim-jet', sw, '<circle cx="' + n1(sp[0]) + '" cy="' + n1(sp[1]) + '" r="5" fill="#fffaf0" stroke="' + WC.ink + '" stroke-width="1.2"/>', [sp[0] - 46, sp[1] - 32], pick('swim').label, true); }
-    if (pick('cleaner')) { var rcx = x0 + pw * .6, rcy = y0 + ph * .64; feature('cleaner', '<rect x="' + n1(rcx - 16) + '" y="' + n1(rcy - 11) + '" width="32" height="22" rx="6" fill="#4b5964"' + op(.6) + '/><rect x="' + n1(rcx - 11) + '" y="' + n1(rcy - 7) + '" width="22" height="14" rx="4" fill="#5cc0dc"' + op(.75) + '/>', box(rcx - 16, rcy - 11, 32, 22, r, { width: .9, amt: .4, color: WC.ink, single: true }), [rcx, rcy - 30], pick('cleaner').label, true); }
-    if (pick('lights')) { var col2 = pick('lights').key === 'lights-colour', lv = '', li2 = ''; [.25, .5, .74].forEach(function(f, j){ var lp = inward(nearest(x0 + pw * f, y1), 9); lv += '<circle cx="' + n1(lp[0]) + '" cy="' + n1(lp[1] - 12) + '" r="42" fill="url(#' + uid + (col2 ? 'Hue' + (j % 4) : 'Glow') + ')"/>'; li2 += '<circle cx="' + n1(lp[0]) + '" cy="' + n1(lp[1]) + '" r="4.5" fill="#fffaf0" stroke="' + WC.ink + '" stroke-width="1"/>'; }); feature(pick('lights').key, lv, li2, [x0 + pw * .5, y1 - 52], pick('lights').label, true); }
-    if (pick('feature')) { var wp = outward(nearest(x0 + pw * .35, y0), copW * .5); feature('water-feature', '<rect x="' + n1(wp[0] - 32) + '" y="' + n1(wp[1] - 12) + '" width="64" height="18" rx="3" fill="#a3968a"' + op(.7) + '/>', box(wp[0] - 32, wp[1] - 12, 64, 18, r, { width: .9, amt: .4, color: WC.ink, single: true }), [wp[0], wp[1] + 52], pick('feature').label); inPoolC.push('<path d="M' + n1(wp[0] - 24) + ' ' + n1(wp[1] + 6) + ' h48 l6 26 h-60z" fill="#fffdf6"' + op(.55) + '/>'); }
-    if (pick('cover')) {
+    if (pick('ledge') && !ownerOf('ledge')) { var lw = pw * .16, lx = x0 + stepsW; feature('sun-ledge', '<rect x="' + n1(lx) + '" y="' + n1(y0) + '" width="' + n1(lw) + '" height="' + n1(ph) + '" fill="#e4f6f9"' + op(.55) + '/>', line(lx + lw, y0 + 2, lx + lw, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }) + wcLoungerInk(lx + 10, y0 + ph * .2, false, r), [lx + lw * .5, y0 + ph * .64], pick('ledge').label, true); inPoolC.push(wcLounger(lx + 10, y0 + ph * .2, false, '#3f9fb0', r)); }
+    if (pick('bench') && !ownerOf('bench')) { var bi0 = nearest(x0 + pw * .55, y0), bi1 = nearest(x0 + pw * .85, y0), seg = []; for (var bi = Math.min(bi0, bi1); bi <= Math.max(bi0, bi1); bi++) seg.push(inward(bi, 13)); feature('bench', '<path d="' + smooth(seg, false) + '" stroke="#effbfd" stroke-opacity=".7" stroke-width="16" fill="none" stroke-linecap="round"/>', '<g clip-path="url(#' + uid + 'Pool)">' + ink(seg.map(function(p){ return [p[0], p[1] + 8]; }), false, r, { width: .8, color: WC.ink, single: true, amt: .5 }) + '</g>', [seg[Math.floor(seg.length / 2)][0], seg[Math.floor(seg.length / 2)][1] + 28], pick('bench').label, true); }
+    if (pick('massage') && !ownerOf('massage')) { var mv = ''; for (var m = 0; m < 5; m++) { var mp = inward(nearest(x0 + pw * (.57 + m * .07), y0), 20); for (var bb = 0; bb < 5; bb++) mv += '<circle cx="' + n1(mp[0] + (r() - .5) * 14) + '" cy="' + n1(mp[1] + (r() - .5) * 10) + '" r="' + n1(1.6 + r() * 2.4) + '" fill="#fffdf6"' + op(.85) + '/>'; } feature('massage', mv, '', [x0 + pw * .72, y0 + 58], pick('massage').label, true); }
+    if (pick('swim') && !ownerOf('swim')) { var sp = inward(nearest(x1, cy), 7), sw = ''; for (var a2 = 0; a2 < 3; a2++) sw += '<path d="M' + n1(sp[0] - 22 - a2 * 22) + ' ' + n1(sp[1] - 15) + ' q-10 15 0 30" stroke="#fffdf6" stroke-width="3" fill="none" stroke-linecap="round" stroke-opacity="' + (.9 - a2 * .22) + '"/>'; feature('swim-jet', sw, '<circle cx="' + n1(sp[0]) + '" cy="' + n1(sp[1]) + '" r="5" fill="#fffaf0" stroke="' + WC.ink + '" stroke-width="1.2"/>', [sp[0] - 46, sp[1] - 32], pick('swim').label, true); }
+    if (pick('cleaner') && !ownerOf('cleaner')) { var rcx = x0 + pw * .6, rcy = y0 + ph * .64; feature('cleaner', '<rect x="' + n1(rcx - 16) + '" y="' + n1(rcy - 11) + '" width="32" height="22" rx="6" fill="#4b5964"' + op(.6) + '/><rect x="' + n1(rcx - 11) + '" y="' + n1(rcy - 7) + '" width="22" height="14" rx="4" fill="#5cc0dc"' + op(.75) + '/>', box(rcx - 16, rcy - 11, 32, 22, r, { width: .9, amt: .4, color: WC.ink, single: true }), [rcx, rcy - 30], pick('cleaner').label, true); }
+    if (pick('lights') && !ownerOf('lights')) { var col2 = pick('lights').key === 'lights-colour', lv = '', li2 = ''; [.25, .5, .74].forEach(function(f, j){ var lp = inward(nearest(x0 + pw * f, y1), 9); lv += '<circle cx="' + n1(lp[0]) + '" cy="' + n1(lp[1] - 12) + '" r="42" fill="url(#' + uid + (col2 ? 'Hue' + (j % 4) : 'Glow') + ')"/>'; li2 += '<circle cx="' + n1(lp[0]) + '" cy="' + n1(lp[1]) + '" r="4.5" fill="#fffaf0" stroke="' + WC.ink + '" stroke-width="1"/>'; }); feature(pick('lights').key, lv, li2, [x0 + pw * .5, y1 - 52], pick('lights').label, true); }
+    if (pick('feature') && !ownerOf('feature')) { var wp = outward(nearest(x0 + pw * .35, y0), copW * .5); feature('water-feature', '<rect x="' + n1(wp[0] - 32) + '" y="' + n1(wp[1] - 12) + '" width="64" height="18" rx="3" fill="#a3968a"' + op(.7) + '/>', box(wp[0] - 32, wp[1] - 12, 64, 18, r, { width: .9, amt: .4, color: WC.ink, single: true }), [wp[0], wp[1] + 52], pick('feature').label); inPoolC.push('<path d="M' + n1(wp[0] - 24) + ' ' + n1(wp[1] + 6) + ' h48 l6 26 h-60z" fill="#fffdf6"' + op(.55) + '/>'); }
+    if (pick('cover') && !ownerOf('cover')) {
       var ck = pick('cover').key;
       if (ck === 'cover-slatted') { var reelX = site && x1 + copW + 26 > G.x1 ? x0 - copW - 22 : x1 + copW + 4; var sl = '<rect x="' + n1(x1 - pw * .3) + '" y="' + n1(y0) + '" width="' + n1(pw * .3) + '" height="' + n1(ph) + '" fill="#eef4f5"' + op(.7) + '/>', sli = ''; for (var k2 = 0; k2 < 16; k2++) sli += line(x1 - pw * .3 + k2 * pw * .3 / 16, y0 + 2, x1 - pw * .3 + k2 * pw * .3 / 16, y1 - 2, r, { width: .6, color: WC.ink, single: true, amt: .4 }); feature(ck, sl, '<g clip-path="url(#' + uid + 'Pool)">' + sli + '</g>' + box(reelX, y0 - 6, 18, ph + 12, r, { width: 1, amt: .5, color: WC.ink, single: true }), [x1 - pw * .15, y0 + 36], pick('cover').label, true); colour.push('<rect x="' + n1(reelX) + '" y="' + n1(y0 - 6) + '" width="18" height="' + n1(ph + 12) + '" rx="4" fill="#c5ced3"' + op(.75) + '/>'); }
       else if (ck === 'cover-pit') { var pitW = site ? Math.max(copW + 4, Math.min(copW + 16, G.x1 - 3 - (x1 - 4))) : copW + 16; var pitI = box(x1 - 4, y0 - 8, pitW, ph + 16, r, { width: 1, amt: .5, color: WC.ink, single: true }); for (var pk = 1; pk * 22 < ph + 16; pk++) pitI += line(x1 - 4, y0 - 8 + pk * 22, x1 - 4 + pitW, y0 - 8 + pk * 22, r, { width: .6, color: WC.ink, single: true, amt: .3 }); feature(ck, '<rect x="' + n1(x1 - 4) + '" y="' + n1(y0 - 8) + '" width="' + n1(pitW) + '" height="' + n1(ph + 16) + '" rx="3" fill="#d9d1c2"' + op(.85) + '/>', pitI, [x1 + copW + 32, y0 + 24], pick('cover').label); }
       else { var dx = x1 + copW + 12; if (site && dx + 30 > G.x1) dx = x0 - copW - 36; // no room before the boundary: the roller goes at the other end
         feature(ck, wcShadowRect(dx, y0 + ph * .03, 24, ph * .94) + '<rect x="' + n1(dx) + '" y="' + n1(y0 + ph * .03) + '" width="24" height="' + n1(ph * .94) + '" rx="11" fill="#b9c6ce"' + op(.8) + '/><rect x="' + n1(dx + 8) + '" y="' + n1(y0 + ph * .06) + '" width="6" height="' + n1(ph * .88) + '" fill="#fffdf6"' + op(.6) + '/>', box(dx, y0 + ph * .03, 24, ph * .94, r, { width: 1, amt: .5, color: WC.ink, single: true }), [dx + 44, y0 + 26], pick('cover').label); }
     }
-    if (pick('alarm')) { var ap = outward(nearest(x0 + pw * .92, y1), copW * .5); feature('alarm', '<rect x="' + n1(ap[0] - 7) + '" y="' + n1(ap[1] - 5) + '" width="14" height="10" rx="2" fill="#fffaf0"/><circle cx="' + n1(ap[0]) + '" cy="' + n1(ap[1]) + '" r="2" fill="#d4553f"/>', box(ap[0] - 7, ap[1] - 5, 14, 10, r, { width: .9, amt: .3, color: WC.ink, single: true }), [ap[0] + 22, ap[1] + 24], pick('alarm').label); }
+    if (pick('alarm') && !ownerOf('alarm')) { var ap = outward(nearest(x0 + pw * .92, y1), copW * .5); feature('alarm', '<rect x="' + n1(ap[0] - 7) + '" y="' + n1(ap[1] - 5) + '" width="14" height="10" rx="2" fill="#fffaf0"/><circle cx="' + n1(ap[0]) + '" cy="' + n1(ap[1]) + '" r="2" fill="#d4553f"/>', box(ap[0] - 7, ap[1] - 5, 14, 10, r, { width: .9, amt: .3, color: WC.ink, single: true }), [ap[0] + 22, ap[1] + 24], pick('alarm').label); }
     if (yard) {
       var px = room.x, py = room.y, pw2 = room.w, ph2 = room.h;
       var roomC = wcShadowRect(px, py, pw2, ph2) + '<rect x="' + n1(px) + '" y="' + n1(py) + '" width="' + n1(pw2) + '" height="' + ph2 + '" fill="#b98a5e"' + op(.8) + '/><rect x="' + n1(px) + '" y="' + n1(py) + '" width="' + n1(pw2) + '" height="' + n1(ph2 / 2) + '" fill="#8a5f3a"' + op(.3) + '/>';
@@ -330,16 +610,27 @@
       }
       if (pick('auto')) feature('automation', '<rect x="' + n1(px + 8) + '" y="' + n1(ny) + '" width="34" height="56" rx="7" fill="#2d343a"' + op(.75) + '/><rect x="' + n1(px + 11) + '" y="' + n1(ny + 6) + '" width="28" height="42" rx="3" fill="#62c2dc"' + op(.8) + '/>', box(px + 8, ny, 34, 56, r, { width: .9, amt: .3, color: WC.ink, single: true }), [px + 66, ny + 28], pick('auto').label);
     }
-    var COMP = { skimmer: 'Skimmer', return: 'Return inlet', light: 'Light', steps: 'Steps', cover: 'Cover pit', drain: 'Main drain', topup: 'Auto top-up', jet: 'Jet' }, seenComp = {};
-    (Array.isArray(layout.components) ? layout.components : []).slice(0, 24).forEach(function(cmp){
-      var type = String(cmp && cmp.type || ''); if (!COMP[type]) return;
-      var px3 = x0 + (Number(cmp.x) - 130) / 540 * pw, py3 = y0 + (Number(cmp.y) - 90) / 290 * ph;
-      if (!isFinite(px3) || !isFinite(py3)) return;
-      px3 = Math.max(x0 - copW, Math.min(x1 + copW, px3)); py3 = Math.max(y0 - copW, Math.min(y1 + copW, py3));
-      var mk = box(px3 - 6, py3 - 6, 12, 12, r, { width: 1, amt: .3, color: WC.ink, single: true });
-      if (seenComp[type]) { inkL.push('<g class="pc-sketch-feature" data-sketch-key="comp-' + esc(type) + '-x">' + mk + '</g>'); return; }
-      feature('comp-' + type, '<rect x="' + n1(px3 - 6) + '" y="' + n1(py3 - 6) + '" width="12" height="12" fill="#fffaf0"/>', mk, [px3 + 16, py3 - 16], COMP[type]);
-      seenComp[type] = legend.length;
+    // Placed components, to scale, each turned to face the water, in the same drawing as its button in Quote Studio.
+    var ppm = site ? sc : pw / L, seenComp = {};
+    function inPool(x, y){ var c = false; for (var a = 0, b = outline.length - 1; a < outline.length; b = a++) { var A = outline[a], B = outline[b]; if ((A[1] > y) !== (B[1] > y) && x < (B[0] - A[0]) * (y - A[1]) / (B[1] - A[1]) + A[0]) c = !c; } return c; }
+    var lo = site ? [G.x0 + 4, G.y0 + 4, G.x1 - 4, G.y1 - 4] : [vx + 14, vy + 14, vr - 14, artB - 14];
+    placedComps.forEach(function(cmp){
+      var def = COMP_BY[cmp.type], X = x0 + (Number(cmp.x) - 130) / 540 * pw, Y = y0 + (Number(cmp.y) - 90) / 290 * ph;
+      if (!isFinite(X) || !isFinite(Y)) return;
+      X = Math.max(lo[0], Math.min(lo[2], X)); Y = Math.max(lo[1], Math.min(lo[3], Y));
+      var k = Math.max(18, def.m * ppm) / 40, ang = 0, ni = nearest(X, Y), lab;
+      if (def.kind === 'wall') { var wp = samples[ni], nn = normalAt(ni); X = wp[0]; Y = wp[1]; ang = Math.atan2(-nn[1], -nn[0]) * 180 / Math.PI - 90; lab = outward(ni, copW + 26 + (def.m * ppm > 60 ? 14 : 0)); }
+      else if (def.kind === 'floor' && natZone && /^(gravelskimmer|gravelpipes|airlift)$/.test(cmp.type) && natZone(X, Y) !== 'p') { var gp = natPlantedAt(X, Y); X = gp[0]; Y = gp[1]; lab = [X + 20 * k + 12, Y - 20 * k - 6]; } // natural pool filter parts live in the planted gravel
+      else if (def.kind === 'floor') { if (!inPool(X, Y)) { var ip = inward(ni, 20 * k + 6); X = ip[0]; Y = ip[1]; } lab = [X + 20 * k + 12, Y - 20 * k - 6]; }
+      else { if (inPool(X, Y)) { var dp = outward(ni, copW + 20 * k + 6); X = dp[0]; Y = dp[1]; } lab = [X + 20 * k + 12, Y - 20 * k - 6]; }
+      var own = CHOICE_OF[cmp.type] && ownerOf(CHOICE_OF[cmp.type]) === cmp.type ? pick(CHOICE_OF[cmp.type]) : (cmp.type === 'cover' || cmp.type === 'roller') && ownerOf('cover') === cmp.type ? pick('cover') : null;
+      var hue = own && own.key === 'lights-colour' ? ['#ff8fd0', '#8fd0ff', '#b38fff', '#8fffc8'][Object.keys(seenComp).length % 4] : null;
+      var a = compArt(cmp.type, { hue: hue }), tr = ' transform="translate(' + n1(X) + ' ' + n1(Y) + ')' + (ang ? ' rotate(' + n1(ang) + ')' : '') + ' scale(' + (Math.round(k * 100) / 100) + ')"';
+      var key = own ? own.key : 'comp-' + cmp.type, label = own ? own.label : def.label;
+      if (a.w) inPoolC.push('<g class="pc-sketch-feature" data-sketch-key="' + esc(key) + (seenComp[key] ? '-x' : '') + '"' + tr + '>' + a.w + '</g>');
+      if (seenComp[key]) { if (a.c) colour.push('<g class="pc-sketch-feature" data-sketch-key="' + esc(key) + '-x"' + tr + '>' + a.c + '</g>'); inkL.push('<g class="pc-sketch-feature" data-sketch-key="' + esc(key) + '-x"' + tr + '>' + a.i + '</g>'); return; }
+      seenComp[key] = true;
+      feature(key, '<g' + tr + '>' + a.c + '</g>', '<g' + tr + '>' + a.i + '</g>', lab, label);
     });
 
     // Terrace life and planted pockets
@@ -399,8 +690,8 @@
     // Lettered in the margin, like a signed sheet
     var who = String(opts.customer || '').trim(); if (who.length > 34) who = who.slice(0, 33) + '…';
     var ty = site ? vb - 62 : vb - 50;
-    over.push('<g class="pc-sketch-title" fill="' + WC.ink + '"><text x="' + n1(vr - 56) + '" y="' + n1(ty) + '" text-anchor="end" font-family="\'Snell Roundhand\',\'Segoe Script\',\'Brush Script MT\',cursive" font-size="34">Your pool</text>' +
-      '<text x="' + n1(vr - 56) + '" y="' + n1(ty + 24) + '" text-anchor="end" font-family="Georgia,serif" font-size="12.5" letter-spacing="1.6">' + esc(((who ? 'DESIGNED FOR ' + who.toUpperCase() + '  ·  ' : '') + metres(L) + ' × ' + metres(Wd) + '  ·  ' + shapeName(layout.shape)).toUpperCase()) + '</text>' +
+    over.push('<g class="pc-sketch-title" fill="' + WC.ink + '"><text x="' + n1(vr - 56) + '" y="' + n1(ty) + '" text-anchor="end" font-family="\'Snell Roundhand\',\'Segoe Script\',\'Brush Script MT\',cursive" font-size="34">' + (nat ? 'Your natural pool' : 'Your pool') + '</text>' +
+      '<text x="' + n1(vr - 56) + '" y="' + n1(ty + 24) + '" text-anchor="end" font-family="Georgia,serif" font-size="12.5" letter-spacing="1.6">' + esc(((who ? 'DESIGNED FOR ' + who.toUpperCase() + '  ·  ' : '') + metres(L) + ' × ' + metres(Wd) + '  ·  ' + shapeName(layout.shape) + (fin ? '  ·  ' + fin.label : '')).toUpperCase()) + '</text>' +
       '<text x="' + n1(vx + 56) + '" y="' + n1(site ? vb - 12 : vb - 26) + '" font-family="Georgia,serif" font-style="italic" font-size="12.5" fill-opacity=".75">' + esc((opts.quoteId ? 'Proposal ' + opts.quoteId + ' · ' : '') + (site ? 'your garden, ' + metres(site.w) + ' × ' + metres(site.d) + ', drawn to scale from the site measurements' : 'an artist’s impression, not to scale')) + '</text></g>');
     if (site) over.push(scaleAndNorth());
 
@@ -482,7 +773,7 @@
       return out;
     }
 
-    var svg = '<svg class="pc-sketch pc-sketch-watercolour" viewBox="' + n1(vx) + ' ' + n1(vy) + ' ' + n1(vw) + ' ' + n1(vh) + '" role="img" aria-label="' + esc('Watercolour plan of ' + (who ? who + '’s' : 'your') + ' ' + shapeName(layout.shape).toLowerCase() + ' pool, ' + metres(L) + ' by ' + metres(Wd) + (site ? ', in a garden ' + metres(site.w) + ' by ' + metres(site.d) + ' drawn to scale' + (site.items.length ? ' with ' + site.items.map(function(it){ return it.label; }).filter(Boolean).join(', ') : '') : '') + (legend.length ? ', showing ' + legend.map(function(l){ return l.label; }).join(', ') : '')) + '" data-sketch-seed="' + seed + '"' + (site ? ' data-sketch-site="1"' : '') + '><defs>' + defs.join('') + '</defs>' +
+    var svg = '<svg class="pc-sketch pc-sketch-watercolour" viewBox="' + n1(vx) + ' ' + n1(vy) + ' ' + n1(vw) + ' ' + n1(vh) + '" role="img" aria-label="' + esc('Watercolour plan of ' + (who ? who + '’s' : 'your') + ' ' + shapeName(layout.shape).toLowerCase() + (nat ? ' natural pool with a planted zone, ' : ' pool, ') + metres(L) + ' by ' + metres(Wd) + (fin ? ', ' + fin.label.toLowerCase() : '') + (site ? ', in a garden ' + metres(site.w) + ' by ' + metres(site.d) + ' drawn to scale' + (site.items.length ? ' with ' + site.items.map(function(it){ return it.label; }).filter(Boolean).join(', ') : '') : '') + (legend.length ? ', showing ' + legend.map(function(l){ return l.label; }).join(', ') : '')) + '" data-sketch-seed="' + seed + '"' + (site ? ' data-sketch-site="1"' : '') + '><defs>' + defs.join('') + '</defs>' +
       '<rect x="' + n1(vx) + '" y="' + n1(vy) + '" width="' + n1(vw) + '" height="' + n1(vh) + '" fill="' + WC.paper + '"/><rect x="' + n1(vx) + '" y="' + n1(vy) + '" width="' + n1(vw) + '" height="' + n1(vh) + '" filter="url(#' + uid + 'Mottle)"/>' +
       '<g mask="url(#' + uid + 'Fade)"><g class="pc-sketch-terrace" data-sketch-key="coping-' + info.coping + '" filter="url(#' + uid + 'Wc)">' + colour.slice(0, groundEnd).join('') + '</g>' +
       '<g class="pc-sketch-planting" filter="url(#' + uid + 'Wc)">' + colour.slice(groundEnd).join('') + garden.join('') + '</g>' +
@@ -490,9 +781,9 @@
       '<g class="pc-sketch-coping">' + splat + '</g>' +
       '<g class="pc-sketch-ink">' + inkL.join('') + '</g></g>' +
       '<rect x="' + n1(vx) + '" y="' + n1(vy) + '" width="' + n1(vw) + '" height="' + n1(vh) + '" filter="url(#' + uid + 'Paper)"/>' + over.join('') + '</svg>';
-    return { svg: svg, legend: legend, finish: info.finish, coping: info.coping, keys: ['water-' + info.finish, 'coping-' + info.coping].concat(legend.map(function(l){ return l.key; })) };
+    return { svg: svg, legend: legend, finish: info.finish, finishId: fin ? fin.id : '', finishLabel: fin ? fin.label : '', coping: info.coping, keys: ['water-' + info.finish, 'coping-' + info.coping].concat(legend.map(function(l){ return l.key; })) };
   }
   function shapeName(s){ s = String(s || 'rectangle').toLowerCase(); return ({ rectangle: 'Rectangle', roman: 'Roman end', oval: 'Oval', kidney: 'Kidney', lshape: 'L-shape', 'l-shape': 'L-shape', hopper: 'Rectangle with hopper', custom: 'Freeform' })[s] || 'Rectangle'; }
 
-  root.PoolShedPoolSketch = Object.freeze({ draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, version: '1.151.0' });
+  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, version: '1.152.0' });
 })(typeof window !== 'undefined' ? window : globalThis);
