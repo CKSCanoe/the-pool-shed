@@ -238,6 +238,25 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Project investment and extras, any time · v1.157.0 · built
+
+Owner (12 Dec 2026): the "Your project investment" section "needs to match the style and improve it if you can". Findings: the rest of the proposal uses the cover's deep pool water with soft waves, teal labels and white rounded cards; the investment section was a flat dark panel with gold labels and loose figures, so it read as a different document at the moment that matters most.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| IN1 | The section sits on the cover's pool water (the same background, light and waves, so it follows each quote's look) with teal labels like the rest of the proposal | **New · Tested** | Real browser: label colour matches the cover's; water present |
+| IN2 | A white statement card, like the option cards: the total, valid-until date, and Before VAT, VAT and Total lines that add up | **New · Tested** | Before VAT + VAT = Total = the headline figure |
+| IN3 | What is included: every chosen option by section, each section named once, with its price; when a section hides its prices the list shows names only, and hidden sections are left out | **New · Tested** | Line prices add up to the before-VAT figure; a hidden-price section shows no prices |
+| IN4 | How you pay: numbered stages coloured to match a bar split in proportion, adding up to the total | **New · Tested** | Bar widths in proportion; stages sum to the total |
+| IN5 | The way on: Review and sign, and Ask a question first, with a reminder that choices can still change before signing; after acceptance, a thank-you line instead | **New · Tested** | Review and sign opens signing; the question box opens |
+| IN6 | Follows the customer's choices as they change; one column on a phone with nothing off the side; prints as a plain card without the water or buttons; text 12px and up; design colours only | **Tested** | Real browser: 20 checks (investment) and 28 checks (extras) |
+| IN7 | Extras, any time (owner, 12 Dec 2026: "the customer can ask for extras at any point throughout the project, then it can follow up with a linked quote… everything recorded and quoted and the customer has the power"): a section on the customer's proposal, before and after signing, to ask for anything more, with ideas from the add-on choices they have not picked | **New · Tested** | Real browser: asked from a staff preview and from a signed proposal |
+| IN8 | Every request is recorded on the proposal and in its activity, and listed for the customer with its progress (Asked, Being priced, Quote ready, Approved) or the outcome (added to the proposal, not possible with the reason, withdrawn, declined); a request not yet priced can be withdrawn | **New · Tested** | Server test against an in-memory database; requests carried onto a new version of an unsigned proposal |
+| IN9 | Quote Studio Extras tab: every request, how many still need an answer, and a clear check when all are answered; Being priced, Add to this proposal (before signing), Not possible (with a reason the customer sees), and Quote this extra, which starts a quote carrying the request. Once the project exists it is a linked project extra, so approval updates the project once, as before | **New · Tested** | Real browser: the new quote carries the request and the project link |
+| IN10 | The customer has the power: when the linked quote is sent their request shows Quote ready, and they open, review and sign it from their own proposal link; approved extras show beside the investment. A linked quote opens only from the proposal it answers, and has a way back to it | **New · Tested** | Server: another customer's link and an unlinked quote are refused; signing marks the request Approved |
+| IN11 | No database change: requests use the existing proposal record and question messages; staff updates need a signed-in Admin or Operator | **Checked** | — |
+| IN12 | App release | **Built · not yet released** | — |
+
 ## Piano music, How it works and night lights · v1.156.0 · built
 
 Owner (12 Dec 2026): "maybe have nice piano music in it"; then make sure How it works on the pool layout works properly and shows the natural pool systems (skimmer, oxygenator, phosphate filter, UV, filters of layered mesh boards, as on a koi pond) as options; and the pool lights should glow the water at night without the light passing the coping. Findings: browsers block sound until the person presses something, so music must start from a button; recorded tracks bring licences and file storage, so the tunes are written for The Pool Shed and played by a piano made in the browser (Web Audio), which needs no files and adds about 9 KB.

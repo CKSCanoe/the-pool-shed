@@ -442,3 +442,124 @@ html body .pc-shell .pc-life-controls button[data-life-action="works"][aria-pres
   html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-life { animation: pcSketchWash 1s ease 1.8s both; }
 }
 @media print { html body .pc-shell .pc-life-controls { display: none; } }
+
+/* v1.157 Your project investment, in the brochure's own style: the cover's pool water behind a clear statement card,
+   teal labels like the rest of the proposal, the total with its VAT, what is included, and how the payments fall. */
+html body .pc-shell .pc-investment { position: relative; overflow: hidden; isolation: isolate; }
+html body .pc-shell .pc-investment > .pc-invest-bg { position: absolute; inset: 0; z-index: -2; }
+html body .pc-shell .pc-investment > .pc-invest-water { z-index: -1; }
+html body .pc-shell .pc-investment > .pc-invest-water svg { height: 42%; min-height: 130px; }
+html body .pc-shell .pc-investment .pc-section-label { color: var(--brand-grad-start); }
+html body .pc-shell .pc-investment .pc-section-intro h2 { color: var(--color-shell-text); }
+html body .pc-shell .pc-investment .pc-section-intro p { color: var(--color-shell-text-muted); }
+html body .pc-shell .pc-investment-close.pc-invest-card { margin-top: 40px; border: 0; padding: 38px 42px; border-radius: 18px; background: var(--color-surface-default); color: var(--color-text-primary); box-shadow: 0 28px 70px var(--shadow-color-strong); grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 52px; align-items: start; }
+html body .pc-shell .pc-invest-card .pc-total small { color: var(--color-action-primary); font-size: 12px; letter-spacing: .16em; }
+html body .pc-shell .pc-invest-card .pc-total strong { color: var(--color-text-primary); }
+html body .pc-shell .pc-investment-close.pc-invest-card .pc-total span { color: var(--color-text-secondary); font-size: 13px; display: block; }
+html body .pc-shell .pc-invest-sums { margin: 22px 0 0; padding: 0; border-top: 1px solid var(--color-border-default); }
+html body .pc-shell .pc-invest-sums div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--color-border-default); font-size: 14px; }
+html body .pc-shell .pc-invest-sums dt { color: var(--color-text-secondary); }
+html body .pc-shell .pc-invest-sums dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+html body .pc-shell .pc-invest-sums .is-total { border-bottom: 0; font-weight: 700; }
+html body .pc-shell .pc-invest-sums .is-total dt { color: var(--color-text-primary); }
+html body .pc-shell .pc-invest-lines { margin-top: 16px; border-radius: 12px; background: var(--color-surface-raised); padding: 2px 16px; }
+html body .pc-shell .pc-invest-lines summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
+html body .pc-shell .pc-invest-lines summary::-webkit-details-marker { display: none; }
+html body .pc-shell .pc-invest-lines summary::after { content: "+"; font-size: 18px; line-height: 1; color: var(--color-action-primary); }
+html body .pc-shell .pc-invest-lines[open] summary::after { content: "−"; }
+html body .pc-shell .pc-invest-lines summary em { font-style: normal; font-weight: 500; font-size: 13px; color: var(--color-text-secondary); margin-left: auto; }
+html body .pc-shell .pc-invest-lines ul { list-style: none; margin: 0 0 6px; padding: 0; }
+html body .pc-shell .pc-invest-lines li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--color-border-default); font-size: 14px; }
+html body .pc-shell .pc-invest-lines li small { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 2px; }
+html body .pc-shell .pc-invest-lines li b { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html body .pc-shell .pc-invest-lines p { margin: 0 0 12px; font-size: 12px; color: var(--color-text-muted); }
+html body .pc-shell .pc-invest-plan h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; letter-spacing: -.02em; margin: 2px 0 14px; color: var(--color-text-primary); }
+html body .pc-shell .pc-plan-bar { display: flex; gap: 3px; height: 28px; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+html body .pc-shell .pc-plan-bar i { display: flex; align-items: center; justify-content: center; min-width: 0; }
+html body .pc-shell .pc-plan-bar span { font-style: normal; font-size: 12px; font-weight: 700; color: var(--color-text-inverse); letter-spacing: .02em; }
+html body .pc-shell .pc-plan-bar .s0, html body .pc-shell .pc-step-n.s0 { background: linear-gradient(90deg, var(--brand-grad-start), var(--brand-grad-end)); }
+html body .pc-shell .pc-plan-bar .s1, html body .pc-shell .pc-step-n.s1 { background: color-mix(in srgb, var(--brand-grad-end) 72%, var(--color-shell)); }
+html body .pc-shell .pc-plan-bar .s2, html body .pc-shell .pc-step-n.s2 { background: color-mix(in srgb, var(--brand-grad-start) 55%, var(--color-shell)); }
+html body .pc-shell .pc-plan-bar .s3, html body .pc-shell .pc-step-n.s3 { background: color-mix(in srgb, var(--color-shell) 80%, var(--brand-grad-end)); }
+html body .pc-shell .pc-invest-card .pc-milestone { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 15px 0; border-bottom: 1px solid var(--color-border-default); }
+html body .pc-shell .pc-invest-card .pc-milestone:last-child { border-bottom: 0; }
+html body .pc-shell .pc-step-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; color: var(--color-text-inverse); }
+html body .pc-shell .pc-invest-card .pc-milestone b { font-size: 15px; color: var(--color-text-primary); }
+html body .pc-shell .pc-invest-card .pc-milestone span { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; }
+html body .pc-shell .pc-invest-card .pc-milestone strong { font-family: var(--serif); font-size: 20px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+html body .pc-shell .pc-invest-next { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 26px; }
+html body .pc-shell .pc-invest-sign { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; background: linear-gradient(90deg, var(--brand-grad-start), var(--brand-grad-end)); color: var(--color-text-inverse); font-size: 15px; font-weight: 700; text-decoration: none; box-shadow: 0 12px 30px var(--shadow-color-strong); transition: transform .2s ease, box-shadow .2s ease; }
+html body .pc-shell .pc-invest-sign:hover, html body .pc-shell .pc-invest-sign:focus-visible { transform: translateY(-1px); box-shadow: 0 16px 36px var(--shadow-color-strong); }
+html body .pc-shell .pc-invest-ask { font: inherit; font-size: 14px; font-weight: 600; padding: 13px 22px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-shell-text) 40%, transparent); background: transparent; color: var(--color-shell-text); cursor: pointer; }
+html body .pc-shell .pc-invest-ask:hover, html body .pc-shell .pc-invest-ask:focus-visible { background: color-mix(in srgb, var(--color-shell-text) 10%, transparent); }
+html body .pc-shell .pc-invest-next span { font-size: 13px; color: var(--color-shell-text-muted); }
+html body .pc-shell .pc-invest-done { margin: 0; font-size: 15px; font-weight: 600; color: var(--color-shell-text); }
+@media (max-width: 760px) {
+  html body .pc-shell .pc-investment-close.pc-invest-card { grid-template-columns: 1fr; gap: 30px; padding: 26px 20px; margin-top: 28px; }
+  html body .pc-shell .pc-invest-sign, html body .pc-shell .pc-invest-ask { width: 100%; justify-content: center; }
+}
+@media print {
+  html body .pc-shell .pc-investment > .pc-invest-bg, html body .pc-shell .pc-invest-water, html body .pc-shell .pc-invest-next { display: none !important; }
+  html body .pc-shell .pc-investment { background: none !important; color: var(--color-text-primary); }
+  html body .pc-shell .pc-investment .pc-section-intro h2, html body .pc-shell .pc-investment .pc-section-intro p { color: var(--color-text-primary); }
+  html body .pc-shell .pc-investment-close.pc-invest-card { box-shadow: none; border: 1px solid var(--color-border-default); break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+html body .pc-shell .pc-invest-lines li.same { border-top: 0; padding-top: 0; }
+
+/* v1.157 Extras, any time: ask for something more before or during the build; every request is listed with its progress,
+   each is priced as its own linked quote, opened and approved from the same link. */
+html body .pc-shell .pc-extras-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 28px; margin-top: 36px; align-items: start; }
+html body .pc-shell .pc-extra-form, html body .pc-shell .pc-extra-list { background: var(--color-surface-default); border-radius: 18px; padding: 30px 32px; box-shadow: 0 18px 50px var(--shadow-color); }
+html body .pc-shell .pc-extra-form label { display: block; font-family: var(--serif); font-size: 24px; letter-spacing: -.02em; color: var(--color-text-primary); margin-bottom: 12px; }
+html body .pc-shell .pc-extra-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; line-height: 1.5; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--color-border-default); background: var(--color-surface-raised); color: var(--color-text-primary); resize: vertical; min-height: 110px; }
+html body .pc-shell .pc-extra-form textarea:focus { outline: 2px solid var(--brand-grad-start); outline-offset: 1px; background: var(--color-surface-default); }
+html body .pc-shell .pc-extra-ideas { margin-top: 14px; }
+html body .pc-shell .pc-extra-ideas small { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px; }
+html body .pc-shell .pc-extra-ideas div { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .pc-shell .pc-extra-ideas button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; }
+html body .pc-shell .pc-extra-ideas button:hover, html body .pc-shell .pc-extra-ideas button:focus-visible { border-color: var(--brand-grad-start); color: var(--color-action-primary); }
+html body .pc-shell .pc-extra-send { margin-top: 20px; border: 0; cursor: pointer; font-family: inherit; }
+html body .pc-shell .pc-extra-send:disabled { opacity: .6; cursor: progress; }
+html body .pc-shell .pc-extra-promise { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+html body .pc-shell .pc-extra-promise li { font-size: 13px; color: var(--color-text-secondary); }
+html body .pc-shell .pc-extra-promise li::before { content: "✓"; color: var(--brand-grad-start); font-weight: 700; margin-right: 6px; }
+html body .pc-shell .pc-extra-list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+html body .pc-shell .pc-extra-list-head h3 { font-family: var(--serif); font-weight: 500; font-size: 24px; letter-spacing: -.02em; margin: 0; color: var(--color-text-primary); }
+html body .pc-shell .pc-extra-list-head span { font-size: 13px; color: var(--color-text-secondary); }
+html body .pc-shell .pc-extra-empty { padding: 26px 0 8px; display: grid; gap: 6px; }
+html body .pc-shell .pc-extra-empty b { font-size: 15px; color: var(--color-text-primary); }
+html body .pc-shell .pc-extra-empty span { font-size: 14px; color: var(--color-text-secondary); }
+html body .pc-shell .pc-extra { padding: 18px 0; border-top: 1px solid var(--color-border-default); }
+html body .pc-shell .pc-extra header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+html body .pc-shell .pc-extra header b { font-size: 15px; line-height: 1.45; color: var(--color-text-primary); font-weight: 600; white-space: pre-line; }
+html body .pc-shell .pc-extra-pill { flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--color-surface-raised); color: var(--color-text-secondary); }
+html body .pc-shell .pc-extra.is-quoted .pc-extra-pill { background: color-mix(in srgb, var(--brand-grad-start) 16%, var(--color-surface-default)); color: var(--color-action-primary); }
+html body .pc-shell .pc-extra.is-approved .pc-extra-pill, html body .pc-shell .pc-extra.is-added .pc-extra-pill { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+html body .pc-shell .pc-extra.is-not-possible .pc-extra-pill, html body .pc-shell .pc-extra.is-declined .pc-extra-pill { background: var(--color-status-attention-bg); color: var(--color-status-attention-text); }
+html body .pc-shell .pc-extra.is-withdrawn { opacity: .7; }
+html body .pc-shell .pc-extra-steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+html body .pc-shell .pc-extra-steps li { position: relative; padding-top: 12px; font-size: 12px; color: var(--color-text-muted); }
+html body .pc-shell .pc-extra-steps li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; border-radius: 999px; background: var(--color-border-default); }
+html body .pc-shell .pc-extra-steps li.done { color: var(--color-text-primary); }
+html body .pc-shell .pc-extra-steps li.done::before { background: linear-gradient(90deg, var(--brand-grad-start), var(--brand-grad-end)); }
+html body .pc-shell .pc-extra-steps li.now { font-weight: 700; }
+html body .pc-shell .pc-extra-meta { margin: 8px 0 0; font-size: 12px; color: var(--color-text-muted); }
+html body .pc-shell .pc-extra-note { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--color-surface-raised); font-size: 14px; color: var(--color-text-primary); }
+html body .pc-shell .pc-extra-quote { margin-top: 14px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--brand-grad-start) 8%, var(--color-surface-default)); }
+html body .pc-shell .pc-extra-quote > span { flex: 1 1 180px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+html body .pc-shell .pc-extra-quote small { display: block; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); }
+html body .pc-shell .pc-extra-quote strong { font-family: var(--serif); font-size: 22px; color: var(--color-text-primary); text-align: right; }
+html body .pc-shell .pc-extra-open { display: inline-flex; gap: 8px; align-items: center; padding: 10px 18px; border-radius: 999px; background: linear-gradient(90deg, var(--brand-grad-start), var(--brand-grad-end)); color: var(--color-text-inverse); font-size: 14px; font-weight: 700; text-decoration: none; }
+html body .pc-shell .pc-extra-view { font-size: 14px; font-weight: 600; color: var(--color-action-primary); }
+html body .pc-shell .pc-extra-withdraw { margin-top: 12px; font: inherit; font-size: 13px; background: none; border: 0; padding: 0; color: var(--color-text-secondary); text-decoration: underline; cursor: pointer; }
+html body .pc-shell .pc-invest-sums .is-extras { border-bottom: 0; }
+html body .pc-shell .pc-invest-sums .is-extras dt, html body .pc-shell .pc-invest-sums .is-extras dd { color: var(--color-action-primary); }
+html body .pc-shell .pc-extra-banner { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 14px clamp(20px, 5vw, 80px); background: var(--color-shell); color: var(--color-shell-text); font-size: 14px; }
+html body .pc-shell .pc-extra-banner a { color: var(--brand-grad-start); font-weight: 700; text-decoration: none; }
+html body .pc-shell .pc-accepted-banner a + a { margin-left: 16px; }
+@media (max-width: 860px) {
+  html body .pc-shell .pc-extras-grid { grid-template-columns: 1fr; }
+  html body .pc-shell .pc-extra-form, html body .pc-shell .pc-extra-list { padding: 24px 20px; }
+  html body .pc-shell .pc-extra-send { width: 100%; justify-content: center; }
+}
+@media print { html body .pc-shell .pc-extra-form, html body .pc-shell .pc-extra-withdraw, html body .pc-shell .pc-extra-open { display: none !important; } html body .pc-shell .pc-extras-grid { grid-template-columns: 1fr; } }

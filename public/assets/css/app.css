@@ -13900,6 +13900,24 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 /* v1.155 Watercolour life: each dog breed's button shows a little painting of it */
 #screen-quotes .qs-surface-grid .pc-dog-picture { flex: 0 0 auto; width: 44px; height: 22px; }
 
+/* v1.157 Extras tab: every request the customer made, its status and the way to answer it */
+.qs-extra-check{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:10px;border-left:4px solid var(--color-status-attention-line);background:var(--color-status-attention-bg)}
+.qs-extra-check.is-ok{border-left-color:var(--color-status-success-line);background:var(--color-status-success-bg)}
+.qs-extra-check b{font-size:14px;color:var(--color-text-primary)}
+.qs-extra-check span{font-size:12px;color:var(--color-text-secondary)}
+.qs-extra-list{display:flex;flex-direction:column}
+.qs-extra-row{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:14px 0;border-top:1px solid var(--color-border-default)}
+.qs-extra-row:first-child{border-top:0}
+.qs-extra-row.is-open .qs-extra-text{font-weight:600}
+.qs-extra-main{min-width:0;flex:1}
+.qs-extra-top{display:flex;align-items:center;gap:10px}
+.qs-extra-top time{font-size:12px;color:var(--color-text-muted)}
+.qs-extra-text{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--color-text-primary);white-space:pre-line}
+.qs-extra-note,.qs-extra-link{margin:6px 0 0;font-size:12px;color:var(--color-text-secondary)}
+.qs-extra-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:46%}
+.qs-extra-answer small{color:var(--color-text-secondary)}
+@media (max-width:760px){.qs-extra-row{flex-direction:column}.qs-extra-actions{max-width:none;justify-content:flex-start}}
+
 
 /* ===== MODULE: system/60-responsive-layout.css ===== */
 /*
