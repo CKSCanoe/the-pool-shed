@@ -547,3 +547,6 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 #screen-quotes .qs-hopper-buttons .qs-btn:disabled { opacity: .45; cursor: not-allowed; }
 #screen-quotes .qs-hopper-section { display: block; width: 100%; height: auto; background: var(--color-surface-default); border: 1px solid var(--color-border-default); border-radius: 8px; }
 #screen-quotes .qs-hopper-fields { display: contents; }
+
+/* v1.155 Watercolour life: each dog breed's button shows a little painting of it */
+#screen-quotes .qs-surface-grid .pc-dog-picture { flex: 0 0 auto; width: 44px; height: 22px; }

@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '1.154.0');
+assert.equal(pkg.version, '1.155.0');
 
 const box = {};
 vm.runInNewContext(read('public/quote-pool-sketch.js'), { globalThis: box, window: box });

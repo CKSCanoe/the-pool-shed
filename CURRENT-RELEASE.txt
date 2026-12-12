@@ -1,3 +1,7 @@
+Pool Shed v1.155.0 - Watercolour life
+
+The life in the customer's painting is now painted in the same watercolour style as the garden, and everything is its real size, so birds and butterflies sit properly beside the people. People walk, swim front crawl and breaststroke more like real people and throw a soft shadow. Splashes are foam, drops and spreading rings instead of straight lines. Choose from 20 dog breeds, including a beagle, corgi, dachshund, border collie, cockapoo and French bulldog, each shown as a little painting on its button.
+
 Pool Shed v1.154.0 - The hopper where it really is
 
 On the Pool layout step in Quote Studio, a hopper pool now shows its deep floor where it really is, with slope lines to the corners like a liner maker's drawing. Drag the deep floor to move it, drag its round corner to size it, turn the deep end to any wall, swap ends or centre it, or type the figures: deep-end slope, deep floor length, width and position, and shallow floor length. The long slope is worked out, and a side section shows every length in metres and feet. The customer's painting draws the hopper in the same place, with the depths, steps and swimmers at the right ends. Pool sizes such as 7.32 m now save.
