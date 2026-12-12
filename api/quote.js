@@ -66,7 +66,7 @@ export default async function handler(req,res){res.setHeader('Cache-Control','no
   }
   const parent=await publicationByToken(token),linkedExtra=await resolveExtra(parent,extraId),p=linkedExtra?linkedExtra.child:parent;
   if(action==='event'){
-   if(req.method!=='POST')return send(res,405,{error:'POST required'});const body=JSON.parse(await rawBody(req,64000)||'{}'),allowed=new Set(['open','heartbeat','leave','section_view','document','option_change','question','acceptance','accepted']);if(!allowed.has(body.type))throw Error('Unsupported engagement event');await logEvent(p,body.type,{...(body.detail||{}),engagedSeconds:Math.min(86400,Math.max(0,Number(body.engagedSeconds||body.detail?.engagedSeconds||0)))},req);return send(res,200,{ok:true});
+   if(req.method!=='POST')return send(res,405,{error:'POST required'});const body=JSON.parse(await rawBody(req,64000)||'{}'),allowed=new Set(['open','heartbeat','leave','section_view','document','option_change','question','acceptance','accepted','music','painting']);if(!allowed.has(body.type))throw Error('Unsupported engagement event');await logEvent(p,body.type,{...(body.detail||{}),engagedSeconds:Math.min(86400,Math.max(0,Number(body.engagedSeconds||body.detail?.engagedSeconds||0)))},req);return send(res,200,{ok:true});
   }
   // v1.157 The customer asks for an extra (any time, before or after signing), or withdraws one not yet priced.
   if(action==='extra-request'||action==='extra-withdraw'){
