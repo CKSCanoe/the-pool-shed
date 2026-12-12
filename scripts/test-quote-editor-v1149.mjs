@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '1.159.0');
+assert.equal(pkg.version, '1.160.0');
 
 // ---- the engine: undo, preflight
 const data = { customers: [{ id: 'C', name: 'Sample customer' }], products: [{ id: 'P1', name: 'Sample pump', sku: 'S-1', price: 100, cost: 0 }], quotes: [] };

@@ -54,7 +54,7 @@
   // v1.159 Movement that flows: people, the dog and the birds follow smooth curves instead of snapping round corners;
   // anyone setting off from a standstill picks up speed and slows again before they stop (jumps and flight keep their
   // pace). The curve is drawn as short straight steps so the timing can follow the real distance along it exactly.
-  var CORNER = 12, AVOID = [];
+  var CORNER = 12, AVOID = [], MPATHS = null, MCACHE = {}, MUID = 'm', MN = 0;
   // Between stops the route is smoothed as one flowing curve (corner cutting, three passes), so a run of short straight
   // pieces round the pool becomes one easy bend; a U-turn first swings out to the side so it turns in a loop, not a flip.
   // At stops (where someone stands still) they arrive facing the way they came, wait, then turn on the spot along a tiny
@@ -67,7 +67,7 @@
     for (var i = 1; i < n - 1; i++) if (stops && stops[i]) cuts.push(i);
     cuts.push(n - 1);
     var pieces = [], tol = Math.max(1, R * .06), Lmax = Math.max(8, R * 1.2);
-    var mg = Math.min(6, R * .2), push = function(q){ var moved = false; for (var o = 0; o < AVOID.length; o++) { var e = AVOID[o], ex = e.rx + mg, ey = e.ry + mg, dx = (q[0] - e.x) / ex, dy = (q[1] - e.y) / ey, d = Math.hypot(dx, dy); if (d < 1 && d > 1e-6) { q = [e.x + dx / d * ex, e.y + dy / d * ey]; moved = true; } } return [q, moved]; };
+    var mg = Math.min(9, R * .25), push = function(q){ var moved = false; for (var o = 0; o < AVOID.length; o++) { var e = AVOID[o], ex = e.rx + mg, ey = e.ry + mg, dx = (q[0] - e.x) / ex, dy = (q[1] - e.y) / ey, d = Math.hypot(dx, dy); if (d < 1 && d > 1e-6) { q = [e.x + dx / d * ex, e.y + dy / d * ey]; moved = true; } } return [q, moved]; };
     for (var c = 0; c + 1 < cuts.length; c++) {
       var a0 = cuts[c], a1 = cuts[c + 1], keepV = {};
       // 1. keep only the real corners (and every point where one movement hands over to the next)
@@ -131,7 +131,8 @@
   function motion(ch, begin, rot, R){
     var ph = ch.phases, np = ph.length, still = function(p){ return p.i1 === p.i0 || p.l1 - p.l0 < .5; }, stops = {};
     ph.forEach(function(p){ if (still(p) && p.i0 === p.i1) stops[p.i1] = 1; });
-    var marks = {}, sm = (ph.forEach(function(p){ marks[p.i0] = marks[p.i1] = 1; }), smoothRoute(ch.pts, R == null ? CORNER : R, stops, marks)), P = sm.pts, L = [0];
+    var Rr = R == null ? CORNER : R, memo = ch._route || (ch._route = {}), marks = {};
+    var sm = memo[Rr] || (memo[Rr] = (ph.forEach(function(p){ marks[p.i0] = marks[p.i1] = 1; }), smoothRoute(ch.pts, Rr, stops, marks))), P = sm.pts, L = [0];
     for (var i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     var tot = L[L.length - 1] || 1, atIn = function(v){ return L[sm.ins[v]] / tot; }, atOut = function(v){ return L[sm.outs[v]] / tot; };
     var kt = ['0'], kp = [f4(still(ph[0]) ? atIn(ph[0].i0) : atOut(ph[0].i0))], ks = [];
@@ -148,17 +149,27 @@
     kt[kt.length - 1] = '1';
     // keyTimes must rise; nudge any equal neighbours apart a hair
     for (var k = 1; k < kt.length; k++) if (Number(kt[k]) <= Number(kt[k - 1])) kt[k] = f4(Number(kt[k - 1]) + .0001);
-    return '<animateMotion dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" rotate="' + (rot || 'auto') + '" calcMode="spline" keyTimes="' + kt.join(';') + '" keyPoints="' + kp.join(';') + '" keySplines="' + ks.join(';') + '" path="M' + P.map(function(q){ return q[0] + ' ' + q[1]; }).join('L') + '"/>';
+    // v1.160 each route is written once, in <defs>, and shared by the figure, its shadow and its wake
+    var d = 'M' + P.map(function(q){ return q[0] + ' ' + q[1]; }).join('L'), head = '<animateMotion dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" rotate="' + (rot || 'auto') + '" calcMode="spline" keyTimes="' + kt.join(';') + '" keyPoints="' + kp.join(';') + '" keySplines="' + ks.join(';') + '"';
+    if (!MPATHS) return head + ' path="' + d + '"/>';
+    var id = MCACHE[d]; if (!id) { id = MCACHE[d] = MUID + (MN++); MPATHS.push('<path id="' + id + '" d="' + d + '"/>'); }
+    return head + '><mpath href="#' + id + '"/></animateMotion>';
   }
   function showWhen(ch, begin, test){
-    var seg = [];
-    ch.phases.forEach(function(ph){ var v = test(ph.kind) ? 1 : 0; if (seg.length && seg[seg.length - 1][1] === v) return; seg.push([ph.t0, v]); });
+    var seg = [], still = function(p){ return !p || p.i1 === p.i0 || p.l1 - p.l0 < .5; };
+    ch.phases.forEach(function(ph, j){ var v = test(ph.kind) ? 1 : 0; if (seg.length && seg[seg.length - 1][1] === v) return; seg.push([ph.t0, v, ch.phases[j - 1], ph]); });
     if (seg.length < 2) return { first: seg[0][1], anim: '' };
-    // v1.159 poses blend over a fifth of a second rather than cutting from one to the next
-    var D = ch.D, X = .1, v0 = seg[0][1], vl = seg[seg.length - 1][1], wrap = v0 !== vl, pairs = [];
-    var gap = function(k){ var a = seg[k][0] - (k ? seg[k - 1][0] : 0), b = (k + 1 < seg.length ? seg[k + 1][0] : D) - seg[k][0]; return Math.max(.005, Math.min(X, a / 2.2, b / 2.2)); };
-    if (wrap) { var xs = Math.min(X, (seg[1][0]) / 2.2, (D - seg[seg.length - 1][0]) / 2.2); pairs.push([0, .5], [xs, v0]); } else pairs.push([0, v0]);
-    for (var k = 1; k < seg.length; k++) { var x = gap(k); pairs.push([seg[k][0] - x, seg[k - 1][1]], [seg[k][0] + x, seg[k][1]]); }
+    // v1.159 poses blend rather than cut. v1.160 the new pose comes in fully before the old one goes, so the figure never
+    // looks see-through; and coming to a stop, the stride fades into standing over the last, slowest moments (and out
+    // again as they set off), so feet never slide on the paving.
+    var D = ch.D, v0 = seg[0][1], vl = seg[seg.length - 1][1], wrap = v0 !== vl, pairs = [];
+    var win = function(k){ var a = seg[k][0] - (k ? seg[k - 1][0] : 0), b = (k + 1 < seg.length ? seg[k + 1][0] : D) - seg[k][0], from = seg[k][2], to = seg[k][3], pre = .1, post = .1;
+      if (from && !still(from) && still(to)) { pre = Math.min(.42, (from.t1 - from.t0) * .45); post = .04; } else if (from && still(from) && !still(to)) { pre = .04; post = Math.min(.42, (to.t1 - to.t0) * .45); }
+      return [Math.max(.005, Math.min(pre, a / 2.2)), Math.max(.005, Math.min(post, b / 2.2))]; };
+    var edge = function(T, w, from, toV){ var m = T - w[0] + (w[0] + w[1]) * .55; return toV ? [[T - w[0], 0], [m, 1]] : [[m, 1], [T + w[1], 0]]; };
+    var xs = 0;
+    if (wrap) { xs = Math.min(.1, seg[1][0] / 2.2, (D - seg[seg.length - 1][0]) / 2.2); pairs.push([0, .5], [xs, v0]); } else pairs.push([0, v0]);
+    for (var k = 1; k < seg.length; k++) { var w = win(k), e = edge(seg[k][0], w, seg[k - 1][1], seg[k][1]); pairs.push(e[0], e[1]); }
     if (wrap) pairs.push([D - xs, vl], [D, .5]); else pairs.push([D, vl]);
     var kt = [], vals = [];
     pairs.forEach(function(p){ var f = Number(f4(p[0] / D)); if (kt.length && f <= kt[kt.length - 1]) f = kt[kt.length - 1] + .0001; if (f > 1) return; kt.push(f); vals.push(p[1]); });
@@ -457,6 +468,7 @@
     function around(a, b, off, dir){ var out = [], n = ((b - a) % N + N) % N; if (dir < 0) n = N - n; if (dir == null && n > N / 2) { dir = -1; n = N - n; } else if (dir == null) dir = 1; for (var k = 1; k <= n; k += 2) out.push(ring(a + dir * k, off)); out.push(ring(b, off)); return out; }
     var hooks = g.hooks || [], hookOf = function(t){ for (var i = 0; i < hooks.length; i++) if (hooks[i].t === t) return hooks[i]; return null; };
     var defs = [], parts = { comps: [], people: [], animals: [], wild: [], works: [], dusk: [] }, uid = g.uid + 'L';
+    MPATHS = []; MCACHE = {}; MN = 0; MUID = uid + 'M';
     var walkSpeed = 1.15 * ppm, swimSpeed = .95 * ppm;
     // Where swimmers get out: steps, a ladder, a swim entry strip, else the middle of the shallow end.
     var exitHook = hookOf('steps') || hookOf('swimentry') || hookOf('ladder');
@@ -526,6 +538,11 @@
       var body = layer(ch, begin, function(k2){ return k2 === 'walk'; }, art.walk) + layer(ch, begin, function(k2){ return k2 === 'stand'; }, art.stand) + layer(ch, begin, function(k2){ return k2 === 'jump'; }, art.dive) + layer(ch, begin, function(k2){ return k2 === 'crawl'; }, art.crawl) + layer(ch, begin, function(k2){ return k2 === 'breast'; }, art.breast);
       parts.people.push('<g class="life-cast">' + motion(ch, begin, '0') + '<g transform="rotate(50) scale(' + n1(k * 100) / 100 + ')">' + layer(ch, begin, function(k2){ return k2 === 'walk'; }, art.castWalk) + layer(ch, begin, function(k2){ return k2 === 'stand'; }, art.castStand) + '</g></g>');
       parts.people.push('<g class="life-person" data-life-who="' + (o.child ? 'child' : o.sex === 'f' ? 'woman' : 'man') + '">' + motion(ch, begin) + '<g>' + jumpScale + '<g transform="scale(' + n1(k * 100) / 100 + ')">' + body + '</g></g></g>');
+      // v1.160 the wake: where the swimmer was a moment ago, soft broken arcs that widen and fade as they fall behind
+      if (ch.phases.some(function(p){ return p.kind === 'crawl' || p.kind === 'breast'; })) [.4, .9].forEach(function(lag, wi){
+        var b2 = Math.round(((begin + lag - ch.D) % ch.D) * 100) / 100, vis = showWhen(ch, b2, function(k2){ return k2 === 'crawl' || k2 === 'breast'; }), sz = k * (.95 + wi * .75);
+        parts.people.push('<g class="life-wake" opacity="' + vis.first + '">' + vis.anim + motion(ch, b2) + '<g transform="scale(' + n1(sz * 100) / 100 + ')" opacity="' + (wi ? '.32' : '.5') + '"><path d="M-4 -26Q-16 0 -4 26M-12 -34Q-26 0 -12 34" fill="none" stroke="' + FOAM + '" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="14 6 20 7" vector-effect="non-scaling-stroke"/></g></g>');
+      });
       ch.phases.forEach(function(ph){ if (ph.splash) parts.people.push(splashAt(ch, begin, ph, 1.1 * ppm * (o.child ? .7 : 1), r)); if (ph.ripple) parts.people.push(rippleAt(ch, begin, ph.at[0], ph.at[1], ph.t1 - .6, .8 * ppm, r, 3)); });
     });
 
@@ -618,6 +635,12 @@
       parts.comps.push('<g class="life-comp" data-life-comp="' + esc(hk.t) + '"' + tr + '>' + a + '</g>');
     });
     defs.push('<clipPath id="' + uid + 'LPool"><path d="' + g.poolPath + '"/></clipPath>');
+    // v1.160 living water: soft ribbons of sunlight drift and glint across the pool
+    var shim = [], nShim = Math.max(4, Math.min(10, Math.round(pw * ph / (ppm * ppm) / 4)));
+    for (var si = 0, tries = 0; si < nShim && tries < 200; tries++) { var sp = [x0 + r() * pw, y0 + r() * ph]; if (!g.inPool(sp[0], sp[1]) || (g.nat && g.nat.zoneOf(sp[0], sp[1]) !== 's')) continue; si++;
+      var sl = (.5 + r() * .7) * ppm, sw = (.06 + r() * .05) * ppm, dur = 4.5 + r() * 4, dl = -(r() * dur);
+      shim.push('<path d="M' + n1(sp[0] - sl / 2) + ' ' + n1(sp[1]) + 'q' + n1(sl / 4) + ' ' + n1(-sw) + ' ' + n1(sl / 2) + ' 0t' + n1(sl / 2) + ' 0" fill="none" stroke="#ffffff" stroke-width="' + n1(Math.max(1.2, ppm * .045)) + '" stroke-linecap="round" opacity="0">' + cycle('opacity', ['0', n1(.22 + r() * .2), '0'], dur, dl) + '</path>'); }
+    if (shim.length) parts.comps.unshift('<g class="life-shimmer" clip-path="url(#' + uid + 'LPool)"><g>' + turn('translate', ['0 0', n1(.18 * ppm) + ' ' + n1(.1 * ppm), '0 0'], 11) + shim.join('') + '</g></g>');
     defs.push('<radialGradient id="' + uid + 'Glow"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".45" stop-color="#bff3ff" stop-opacity=".55"/><stop offset="1" stop-color="#bff3ff" stop-opacity="0"/></radialGradient>');
     ['#ff8fd0', '#8fd0ff', '#b38fff', '#8fffc8'].forEach(function(c, i){ defs.push('<radialGradient id="' + uid + 'Hue' + i + '"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".4" stop-color="' + c + '" stop-opacity=".6"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>'); });
     defs.push('<radialGradient id="' + uid + 'Warm"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>');
@@ -734,6 +757,7 @@
     if (tableHook) parts.dusk.push('<circle cx="' + n1(tableHook.x) + '" cy="' + n1(tableHook.y) + '" r="' + n1(1.3 * ppm) + '" fill="url(#' + uid + 'Warm)"><animate attributeName="opacity" values=".8;1;.85;1;.8" dur="3s" repeatCount="indefinite"/></circle>');
     if (g.indoor) for (var cl = 0; cl < 6; cl++) parts.dusk.push('<circle cx="' + n1(T[0] + (T[2] - T[0]) * (cl % 3 + .5) / 3) + '" cy="' + n1(T[1] + (T[3] - T[1]) * (Math.floor(cl / 3) + .5) / 2) + '" r="' + n1(2 * ppm) + '" fill="url(#' + uid + 'Warm)" fill-opacity=".7"/>');
     var eveningOk = g.indoor || hooks.some(function(h){ return h.t === 'light'; }); // the evening view is for a pool with lights
+    defs.push(MPATHS.join('')); MPATHS = null;
 
     return '<svg class="pc-life" viewBox="' + g.vb.map(n1).join(' ') + '" aria-hidden="true" focusable="false" data-life-pose="' + n1(poseT) + '" data-life-evening="' + (eveningOk ? 'yes' : 'no') + '" data-life-music="' + esc(sc.music) + '" data-life-mode="scene">' +
       '<defs>' + defs.join('') + '</defs>' +

@@ -61,7 +61,7 @@ for (const de of ['left', 'right', 'top', 'bottom']) {
   const d = S.draw({ layout: { shape: 'hopper', length: 10, width: 4.5, hopper: { deepEnd: de }, scene: { people: 'man' } }, choices: [], seed: 'd', life: true });
   const fl = [...d.svg.match(/<g class="pc-sketch-hopper">(.*?)<\/g>/)[1].matchAll(/<path d="M([^"]+)Z"/g)].pop()[1].split('L').map(p => p.split(' ').map(Number));
   const fx = fl.reduce((a, p) => a + p[0], 0) / 4, fy = fl.reduce((a, p) => a + p[1], 0) / 4;
-  const pts = d.life.match(/<g class="life-person"[^>]*><animateMotion[^>]*path="M([^"]+)"/)[1].split('L').map(p => p.split(' ').map(Number));
+  const pid = d.life.match(/<g class="life-person"[^>]*><animateMotion[^>]*><mpath href="#([^"]+)"/)[1], pts = d.life.match(new RegExp('<path id="' + pid + '" d="M([^"]+)"'))[1].split('L').map(p => p.split(' ').map(Number));
   const by = pts.some(p => (de === 'left' || de === 'right') ? Math.abs(p[0] - fx) < 30 && p[1] > fy + 60 : Math.abs(p[1] - fy) < 30 && p[0] > fx + 120);
   assert.ok(by, de + ': the diver stands beside the deep floor');
 }

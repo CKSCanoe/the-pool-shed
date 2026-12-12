@@ -24,7 +24,7 @@ function sandbox(opts = {}) {
     setTimeout: () => 0, clearTimeout() {}, location: { pathname: '/' }, Date, JSON, Math, Promise, Set, Error, Object, Array, String, Number, RegExp
   };
   win.window = win;
-  win.document = { title: 'Sales Orders · The Pool Shed', currentScript: { src: 'https://app.example/error-reports.js?v=1.159.0' },
+  win.document = { title: 'Sales Orders · The Pool Shed', currentScript: { src: 'https://app.example/error-reports.js?v=1.160.0' },
     addEventListener: (t, f) => { (docListeners[t] = docListeners[t] || []).push(f); }, visibilityState: 'visible' };
   vm.createContext(win);
   vm.runInContext(src, win);
@@ -40,18 +40,18 @@ assert.equal(scrub('Customer sam.jones@example.co.uk not found'), 'Customer [ema
 assert.equal(scrub('bad eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc123 token'), 'bad [token] token');
 assert.equal(scrub('GET https://x.supabase.co/rest/v1/x?apikey=secret123&a=1'), 'GET /rest/v1/x?apikey=[hidden]&a=1');
 assert.equal(scrub('#access_token=abc.def&type=x'), '#access_token=[hidden]&type=x');
-assert.equal(where('TypeError: x\n    at f (https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2:1:2)\n    at g (https://app.example/sales-workspace.js?v=1.159.0:120:7)'), 'sales-workspace.js:120:7', 'first frame of our own code');
-assert.equal(where('g@https://app.example/assets/js/01-legacy-01.js?v=1.159.0:55:3'), '01-legacy-01.js:55:3', 'Safari stack format');
-assert.equal(s.api.version, '1.159.0');
+assert.equal(where('TypeError: x\n    at f (https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2:1:2)\n    at g (https://app.example/sales-workspace.js?v=1.160.0:120:7)'), 'sales-workspace.js:120:7', 'first frame of our own code');
+assert.equal(where('g@https://app.example/assets/js/01-legacy-01.js?v=1.160.0:55:3'), '01-legacy-01.js:55:3', 'Safari stack format');
+assert.equal(s.api.version, '1.160.0');
 
 // an uncaught error is queued once, cleaned, and sent
 const err = new TypeError("Cannot read properties of undefined (reading 'lines') for a@b.com");
-err.stack = "TypeError: Cannot read properties of undefined\n    at so2 (https://app.example/sales-workspace.js?v=1.159.0:88:12)";
-s.fire('error', { target: s.g, error: err, filename: 'https://app.example/sales-workspace.js?v=1.159.0', lineno: 88, colno: 12 });
+err.stack = "TypeError: Cannot read properties of undefined\n    at so2 (https://app.example/sales-workspace.js?v=1.160.0:88:12)";
+s.fire('error', { target: s.g, error: err, filename: 'https://app.example/sales-workspace.js?v=1.160.0', lineno: 88, colno: 12 });
 s.fire('error', { target: s.g, error: err });
 assert.equal(s.queue().length, 1, 'the same error is reported once per page');
 const q0 = s.queue()[0];
-assert.equal(q0.kind, 'error'); assert.equal(q0.source, 'sales-workspace.js:88:12'); assert.equal(q0.version, '1.159.0');
+assert.equal(q0.kind, 'error'); assert.equal(q0.source, 'sales-workspace.js:88:12'); assert.equal(q0.version, '1.160.0');
 assert.match(q0.message, /^TypeError: Cannot read .*\[email\]$/); assert.equal(q0.page, 'Sales Orders · The Pool Shed');
 assert.ok(q0.fingerprint && !q0.message.includes('a@b.com'));
 await s.api.flush();
@@ -94,7 +94,7 @@ assert.doesNotThrow(() => s.fire('error', { target: s.g, error: { get message() 
 
 // Settings › Errors: rows shown with text escaped
 s = sandbox({ rows: [{ id: 7, kind: 'error', message: '<img src=x onerror=alert(1)>', source: 'a.js:1', stack: 'at a', page: 'Today', browser: 'Safari', times: 3,
-  app_version: '1.159.0', first_seen: new Date().toISOString(), last_seen: new Date().toISOString(), first_user_name: 'Sam', last_user_name: 'Alex' }] });
+  app_version: '1.160.0', first_seen: new Date().toISOString(), last_seen: new Date().toISOString(), first_user_name: 'Sam', last_user_name: 'Alex' }] });
 s.api.settingsBody(); s.api._view.loading = false; s.api._view.rows = null;
 // load as the page does
 await (async () => { s.api._view.rows = (await s.win.__POOL_SHED_DB__().rpc('ps_error_reports_list', {})).data; })();

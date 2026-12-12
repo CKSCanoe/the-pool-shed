@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Finishing the movement in the painting · v1.160.0 · built
+
+Owner (12 Dec 2026): "Finish the movement". Findings after v1.159: people slowed before stopping but their legs kept striding at full pace until the pose cut to standing, so feet slid; pose blends dipped to half see-through at the midpoint; the swimmer's wake was a fixed shape stuck to the body; the water had no movement of its own; the dog swerved tightly round bed ends; every route was written out twice (figure and shadow).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| MF1 | Feet settle: coming to a stop the stride fades into standing over the last, slowest moments (and out again as they set off); other pose changes stay quick | **New · Tested** | Pose hand-overs measured from the animation |
+| MF2 | A new pose comes in fully before the old one goes, so a figure is never see-through | **New · Tested** | Summed pose opacity never below 1 |
+| MF3 | A wake: two soft arcs follow each swimmer, widening and fading behind, only while swimming | **New · Tested** | Chrome frame |
+| MF4 | Living water: ribbons of sunlight glint and drift across the pool, kept inside the water; indoor and natural pools too | **New · Tested** | — |
+| MF5 | The dog swings a little wider round beds (fewer quick turns) and never steps on the water | **Tested** | 25 gardens checked |
+| MF6 | Each route is written once and shared by figure, shadow and wake (keeps the busiest scene under 200 KB with the new wake and shimmer) | **Changed · Tested** | Busiest 197 KB |
+| MF7 | App release | **Built · not yet released** | — |
+
 ## Movement in the painting that flows · v1.159.0 · built
 
 Owner (12 Dec 2026): "can you improve the moment of the animation more?" Findings: everyone in the painting moved along straight lines at one steady speed, so they snapped round every corner (up to 180° from one frame to the next), started and stopped dead, flipped round at the end of each swimming length, and changed pose with a hard cut. Measured frame by frame in Chrome on a sample family scene over 60 seconds: 125 quick turns before, under 50 after, and none flipping round while moving.
