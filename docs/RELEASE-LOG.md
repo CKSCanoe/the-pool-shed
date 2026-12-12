@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Every pool component, pool finishes and natural pools · v1.152.0 · built, not yet released
+## Every pool component, pool finishes and natural pools · v1.152.0 · deployed
 
 Owner asked (11 Dec 2026) for "all the components you can have on a pool" in the Pool layout list, each "with the water colour drawing of it so it relates to it really well"; then for "pool liners, tiles so it relates to the colour of the pool in the drawing"; then for "the natural pool side too", with a researched list of natural pool plants and any special natural pool components. Findings: the list had eight parts shown as letters on black circles; the painting drew every placed part as the same small square; the water colour came only from the wording of the quote's choices; there was no natural pool.
 
@@ -250,7 +250,7 @@ Owner asked (11 Dec 2026) for "all the components you can have on a pool" in the
 | PC4 | Natural pool type: planted gravel zone, lily zone and swim zone with areas, set by side (or all the way round) and percentage, with checks against a UK grower's design figures (planted zone 25–40% at 0–10 cm over gravel, lily zone 10–25% at 40–80 cm, swim zone 35–65%, 1–2 m deep), gravel, liner, entry strip, water testing and planting density; a warning if the quote's choices include chlorine or salt | **New · Tested in a real browser** | zones repaint as typed; under 25% is flagged |
 | PC5 | 38 natural pool plants in five groups (shallow planted edge, water lilies, oxygenators, floating, moist edge), each with its watercolour picture, Latin name, UK-native flag, planting depth and a note; quantities suggested from zone area and density, or typed. 15 plants never to use (the 2014 England sale ban, invasive non-natives, plants too vigorous for swimming water). Sources: Devon Pond Plants' natural swimming pond helpsheet, the GB Non-Native Species Secretariat's Be Plant Wise list, GOV.UK's 2014 sale ban notice, Lume's natural pool plant guide | **New · Tested in a real browser** | every chosen plant painted in drifts and numbered in the key; customer page shows them |
 | PC6 | Natural pool parts (in-gravel skimmer, airlift, gravel filter pipes, circulation pump, sieve pre-filter, phosphate filter, flush valve, swim entry strip, timber jetty, edge boulders), offered only for natural pools; gravel-filter parts sit in the planted gravel. Black EPDM liner is the natural pool's default finish. Switching back to a swimming pool keeps the planting | **New · Tested in a real browser** | — |
-| PC7 | App release | Built · not yet released | — |
+| PC7 | App release | **Deployed 12 Dec 2026** | live serves `pool-shed-v1.152.0-pool-components`; check-live: all 251 files match; GitHub build and live checks and Vercel passed |
 
 ## The customer's garden, to scale · v1.151.0 · deployed
 
