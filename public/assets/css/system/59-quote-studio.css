@@ -518,3 +518,23 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 #screen-quotes .qs-plant-avoid { margin-top: 12px; font-size: 12px; line-height: 1.45; color: var(--color-text-primary); }
 #screen-quotes .qs-plant-avoid summary { cursor: pointer; font-weight: 700; }
 #screen-quotes .qs-plant-avoid ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
+
+/* v1.153 Indoor or outdoor, coping and paving, and life in the painting */
+#screen-quotes .qs-layout-painting-art .pc-life-stage { position: relative; }
+#screen-quotes .qs-layout-painting-art .pc-life-stage > svg.pc-life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+#screen-quotes .pc-life-controls { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--color-surface-default); border-top: 1px solid var(--color-border-default); }
+#screen-quotes .pc-life-controls button { font: inherit; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; }
+#screen-quotes .pc-life-controls button[aria-pressed="true"]:not([data-life-action="play"]) { background: var(--color-action-soft, var(--color-surface-default)); border-color: var(--color-selected-edge, var(--color-text-primary)); }
+#screen-quotes .qs-surface-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+#screen-quotes .qs-surface-grid.qs-surface-small { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+#screen-quotes .qs-surface-grid button { display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-size: 12px; font-weight: 700; line-height: 1.25; padding: 5px 8px; min-height: 38px; border-radius: 8px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; }
+#screen-quotes .qs-surface-grid button.active { border-color: var(--color-selected-edge, var(--color-text-primary)); background: var(--color-action-soft, var(--color-surface-default)); box-shadow: inset 0 0 0 1px var(--color-selected-edge, var(--color-text-primary)); }
+#screen-quotes .qs-surface-grid button span { min-width: 0; overflow-wrap: break-word; }
+#screen-quotes .qs-surface-grid .pc-surface-picture { flex: 0 0 auto; border-radius: 6px; border: 1px solid var(--color-border-default); }
+#screen-quotes .qs-surface-head { font-size: 13px; margin: 14px 0 6px; color: var(--color-text-primary); }
+#screen-quotes .qs-surface-sub { font-size: 12px; margin: 10px 0 6px; color: var(--color-text-secondary, var(--color-text-primary)); }
+#screen-quotes .qs-life-onoff { display: flex; gap: 6px; }
+#screen-quotes .qs-life-onoff button { font: inherit; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; }
+#screen-quotes .qs-life-onoff button.active { border-color: var(--color-selected-edge, var(--color-text-primary)); background: var(--color-action-soft, var(--color-surface-default)); }
+#screen-quotes .qs-life-body.qs-life-off { opacity: .55; }
+#screen-quotes .qs-shape-grid button:disabled { opacity: .45; cursor: not-allowed; }

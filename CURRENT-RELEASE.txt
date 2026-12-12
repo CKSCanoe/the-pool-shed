@@ -1,3 +1,11 @@
+Pool Shed v1.153.0 - Life in the painting, indoor pools, coping and paving
+
+On the Pool layout step in Quote Studio, choose the coping and the paving: the material (8 copings, 12 pavings including block paving, setts, resin, decking and lawn), its colour and how it is laid, each with a watercolour swatch. The customer's painting lays them at their real size and lists them in the key.
+
+A new Indoor or Outdoor toggle sits beside Pool type. Indoor pools are painted as a pool hall with walls, a glazed garden side with folding doors, sunlight, roof beams, downlights and a tiled floor.
+
+The painting now comes to life: people in swimming costumes diving in, swimming lengths and walking round, children splashing, a dog trotting round the paving, swallows, butterflies and a robin, and on natural pools dragonflies, ducks, a frog and a kingfisher. Each part is shown working, from skimmers and jets to the heat pump and robot cleaner. Choose who is in the picture, their skin tone, a dog, and whether wildlife shows. Customers get Pause, How it works (the water's journey step by step) and Evening (the pool lit at dusk). It stays still for anyone who has asked their device for less motion.
+
 Pool Shed v1.152.0 - Every pool component, pool finishes and natural pools
 
 On the Pool layout step in Quote Studio, the Components list now has 26 parts in five groups: in the water (skimmer, return inlet, main drain, floor inlet, vacuum point, light, massage jet, swim jet, bubbler, auto top-up, overflow grating), getting in and seating (steps, ladder, grab rail, bench seat, sun ledge), water features and play (waterfall, deck jet, diving board, slide), covers and safety (cover pit, cover roller, pool alarm) and around the pool (outdoor shower, balance tank, robot cleaner). Each has its own watercolour drawing, and that same drawing appears on its button, on the pool plan and in the customer's painting, to scale and facing the water. If you place lights or steps and the quote also has a lights or steps choice, the painting draws them where you put them, under the choice's name.
