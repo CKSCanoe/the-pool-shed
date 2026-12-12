@@ -474,3 +474,47 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 #screen-quotes [data-qs-drag] { cursor: grab; touch-action: none; }
 #screen-quotes [data-qs-drag].dragging { cursor: grabbing; opacity: .85; }
 #screen-quotes .qs-site-fit { font-size: 12px; font-weight: 600; line-height: 1.45; color: var(--color-status-warning-text, var(--color-text-primary)); background: var(--color-status-warning-bg, transparent); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+
+/* v1.152 Every pool component, each with its watercolour drawing */
+#screen-quotes .qs-component-group { margin-bottom: 10px; }
+#screen-quotes .qs-component-group-title { font-size: 12px; font-weight: 700; color: var(--color-text-secondary, var(--color-text-primary)); margin: 4px 0 6px; }
+#screen-quotes .qs-component-grid button { display: flex; align-items: center; gap: 7px; text-align: left; font-size: 12px; font-weight: 700; line-height: 1.2; padding: 5px 7px; min-height: 42px; cursor: pointer; color: var(--color-text-primary); }
+#screen-quotes .qs-component-grid button:hover, #screen-quotes .qs-component-grid button:focus-visible { border-color: var(--color-selected-edge, var(--color-text-primary)); }
+#screen-quotes .qs-component-grid .pc-comp-picture { flex: 0 0 auto; border-radius: 6px; border: 1px solid var(--color-border-default); }
+#screen-quotes .qs-finish-auto { width: 100%; font-size: 12px; font-weight: 700; padding: 7px 9px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; text-align: left; }
+#screen-quotes .qs-finish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+#screen-quotes .qs-finish-grid button { display: flex; align-items: center; gap: 7px; text-align: left; font-size: 12px; font-weight: 700; line-height: 1.2; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; }
+#screen-quotes .qs-finish-grid button.active, #screen-quotes .qs-finish-auto.active { border-color: var(--color-selected-edge, var(--color-text-primary)); background: var(--color-action-soft, var(--color-surface-default)); box-shadow: inset 0 0 0 1px var(--color-selected-edge, var(--color-text-primary)); }
+#screen-quotes .qs-finish-grid .pc-finish-picture { flex: 0 0 auto; border-radius: 6px; }
+/* The tools panel is narrow: one part per row, so names read whole instead of breaking mid-word. */
+#screen-quotes .qs-component-grid, #screen-quotes .qs-finish-grid { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+#screen-quotes .qs-component-grid button, #screen-quotes .qs-finish-grid button { min-width: 0; }
+#screen-quotes .qs-component-grid button span, #screen-quotes .qs-finish-grid button span { min-width: 0; overflow-wrap: break-word; }
+#screen-quotes .qs-component-grid button { min-height: 38px; }
+
+/* v1.152 Natural pools: zones, design checks and plants */
+#screen-quotes .qs-natural-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+#screen-quotes .qs-natural-form label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); }
+#screen-quotes .qs-natural-form input, #screen-quotes .qs-natural-form select { font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); min-width: 110px; }
+#screen-quotes .qs-natural-checks, #screen-quotes .qs-natural-facts { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; font-size: 12px; line-height: 1.45; color: var(--color-text-primary); }
+#screen-quotes .qs-natural-checks li { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--color-border-default); }
+#screen-quotes .qs-natural-checks li.ok { background: var(--color-status-success-bg, transparent); color: var(--color-status-success-text, var(--color-text-primary)); }
+#screen-quotes .qs-natural-checks li.warn { background: var(--color-status-warning-bg, transparent); color: var(--color-status-warning-text, var(--color-text-primary)); font-weight: 700; }
+#screen-quotes .qs-natural-facts { color: var(--color-text-secondary, var(--color-text-primary)); }
+#screen-quotes .qs-plant-summary { font-size: 12px; margin: 12px 0 6px; color: var(--color-text-primary); }
+#screen-quotes .qs-plant-zone { font-size: 13px; margin: 14px 0 6px; color: var(--color-text-primary); }
+#screen-quotes .qs-plant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+#screen-quotes .qs-plant-card { border: 1px solid var(--color-border-default); border-radius: 10px; padding: 7px; background: var(--color-surface-default); display: grid; gap: 5px; }
+#screen-quotes .qs-plant-card.on { border-color: var(--color-selected-edge, var(--color-text-primary)); box-shadow: inset 0 0 0 1px var(--color-selected-edge, var(--color-text-primary)); background: var(--color-action-soft, var(--color-surface-default)); }
+#screen-quotes .qs-plant-card button { display: flex; gap: 9px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: var(--color-text-primary); font: inherit; }
+#screen-quotes .qs-plant-card .pc-plant-picture { flex: 0 0 auto; border-radius: 8px; }
+#screen-quotes .qs-plant-text { display: grid; gap: 2px; min-width: 0; font-size: 12px; line-height: 1.3; }
+#screen-quotes .qs-plant-text i { color: var(--color-text-secondary, var(--color-text-primary)); }
+#screen-quotes .qs-plant-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+#screen-quotes .qs-plant-chip { font-size: 12px; line-height: 1; padding: 3px 6px; border-radius: 999px; border: 1px solid var(--color-border-default); color: var(--color-text-secondary, var(--color-text-primary)); }
+#screen-quotes .qs-plant-note { font-size: 12px; line-height: 1.4; color: var(--color-text-secondary, var(--color-text-primary)); }
+#screen-quotes .qs-plant-qty { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; color: var(--color-text-primary); }
+#screen-quotes .qs-plant-qty input { width: 76px; font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); }
+#screen-quotes .qs-plant-avoid { margin-top: 12px; font-size: 12px; line-height: 1.45; color: var(--color-text-primary); }
+#screen-quotes .qs-plant-avoid summary { cursor: pointer; font-weight: 700; }
+#screen-quotes .qs-plant-avoid ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 3px; }
