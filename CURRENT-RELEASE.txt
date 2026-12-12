@@ -1,3 +1,7 @@
+Pool Shed v1.159.0 - Movement in the painting that flows
+
+The people, the dog and the birds in the customer's painting now move like they really would. They follow smooth curves round the pool instead of snapping round corners, speed up as they set off and slow down before they stop, and turn on the spot to face where they go next. Each pose blends into the next instead of cutting, and the jump has a crouch, a rise and a drop into the splash. Swimmers keep all their lengths, routes still keep off beds, trees and buildings, and the children now set off from where they are sitting.
+
 Pool Shed v1.158.0 - Scale the garden and the whole design, and background music
 
 On the Pool layout step, the customer's garden can now be resized by dragging any edge or corner of the plan; everything in it stays where it really is. A new Scale the whole design control grows or shrinks the garden, where the pool sits and everything in it together, by a percentage or to a measured garden width, with quick -10% / -5% / +5% / +10% buttons. The pool and its paving keep their quoted size unless you tick to scale them too. Zoom buttons make big or detailed gardens easier to work on. Undo brings back any change.

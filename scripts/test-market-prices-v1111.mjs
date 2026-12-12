@@ -120,8 +120,8 @@ assert.match(M.page(), /data-mp-find/, 'check any product by SKU from the report
 
 // wiring
 const idx = read('public/index.html');
-assert.ok(idx.indexOf('ops-plus.js') < idx.indexOf('market-prices.js') && idx.includes('market-prices.js?v=1.158.0'), 'loads after ops-plus');
-assert.ok(read('public/service-worker.js').includes('./market-prices.js?v=1.158.0'));
+assert.ok(idx.indexOf('ops-plus.js') < idx.indexOf('market-prices.js') && idx.includes('market-prices.js?v=1.159.0'), 'loads after ops-plus');
+assert.ok(read('public/service-worker.js').includes('./market-prices.js?v=1.159.0'));
 assert.ok(read('scripts/css-modules.mjs').includes('system/94-market-prices.css'));
 const css = read('public/assets/css/system/94-market-prices.css');
 assert.ok(!/#[0-9a-f]{3,6}\b/i.test(css) && !/td(\.[\w-]+)*\s*\{[^}]*display:\s*flex/.test(css) && !/font-size:\s*(1[01]|[0-9])px/.test(css));

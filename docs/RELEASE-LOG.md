@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Movement in the painting that flows · v1.159.0 · built
+
+Owner (12 Dec 2026): "can you improve the moment of the animation more?" Findings: everyone in the painting moved along straight lines at one steady speed, so they snapped round every corner (up to 180° from one frame to the next), started and stopped dead, flipped round at the end of each swimming length, and changed pose with a hard cut. Measured frame by frame in Chrome on a sample family scene over 60 seconds: 125 quick turns before, under 50 after, and none flipping round while moving.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| LM1 | Smooth curves: each route is simplified to its real corners and smoothed into one flowing curve (birds in wide sweeps); a U-turn swings round in a loop instead of flipping; routes still keep off beds, trees and buildings, easing evenly round them | **New · Tested** | Frame-by-frame playback in Node and Chrome |
+| LM2 | Easing: anyone setting off from a standstill picks up speed and slows before stopping; jumps and flight keep their pace | **New · Tested** | — |
+| LM3 | Turning on the spot: people and the dog arrive facing the way they came, wait, then turn to face where they go next, including where each loop starts again | **New · Tested** | — |
+| LM4 | Poses blend over a fifth of a second instead of cutting; the jump crouches, rises fast, hangs and drops into the splash | **New · Tested** | Close-up frames of the jump |
+| LM5 | Fixed on the way: the children set off from where they are sitting (they used to jump across and double back); swimmers keep every length | **Fixed · Tested** | — |
+| LM6 | Scenes stay light (busiest 189 KB, limit 200 KB); every shape, natural and indoor pool checked for clean timing | **Checked** | 168 scenes swept |
+| LM7 | App release | **Built · not yet released** | — |
+
 ## Scale the garden and the whole design, and background music · v1.158.0 · built
 
 Owner (12 Dec 2026): "need to be able to scale the garden space and the overall… I need to be able to scale the design". Findings: the garden plan could only be resized by typing a width and depth, which left everything at its old place, and there was no way to scale the design as a whole or to zoom in on it.

@@ -43,27 +43,127 @@
   function choreo(start, steps){
     var pts = [start], lens = [0], phases = [], t = 0;
     steps.forEach(function(st){
-      var l0 = lens[lens.length - 1];
+      var l0 = lens[lens.length - 1], i0 = pts.length - 1;
       (st.to || []).forEach(function(p){ var q = pts[pts.length - 1], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < .4) return; pts.push(p); lens.push(lens[lens.length - 1] + d); });
       var l1 = lens[lens.length - 1], dur = st.dur != null ? st.dur : (l1 - l0) / st.speed;
-      phases.push({ kind: st.kind, t0: t, t1: t + Math.max(.05, dur), l0: l0, l1: l1, at: pts[pts.length - 1], splash: st.splash, ripple: st.ripple });
+      phases.push({ kind: st.kind, t0: t, t1: t + Math.max(.05, dur), l0: l0, l1: l1, i0: i0, i1: pts.length - 1, at: pts[pts.length - 1], splash: st.splash, ripple: st.ripple });
       t += Math.max(.05, dur);
     });
     return { pts: pts, total: lens[lens.length - 1] || 1, D: Math.round(t * 100) / 100, phases: phases };
   }
-  function motion(ch, begin, rot){
-    var kt = ['0'], kp = [f4(ch.phases[0].l0 / ch.total)];
-    ch.phases.forEach(function(ph){ kt.push(f4(ph.t1 / ch.D)); kp.push(f4(ph.l1 / ch.total)); });
+  // v1.159 Movement that flows: people, the dog and the birds follow smooth curves instead of snapping round corners;
+  // anyone setting off from a standstill picks up speed and slows again before they stop (jumps and flight keep their
+  // pace). The curve is drawn as short straight steps so the timing can follow the real distance along it exactly.
+  var CORNER = 12, AVOID = [];
+  // Between stops the route is smoothed as one flowing curve (corner cutting, three passes), so a run of short straight
+  // pieces round the pool becomes one easy bend; a U-turn first swings out to the side so it turns in a loop, not a flip.
+  // At stops (where someone stands still) they arrive facing the way they came, wait, then turn on the spot along a tiny
+  // circle to face the way they go next, including back round to the way the loop sets off.
+  function smoothRoute(pts, R, stops, marks){
+    var n = pts.length, out = [], ins = new Array(n), outs = new Array(n), K = 3, S = 1 << K;
+    var rd = function(q){ return [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10]; };
+    var unit = function(a, b){ var d = Math.hypot(b[0] - a[0], b[1] - a[1]); return d < .3 ? null : [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+    var rho = Math.max(2, R * .1), cuts = [0];
+    for (var i = 1; i < n - 1; i++) if (stops && stops[i]) cuts.push(i);
+    cuts.push(n - 1);
+    var pieces = [], tol = Math.max(1, R * .06), Lmax = Math.max(8, R * 1.2);
+    var mg = Math.min(6, R * .2), push = function(q){ var moved = false; for (var o = 0; o < AVOID.length; o++) { var e = AVOID[o], ex = e.rx + mg, ey = e.ry + mg, dx = (q[0] - e.x) / ex, dy = (q[1] - e.y) / ey, d = Math.hypot(dx, dy); if (d < 1 && d > 1e-6) { q = [e.x + dx / d * ex, e.y + dy / d * ey]; moved = true; } } return [q, moved]; };
+    for (var c = 0; c + 1 < cuts.length; c++) {
+      var a0 = cuts[c], a1 = cuts[c + 1], keepV = {};
+      // 1. keep only the real corners (and every point where one movement hands over to the next)
+      keepV[a0] = keepV[a1] = 1; for (var v0 = a0 + 1; v0 < a1; v0++) if (marks && marks[v0]) keepV[v0] = 1;
+      // (distance to the stretch itself, not the endless line through it, so an out-and-back length is never lost)
+      var rdp = function(lo, hi){ var A = pts[lo], B = pts[hi], dx = B[0] - A[0], dy = B[1] - A[1], LL = dx * dx + dy * dy || 1, far = -1, fd = tol;
+        for (var k = lo + 1; k < hi; k++) { var tt = Math.max(0, Math.min(1, ((pts[k][0] - A[0]) * dx + (pts[k][1] - A[1]) * dy) / LL)), dd = Math.hypot(pts[k][0] - A[0] - dx * tt, pts[k][1] - A[1] - dy * tt); if (dd > fd) { fd = dd; far = k; } }
+        if (far > 0) { keepV[far] = 1; rdp(lo, far); rdp(far, hi); } };
+      var fixed = []; for (var v1 = a0; v1 <= a1; v1++) if (keepV[v1]) fixed.push(v1);
+      for (var f1 = 0; f1 + 1 < fixed.length; f1++) rdp(fixed[f1], fixed[f1 + 1]);
+      // little side-steps and zig-zags (shorter than a stride or two) are smoothed away
+      if (R > 0) for (var sweep = 0; sweep < 3; sweep++) { var kl = []; for (var v3 = a0; v3 <= a1; v3++) if (keepV[v3]) kl.push(v3);
+        for (var k4 = 1; k4 + 1 < kl.length; k4++) { var vv = kl[k4]; if (marks && marks[vv]) continue; var pa = pts[kl[k4 - 1]], pb = pts[kl[k4 + 1]], pc2 = pts[vv]; if (Math.min(Math.hypot(pc2[0] - pa[0], pc2[1] - pa[1]), Math.hypot(pc2[0] - pb[0], pc2[1] - pb[1])) < Lmax * .3) { delete keepV[vv]; k4++; } } }
+      var seg = [], src = [];
+      for (var v = a0; v <= a1; v++) {
+        if (!keepV[v]) continue;
+        var p = pts[v], prv = seg[seg.length - 1];
+        if (prv) { var gl = Math.hypot(p[0] - prv[0], p[1] - prv[1]), parts = R > 0 ? Math.ceil(gl / Lmax) : 1; for (var s2 = 1; s2 < parts; s2++) { seg.push([prv[0] + (p[0] - prv[0]) * s2 / parts, prv[1] + (p[1] - prv[1]) * s2 / parts]); src.push(-1); } }
+        // a U-turn swings out to the side first, so it turns in a loop instead of flipping round
+        var nvI = -1; for (var v2 = v + 1; v2 <= a1; v2++) if (keepV[v2]) { nvI = v2; break; }
+        if (prv && nvI > 0 && v > a0 && R > 0) { var ui = unit(prv, p), uo = unit(p, pts[nvI]); if (ui && uo && ui[0] * uo[0] + ui[1] * uo[1] < -.8) { var w = R * .5; seg.push(p); src.push(v); seg.push([p[0] - ui[1] * w, p[1] + ui[0] * w]); src.push(-1); continue; } }
+        seg.push(p); src.push(v);
+      }
+      var sm = seg, idx = src.map(function(x, k){ return k; });
+      // 2. cut the corners three times over: a smooth curve through the middle of each bend
+      if (R > 0 && seg.length > 2) for (var it = 0; it < K; it++) { var nx = [sm[0]]; for (var k = 0; k + 1 < sm.length; k++) { var A = sm[k], B = sm[k + 1]; nx.push([A[0] * .75 + B[0] * .25, A[1] * .75 + B[1] * .25], [A[0] * .25 + B[0] * .75, A[1] * .25 + B[1] * .75]); } nx.push(sm[sm.length - 1]);
+        idx = idx.map(function(x, k){ return k === 0 ? 0 : k === sm.length - 1 ? nx.length - 1 : 2 * x; }); sm = nx; }
+      // 3. keep off beds, trees and buildings (not for birds, which pass a radius of their own), then let the pushed
+      // stretch relax so it bends evenly round them rather than in kinks
+      if (sm !== seg && R === CORNER && AVOID.length) { var any = false; sm = sm.map(function(q){ var r2 = push(q); any = any || r2[1]; return r2[0]; });
+        for (var rl = 0; any && rl < 6; rl++) sm = sm.map(function(q, k){ if (!k || k === sm.length - 1) return q; var a2 = sm[k - 1], b2 = sm[k + 1]; return push([q[0] * .5 + (a2[0] + b2[0]) * .25, q[1] * .5 + (a2[1] + b2[1]) * .25])[0]; }); }
+      // drop points that lie on a straight run (they add size, not shape), keeping every corner's marker
+      if (sm.length > 3) { var keep = {}, slim = [sm[0]], re = { 0: 0 }; idx.forEach(function(x){ keep[Math.min(sm.length - 1, x)] = 1; }); keep[sm.length - 1] = 1;
+        for (var k3 = 1; k3 < sm.length; k3++) { var lk = slim[slim.length - 1], u1 = unit(lk, sm[k3]), u2 = k3 + 1 < sm.length ? unit(sm[k3], sm[k3 + 1]) : null;
+          if (!keep[k3] && u1 && u2 && Math.abs(u1[0] * u2[1] - u1[1] * u2[0]) < .03 && u1[0] * u2[0] + u1[1] * u2[1] > 0) continue; re[k3] = slim.length; slim.push(sm[k3]); }
+        idx = idx.map(function(x){ return re[Math.min(sm.length - 1, x)]; }); sm = slim; }
+      pieces.push({ pts: sm, at: src.map(function(v, k){ return [v, Math.min(sm.length - 1, idx[k])]; }) });
+    }
+    var put = function(q){ q = rd(q); var l = out[out.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) out.push(q); return out.length - 1; };
+    var arc = function(p, ui, uo){ var dot = ui[0] * uo[0] + ui[1] * uo[1], ang = Math.acos(Math.max(-1, Math.min(1, dot))); if (ang < .12) return [p];
+      var sd = (ui[0] * uo[1] - ui[1] * uo[0]) >= 0 ? 1 : -1, cc = [p[0] - sd * ui[1] * rho, p[1] + sd * ui[0] * rho], th = Math.atan2(ui[1], ui[0]), st = Math.max(2, Math.ceil(ang / .13)), a2 = [];
+      for (var k = 0; k <= st; k++) { var t2 = th + sd * ang * k / st; a2.push([cc[0] + sd * rho * Math.sin(t2), cc[1] - sd * rho * Math.cos(t2)]); }
+      return a2; };
+    var dirIn = function(P){ for (var k = P.length - 1; k > 0; k--) { var u = unit(P[k - 1], P[k]); if (u) return u; } return null; }, dirOut = function(P){ for (var k = 1; k < P.length; k++) { var u = unit(P[0], P[k]); if (u) return u; } return null; };
+    var closes = n > 2 && stops && stops[n - 1] && Math.hypot(pts[n - 1][0] - pts[0][0], pts[n - 1][1] - pts[0][1]) < 3;
+    ins[0] = outs[0] = put(pts[0]);
+    pieces.forEach(function(pc, pi){
+      var base = out.length - 1, map = {};
+      for (var k = 1; k < pc.pts.length - 1; k++) map[k] = put(pc.pts[k]);
+      pc.at.forEach(function(e){ if (e[0] > 0 && e[1] > 0 && e[1] < pc.pts.length - 1 && e[0] < n - 1) ins[e[0]] = outs[e[0]] = map[e[1]] != null ? map[e[1]] : out.length - 1; });
+      var vEnd = cuts[pi + 1], pEnd = pts[vEnd], next = pieces[pi + 1], ui = dirIn(pc.pts), uo = next ? dirOut(next.pts) : (closes ? dirOut(pieces[0].pts) : null);
+      if (stops && stops[vEnd] && ui && uo) { var ar = arc(pEnd, ui, uo); ins[vEnd] = put(ar[0]); for (var k2 = 1; k2 < ar.length; k2++) put(ar[k2]); outs[vEnd] = out.length - 1; }
+      else ins[vEnd] = outs[vEnd] = put(pEnd);
+    });
+    // the loop begins where the last turn on the spot ends, so it carries straight on with no step
+    if (closes && out.length > 2) out[0] = out[out.length - 1].slice();
+    for (var q = 0; q < n; q++) { if (ins[q] == null) ins[q] = q ? ins[q - 1] : 0; if (outs[q] == null) outs[q] = ins[q]; }
+    for (var q2 = 1; q2 < n; q2++) { if (ins[q2] < outs[q2 - 1]) ins[q2] = outs[q2 - 1]; if (outs[q2] < ins[q2]) outs[q2] = ins[q2]; }
+    return { pts: out, ins: ins, outs: outs };
+  }
+  function motion(ch, begin, rot, R){
+    var ph = ch.phases, np = ph.length, still = function(p){ return p.i1 === p.i0 || p.l1 - p.l0 < .5; }, stops = {};
+    ph.forEach(function(p){ if (still(p) && p.i0 === p.i1) stops[p.i1] = 1; });
+    var marks = {}, sm = (ph.forEach(function(p){ marks[p.i0] = marks[p.i1] = 1; }), smoothRoute(ch.pts, R == null ? CORNER : R, stops, marks)), P = sm.pts, L = [0];
+    for (var i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    var tot = L[L.length - 1] || 1, atIn = function(v){ return L[sm.ins[v]] / tot; }, atOut = function(v){ return L[sm.outs[v]] / tot; };
+    var kt = ['0'], kp = [f4(still(ph[0]) ? atIn(ph[0].i0) : atOut(ph[0].i0))], ks = [];
+    ph.forEach(function(p, j){
+      if (still(p) && p.i0 === p.i1 && sm.outs[p.i1] !== sm.ins[p.i1]) {
+        var turnT = Math.min(.45 + .25 * (sm.outs[p.i1] - sm.ins[p.i1]) / 12, (p.t1 - p.t0) * .65);
+        kt.push(f4((p.t1 - turnT) / ch.D)); kp.push(f4(atIn(p.i1))); ks.push('0 0 1 1');
+        kt.push(f4(p.t1 / ch.D)); kp.push(f4(atOut(p.i1))); ks.push('.45 0 .55 1'); return;
+      }
+      kt.push(f4(p.t1 / ch.D)); kp.push(f4(still(ph[(j + 1) % np]) ? atIn(p.i1) : atOut(p.i1)));
+      var keep = p.kind === 'jump' || p.kind === 'fly' || still(p), ei = !keep && still(ph[(j - 1 + np) % np]), eo = !keep && still(ph[(j + 1) % np]);
+      ks.push(keep ? '0 0 1 1' : ei && eo ? '.42 0 .58 1' : ei ? '.42 0 .8 .8' : eo ? '.2 .2 .58 1' : '0 0 1 1');
+    });
     kt[kt.length - 1] = '1';
     // keyTimes must rise; nudge any equal neighbours apart a hair
-    for (var i = 1; i < kt.length; i++) if (Number(kt[i]) <= Number(kt[i - 1])) kt[i] = f4(Number(kt[i - 1]) + .0001);
-    return '<animateMotion dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" rotate="' + (rot || 'auto') + '" calcMode="linear" keyTimes="' + kt.join(';') + '" keyPoints="' + kp.join(';') + '" path="M' + ch.pts.map(function(p){ return n1(p[0]) + ' ' + n1(p[1]); }).join('L') + '"/>';
+    for (var k = 1; k < kt.length; k++) if (Number(kt[k]) <= Number(kt[k - 1])) kt[k] = f4(Number(kt[k - 1]) + .0001);
+    return '<animateMotion dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" rotate="' + (rot || 'auto') + '" calcMode="spline" keyTimes="' + kt.join(';') + '" keyPoints="' + kp.join(';') + '" keySplines="' + ks.join(';') + '" path="M' + P.map(function(q){ return q[0] + ' ' + q[1]; }).join('L') + '"/>';
   }
   function showWhen(ch, begin, test){
-    var vals = [], kts = [];
-    ch.phases.forEach(function(ph){ var v = test(ph.kind) ? 1 : 0; if (vals.length && vals[vals.length - 1] === v) return; vals.push(v); kts.push(f4(ph.t0 / ch.D)); });
-    kts[0] = '0';
-    return { first: vals[0], anim: vals.length > 1 ? '<animate attributeName="opacity" calcMode="discrete" dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" values="' + vals.join(';') + '" keyTimes="' + kts.join(';') + '"/>' : '' };
+    var seg = [];
+    ch.phases.forEach(function(ph){ var v = test(ph.kind) ? 1 : 0; if (seg.length && seg[seg.length - 1][1] === v) return; seg.push([ph.t0, v]); });
+    if (seg.length < 2) return { first: seg[0][1], anim: '' };
+    // v1.159 poses blend over a fifth of a second rather than cutting from one to the next
+    var D = ch.D, X = .1, v0 = seg[0][1], vl = seg[seg.length - 1][1], wrap = v0 !== vl, pairs = [];
+    var gap = function(k){ var a = seg[k][0] - (k ? seg[k - 1][0] : 0), b = (k + 1 < seg.length ? seg[k + 1][0] : D) - seg[k][0]; return Math.max(.005, Math.min(X, a / 2.2, b / 2.2)); };
+    if (wrap) { var xs = Math.min(X, (seg[1][0]) / 2.2, (D - seg[seg.length - 1][0]) / 2.2); pairs.push([0, .5], [xs, v0]); } else pairs.push([0, v0]);
+    for (var k = 1; k < seg.length; k++) { var x = gap(k); pairs.push([seg[k][0] - x, seg[k - 1][1]], [seg[k][0] + x, seg[k][1]]); }
+    if (wrap) pairs.push([D - xs, vl], [D, .5]); else pairs.push([D, vl]);
+    var kt = [], vals = [];
+    pairs.forEach(function(p){ var f = Number(f4(p[0] / D)); if (kt.length && f <= kt[kt.length - 1]) f = kt[kt.length - 1] + .0001; if (f > 1) return; kt.push(f); vals.push(p[1]); });
+    kt[0] = 0; if (kt[kt.length - 1] !== 1) { if (kt[kt.length - 1] > .9999) kt[kt.length - 1] = 1; else { kt.push(1); vals.push(vals[vals.length - 1]); } }
+    return { first: vals[0], anim: '<animate attributeName="opacity" dur="' + D + 's" begin="' + begin + 's" repeatCount="indefinite" values="' + vals.join(';') + '" keyTimes="' + kt.map(function(v){ return f4(v); }).join(';') + '"/>' };
   }
   function layer(ch, begin, test, art){ var w = showWhen(ch, begin, test); return w.first === 0 && !w.anim ? '' : '<g opacity="' + w.first + '">' + w.anim + art + '</g>'; }
   // A single event inside an actor's loop: values over [0, 1] given as [time-in-seconds, value] pairs.
@@ -343,7 +443,7 @@
   function build(g){
     var sc = sceneOf(g.layout), B = g.box, x0 = B.x0, y0 = B.y0, x1 = B.x1, y1 = B.y1, cx = B.cx, cy = B.cy, pw = x1 - x0, ph = y1 - y0;
     if (!sc.on) return '';
-    var r = rng(hash(g.seed + '|life')), ppm = g.ppm, s = Math.max(1.1, Math.min(2.8, ppm * .45 / 16 * 1.25)), samples = g.samples, N = samples.length;
+    var r = rng(hash(g.seed + '|life')), ppm = g.ppm, _c = (CORNER = .5 * g.ppm, AVOID = g.avoid || []), s = Math.max(1.1, Math.min(2.8, ppm * .45 / 16 * 1.25)), samples = g.samples, N = samples.length;
     // Everything alive is drawn in centimetres at its real size. Small creatures are drawn a little larger than life
     // (or they would vanish), but never so large that a bird looks bigger than a person.
     var real = function(exag, minScale){ return Math.max(minScale, ppm / 100 * exag); };
@@ -384,7 +484,7 @@
     else if (P === 'older') cast = [mk('f', 0, { role: 'gentle', older: true, hair: GREYS[0], style: 'bun', cap: '#f2ede4' }), mk('m', 1, { role: 'gentle', older: true, hair: GREYS[1], style: 'bald', late: true })];
     var poseT = 0;
     cast.forEach(function(o, idx){
-      var art = person(o, uid + 'P' + idx), k = real(1.2, .42) * (o.child ? .72 : 1), sp = walkSpeed * (o.child ? 1.25 : o.older ? .75 : 1), start = ring(o.role === 'lengths' || o.role === 'gentle' && o.late ? homeB : homeA, walkOff + (idx % 2) * 6);
+      var art = person(o, uid + 'P' + idx), k = real(1.2, .42) * (o.child ? .72 : 1), sp = walkSpeed * (o.child ? 1.25 : o.older ? .75 : 1), start = ring(o.role === 'lengths' || o.role === 'kid' || o.role === 'gentle' && o.late ? homeB : homeA, walkOff + (idx % 2) * 6);
       var steps = [], edgeI, jumpTo, ch, swimPts;
       if (o.role === 'jump' || o.role === 'kid') {
         edgeI = o.role === 'kid' ? (sideI + (o.late ? 5 : 0)) % N : deepI;
@@ -394,7 +494,7 @@
         steps.push({ kind: 'walk', to: around(startI, edgeI, walkOff).concat([g.outward(edgeI, 3)]), speed: sp });
         steps.push({ kind: 'stand', dur: o.role === 'kid' ? .7 : 1.3 });
         steps.push({ kind: 'jump', to: [jumpTo], dur: o.role === 'kid' ? .6 : .75, splash: true });
-        if (o.role === 'kid') { var c0 = jumpTo, play = []; for (var a = 1; a <= 7; a++) { var ang = a / 7 * Math.PI * 2, p = [c0[0] + Math.cos(ang) * .8 * ppm, c0[1] - .6 * ppm + Math.sin(ang) * .6 * ppm]; play.push(g.inPool(p[0], p[1]) ? p : c0); } steps.push({ kind: 'breast', to: play, speed: .45 * ppm }); }
+        if (o.role === 'kid') { var c0 = jumpTo, play = []; for (var a = 1; a <= 7; a++) { var ang = a / 7 * Math.PI * 2, p = [c0[0] + Math.cos(ang) * .8 * ppm, c0[1] - .6 * ppm + Math.sin(ang) * .6 * ppm]; if (g.inPool(p[0], p[1])) play.push(p); } if (!play.length) play.push(c0); steps.push({ kind: 'breast', to: play, speed: .45 * ppm }); }
         swimPts = [inWater(exitI, .9 * ppm)];
         steps.push({ kind: o.role === 'kid' ? 'breast' : 'crawl', to: swimPts, speed: o.role === 'kid' ? .6 * ppm : swimSpeed });
         steps.push({ kind: 'stand', dur: .5 });
@@ -422,7 +522,7 @@
       var begin = -((idx * 7.3 + (o.late ? 3.1 : 0)) % ch.D);
       if (idx === 0) { var jp = ch.phases.filter(function(p){ return p.kind === 'jump'; })[0]; poseT = jp ? (jp.t0 + jp.t1 * 2) / 3 : ch.D * .3; }
       var jumpScale = '';
-      ch.phases.forEach(function(ph){ if (ph.kind === 'jump') jumpScale = '<animateTransform attributeName="transform" type="scale" dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" values="1;1;1.5;.82;1;1" keyTimes="0;' + f4(ph.t0 / ch.D) + ';' + f4((ph.t0 + ph.t1) / 2 / ch.D) + ';' + f4(ph.t1 / ch.D) + ';' + f4(ph.t1 / ch.D + .0004) + ';1"/>'; });
+      ch.phases.forEach(function(ph){ if (ph.kind === 'jump') { var c0 = Math.max(.002, ph.t0 - .34), apex = ph.t0 + (ph.t1 - ph.t0) * .44; jumpScale = '<animateTransform attributeName="transform" type="scale" dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" calcMode="spline" values="1;1;.92;1.48;.84;1;1" keyTimes="0;' + f4(c0 / ch.D) + ';' + f4(ph.t0 / ch.D) + ';' + f4(apex / ch.D) + ';' + f4(ph.t1 / ch.D) + ';' + f4(ph.t1 / ch.D + .0004) + ';1" keySplines="0 0 1 1;.4 0 .6 1;.12 .62 .32 1;.62 0 .86 .36;0 0 1 1;0 0 1 1"/>'; } });
       var body = layer(ch, begin, function(k2){ return k2 === 'walk'; }, art.walk) + layer(ch, begin, function(k2){ return k2 === 'stand'; }, art.stand) + layer(ch, begin, function(k2){ return k2 === 'jump'; }, art.dive) + layer(ch, begin, function(k2){ return k2 === 'crawl'; }, art.crawl) + layer(ch, begin, function(k2){ return k2 === 'breast'; }, art.breast);
       parts.people.push('<g class="life-cast">' + motion(ch, begin, '0') + '<g transform="rotate(50) scale(' + n1(k * 100) / 100 + ')">' + layer(ch, begin, function(k2){ return k2 === 'walk'; }, art.castWalk) + layer(ch, begin, function(k2){ return k2 === 'stand'; }, art.castStand) + '</g></g>');
       parts.people.push('<g class="life-person" data-life-who="' + (o.child ? 'child' : o.sex === 'f' ? 'woman' : 'man') + '">' + motion(ch, begin) + '<g>' + jumpScale + '<g transform="scale(' + n1(k * 100) / 100 + ')">' + body + '</g></g></g>');
@@ -442,8 +542,8 @@
     function flyer(art, pts, speed, size, idle, begin, cls, shadow){
       var ch2 = choreo(pts[0], [{ kind: 'fly', to: pts.slice(1), speed: speed }, { kind: 'rest', dur: idle }]);
       var vis = showWhen(ch2, begin, function(k2){ return k2 === 'fly'; });
-      var g2 = '<g class="' + cls + '" opacity="' + vis.first + '">' + vis.anim + motion(ch2, begin) + '<g transform="scale(' + n1(size * 100) / 100 + ')">' + art + '</g></g>';
-      if (shadow) { var sh = pts.map(function(p){ return [p[0] + shadow[0], p[1] + shadow[1]]; }), chs = choreo(sh[0], [{ kind: 'fly', to: sh.slice(1), speed: speed }, { kind: 'rest', dur: idle }]); chs.D = ch2.D; var vs = showWhen(chs, begin, function(k2){ return k2 === 'fly'; }); g2 = '<g class="' + cls + '-shadow" opacity="' + vs.first + '">' + vs.anim + motion(chs, begin) + '<g transform="scale(' + n1(size * 100) / 100 + ')"><path d="M4 0 Q0 9 -6 16 Q-3 4 -10 0 Q-3 -4 -6 -16 Q0 -9 4 0Z" fill="' + SHADOW + '" fill-opacity=".1"/></g></g>' + g2; }
+      var g2 = '<g class="' + cls + '" opacity="' + vis.first + '">' + vis.anim + motion(ch2, begin, 'auto', CORNER * 5) + '<g transform="scale(' + n1(size * 100) / 100 + ')">' + art + '</g></g>';
+      if (shadow) { var sh = pts.map(function(p){ return [p[0] + shadow[0], p[1] + shadow[1]]; }), chs = choreo(sh[0], [{ kind: 'fly', to: sh.slice(1), speed: speed }, { kind: 'rest', dur: idle }]); chs.D = ch2.D; var vs = showWhen(chs, begin, function(k2){ return k2 === 'fly'; }); g2 = '<g class="' + cls + '-shadow" opacity="' + vs.first + '">' + vs.anim + motion(chs, begin, 'auto', CORNER * 5) + '<g transform="scale(' + n1(size * 100) / 100 + ')"><path d="M4 0 Q0 9 -6 16 Q-3 4 -10 0 Q-3 -4 -6 -16 Q0 -9 4 0Z" fill="' + SHADOW + '" fill-opacity=".1"/></g></g>' + g2; }
       return { svg: g2, ch: ch2 };
     }
     if (sc.wildlife && !g.indoor) {
