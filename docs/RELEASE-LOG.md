@@ -238,6 +238,17 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Garden plan tools · v1.161.0 · built
+
+Owner (12 Dec 2026) chose "Garden plan tools" from the suggestions. Findings: with the garden resizable and scalable (v1.158), placing things accurately was the slow part: no way to check a distance on the plan, items dropped only to the nearest 10 cm with nothing to line them up, and repeated items had to be sized one by one.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| GT1 | Measure: drag across the plan to read metres; ends snap to edges and centres; Shift for straight lines; diagonals show across and down; stays until cleared; Escape finishes; never saved into the quote, never moves anything | **New · Tested** | Real browser: the pool measures exactly its length |
+| GT2 | Guides: dragging an item or the pool shows a guide line and lines it up exactly with garden edges, the pool and paving, and other items' edges and centres; reach is 10 screen pixels at any zoom; Alt places freely | **New · Tested** | Real browser: an item dropped 7 cm off lands exactly on the pool edge |
+| GT3 | Same size as: match a selected item to another, or make every item of its kind the same size; recorded in the audit trail; Undo | **New · Tested** | Real browser, 17 checks |
+| GT4 | App release | **Built · not yet released** | — |
+
 ## Finishing the movement in the painting · v1.160.0 · built
 
 Owner (12 Dec 2026): "Finish the movement". Findings after v1.159: people slowed before stopping but their legs kept striding at full pace until the pose cut to standing, so feet slid; pose blends dipped to half see-through at the midpoint; the swimmer's wake was a fixed shape stuck to the body; the water had no movement of its own; the dog swerved tightly round bed ends; every route was written out twice (figure and shadow).

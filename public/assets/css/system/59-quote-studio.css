@@ -582,3 +582,15 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 .qs-site{min-width:0;max-width:100%}
 .qs-site-scroll{width:100%;max-width:100%;min-width:0}
 #screen-quotes .qs-layout-canvas .qs-site-scroll svg.qs-site-svg{max-width:none}
+
+/* v1.161 Garden plan tools: a measuring tape, guides that things snap to while dragging, same size as */
+.qs-site-zoom{flex-wrap:wrap}
+.qs-site-zoom .qs-site-tip{flex-basis:100%;order:-1;min-width:0;text-align:right;font-size:12px;color:var(--color-text-secondary)}
+.qs-site-svg.measuring{cursor:crosshair;touch-action:none}
+.qs-site-svg.measuring .qs-site-item,.qs-site-svg.measuring .qs-site-pool,.qs-site-svg.measuring .qs-site-handle{cursor:crosshair}
+.qs-site-guide{stroke:var(--color-action-primary);stroke-width:1.5;stroke-dasharray:6 4;pointer-events:none}
+.qs-site-tape{pointer-events:none}
+.qs-site-tape-line{stroke:var(--color-status-danger);stroke-width:2.5;stroke-linecap:round}
+.qs-site-tape-end{fill:var(--color-surface-default);stroke:var(--color-status-danger);stroke-width:2;vector-effect:non-scaling-stroke}
+.qs-site-tape-label,.qs-site-tape-sub{fill:var(--color-text-primary);font-weight:700;paint-order:stroke;stroke:var(--color-surface-default);stroke-width:4px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.qs-site-tape-sub{font-weight:600;fill:var(--color-text-secondary)}

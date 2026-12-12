@@ -1,3 +1,7 @@
+Pool Shed v1.161.0 - Garden plan tools
+
+Three tools on the customer's garden plan (Pool layout step). Measure: press Measure above the plan and drag across it to read the distance in metres; the ends snap to edges and centres, Shift keeps the line straight, a diagonal also shows how far across and down, and the measurement stays on the plan to read until you clear it. Guides: drag anything in the garden, or the pool, and it lines up with the garden edges, the pool and its paving, and the edges and centres of everything else, showing a guide line; let go and it sits exactly in line. Hold Alt to place it freely. Same size as: select an item and match it to the size of another, or make every item of that kind the same size. Undo brings back any change; a measurement never changes the quote.
+
 Pool Shed v1.160.0 - Finishing the movement in the painting
 
 People's feet now settle as they slow to a stop: the stride fades into standing over the last, slowest moments, and back out as they set off, so nobody slides across the paving. When a pose changes, the new one comes in before the old one goes, so a figure never looks see-through. Swimmers leave a soft wake that widens and fades behind them, and gentle ribbons of sunlight shimmer and drift across the water, indoors and out. The dog swings a little wider round flower beds and never steps on the water. Each route is now written once and shared by the figure, its shadow and its wake, which keeps the painting light.
