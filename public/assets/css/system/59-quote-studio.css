@@ -594,3 +594,26 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 .qs-site-tape-end{fill:var(--color-surface-default);stroke:var(--color-status-danger);stroke-width:2;vector-effect:non-scaling-stroke}
 .qs-site-tape-label,.qs-site-tape-sub{fill:var(--color-text-primary);font-weight:700;paint-order:stroke;stroke:var(--color-surface-default);stroke-width:4px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .qs-site-tape-sub{font-weight:600;fill:var(--color-text-secondary)}
+
+/* v1.162 What the customer did: follow-up suggestion, time per part, visits, what stood out */
+.qs-followup{display:grid;gap:8px;margin-bottom:12px}
+.qs-followup-tip{display:grid;gap:2px;padding:12px 14px;border-radius:10px;border:1px solid var(--color-border-default);border-left:4px solid var(--color-border-strong, var(--color-border-default));background:var(--color-surface-default)}
+.qs-followup-tip b{font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.qs-followup-tip span{font-size:13px;color:var(--color-text-primary)}
+.qs-followup-tip.hot{border-left-color:var(--color-status-danger)}
+.qs-followup-tip.warm{border-left-color:var(--color-status-attention)}
+.qs-followup-tip.good{border-left-color:var(--color-status-success)}
+.qs-followup-tip.cool{border-left-color:var(--color-action-primary)}
+.qs-insights{margin-bottom:12px}
+.qs-time-bars{display:grid;gap:8px}
+.qs-time-bar{display:grid;grid-template-columns:minmax(110px,38%) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.qs-time-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qs-time-bar i{display:block;height:10px;border-radius:999px;background:var(--color-surface-subtle, var(--color-border-default));overflow:hidden}
+.qs-time-bar i b{display:block;height:100%;border-radius:999px;background:var(--color-action-primary)}
+.qs-time-bar em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--color-text-secondary);font-size:12px;min-width:48px;text-align:right}
+.qs-visits{display:grid;gap:6px}
+.qs-visit{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--color-border-default);font-size:13px}
+.qs-visit:last-child{border-bottom:0}
+.qs-visit span{font-weight:700;font-variant-numeric:tabular-nums}
+.qs-visit small{grid-column:1/-1;color:var(--color-text-secondary);font-size:12px}
+.qs-signals{display:flex;flex-wrap:wrap;gap:6px}

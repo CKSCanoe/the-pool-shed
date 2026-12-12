@@ -238,6 +238,18 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## What the customer did · v1.162.0 · built
+
+Owner (12 Dec 2026) asked for the next improvement. Findings: the proposal already sent a heartbeat every 15 seconds, section views, opens and closes, but Quote Studio showed only totals and a long timeline, mostly heartbeats. Nothing said where the customer's time went, how their visits went, or what to do next.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| CI1 | The proposal says which part is on screen with each heartbeat, and notes music turned off/on and the painting's buttons (once a minute each); staff previews still send nothing; only the part and the kind of moment are sent | **New · Tested** | Real browser, customer link with the API faked |
+| CI2 | Server accepts the two new kinds of event (music, painting); no database change (event type is free text) | **New · Tested** | Source test |
+| CI3 | Quote Studio adds up time per part, each visit and its length, and the moments, each event once however often it refreshes | **New · Tested** | Real browser: refreshed twice, counted once |
+| CI4 | Engagement tab: suggested follow-up, where they spent their time, visits with gaps, what stood out, music across all proposals; heartbeats left out of the timeline | **New · Tested** | Real browser, 23 checks |
+| CI5 | App release | **Built · not yet released** | — |
+
 ## Garden plan tools · v1.161.0 · built
 
 Owner (12 Dec 2026) chose "Garden plan tools" from the suggestions. Findings: with the garden resizable and scalable (v1.158), placing things accurately was the slow part: no way to check a distance on the plan, items dropped only to the nearest 10 cm with nothing to line them up, and repeated items had to be sized one by one.
