@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Hopper where it really is · v1.154.0 · built
+## Hopper where it really is · v1.154.0 · deployed
 
 Owner showed (12 Dec 2026) a liner maker's specification for a 12 x 24 ft hopper pool (5 ft slope to a 4 x 4 ft deep floor, a 7 ft long slope, 8 ft of shallow floor, 6 ft deep, 4 ft walls) and said the system "puts it in the wrong place", asking for it to be "adjustable and be able to rotate and move". Findings: the Quote Studio plan drew a fixed trapezoid in the middle and the painting a darker patch on the right, so the two did not even agree; the saved shallow floor and slope lengths (also sent by the site survey) were not used by either; the depth labels, default steps and the diver always assumed the deep end was on the right; and sizes such as 7.32 m or 1.17 m could not be saved because the size fields only accepted 0.1 m or 0.05 m steps.
 
@@ -251,7 +251,7 @@ Owner showed (12 Dec 2026) a liner maker's specification for a 12 x 24 ft hopper
 | HP5 | Pool sizes and depths now save with any figure (7.32 m, 1.17 m), so converted feet and inches can be entered | **Fixed · Tested in a real browser** | — |
 | HP6 | A long footer under the painting (a customer name, the shape and a finish) no longer runs into the small note beside it: the note moves up a line only when they would touch | **Fixed · Tested** | measured in Chrome; paintings without the overlap are unchanged |
 | HP7 | Natural pools never draw a hopper; every other shape paints exactly as in v1.153 | **Tested** | byte-for-byte comparison |
-| HP8 | App release | **Built · not yet released** | — |
+| HP8 | App release | **Deployed 12 Dec 2026** | PR 160 merged; live serves `pool-shed-v1.154.0-hopper`; check-live: all 252 files match; painting, plan and customer page files identical to the build; GitHub build and live checks and Vercel passed |
 
 ## Life in the painting, indoor pools, coping and paving · v1.153.0 · deployed
 
