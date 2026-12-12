@@ -1,3 +1,9 @@
+Pool Shed v1.157.0 - Project investment and extras, any time
+
+The investment section of the customer's proposal now matches the rest of the brochure: it sits on the same pool water as the cover, with teal labels and a clean white card. The card shows the total with the before-VAT and VAT lines, a "What is included" list of every choice (names only where a section hides its prices), and How you pay as numbered stages with a bar showing the split. Underneath, the customer can go straight on to Review and sign, or ask a question first.
+
+Extras, any time: the customer can ask for something more at any point, before or after signing. Every request is recorded and listed on their proposal with where it has got to. In Quote Studio, a new Extras tab shows each request and whether any still need an answer. Staff can mark a request as being priced, add it to the proposal, say why it is not possible, or quote it as its own linked quote (a project extra once the project exists). When that quote is sent, the customer reviews and approves it from their own proposal link, and approved extras show beside their investment. No database change is needed.
+
 Pool Shed v1.156.0 - Piano music, How it works and night lights
 
 The customer's painting can now play gentle piano music. Choose a tune for each quote in Quote Studio under Life in the painting: Calm morning, Summer afternoon or Quiet evening, or no music. The tunes are written for The Pool Shed, so there is nothing to license. Music never starts by itself: the customer presses Play music under the painting, and it fades away when they scroll past it.

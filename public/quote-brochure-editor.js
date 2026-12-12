@@ -62,7 +62,7 @@ function schedulePush(){clearTimeout(S.pushTimer);S.pushTimer=setTimeout(()=>pus
 function focusFrame(){const fr=frame();if(fr&&fr.contentWindow)fr.contentWindow.postMessage({type:'ps-focus',page:S.page},location.origin)}
 
 /* ---------- panels ---------- */
-function topBar(qt){const steps=[['Proposal','Quote details'],['Options & Packages','Full option builder'],qt.workflow==='quick'?null:['Pool Layout','Pool layout'],['Commercial','Pricing and payments'],['Engagement','Customer activity'],['Versions','Versions'],['Handover','Handover']].filter(Boolean);
+function topBar(qt){const steps=[['Proposal','Quote details'],['Options & Packages','Full option builder'],qt.workflow==='quick'?null:['Pool Layout','Pool layout'],['Commercial','Pricing and payments'],['Engagement','Customer activity'],['Extras','Extras'+((engine.extrasSummary?engine.extrasSummary(qt).waiting:0)?' · '+engine.extrasSummary(qt).waiting+' waiting':'')],['Versions','Versions'],['Handover','Handover']].filter(Boolean);
  const c=engine.customer(qt.customerId),t=engine.totals(qt);
  return '<header class="be-top"><button type="button" class="be-btn ghost" data-qs-action="back-list" title="Back to quotes">← Quotes</button>'+
  '<div class="be-title"><b>'+esc(qt.id)+' · '+esc(qt.projectName||'Untitled quote')+'</b><span>'+esc(c?(c.name||c.companyName||''):'No customer yet')+' · '+esc(qt.status||'Draft')+' · '+cash(t.gross)+' inc. VAT</span></div>'+
