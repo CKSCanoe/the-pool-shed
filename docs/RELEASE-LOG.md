@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Life in the painting, indoor pools, coping and paving · v1.153.0 · built
+## Life in the painting, indoor pools, coping and paving · v1.153.0 · deployed
 
 Owner asked (12 Dec 2026) for the pool layout to be "completely custom like the colour of coping stones to the paving slabs and what type", and, once the design is done, for animations showing "how the components work", a woman or man in a swimming costume jumping in, people walking around, birds and wildlife for natural and normal pools, a dog walking round the pool, reaching "the different audience", professional and with "the wow factor", keeping the watercolour style. Then for a toggle so the design is indoor or outdoor and "reflects that enviroment". Findings: the coping and paving were painted in a fixed sandstone guessed from the quote's wording; the painting was still; there was no indoor setting.
 
@@ -249,7 +249,7 @@ Owner asked (12 Dec 2026) for the pool layout to be "completely custom like the 
 | PL3 | Life in the painting, on the customer page and in Quote Studio: people in swimming costumes walking round, diving in at the deep end, swimming lengths and climbing out by the steps; children splashing; a dog trotting round the paving and stopping to sniff; swallows, butterflies and a robin outdoors; on natural pools dragonflies, a pair of mallards, a frog hopping between lilies, a kingfisher diving and bees at the planting. Staff choose who is in the picture (no one, a woman, a man, a couple, two women, two men, a family with children, an older couple), skin tone (mixed or one of six), a dog (five breeds or none), and whether wildlife and working parts show; or a still painting. Drawn in the same watercolour style, on its own layer laid exactly over the painting, so the painting itself is unchanged | **New · Tested in a real browser** | family and golden retriever seen moving on the customer page, lined up with the painting |
 | PL4 | Each part shown working: skimmers drawing a leaf in, returns and floor inlets pushing water, the drain, lights glowing, massage and swim jets, bubblers, waterfall and deck jets, slide, shower, auto top-up, the heat pump's fan and the robot cleaner sweeping the floor. "How it works" hides the people and walks through the water's journey with captions and pipes under the paving (skimmers and drain, pump and filter, heat pump, returns, cover rolling out); for natural pools, water drifting through the planted gravel and back clean. "Evening" dims the garden and lights the pool | **New · Tested in a real browser** | captions and evening view checked |
 | PL5 | Care for every viewer: it pauses when scrolled away, starts still for people who ask their device for reduced motion (with a Play button), never blocks clicks, is hidden from screen readers, and is left out of print. Saved quotes with none of this chosen paint exactly as before | **New · Tested** | four saved-style paintings byte-identical to v1.152 |
-| PL6 | App release | **Built · not yet released** | — |
+| PL6 | App release | **Deployed 12 Dec 2026** | PR 159 merged; live serves `pool-shed-v1.153.0-pool-life`; check-live: all 252 files match; painting, life, Quote Studio and customer page files identical to the build; GitHub build and live checks and Vercel passed |
 
 ## Every pool component, pool finishes and natural pools · v1.152.0 · deployed
 
