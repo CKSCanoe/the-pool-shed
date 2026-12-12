@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Watercolour life · v1.155.0 · built
+## Watercolour life · v1.155.0 · deployed
 
 Owner (12 Dec 2026): the animation "doesnt look like the style of the water colour and looks too much like a shape than a person", the birds and butterfly "dont look water colour style and scale of them look odd too", wants "more breeds of dogs too, like a beagle, corgi", movement "more life like but water colour", and "stright lines as a splash doesnt fit the water colour style". Findings: the figures were flat filled ellipses and circles with no pigment edge, glaze or pen line, so they did not match the painting; sizes were guessed per creature, so at a typical 10 m pool a swallow's wings spanned about 1.3 m (twice a person's shoulders), a butterfly about half a metre and a robin was as wide as a person; splashes and the crawl wake were straight white lines and plain circles; and there were five dogs. Reference: watercolour painters keep water soft (wet-in-wet with a few harder edges laid on later), show splashes as spatter and flicked drops, and show ripples as a few broken rings.
 
@@ -251,7 +251,7 @@ Owner (12 Dec 2026): the animation "doesnt look like the style of the water colo
 | WL5 | 20 dog breeds, each at its real size and shape with its own coat, ears, tail and markings, trotting with diagonal legs together and a wagging tail: golden, black, chocolate and yellow labradors, labradoodle, cockapoo, springer spaniel, Cavalier, beagle, corgi, dachshund, French bulldog, pug, border collie, German shepherd, dalmatian, Jack Russell, westie, Staffie and whippet. Each button on the Pool layout step shows a little painting of the breed | **New · Tested** | every breed paints cleanly; saved dogs (golden, labradors, doodle, spaniel) unchanged |
 | WL6 | Swallows, butterflies (peacock, tortoiseshell, white, brimstone, red admiral) with fluttering wings, robin, dragonflies, mallards, frog, kingfisher and bees redrawn in watercolour | **New · Tested** | — |
 | WL7 | Every animation timing is valid, so no browser skips a part | **Tested** | keyTimes, values and easings checked for every animation |
-| WL8 | App release | **Built · not yet released** | — |
+| WL8 | App release | **Deployed 12 Dec 2026** | PR 161 merged; live serves `pool-shed-v1.155.0-watercolour-life`; check-live: all 252 files match; life, studio, CSS, plan and customer page files identical to the build; GitHub build and live checks and Vercel passed |
 
 ## Hopper where it really is · v1.154.0 · deployed
 
