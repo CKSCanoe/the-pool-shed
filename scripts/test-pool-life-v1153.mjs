@@ -92,7 +92,7 @@ assert.ok(/data-life-evening="yes"/.test(d0.life) && /class="life-dusk" display=
 assert.ok(/data-life-evening="no"/.test(S.draw({ layout: base, choices: [], seed: 'x', life: true }).life), 'no evening without lights');
 assert.ok(!S.draw({ layout: Object.assign({}, base, { scene: { on: false } }), choices, life: true }).life, 'a still painting has no layer');
 // Timing is well formed: keyTimes rise from 0 to 1 and match the keyPoints.
-for (const d of [d0, dN, dI, comps, L({ scene: { people: 'family', dog: 'spaniel' } })]) for (const m of d.life.matchAll(/<animateMotion([^>]*)\/>/g)) { const kt = (m[1].match(/keyTimes="([^"]+)"/) || [])[1], kp = (m[1].match(/keyPoints="([^"]+)"/) || [])[1]; if (!kt) continue; const a = kt.split(';').map(Number), b = kp.split(';').map(Number); assert.equal(a.length, b.length, 'keyTimes match keyPoints'); assert.equal(a[0], 0); assert.equal(a[a.length - 1], 1); for (let i = 1; i < a.length; i++) assert.ok(a[i] > a[i - 1], 'keyTimes rise'); assert.ok(b.every(v => v >= 0 && v <= 1), 'keyPoints within the path'); }
+for (const d of [d0, dN, dI, comps, L({ scene: { people: 'family', dog: 'spaniel' } })]) for (const m of d.life.matchAll(/<animateMotion([^>]*)>/g)) { const kt = (m[1].match(/keyTimes="([^"]+)"/) || [])[1], kp = (m[1].match(/keyPoints="([^"]+)"/) || [])[1]; if (!kt) continue; const a = kt.split(';').map(Number), b = kp.split(';').map(Number); assert.equal(a.length, b.length, 'keyTimes match keyPoints'); assert.equal(a[0], 0); assert.equal(a[a.length - 1], 1); for (let i = 1; i < a.length; i++) assert.ok(a[i] > a[i - 1], 'keyTimes rise'); assert.ok(b.every(v => v >= 0 && v <= 1), 'keyPoints within the path'); }
 for (const m of d0.life.matchAll(/<animate [^>]*keyTimes="([^"]+)"[^>]*values="([^"]+)"|<animate [^>]*values="([^"]+)"[^>]*keyTimes="([^"]+)"/g)) { const kt = (m[1] || m[4]).split(';').map(Number), vals = (m[2] || m[3]).split(';'); assert.equal(kt.length, vals.length, 'keyTimes match values'); for (let i = 1; i < kt.length; i++) assert.ok(kt[i] >= kt[i - 1], 'keyTimes in order'); }
 // Controls
 assert.equal(Lf.controls(''), '', 'no buttons without a layer');
@@ -122,7 +122,7 @@ console.log('PASS v1.153 life in the painting, indoor pools, coping and paving: 
   for (const [name, layout] of [['default garden', { shape: 'rectangle', length: 10, width: 4 }], ['kidney', { shape: 'kidney', length: 9, width: 4.5 }], ['customer’s garden', { shape: 'rectangle', length: 10, width: 4, site }]]) for (const seed of ['Q-2026-0001', 'Q-7', 'abc']) {
     const d = S.draw({ layout: Object.assign({ scene: { people: 'family', dog: 'golden' } }, layout), choices: ['White LED lights', 'Corner steps'], seed, life: true });
     assert.ok(cap && cap.avoid.length >= 2, name + ': beds and garden items passed to the life layer');
-    const walks = [...d.life.matchAll(/<g class="life-(?:dog|person)"[^>]*><animateMotion[^>]*path="M([^"]+)"/g)].map(m => m[1].split('L').map(p => p.split(' ').map(Number)));
+    const walks = [...d.life.matchAll(/<g class="life-(?:dog|person)"[^>]*><animateMotion[^>]*><mpath href="#([^"]+)"/g)].map(m => d.life.match(new RegExp('<path id="' + m[1] + '" d="M([^"]+)"'))[1].split('L').map(p => p.split(' ').map(Number)));
     assert.ok(walks.length >= 5, name + ': routes found');
     for (const pts of walks) for (const [x, y] of pts) for (const o of cap.avoid) { const dx = (x - o.x) / o.rx, dy = (y - o.y) / o.ry; assert.ok(dx * dx + dy * dy >= 1, name + ' ' + seed + ': a route crosses a bed, tree or building at ' + x + ',' + y); }
   }

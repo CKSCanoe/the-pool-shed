@@ -1,3 +1,7 @@
+Pool Shed v1.160.0 - Finishing the movement in the painting
+
+People's feet now settle as they slow to a stop: the stride fades into standing over the last, slowest moments, and back out as they set off, so nobody slides across the paving. When a pose changes, the new one comes in before the old one goes, so a figure never looks see-through. Swimmers leave a soft wake that widens and fades behind them, and gentle ribbons of sunlight shimmer and drift across the water, indoors and out. The dog swings a little wider round flower beds and never steps on the water. Each route is now written once and shared by the figure, its shadow and its wake, which keeps the painting light.
+
 Pool Shed v1.159.0 - Movement in the painting that flows
 
 The people, the dog and the birds in the customer's painting now move like they really would. They follow smooth curves round the pool instead of snapping round corners, speed up as they set off and slow down before they stop, and turn on the spot to face where they go next. Each pose blends into the next instead of cutting, and the jump has a crouch, a rise and a drop into the splash. Swimmers keep all their lengths, routes still keep off beds, trees and buildings, and the children now set off from where they are sitting.

@@ -8,8 +8,8 @@ const load = src => { const box = {}; const ctx = { globalThis: box, window: box
 const S = load(read('public/quote-pool-life.js'));
 const cubic = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
 const spl = (ks, x) => { const [x1, y1, x2, y2] = ks; let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (cubic(x1, x2, m) < x) lo = m; else hi = m; } return cubic(y1, y2, (lo + hi) / 2); };
-function play(attrs, fps = 30) {
-  const g = k => (attrs.match(new RegExp(k + '="([^"]+)"')) || [])[1];
+function play(attrs, fps = 30, life = '') {
+  const g = k => { const v = (attrs.match(new RegExp(k + '="([^"]+)"')) || [])[1]; if (v || k !== 'path') return v; const id = (attrs.match(/<mpath href="#([^"]+)"/) || [])[1]; return (life.match(new RegExp('<path id="' + id + '" d="([^"]+)"')) || [])[1]; };
   const kt = g('keyTimes').split(';').map(Number), kp = g('keyPoints').split(';').map(Number), ks = (g('keySplines') || '').split(';').map(x => x.trim().split(/\s+/).map(Number)), D = parseFloat(g('dur')), spline = g('calcMode') === 'spline';
   const P = g('path').slice(1).split('L').map(p => p.split(' ').map(Number)), L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const T = L[L.length - 1];
   const at = d => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; while (i < L.length - 1 && L[i] - L[i - 1] < 1e-9) i++; const f = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f, Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]) * 180 / Math.PI]; };
@@ -18,7 +18,7 @@ function play(attrs, fps = 30) {
 }
 const snaps = fr => { let n = 0, worst = 0; for (let k = 1; k < fr.length; k++) { const dist = Math.hypot(fr[k][0] - fr[k - 1][0], fr[k][1] - fr[k - 1][1]); let t = Math.abs(((fr[k][2] - fr[k - 1][2] + 540) % 360) - 180); if (dist > .05) { if (t > 25) n++; if (dist > 1 && t > worst) worst = t; } } return { n, worst }; };
 const scene = (src, people, layout) => (src || S).draw({ layout: Object.assign({ shape: 'rectangle', length: 10, width: 4 }, layout || {}, { scene: { people, dog: 'golden', wildlife: true } }), choices: ['White LED lights', 'Corner steps'], seed: 'Q-1', life: true }).life;
-const walkers = life => [...life.matchAll(/<g class="(life-(?:person|dog))"[^>]*><animateMotion([^>]*)\/>/g)].map(m => ({ cls: m[1], ...play(m[2]) }));
+const walkers = life => [...life.matchAll(/<g class="(life-(?:person|dog))"[^>]*>(<animateMotion[^>]*>(?:<mpath[^>]*>)?)/g)].map(m => ({ cls: m[1], ...play(m[2], 30, life) }));
 
 // 1. Smooth: before v1.159 the family scene had 64 quick turns (over 25° between frames) and figures flipped right round;
 // now a handful, none flipping while moving
@@ -41,7 +41,7 @@ let biggest = 0;
 for (const sh of shapes) for (const people of ['family', 'couple', 'older', 'woman', 'none']) {
   const d = scene(null, people, sh); biggest = Math.max(biggest, d.length);
   assert.ok(!/NaN|undefined|Infinity/.test(d), JSON.stringify(sh) + ' ' + people + ': clean numbers');
-  for (const m of d.matchAll(/<animateMotion([^>]*)\/>/g)) { const g = k => (m[1].match(new RegExp(k + '="([^"]+)"')) || [])[1]; const kt = g('keyTimes').split(';').map(Number), kp = g('keyPoints').split(';').map(Number), ks = g('keySplines').split(';');
+  for (const m of d.matchAll(/<animateMotion([^>]*)>/g)) { const g = k => (m[1].match(new RegExp(k + '="([^"]+)"')) || [])[1]; const kt = g('keyTimes').split(';').map(Number), kp = g('keyPoints').split(';').map(Number), ks = g('keySplines').split(';');
     assert.ok(kt.length === kp.length && ks.length === kt.length - 1 && kt[0] === 0 && kt[kt.length - 1] === 1 && kt.every((x, i) => !i || x > kt[i - 1]) && kp.every(x => x >= 0 && x <= 1), 'motion timing well formed'); }
   for (const m of d.matchAll(/<animate [^>]*attributeName="opacity"[^>]*\/>/g)) { const kt = (m[0].match(/keyTimes="([^"]+)"/) || [])[1], v = (m[0].match(/values="([^"]+)"/) || [])[1]; if (kt && v) { const k = kt.split(';').map(Number); assert.equal(k.length, v.split(';').length, 'blend keyTimes match values'); assert.ok(k[0] === 0 && k.every((x, i) => !i || x >= k[i - 1]), 'blend keyTimes in order'); } }
 }
