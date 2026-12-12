@@ -1,3 +1,7 @@
+Pool Shed v1.163.0 - Welcome cover sized to the screen
+
+The customer proposal's welcome cover no longer fills the whole screen. On a laptop it now takes about half the screen (400 px instead of 665), with a smaller headline and no empty space above it, so the project details sit clear of the project bar and the next section shows below, inviting the customer to scroll. On a big screen it stays no taller than 520 px; on a phone it is sized to its words. Nothing else about the cover changes: the title, intro, cover picture, waves and project details are all as before.
+
 Pool Shed v1.162.0 - What the customer did
 
 Each quote's Engagement tab now shows what the customer actually did with their proposal, and what to do next. Where they spent their time: the parts of the proposal they had in front of them longest (investment, the pool layout and painting, each choice). Visits: each time they opened it, how long they stayed, and how many days before they came back. What stood out: music turned off (and after how long), the painting's piano, How it works or evening view used, the investment looked at again and again, choices changed, questions and extras. A suggested follow-up from all of that: answer a waiting question, help them finish accepting, talk through the price, call while they keep coming back, or a friendly check-in when they have gone quiet. The timeline no longer lists every 15-second heartbeat. Only the part of the proposal and the kind of moment are recorded; nothing new about the customer. No database change.

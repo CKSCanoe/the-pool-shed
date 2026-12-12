@@ -238,6 +238,16 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Welcome cover sized to the screen · v1.163.0 · built
+
+Owner (12 Dec 2026): "welcome banner is too big, how can I make this usable". Findings: the proposal's welcome cover was a fixed 665 px tall with a headline up to 68 px, so on a 1366 × 768 laptop it filled the screen on its own, left empty space above the headline and the project bar covered the project details.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| WC1 | Cover about half a laptop screen (52% of the height, 340–520 px), headline 34–54 px, less padding; next section shows below | **New · Tested** | Real browser: 399 px of 768 |
+| WC2 | Project details clear of the project bar; phones sized to the words with a 32 px headline | **New · Tested** | Real browser: laptop, big screen and phone |
+| WC3 | App release | **Built · not yet released** | — |
+
 ## What the customer did · v1.162.0 · built
 
 Owner (12 Dec 2026) asked for the next improvement. Findings: the proposal already sent a heartbeat every 15 seconds, section views, opens and closes, but Quote Studio showed only totals and a long timeline, mostly heartbeats. Nothing said where the customer's time went, how their visits went, or what to do next.
