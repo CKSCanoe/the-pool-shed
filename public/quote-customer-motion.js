@@ -1,4 +1,4 @@
-/* Pool Shed v1.153.0 — Motion for the customer's proposal page.
+/* Pool Shed v1.154.0 — Motion for the customer's proposal page.
    A branded opening (the Pool Bros logo floating on pool water, like Pool Shed's own opening screen) that dissolves
    into the proposal; sections rise in as they scroll into view; the price counts to its new figure when a choice
    changes; the chosen card gives a small pop. Runs after each render of the page without changing what it shows.

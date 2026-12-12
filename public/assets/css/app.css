@@ -13888,6 +13888,15 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 #screen-quotes .qs-life-body.qs-life-off { opacity: .55; }
 #screen-quotes .qs-shape-grid button:disabled { opacity: .45; cursor: not-allowed; }
 
+/* v1.154 The hopper: move, size and turn the deep floor on the plan, with a side section */
+#screen-quotes [data-qs-drag="hopper"] { cursor: move; }
+#screen-quotes [data-qs-drag="hopper-size"] { cursor: nwse-resize; }
+#screen-quotes .qs-hopper-tools { margin: 10px 0 4px; display: grid; gap: 8px; }
+#screen-quotes .qs-hopper-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+#screen-quotes .qs-hopper-buttons .qs-btn:disabled { opacity: .45; cursor: not-allowed; }
+#screen-quotes .qs-hopper-section { display: block; width: 100%; height: auto; background: var(--color-surface-default); border: 1px solid var(--color-border-default); border-radius: 8px; }
+#screen-quotes .qs-hopper-fields { display: contents; }
+
 
 /* ===== MODULE: system/60-responsive-layout.css ===== */
 /*

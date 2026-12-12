@@ -160,11 +160,12 @@
     var walkSpeed = 1.15 * ppm, swimSpeed = .95 * ppm;
     // Where swimmers get out: steps, a ladder, a swim entry strip, else the middle of the shallow end.
     var exitHook = hookOf('steps') || hookOf('swimentry') || hookOf('ladder');
-    var exitI = exitHook ? g.nearest(exitHook.x, exitHook.y) : g.nearest(x0, cy);
+    var hop = g.hopper || null, shallowMid = hop ? hop.shallowMid : [x0, cy]; // a hopper pool's deep end can be at any wall
+    var exitI = exitHook ? g.nearest(exitHook.x, exitHook.y) : g.nearest(shallowMid[0], shallowMid[1]);
     var swimZone = function(p){ return !g.nat || g.nat.zoneOf(p[0], p[1]) === 's'; };
     var inWater = function(i, d){ return g.inward(((i % N) + N) % N, d); };
     if (g.nat) { var best = null; for (var q = 0; q < N; q += 2) { var ip = inWater(q, 1.1 * ppm); if (swimZone(ip)) { var sc2 = Math.hypot(samples[q][0] - x0, samples[q][1] - y1); if (!best || sc2 < best[1]) best = [q, sc2]; } } if (best && !(exitHook && swimZone(inWater(exitI, .9 * ppm)))) exitI = best[0]; }
-    var deepI = g.nearest(x1 - pw * .16, y1), sideI = g.nearest(cx, y1), farI = g.nearest(x1 - pw * .2, y0);
+    var deepI = hop ? (hop.horiz ? g.nearest(hop.centre[0], y1) : g.nearest(x1, hop.centre[1])) : g.nearest(x1 - pw * .16, y1), sideI = g.nearest(cx, y1), farI = hop ? (hop.horiz ? g.nearest(hop.centre[0], y0) : g.nearest(x0, hop.centre[1])) : g.nearest(x1 - pw * .2, y0);
     if (g.nat) { [deepI, sideI, farI].forEach(function(v, idx){ var tries = 0, i2 = v; while (!swimZone(inWater(i2, ppm)) && tries++ < N) i2 = (i2 + 3) % N; if (idx === 0) deepI = i2; else if (idx === 1) sideI = i2; else farI = i2; }); }
     var loungeHook = hookOf('lounger'), tableHook = hookOf('table');
     var homeA = loungeHook ? g.nearest(loungeHook.x, loungeHook.y) : g.nearest(x0 + pw * .1, y1), homeB = tableHook ? g.nearest(tableHook.x, tableHook.y) : g.nearest(x0, cy - ph * .2);
@@ -420,5 +421,5 @@
   }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') wire();
 
-  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, skins: SKINS, version: '1.153.0' });
+  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, skins: SKINS, version: '1.154.0' });
 })(typeof window !== 'undefined' ? window : globalThis);

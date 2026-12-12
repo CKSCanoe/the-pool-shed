@@ -238,6 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Hopper where it really is · v1.154.0 · built
+
+Owner showed (12 Dec 2026) a liner maker's specification for a 12 x 24 ft hopper pool (5 ft slope to a 4 x 4 ft deep floor, a 7 ft long slope, 8 ft of shallow floor, 6 ft deep, 4 ft walls) and said the system "puts it in the wrong place", asking for it to be "adjustable and be able to rotate and move". Findings: the Quote Studio plan drew a fixed trapezoid in the middle and the painting a darker patch on the right, so the two did not even agree; the saved shallow floor and slope lengths (also sent by the site survey) were not used by either; the depth labels, default steps and the diver always assumed the deep end was on the right; and sizes such as 7.32 m or 1.17 m could not be saved because the size fields only accepted 0.1 m or 0.05 m steps.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| HP1 | One hopper model for the plan, the painting and the customer page: which wall the deep end is at, the slope from the deep-end wall to the deep floor, the deep floor's length, width and position across, the long slope and the flat shallow floor, always adding up to the pool. A survey's shallow floor and slope lengths are kept; the rest is split 5 to 4 between the deep-end slope and the deep floor, a third of the width wide, as on a typical liner drawing (the 24 x 12 ft example comes out exactly: 5, 4, 7 and 8 ft) | **New · Tested** | `test-hopper-v1154` |
+| HP2 | On the Pool layout step the plan shows the deep floor with slope lines to the corners and the line where the shallow floor starts, like the liner drawing. Drag the deep floor to move it, drag its round corner to size it; Turn ↺, Turn ↻ (deep end to any wall), Swap ends, Centre across and Standard layout. Deep end, deep-end slope, deep floor length, width and off-centre, and shallow floor length can be typed; the long slope is worked out | **New · Tested in a real browser** | `test-hopper-browser-v1154` (22 checks): 24 x 12 ft typed and saved exactly; dragged, sized, turned round all four walls |
+| HP3 | Side section through the deep floor under the plan, every length in metres and feet, with the wall and deep floor depths | **New · Tested in a real browser** | 1.52 m · 5′, 1.22 m · 4′, 2.14 m · 7′, 2.44 m · 8′ |
+| HP4 | The painting draws the hopper where it is: slope faces in their own washes, a darker deep floor and fine ink lines to the corners. "shallow" and "deep" sit over their own ends; default corner or full-width steps and the sun ledge go to the shallow end; the swimmer dives in beside the deep floor and climbs out at the shallow end. The customer page shows the same | **New · Tested in a real browser** | customer page hopper identical to the editor's |
+| HP5 | Pool sizes and depths now save with any figure (7.32 m, 1.17 m), so converted feet and inches can be entered | **Fixed · Tested in a real browser** | — |
+| HP6 | A long footer under the painting (a customer name, the shape and a finish) no longer runs into the small note beside it: the note moves up a line only when they would touch | **Fixed · Tested** | measured in Chrome; paintings without the overlap are unchanged |
+| HP7 | Natural pools never draw a hopper; every other shape paints exactly as in v1.153 | **Tested** | byte-for-byte comparison |
+| HP8 | App release | **Built · not yet released** | — |
+
 ## Life in the painting, indoor pools, coping and paving · v1.153.0 · deployed
 
 Owner asked (12 Dec 2026) for the pool layout to be "completely custom like the colour of coping stones to the paving slabs and what type", and, once the design is done, for animations showing "how the components work", a woman or man in a swimming costume jumping in, people walking around, birds and wildlife for natural and normal pools, a dog walking round the pool, reaching "the different audience", professional and with "the wow factor", keeping the watercolour style. Then for a toggle so the design is indoor or outdoor and "reflects that enviroment". Findings: the coping and paving were painted in a fixed sandstone guessed from the quote's wording; the painting was still; there was no indoor setting.
