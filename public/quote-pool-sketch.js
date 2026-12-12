@@ -1,4 +1,4 @@
-/* Pool Shed v1.155.0 — The customer's pool, painted as a watercolour garden plan seen from above.
+/* Pool Shed v1.156.0 — The customer's pool, painted as a watercolour garden plan seen from above.
    Turns a quote's pool layout and the customer's current choices into an artist's watercolour impression on paper:
    the pool's own shape and size with water tinted by the chosen finish, coping and a stone or porcelain terrace,
    loosely painted planting, boulders and loungers, and each chosen feature (steps, sun ledge, bench, cover, lights, heating, plant
@@ -372,7 +372,8 @@
     ['shower', 'Outdoor shower', 'around', 'deck', 1.1], ['balance', 'Balance tank', 'around', 'deck', 1.6], ['cleaner', 'Robot cleaner', 'around', 'floor', .7],
     ['gravelskimmer', 'In-gravel skimmer', 'natural', 'floor', .7], ['airlift', 'Airlift', 'natural', 'floor', .5], ['gravelpipes', 'Gravel filter pipes', 'natural', 'floor', 2.4],
     ['pump', 'Circulation pump', 'natural', 'deck', .8], ['sieve', 'Sieve pre-filter', 'natural', 'deck', .9], ['phosphate', 'Phosphate filter', 'natural', 'deck', .8],
-    ['flushvalve', 'Flush valve', 'natural', 'deck', .4], ['swimentry', 'Swim entry strip', 'natural', 'wall', 1.6], ['jetty', 'Timber jetty', 'natural', 'wall', 2.4], ['boulders', 'Edge boulders', 'natural', 'wall', 1.8]
+    ['flushvalve', 'Flush valve', 'natural', 'deck', .4], ['drumfilter', 'Drum filter', 'natural', 'deck', 1.2], ['matfilter', 'Biofilter (layered mesh boards)', 'natural', 'deck', 1.5],
+    ['uv', 'UV clarifier', 'natural', 'deck', .9], ['oxygenator', 'Oxygenator (air pump)', 'natural', 'floor', .5], ['swimentry', 'Swim entry strip', 'natural', 'wall', 1.6], ['jetty', 'Timber jetty', 'natural', 'wall', 2.4], ['boulders', 'Edge boulders', 'natural', 'wall', 1.8]
   ].map(function(c){ return Object.freeze({ type: c[0], label: c[1], group: c[2], kind: c[3], m: c[4] }); });
   var COMPONENT_GROUPS = Object.freeze({ water: 'In the water', entry: 'Getting in and seating', play: 'Water features and play', safety: 'Covers and safety', around: 'Around the pool', natural: 'Natural pool parts' });
   var COMP_BY = {}; COMPONENTS.forEach(function(c){ COMP_BY[c.type] = c; });
@@ -419,6 +420,10 @@
       case 'pump': return { c: cR(-12, -9, 24, 18, '#6f8a97', .85, 4) + cC(-3, 0, 6, '#a9bcc6', .95) + cR(6, -4, 7, 8, '#4c5d66', .8, 1), w: '', i: iR(-12, -9, 24, 18, 4) + iC(-3, 0, 6) + iR(6, -4, 7, 8, 1) };
       case 'sieve': return { c: cR(-14, -11, 28, 22, '#d7dfe3', .9, 3) + cS('M-9 8 Q0 -14 9 8', '#7c8c95', 2, .7), w: '', i: iR(-14, -11, 28, 22, 3) + iP('M-9 8 Q0 -14 9 8 M-6 8 Q0 -7 6 8') };
       case 'phosphate': return { c: cC(0, 0, 12, '#e3e6d8', .95) + cC(0, 0, 7, '#c9d1a8', .8), w: '', i: iC(0, 0, 12) + iP('M-2.5 4 V-4.5 H1 Q4 -4.5 4 -1.5 Q4 1.5 1 1.5 H-2.5') };
+      case 'drumfilter': return { c: cR(-16, -12, 32, 24, '#d7dfe3', .9, 3) + cC(0, 0, 8.5, '#9fb3bd', .9) + cS('M-6 -6 L6 6 M-6 6 L6 -6 M0 -8.5 V8.5 M-8.5 0 H8.5', '#eef3f5', 1.2, .8), w: '', i: iR(-16, -12, 32, 24, 3) + iC(0, 0, 8.5) + iP('M-6 -6 L6 6 M-6 6 L6 -6') };
+      case 'matfilter': return { c: cR(-19, -12, 38, 24, '#4a5d66', .85, 3) + cS('M-11 -9 V9 M-4 -9 V9 M3 -9 V9 M10 -9 V9', '#d6e3e8', 2.4, .9), w: '', i: iR(-19, -12, 38, 24, 3) + iP('M-11 -9 V9 M-4 -9 V9 M3 -9 V9 M10 -9 V9') };
+      case 'uv': return { c: cR(-16, -6, 32, 12, '#d9dee2', .95, 6) + cR(-10, -2.2, 20, 4.4, '#b48cff', .8, 2) + cC(-16, 0, 3.5, '#5c6b75', .9) + cC(16, 0, 3.5, '#5c6b75', .9), w: '', i: iR(-16, -6, 32, 12, 6) + iP('M-10 0 H10') };
+      case 'oxygenator': return { c: '', w: cC(0, 0, 14, FOAM, .22) + cC(0, 0, 6, '#6f7f88', .8) + cC(-5, -9, 1.8, FOAM) + cC(4, -12, 1.5, FOAM) + cC(8, -5, 2, FOAM) + cC(-8, 4, 1.6, FOAM) + cC(3, 9, 1.4, FOAM), i: iC(0, 0, 6) + iC(0, 0, 2.5) };
       case 'flushvalve': return { c: cC(0, 0, 9, '#c9a24a', .9) + cC(0, 0, 3, '#7a5a1e', .9), w: '', i: iC(0, 0, 9) + iP('M0 -9 V9 M-9 0 H9') };
       case 'swimentry': return { c: cR(-9, -16, 18, 16, '#b98a5e', .85, 1), w: cR(-9, 0, 18, 22, '#b98a5e', .55, 1), i: iR(-9, -16, 18, 38, 1) + iP('M-9 -8 H9 M-9 0 H9 M-9 8 H9 M-9 15 H9') };
       case 'jetty': { var jt = cR(-14, -18, 28, 38, '#b98a5e', .9, 1); return { c: jt, w: jt + cR(-11, 20, 22, 4, DEEP, .15), i: iR(-14, -18, 28, 38, 1) + iP('M-14 -10 H14 M-14 -2 H14 M-14 6 H14 M-14 13 H14') }; }
@@ -993,5 +998,5 @@
   }
   function shapeName(s){ s = String(s || 'rectangle').toLowerCase(); return ({ rectangle: 'Rectangle', roman: 'Roman end', oval: 'Oval', kidney: 'Kidney', lshape: 'L-shape', 'l-shape': 'L-shape', hopper: 'Rectangle with hopper', custom: 'Freeform' })[s] || 'Rectangle'; }
 
-  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.155.0' });
+  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.156.0' });
 })(typeof window !== 'undefined' ? window : globalThis);

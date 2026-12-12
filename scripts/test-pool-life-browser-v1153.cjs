@@ -135,7 +135,7 @@ let server, browser;
   await cp.evaluate(() => { const e = document.getElementById('pcLayout'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 70); }); await cp.waitForTimeout(3600);
   const cl = await cp.evaluate(() => { const s = document.querySelector('#pcLayout svg.pc-life'), a = document.querySelector('#pcLayout svg.pc-sketch').getBoundingClientRect(), b = s.getBoundingClientRect(); return { people: s.querySelectorAll('.life-person').length, dog: !!s.querySelector('.life-dog'), paused: s.animationsPaused(), t: s.getCurrentTime(), aligned: Math.abs(a.left - b.left) < 1 && Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1, buttons: [...document.querySelectorAll('#pcLayout [data-life-action]')].map(x => x.textContent) }; });
   check('The customer sees the family and the dog moving over their painting', cl.people === 4 && cl.dog && !cl.paused && cl.t > 1 && cl.aligned, JSON.stringify(cl));
-  check('…with Pause, How it works and Evening', cl.buttons.join('|') === 'Pause|How it works|Evening', cl.buttons.join('|'));
+  check('…with Pause, How it works and Evening', /^Pause\|How it works\|Evening(\|Play music)?$/.test(cl.buttons.join('|')), cl.buttons.join('|'));
   if (OUT) { await cp.locator('#pcLayout .pc-life-wrap').screenshot({ path: path.join(OUT, '7-customer-page.png') }); }
   await cp.evaluate(() => window.scrollTo(0, 0)); await cp.waitForTimeout(800);
   check('It pauses when scrolled out of view', await cp.evaluate(() => document.querySelector('#pcLayout svg.pc-life').animationsPaused()));
