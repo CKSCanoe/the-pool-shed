@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '1.153.0');
+assert.equal(pkg.version, '1.154.0');
 
 const ws = read('public/quote-studio-workspace.js');
 const fn = name => { const i = ws.indexOf('function ' + name + '('); assert.ok(i >= 0, name + ' exists'); return ws.slice(i, ws.indexOf('\n', i)); };
@@ -25,7 +25,7 @@ assert.ok(/isFinite\(n\)&&n>=min\?n:null/.test(live), 'empty or odd values while
 assert.ok(/#qsSiteForm/.test(live) && /#qsSiteItemForm/.test(live) || (/getElementById\('qsSiteForm'\)/.test(live) && /getElementById\('qsSiteItemForm'\)/.test(live)), 'garden and item forms repaint as you type too');
 assert.ok(/setTimeout\(/.test(repaint) && /form\.isConnected/.test(repaint), 'repaints just after typing stops, only while the step is open');
 assert.ok(/document\.addEventListener\('input',e=>\{if\(e\.target\.closest\('#qsLayoutForm,#qsSiteForm,#qsSiteItemForm,#qsNaturalForm'\)\)repaintLayoutFromForm\(/.test(ws), 'typing in any layout box repaints');
-assert.ok(/'\+siteView\(qt,l\)\+naturalView\(qt,l\)\+surroundView\(qt,l\)\+lifeView\(qt,l\)\+layoutPainting\(qt,l\)\+'<\/main>/.test(ws), 'the garden plan sits between the pool plan and the painting');
+assert.ok(/(?:'|\))\+siteView\(qt,l\)\+naturalView\(qt,l\)\+surroundView\(qt,l\)\+lifeView\(qt,l\)\+layoutPainting\(qt,l\)\+'<\/main>/.test(ws), 'the garden plan sits between the pool plan and the painting');
 assert.ok(/data-qs-drag="comp"/.test(ws) && /data-qs-drag="site-item"/.test(ws) && /data-qs-drag="site-pool"/.test(ws), 'pool features, garden items and the pool can be dragged');
 assert.ok(/document\.addEventListener\('pointerdown'/.test(ws) && /document\.addEventListener\('pointercancel'/.test(ws) && /engine\.touch\(qt\);renderNow\(\)\}/.test(ws.slice(ws.indexOf('function dragApply('), ws.indexOf("document.addEventListener('pointerdown'"))), 'a drag is saved once, as one undo step');
 assert.ok(/Garden plan removed\. Press Undo to bring it back\./.test(ws) && /removed\. Press Undo to bring it back\.'\)\}else if\(a==='site-item-rotate'\)/.test(ws), 'removals say Undo brings them back');

@@ -1,4 +1,4 @@
-/* Pool Shed v1.153.0 — The customer's pool, painted as a watercolour garden plan seen from above.
+/* Pool Shed v1.154.0 — The customer's pool, painted as a watercolour garden plan seen from above.
    Turns a quote's pool layout and the customer's current choices into an artist's watercolour impression on paper:
    the pool's own shape and size with water tinted by the chosen finish, coping and a stone or porcelain terrace,
    loosely painted planting, boulders and loungers, and each chosen feature (steps, sun ledge, bench, cover, lights, heating, plant
@@ -264,6 +264,38 @@
   ]);
   var PAVING_PATTERNS = Object.freeze({ random: 'Random sizes', grid: 'Grid', stretcher: 'Stretcher bond', herringbone: 'Herringbone', basket: 'Basket weave', planks: 'Boards', none: 'Seamless' });
   var COPING_BY = {}, PAVING_BY = {}; COPING_TYPES.forEach(function(t){ COPING_BY[t.id] = t; }); PAVING_TYPES.forEach(function(t){ PAVING_BY[t.id] = t; });
+  // v1.154 The hopper: a deep floor with slopes up to the walls on every side, set where it really is (as on a liner
+  // maker's drawing). Measured along the pool from the deep-end wall: the slope down to the deep floor, the deep floor,
+  // the long slope up, then the flat shallow floor. The deep end can be at any of the four walls. A survey's shallow floor
+  // and slope lengths are kept; what is left is split 5 to 4 between the deep-end slope and the deep floor, and the floor is a
+  // third of the width, as on a typical liner drawing (24 x 12 ft: 5 ft slope, 4 x 4 ft floor, 7 ft slope, 8 ft shallow).
+  var DEEP_ENDS = ['right', 'bottom', 'left', 'top'];
+  function hopperOf(layout){
+    layout = layout || {};
+    if (String(layout.shape || '').toLowerCase() !== 'hopper' || String(layout.kind || '') === 'natural') return null;
+    var L = num(layout.length, 10), W = num(layout.width, 4), h = layout.hopper && typeof layout.hopper === 'object' ? layout.hopper : {};
+    var deepEnd = DEEP_ENDS.indexOf(h.deepEnd) >= 0 ? h.deepEnd : 'right', horiz = deepEnd === 'left' || deepEnd === 'right';
+    var along = horiz ? L : W, across = horiz ? W : L, given = function(v){ var x = Number(v); return v !== '' && v != null && isFinite(x) && x >= 0 ? x : null; };
+    var cl = function(v, a, b){ return Math.max(a, Math.min(b, v)); }, rd = function(v){ return Math.round(v * 100) / 100; };
+    var shallow = given(layout.shallowLength), slope = given(layout.slopeLength), from = given(h.from), len = given(h.len), wid = given(h.wid), off = Number(h.off) || 0;
+    if (from == null || len == null) {
+      if (shallow != null && slope != null && along - shallow - slope >= .9) { var rest = along - shallow - slope; if (from == null && len == null) { from = rest * 5 / 9; len = rest * 4 / 9; } else if (from == null) from = rest - Math.min(len, rest - .3); else len = rest - Math.min(from, rest - .3); }
+      else { if (from == null) from = along * 5 / 24; if (len == null) len = cl(along * 4 / 24, .6, along * .4); }
+    }
+    if (shallow == null || from + len + shallow + .3 > along) shallow = shallow != null && along - from - len - .3 >= 0 ? cl(shallow, 0, along - from - len - .3) : along / 3;
+    len = cl(len, .5, Math.max(.5, along - .9)); from = cl(from, .3, Math.max(.3, along - len - .3)); shallow = cl(shallow, 0, Math.max(0, along - from - len - .3));
+    if (wid == null) wid = across / 3; wid = cl(wid, .5, Math.max(.5, across - .5));
+    var room = Math.max(0, (across - wid) / 2 - .25); off = cl(off, -room, room);
+    return { deepEnd: deepEnd, horiz: horiz, L: L, W: W, along: along, across: across, from: rd(from), len: rd(len), wid: rd(wid), off: rd(off), shallow: rd(shallow), slope: rd(along - from - len - shallow) };
+  }
+  // Points of the hopper inside a pool drawn in the box x0..x1, y0..y1: the deep floor's corners, the deep-end corners,
+  // where the long slope meets the shallow floor, and a map from metres (along, across) to the drawing.
+  function hopperPoints(h, x0, y0, x1, y1){
+    var kx = (x1 - x0) / h.L, ky = (y1 - y0) / h.W;
+    var map = function(u, v){ return h.deepEnd === 'right' ? [x1 - u * kx, y0 + v * ky] : h.deepEnd === 'left' ? [x0 + u * kx, y0 + v * ky] : h.deepEnd === 'top' ? [x0 + v * kx, y0 + u * ky] : [x0 + v * kx, y1 - u * ky]; };
+    var c = h.across / 2 + h.off, a = c - h.wid / 2, b = c + h.wid / 2, u0 = h.from, u1 = h.from + h.len, ub = h.along - h.shallow;
+    return { map: map, kx: kx, ky: ky, floor: [map(u0, a), map(u0, b), map(u1, b), map(u1, a)], deep: [map(0, 0), map(0, h.across)], brk: [map(ub, 0), map(ub, h.across)], shallowWall: [map(h.along, 0), map(h.along, h.across)], centre: map(u0 + h.len / 2, c) };
+  }
   function surroundOf(layout){
     var s = layout && layout.surround; if (!s || typeof s !== 'object') return null;
     var out = {}, c = s.coping || {}, p = s.paving || {};
@@ -504,7 +536,7 @@
     opts = opts || {};
     var layout = opts.layout || {}, seed = hash((opts.seed || '') + '|' + (layout.shape || '')), r = rng(seed);
     var L = num(layout.length, 10), Wd = num(layout.width, 4), shallow = num(layout.shallowDepth, 1.1), deep = num(layout.deepDepth, 1.8);
-    var info = interpret(opts.choices), P = info.picked, fin = FINISH_BY[String(layout.finish || '')] || null, nat = natOf(layout), sur = surroundOf(layout), indoor = String(layout.setting || '') === 'indoor' && !nat, pavChosen = !!(sur && sur.paving);
+    var info = interpret(opts.choices), P = info.picked, fin = FINISH_BY[String(layout.finish || '')] || null, nat = natOf(layout), sur = surroundOf(layout), hop = hopperOf(layout), indoor = String(layout.setting || '') === 'indoor' && !nat, pavChosen = !!(sur && sur.paving);
     // An indoor pool sits in a pool hall: anti-slip porcelain floor tiles unless another floor is chosen.
     if (indoor && !pavChosen) sur = { coping: sur && sur.coping, paving: surroundOf({ surround: { paving: { type: 'porcelain', colour: 'lightgrey', pattern: 'grid' } } }).paving };
     var lifeOn = !!(opts.life && root.PoolShedPoolLife), lifeScene = lifeOn ? root.PoolShedPoolLife.scene(layout) : null, lifeHooks = [], lifeAvoid = [], natLilies = [], natBog = null, lightsDefault = [];
@@ -628,7 +660,15 @@
     if (pattern === 'print') inPoolC.push('<path d="' + shapePath + '" fill="none" stroke="#ffffff" stroke-opacity=".32" stroke-width="10" stroke-dasharray="4 3"/>');
     if (pattern === 'stone') for (var st2 = 0; st2 < 26; st2++) inPoolC.push('<rect x="' + n1(x0 + r() * pw) + '" y="' + n1(y0 + r() * ph) + '" width="' + n1(14 + r() * 26) + '" height="' + n1(10 + r() * 18) + '" rx="3" fill="#ffffff"' + op(.07 + r() * .06) + '/>');
     if (pattern === 'quartz') for (var qd = 0; qd < 90; qd++) inPoolC.push('<circle cx="' + n1(x0 + r() * pw) + '" cy="' + n1(y0 + r() * ph) + '" r="' + n1(.6 + r() * 1.1) + '" fill="#ffffff"' + op(.35) + '/>');
-    if (String(layout.shape || '').toLowerCase() === 'hopper') inPoolC.push('<rect x="' + n1(x0 + pw * .55) + '" y="' + n1(y0 + ph * .22) + '" width="' + n1(pw * .36) + '" height="' + n1(ph * .56) + '" rx="22" fill="' + wat[1] + '"' + op(.25) + '/>');
+    if (hop) (function(){
+      // The deep zone darkens towards the deep floor; each slope face takes its own wash, lit from the top left; fine ink
+      // lines run from the floor's corners to the corners, as on the liner drawing.
+      var hp = hopperPoints(hop, x0, y0, x1, y1), F = hp.floor, D = hp.deep, B = hp.brk, poly = function(pts, o){ return '<path d="M' + pts.map(function(p){ return n1(p[0]) + ' ' + n1(p[1]); }).join('L') + 'Z" fill="' + wat[1] + '"' + op(o) + '/>'; };
+      var faces = [[D[0], D[1], F[1], F[0]], [D[0], F[0], F[3], B[0]], [D[1], B[1], F[2], F[1]], [F[3], F[2], B[1], B[0]]], lit = function(f){ var mx = (f[0][0] + f[1][0] + f[2][0] + f[3][0]) / 4 - (F[0][0] + F[2][0]) / 2, my = (f[0][1] + f[1][1] + f[2][1] + f[3][1]) / 4 - (F[0][1] + F[2][1]) / 2, d = Math.hypot(mx, my) || 1; return (mx + my) / d; };
+      inPoolC.push('<g class="pc-sketch-hopper">' + faces.map(function(f, i){ return poly(f, i === 3 ? .1 : n1(.17 + lit(f) * .05)); }).join('') + poly(F, .34) + '</g>');
+      var hl = function(a, b2){ return line(a[0], a[1], b2[0], b2[1], r, { width: .7, color: WC.ink, single: true, amt: .4 }); };
+      inkL.push('<g class="pc-sketch-hopper-ink" clip-path="url(#' + uid + 'Pool)" stroke-opacity=".55">' + hl(F[0], F[1]) + hl(F[1], F[2]) + hl(F[2], F[3]) + hl(F[3], F[0]) + hl(F[0], D[0]) + hl(F[1], D[1]) + hl(F[2], B[1]) + hl(F[3], B[0]) + '<path d="M' + n1(B[0][0]) + ' ' + n1(B[0][1]) + 'L' + n1(B[1][0]) + ' ' + n1(B[1][1]) + '" stroke="' + WC.ink + '" stroke-width=".8" stroke-dasharray="5 6" stroke-opacity=".7" fill="none"/></g>');
+    })();
     inkL.push(ink_(outline, true, 1.5), ink_(samples.map(function(p, i){ return outward(i, copW); }), true, 1));
     if (sur && sur.coping) (function(){
       // The chosen coping: joints at its real length, and its texture.
@@ -712,15 +752,17 @@
       for (var t in CHOICE_OF) if (CHOICE_OF[t] === g && placedType[t]) return t;
       return null;
     }
-    var stepsW = 0;
+    var stepsW = 0, shSide = hop ? ({ right: 'left', left: 'right', top: 'bottom', bottom: 'top' })[hop.deepEnd] : 'left';
     if (pick('steps') && !ownerOf('steps')) {
       var s = pick('steps');
-      if (s.key === 'steps-full') { stepsW = 54; var fs = '', fi = ''; for (var q = 0; q < 3; q++) { fs += '<rect x="' + n1(x0 + q * 18) + '" y="' + n1(y0) + '" width="18" height="' + n1(ph) + '" fill="#fffdf6"' + op(.42 - q * .11) + '/>'; fi += line(x0 + q * 18 + 18, y0 + 2, x0 + q * 18 + 18, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }); } feature(s.key, fs, fi, [x0 + 27, cy], s.label, true); lifeHooks.push({ t: 'steps', x: x0, y: cy }); }
-      else { var c = samples[nearest(x0, y1)], cs = '', cin = '';
+      if (s.key === 'steps-full' && shSide !== 'left') { stepsW = 54; var fs3 = '', fi3 = '', vert = shSide === 'right'; for (var q3 = 0; q3 < 3; q3++) { var e3 = shSide === 'right' ? x1 - (q3 + 1) * 18 : shSide === 'bottom' ? y1 - (q3 + 1) * 18 : y0 + q3 * 18, k3 = shSide === 'top' ? e3 + 18 : e3; fs3 += vert ? '<rect x="' + n1(e3) + '" y="' + n1(y0) + '" width="18" height="' + n1(ph) + '" fill="#fffdf6"' + op(.42 - q3 * .11) + '/>' : '<rect x="' + n1(x0) + '" y="' + n1(e3) + '" width="' + n1(pw) + '" height="18" fill="#fffdf6"' + op(.42 - q3 * .11) + '/>'; fi3 += vert ? line(k3, y0 + 2, k3, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }) : line(x0 + 2, k3, x1 - 2, k3, r, { width: .9, color: WC.ink, single: true, amt: .5 }); } var sa = shSide === 'right' ? [x1 - 27, cy] : shSide === 'bottom' ? [cx, y1 - 27] : [cx, y0 + 27], sw3 = shSide === 'right' ? [x1, cy] : shSide === 'bottom' ? [cx, y1] : [cx, y0]; feature(s.key, fs3, fi3, sa, s.label, true); lifeHooks.push({ t: 'steps', x: sw3[0], y: sw3[1] }); }
+      else if (s.key === 'steps-full') { stepsW = 54; var fs = '', fi = ''; for (var q = 0; q < 3; q++) { fs += '<rect x="' + n1(x0 + q * 18) + '" y="' + n1(y0) + '" width="18" height="' + n1(ph) + '" fill="#fffdf6"' + op(.42 - q * .11) + '/>'; fi += line(x0 + q * 18 + 18, y0 + 2, x0 + q * 18 + 18, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }); } feature(s.key, fs, fi, [x0 + 27, cy], s.label, true); lifeHooks.push({ t: 'steps', x: x0, y: cy }); }
+      else { var scn = shSide === 'right' ? [x1, y1] : shSide === 'top' ? [x0, y0] : [x0, y1], c = samples[nearest(scn[0], scn[1])], cs = '', cin = '', a0 = shSide === 'right' ? -Math.PI : shSide === 'top' ? 0 : -Math.PI / 2;
         // In a natural pool, swimmers get in from the swim zone, never through the planting: use the wall point nearest the shallow corner that opens onto swimming water.
-        if (natZone) { var bestS = null; samples.forEach(function(p){ var dx = cx - p[0], dy = cy - p[1], dd = Math.sqrt(dx * dx + dy * dy) || 1; if (natZone(p[0] + dx / dd * 40, p[1] + dy / dd * 40) === 's') { var sc = Math.abs(p[0] - x0) + Math.abs(p[1] - y1); if (!bestS || sc < bestS[1]) bestS = [p, sc]; } }); if (bestS) c = bestS[0]; } for (var q2 = 3; q2 >= 1; q2--) { cs += '<circle cx="' + n1(c[0]) + '" cy="' + n1(c[1]) + '" r="' + (24 * q2) + '" fill="#fffdf6"' + op(.26) + '/>'; cin += '<g clip-path="url(#' + uid + 'Pool)">' + ink(circlePts(c[0], c[1], 24 * q2, 24 * q2, -Math.PI / 2, 0, 10), false, r, { step: 8, amt: .5, width: .9, color: WC.ink, single: true }) + '</g>'; } feature(s.key, cs, cin, [c[0] + 40, c[1] - 36], s.label, true); lifeHooks.push({ t: 'steps', x: c[0], y: c[1] }); }
+        if (natZone) { var bestS = null; samples.forEach(function(p){ var dx = cx - p[0], dy = cy - p[1], dd = Math.sqrt(dx * dx + dy * dy) || 1; if (natZone(p[0] + dx / dd * 40, p[1] + dy / dd * 40) === 's') { var sc = Math.abs(p[0] - x0) + Math.abs(p[1] - y1); if (!bestS || sc < bestS[1]) bestS = [p, sc]; } }); if (bestS) c = bestS[0]; } for (var q2 = 3; q2 >= 1; q2--) { cs += '<circle cx="' + n1(c[0]) + '" cy="' + n1(c[1]) + '" r="' + (24 * q2) + '" fill="#fffdf6"' + op(.26) + '/>'; cin += '<g clip-path="url(#' + uid + 'Pool)">' + ink(circlePts(c[0], c[1], 24 * q2, 24 * q2, a0, a0 + Math.PI / 2, 10), false, r, { step: 8, amt: .5, width: .9, color: WC.ink, single: true }) + '</g>'; } feature(s.key, cs, cin, [c[0] + (shSide === 'right' ? -40 : 40), c[1] + (shSide === 'top' ? 36 : -36)], s.label, true); lifeHooks.push({ t: 'steps', x: c[0], y: c[1] }); }
     }
-    if (pick('ledge') && !ownerOf('ledge')) { var lw = pw * .16, lx = x0 + stepsW; feature('sun-ledge', '<rect x="' + n1(lx) + '" y="' + n1(y0) + '" width="' + n1(lw) + '" height="' + n1(ph) + '" fill="#e4f6f9"' + op(.55) + '/>', line(lx + lw, y0 + 2, lx + lw, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }) + wcLoungerInk(lx + 10, y0 + ph * .2, false, r), [lx + lw * .5, y0 + ph * .64], pick('ledge').label, true); inPoolC.push(wcLounger(lx + 10, y0 + ph * .2, false, '#3f9fb0', r)); }
+    if (pick('ledge') && !ownerOf('ledge') && shSide !== 'left') { var lv = shSide === 'right', ld = (lv ? pw : ph) * .16, le = shSide === 'right' ? x1 - stepsW - ld : shSide === 'bottom' ? y1 - stepsW - ld : y0 + stepsW, lin = shSide === 'top' ? le + ld : le, lxy = lv ? [le + 10, y0 + ph * .2] : [x0 + pw * .2, le + Math.max(2, (ld - 30) / 2)]; feature('sun-ledge', lv ? '<rect x="' + n1(le) + '" y="' + n1(y0) + '" width="' + n1(ld) + '" height="' + n1(ph) + '" fill="#e4f6f9"' + op(.55) + '/>' : '<rect x="' + n1(x0) + '" y="' + n1(le) + '" width="' + n1(pw) + '" height="' + n1(ld) + '" fill="#e4f6f9"' + op(.55) + '/>', (lv ? line(lin, y0 + 2, lin, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }) : line(x0 + 2, lin, x1 - 2, lin, r, { width: .9, color: WC.ink, single: true, amt: .5 })) + wcLoungerInk(lxy[0], lxy[1], false, r), lv ? [le + ld * .5, y0 + ph * .64] : [x0 + pw * .64, le + ld * .5], pick('ledge').label, true); inPoolC.push(wcLounger(lxy[0], lxy[1], false, '#3f9fb0', r)); }
+    else if (pick('ledge') && !ownerOf('ledge')) { var lw = pw * .16, lx = x0 + stepsW; feature('sun-ledge', '<rect x="' + n1(lx) + '" y="' + n1(y0) + '" width="' + n1(lw) + '" height="' + n1(ph) + '" fill="#e4f6f9"' + op(.55) + '/>', line(lx + lw, y0 + 2, lx + lw, y1 - 2, r, { width: .9, color: WC.ink, single: true, amt: .5 }) + wcLoungerInk(lx + 10, y0 + ph * .2, false, r), [lx + lw * .5, y0 + ph * .64], pick('ledge').label, true); inPoolC.push(wcLounger(lx + 10, y0 + ph * .2, false, '#3f9fb0', r)); }
     if (pick('bench') && !ownerOf('bench')) { var bi0 = nearest(x0 + pw * .55, y0), bi1 = nearest(x0 + pw * .85, y0), seg = []; for (var bi = Math.min(bi0, bi1); bi <= Math.max(bi0, bi1); bi++) seg.push(inward(bi, 13)); feature('bench', '<path d="' + smooth(seg, false) + '" stroke="#effbfd" stroke-opacity=".7" stroke-width="16" fill="none" stroke-linecap="round"/>', '<g clip-path="url(#' + uid + 'Pool)">' + ink(seg.map(function(p){ return [p[0], p[1] + 8]; }), false, r, { width: .8, color: WC.ink, single: true, amt: .5 }) + '</g>', [seg[Math.floor(seg.length / 2)][0], seg[Math.floor(seg.length / 2)][1] + 28], pick('bench').label, true); }
     if (pick('massage') && !ownerOf('massage')) { var mv = ''; for (var m = 0; m < 5; m++) { var mp = inward(nearest(x0 + pw * (.57 + m * .07), y0), 20), mw = samples[nearest(x0 + pw * (.57 + m * .07), y0)]; lifeHooks.push({ t: 'jet', x: mw[0], y: mw[1], ang: 0 }); for (var bb = 0; bb < 5; bb++) mv += '<circle cx="' + n1(mp[0] + (r() - .5) * 14) + '" cy="' + n1(mp[1] + (r() - .5) * 10) + '" r="' + n1(1.6 + r() * 2.4) + '" fill="#fffdf6"' + op(.85) + '/>'; } feature('massage', mv, '', [x0 + pw * .72, y0 + 58], pick('massage').label, true); }
     if (pick('swim') && !ownerOf('swim')) { var sp = inward(nearest(x1, cy), 7), sw = ''; lifeHooks.push({ t: 'swimjet', x: sp[0], y: sp[1], ang: 90 }); for (var a2 = 0; a2 < 3; a2++) sw += '<path d="M' + n1(sp[0] - 22 - a2 * 22) + ' ' + n1(sp[1] - 15) + ' q-10 15 0 30" stroke="#fffdf6" stroke-width="3" fill="none" stroke-linecap="round" stroke-opacity="' + (.9 - a2 * .22) + '"/>'; feature('swim-jet', sw, '<circle cx="' + n1(sp[0]) + '" cy="' + n1(sp[1]) + '" r="5" fill="#fffaf0" stroke="' + WC.ink + '" stroke-width="1.2"/>', [sp[0] - 46, sp[1] - 32], pick('swim').label, true); }
@@ -836,7 +878,10 @@
     for (var sp3 = 0; sp3 < 34; sp3++) { var spc = [WC.greens[1], wat[1], WC.blooms[0], WC.stoneGlaze, WC.blooms[1]][sp3 % 5]; splat += '<circle cx="' + n1(vx + 40 + r() * (vw - 80)) + '" cy="' + n1(vy + 30 + r() * (artB - vy - 40)) + '" r="' + n1(.6 + r() * 2.4) + '" fill="' + spc + '"' + op(.35 + r() * .3) + '/>'; }
 
     // Depth notes, lettered on the coping
-    over.push('<g class="pc-sketch-dims" font-family="Georgia,serif" font-style="italic" font-size="15" fill="' + WC.ink + '"><text x="' + n1(x0 + stepsW + 8) + '" y="' + n1(y0 - copW - 10) + '">shallow ' + esc(metres(shallow)) + '</text><text x="' + n1(x1 - 8) + '" y="' + n1(y0 - copW - 10) + '" text-anchor="end">deep ' + esc(metres(deep)) + '</text></g>');
+    if (hop) { var hpL = hopperPoints(hop, x0, y0, x1, y1), dimT = function(x, y, t, anchor){ return '<text x="' + n1(x) + '" y="' + n1(y) + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(t) + '</text>'; }, lyT = y0 - copW - 10;
+      // Shallow over the shallow floor, deep over the deep floor, wherever the deep end is.
+      over.push('<g class="pc-sketch-dims" font-family="Georgia,serif" font-style="italic" font-size="15" fill="' + WC.ink + '">' + (hop.horiz ? dimT(hop.deepEnd === 'right' ? x0 + stepsW + 8 : x1 - stepsW - 8, lyT, 'shallow ' + metres(shallow), hop.deepEnd === 'right' ? '' : 'end') + dimT(Math.max(x0 + 60, Math.min(x1 - 60, hpL.centre[0])), lyT, 'deep ' + metres(deep), 'middle') : dimT(Math.max(x0 + 60, Math.min(x1 - 60, hpL.centre[0])), hop.deepEnd === 'top' ? lyT : y1 + copW + 22, 'deep ' + metres(deep), 'middle') + dimT(Math.max(x0 + 60, Math.min(x1 - 60, hpL.centre[0])), hop.deepEnd === 'top' ? y1 + copW + 22 : lyT, 'shallow ' + metres(shallow), 'middle')) + '</g>'); }
+    else over.push('<g class="pc-sketch-dims" font-family="Georgia,serif" font-style="italic" font-size="15" fill="' + WC.ink + '"><text x="' + n1(x0 + stepsW + 8) + '" y="' + n1(y0 - copW - 10) + '">shallow ' + esc(metres(shallow)) + '</text><text x="' + n1(x1 - 8) + '" y="' + n1(y0 - copW - 10) + '" text-anchor="end">deep ' + esc(metres(deep)) + '</text></g>');
     var placed = [];
     over.push('<g class="pc-sketch-marks">' + marks.map(function(mm){
       var mx2 = Math.max(vx + 40, Math.min(vr - 40, mm.x)), my2 = Math.max(vy + 36, Math.min(artB - 24, mm.y)), tries = 0;
@@ -847,9 +892,12 @@
     // Lettered in the margin, like a signed sheet
     var who = String(opts.customer || '').trim(); if (who.length > 34) who = who.slice(0, 33) + '…';
     var ty = site ? vb - 62 : vb - 50;
+    // When the two footer lines would run into each other (a long customer name, shape and finish), the small note moves up a line.
+    var footMain = ((who ? 'DESIGNED FOR ' + who.toUpperCase() + '  ·  ' : '') + metres(L) + ' × ' + metres(Wd) + '  ·  ' + shapeName(layout.shape) + (fin ? '  ·  ' + fin.label : '')).toUpperCase(), footNote = (opts.quoteId ? 'Proposal ' + opts.quoteId + ' · ' : '') + (site ? 'your garden, ' + metres(site.w) + ' × ' + metres(site.d) + ', drawn to scale from the site measurements' : 'an artist’s impression, not to scale');
+    var footClash = (site ? vb - 12 : vb - 26) - (ty + 24) < 14 && vx + 56 + footNote.length * 5.8 + 16 > vr - 56 - footMain.length * 8.2;
     over.push('<g class="pc-sketch-title" fill="' + WC.ink + '"><text x="' + n1(vr - 56) + '" y="' + n1(ty) + '" text-anchor="end" font-family="\'Snell Roundhand\',\'Segoe Script\',\'Brush Script MT\',cursive" font-size="34">' + (nat ? 'Your natural pool' : indoor ? 'Your indoor pool' : 'Your pool') + '</text>' +
-      '<text x="' + n1(vr - 56) + '" y="' + n1(ty + 24) + '" text-anchor="end" font-family="Georgia,serif" font-size="12.5" letter-spacing="1.6">' + esc(((who ? 'DESIGNED FOR ' + who.toUpperCase() + '  ·  ' : '') + metres(L) + ' × ' + metres(Wd) + '  ·  ' + shapeName(layout.shape) + (fin ? '  ·  ' + fin.label : '')).toUpperCase()) + '</text>' +
-      '<text x="' + n1(vx + 56) + '" y="' + n1(site ? vb - 12 : vb - 26) + '" font-family="Georgia,serif" font-style="italic" font-size="12.5" fill-opacity=".75">' + esc((opts.quoteId ? 'Proposal ' + opts.quoteId + ' · ' : '') + (site ? 'your garden, ' + metres(site.w) + ' × ' + metres(site.d) + ', drawn to scale from the site measurements' : 'an artist’s impression, not to scale')) + '</text></g>');
+      '<text x="' + n1(vr - 56) + '" y="' + n1(ty + 24) + '" text-anchor="end" font-family="Georgia,serif" font-size="12.5" letter-spacing="1.6">' + esc(footMain) + '</text>' +
+      '<text x="' + n1(vx + 56) + '" y="' + n1((site ? vb - 12 : vb - 26) - (footClash ? 18 : 0)) + '" font-family="Georgia,serif" font-style="italic" font-size="12.5" fill-opacity=".75">' + esc(footNote) + '</text></g>');
     if (site) over.push(scaleAndNorth());
 
     // ---- site mode painting helpers (hoisted; only called when a garden is drawn)
@@ -940,10 +988,10 @@
       '<g class="pc-sketch-ink">' + inkL.join('') + '</g></g>' +
       '<rect x="' + n1(vx) + '" y="' + n1(vy) + '" width="' + n1(vw) + '" height="' + n1(vh) + '" filter="url(#' + uid + 'Paper)"/>' + over.join('') + '</svg>';
     var life = '';
-    if (lifeOn) { try { life = root.PoolShedPoolLife.build({ layout: layout, uid: uid, seed: String(seed), vb: [vx, vy, vw, vh], ppm: ppm, box: { x0: x0, y0: y0, x1: x1, y1: y1, cx: cx, cy: cy }, copW: copW, poolPath: shapePath, samples: samples, outward: outward, inward: inward, nearest: nearest, inPool: inPool, terr: [tx0, ty0, tx1, ty1], art: lawnBox, yard: yard, room: room, hooks: lifeHooks, avoid: lifeAvoid, indoor: indoor, nat: nat ? { zoneOf: natZone, plantedAt: natPlantedAt, lilies: natLilies, bog: natBog, side: nat.side } : null }); } catch (e) { life = ''; } }
+    if (lifeOn) { try { life = root.PoolShedPoolLife.build({ layout: layout, uid: uid, seed: String(seed), vb: [vx, vy, vw, vh], ppm: ppm, box: { x0: x0, y0: y0, x1: x1, y1: y1, cx: cx, cy: cy }, copW: copW, poolPath: shapePath, samples: samples, outward: outward, inward: inward, nearest: nearest, inPool: inPool, terr: [tx0, ty0, tx1, ty1], art: lawnBox, yard: yard, room: room, hooks: lifeHooks, avoid: lifeAvoid, hopper: hop ? (function(){ var hq = hopperPoints(hop, x0, y0, x1, y1); return { deepEnd: hop.deepEnd, horiz: hop.horiz, centre: hq.centre, shallowMid: [(hq.shallowWall[0][0] + hq.shallowWall[1][0]) / 2, (hq.shallowWall[0][1] + hq.shallowWall[1][1]) / 2] }; })() : null, indoor: indoor, nat: nat ? { zoneOf: natZone, plantedAt: natPlantedAt, lilies: natLilies, bog: natBog, side: nat.side } : null }); } catch (e) { life = ''; } }
     return { svg: svg, life: life, indoor: indoor, legend: legend, finish: info.finish, finishId: fin ? fin.id : '', finishLabel: fin ? fin.label : '', coping: info.coping, surround: sur ? { coping: sur.coping ? sur.coping.label : '', paving: sur.paving ? sur.paving.label : '' } : null, keys: ['water-' + info.finish, 'coping-' + info.coping].concat(legend.map(function(l){ return l.key; })) };
   }
   function shapeName(s){ s = String(s || 'rectangle').toLowerCase(); return ({ rectangle: 'Rectangle', roman: 'Roman end', oval: 'Oval', kidney: 'Kidney', lshape: 'L-shape', 'l-shape': 'L-shape', hopper: 'Rectangle with hopper', custom: 'Freeform' })[s] || 'Rectangle'; }
 
-  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, version: '1.153.0' });
+  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.154.0' });
 })(typeof window !== 'undefined' ? window : globalThis);

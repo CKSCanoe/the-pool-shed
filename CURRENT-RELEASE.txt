@@ -1,3 +1,7 @@
+Pool Shed v1.154.0 - The hopper where it really is
+
+On the Pool layout step in Quote Studio, a hopper pool now shows its deep floor where it really is, with slope lines to the corners like a liner maker's drawing. Drag the deep floor to move it, drag its round corner to size it, turn the deep end to any wall, swap ends or centre it, or type the figures: deep-end slope, deep floor length, width and position, and shallow floor length. The long slope is worked out, and a side section shows every length in metres and feet. The customer's painting draws the hopper in the same place, with the depths, steps and swimmers at the right ends. Pool sizes such as 7.32 m now save.
+
 Pool Shed v1.153.0 - Life in the painting, indoor pools, coping and paving
 
 On the Pool layout step in Quote Studio, choose the coping and the paving: the material (8 copings, 12 pavings including block paving, setts, resin, decking and lawn), its colour and how it is laid, each with a watercolour swatch. The customer's painting lays them at their real size and lists them in the key.
