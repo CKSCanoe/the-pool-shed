@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const mod = read('public/sales-uninvoice.js'), legacy = read('public/assets/js/01-legacy-01.js'), ledger = read('public/sales-invoicing-workspace.js');
-assert.ok(read('public/index.html').includes('<script src="./sales-uninvoice.js?v=1.152.0" defer></script>'));
+assert.ok(read('public/index.html').includes('<script src="./sales-uninvoice.js?v=1.153.0" defer></script>'));
 assert.ok(read('public/index.html').indexOf('sales-uninvoice.js') > read('public/index.html').indexOf('sales-order-flow.js'), 'loads after the order flow bar');
-assert.ok(read('public/service-worker.js').includes('"./sales-uninvoice.js?v=1.152.0"'));
+assert.ok(read('public/service-worker.js').includes('"./sales-uninvoice.js?v=1.153.0"'));
 // Rules
 assert.ok(mod.includes("rpc('ps_sales_credit_create', { w: W(), p: { invoice_id: inv.id, full: true,"), 'ledger invoices are cancelled with a full credit note');
 assert.ok(mod.includes("has a payment against it. Refund or credit it in Accounting instead."), 'paid stays locked');

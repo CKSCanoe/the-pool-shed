@@ -112,7 +112,7 @@ assert.ok(S.components.filter(c => c.group === 'natural').length >= 8, 'natural 
 assert.ok(/filter\(g=>g!=='natural'\|\|natural\)/.test(ws), 'natural parts are listed only for natural pools');
 // The editor
 assert.ok(/data-qs-kind="'\+x\[0\]\+'"/.test(ws) && /\['natural','Natural pool'\]/.test(ws), 'pool type switch');
-assert.ok(/function naturalView\(qt,l\)/.test(ws) && /'\+siteView\(qt,l\)\+naturalView\(qt,l\)\+layoutPainting\(qt,l\)\+'/.test(ws), 'natural pool section sits above the painting');
+assert.ok(/function naturalView\(qt,l\)/.test(ws) && /'\+siteView\(qt,l\)\+naturalView\(qt,l\)\+surroundView\(qt,l\)\+lifeView\(qt,l\)\+layoutPainting\(qt,l\)\+'/.test(ws), 'natural pool section sits above the painting');
 assert.ok(/data-qs-plant="'\+esc\(p\.id\)\+'"/.test(ws) && /data-qs-plant-qty=/.test(ws), 'plants can be added and given a quantity');
 assert.ok(/id="qsNaturalForm"/.test(ws) && /#qsNaturalForm'\)\)repaintLayoutFromForm/.test(ws), 'zones repaint as you type');
 assert.ok(/The natural pool planting is kept if you switch back/.test(ws) && /else delete qt\.poolLayout\.kind/.test(ws), 'switching back keeps the planting');

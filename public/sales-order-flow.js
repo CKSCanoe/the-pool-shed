@@ -1,4 +1,4 @@
-/* Pool Shed v1.152.0 — sales order flow (blueprint step 2).
+/* Pool Shed v1.153.0 — sales order flow (blueprint step 2).
    Adds to the existing order page, without replacing it:
    - v1.122: four indicators like Brightpearl's (stock, shipping, invoice, payment), each set only by what was done,
      and every goods-out note as Printed → Picked → Packed → Shipped with when and who, plus its next action;

@@ -424,3 +424,21 @@ html body .pc-shell .pc-sketch-swipe { display: none; }
   html body .pc-shell .pc-sketch-sheet .pc-sketch { min-width: 640px; }
   html body .pc-shell .pc-sketch-swipe { display: block; margin: 8px 0 0; font-size: 12px; font-style: italic; color: var(--color-text-muted); text-align: center; }
 }
+
+/* v1.153 Life in the painting: the moving layer sits exactly over the painting, with its buttons below */
+html body .pc-shell .pc-life-wrap { min-width: 0; }
+html body .pc-shell .pc-life-stage { position: relative; }
+html body .pc-shell .pc-life-stage > svg.pc-life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; border-radius: 6px; }
+html body .pc-shell .pc-life-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+html body .pc-shell .pc-life-controls button { font: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; }
+html body .pc-shell .pc-life-controls button:hover, html body .pc-shell .pc-life-controls button:focus-visible { border-color: var(--color-text-primary); }
+html body .pc-shell .pc-life-controls button[data-life-action="works"][aria-pressed="true"], html body .pc-shell .pc-life-controls button[data-life-action="evening"][aria-pressed="true"] { background: var(--color-text-primary); color: var(--color-text-inverse); border-color: var(--color-text-primary); }
+@media (max-width: 760px) {
+  html body .pc-shell .pc-sketch-sheet .pc-life-stage { min-width: 640px; }
+  html body .pc-shell .pc-sketch-sheet .pc-life-stage .pc-sketch { min-width: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body .pc-shell .pc-section.pc-reveal:not(.pc-in) .pc-life { opacity: 0; }
+  html body .pc-shell .pc-section.pc-in:not(.pc-in-now) .pc-life { animation: pcSketchWash 1s ease 1.8s both; }
+}
+@media print { html body .pc-shell .pc-life-controls { display: none; } }
