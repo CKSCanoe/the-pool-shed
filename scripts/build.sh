@@ -136,7 +136,7 @@ run_node_stage "workspace and sales safety" \
   test-layout-painting-v1151.mjs \
   test-pool-components-v1152.mjs \
   test-pool-life-v1153.mjs \
-  test-hopper-v1154.mjs \
+  test-hopper-v1154.mjs test-watercolour-life-v1155.mjs \
   test-audit-device-recovery.mjs \
   test-quiet-shared-autosave-v1462.mjs \
   test-workspace-sync.mjs \

@@ -1,4 +1,4 @@
-/* Pool Shed v1.154.0 — The customer's pool, painted as a watercolour garden plan seen from above.
+/* Pool Shed v1.155.0 — The customer's pool, painted as a watercolour garden plan seen from above.
    Turns a quote's pool layout and the customer's current choices into an artist's watercolour impression on paper:
    the pool's own shape and size with water tinted by the chosen finish, coping and a stone or porcelain terrace,
    loosely painted planting, boulders and loungers, and each chosen feature (steps, sun ledge, bench, cover, lights, heating, plant
@@ -993,5 +993,5 @@
   }
   function shapeName(s){ s = String(s || 'rectangle').toLowerCase(); return ({ rectangle: 'Rectangle', roman: 'Roman end', oval: 'Oval', kidney: 'Kidney', lshape: 'L-shape', 'l-shape': 'L-shape', hopper: 'Rectangle with hopper', custom: 'Freeform' })[s] || 'Rectangle'; }
 
-  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.154.0' });
+  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.155.0' });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -5,6 +5,8 @@
 // draws the water's journey through the pipes with captions; "Evening" dims the garden and lights the pool.
 // The layer uses SVG's own animation, so the painting underneath is never repainted. It starts paused for anyone who
 // prefers reduced motion, pauses when off screen, and can be paused with a button.
+// v1.155 Redrawn in the painting's watercolour style: everything alive at its real size, people with soft shadows and
+// a lifelike walk and strokes, splashes of foam, drops and broken rings, and many more dog breeds.
 (function(root){
   'use strict';
   function hash(s){ var h = 2166136261; s = String(s || 'life'); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -18,7 +20,6 @@
   var SKINS = Object.freeze({ t1: ['Very light', '#f5d9c6', '#dfb59b'], t2: ['Light', '#ecc3a0', '#d09d79'], t3: ['Medium', '#cf9a6d', '#ad784e'], t4: ['Olive', '#b88357', '#936238'], t5: ['Brown', '#8c5a3a', '#6b4026'], t6: ['Deep brown', '#5d3c29', '#43281a'] });
   var SKIN_KEYS = ['t1', 't2', 't3', 't4', 't5', 't6'];
   var PEOPLE = Object.freeze([['none', 'No one'], ['woman', 'A woman'], ['man', 'A man'], ['couple', 'A couple'], ['two-women', 'Two women'], ['two-men', 'Two men'], ['family', 'A family with children'], ['older', 'An older couple']]);
-  var DOGS = Object.freeze([['', 'No dog'], ['golden', 'Golden retriever'], ['black', 'Black labrador'], ['chocolate', 'Chocolate labrador'], ['cream', 'Cream doodle'], ['spaniel', 'Spaniel']]);
   var HAIRS = ['#2a1c13', '#4f321e', '#7c5230', '#b98a4c', '#dcbc78', '#161616', '#9c3b1e'], GREYS = ['#c9c4bc', '#a9a49c', '#e2ded6'];
   var SUITS = ['#e04f6a', '#2f7fd6', '#f2a53a', '#2fa58a', '#7b5cd6', '#1f2b3d', '#e86f3c', '#d94f9a', '#e9c22e'];
   function has(list, v){ for (var i = 0; i < list.length; i++) if (list[i][0] === v) return true; return false; }
@@ -46,13 +47,13 @@
     });
     return { pts: pts, total: lens[lens.length - 1] || 1, D: Math.round(t * 100) / 100, phases: phases };
   }
-  function motion(ch, begin){
+  function motion(ch, begin, rot){
     var kt = ['0'], kp = [f4(ch.phases[0].l0 / ch.total)];
     ch.phases.forEach(function(ph){ kt.push(f4(ph.t1 / ch.D)); kp.push(f4(ph.l1 / ch.total)); });
     kt[kt.length - 1] = '1';
     // keyTimes must rise; nudge any equal neighbours apart a hair
     for (var i = 1; i < kt.length; i++) if (Number(kt[i]) <= Number(kt[i - 1])) kt[i] = f4(Number(kt[i - 1]) + .0001);
-    return '<animateMotion dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" rotate="auto" calcMode="linear" keyTimes="' + kt.join(';') + '" keyPoints="' + kp.join(';') + '" path="M' + ch.pts.map(function(p){ return n1(p[0]) + ' ' + n1(p[1]); }).join('L') + '"/>';
+    return '<animateMotion dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" rotate="' + (rot || 'auto') + '" calcMode="linear" keyTimes="' + kt.join(';') + '" keyPoints="' + kp.join(';') + '" path="M' + ch.pts.map(function(p){ return n1(p[0]) + ' ' + n1(p[1]); }).join('L') + '"/>';
   }
   function showWhen(ch, begin, test){
     var vals = [], kts = [];
@@ -69,84 +70,279 @@
     if (kt[kt.length - 1] !== '1') { kt.push('1'); vals.push(vals[vals.length - 1]); }
     return '<animate' + (extra || '') + ' attributeName="' + attr + '" dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" values="' + vals.join(';') + '" keyTimes="' + kt.join(';') + '"/>';
   }
+  // ---- Watercolour drawing kit. Every figure is drawn in centimetres at its real size, facing right (+x), and painted
+  // the way the garden is: loose hand-drawn shapes, a wash whose pigment pools darker at the edge, a pale glaze where the
+  // light falls and a broken pen line just off the colour. No filters, so it stays smooth on a phone.
+  function hx(c){ c = String(c).replace('#', ''); return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)]; }
+  function mix(a, b, t){ var A = hx(a), B = hx(b); return '#' + A.map(function(v, i){ var x = Math.round(v + (B[i] - v) * t); return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }
+  function curve(pts){
+    var n = pts.length, d = 'M' + n1(pts[0][0]) + ' ' + n1(pts[0][1]);
+    for (var i = 0; i < n; i++) { var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      d += 'C' + n1(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + n1(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + n1(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + n1(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + n1(p2[0]) + ' ' + n1(p2[1]); }
+    return d + 'Z';
+  }
+  function blobPts(cx, cy, rx, ry, R, wob, n){ var out = [], a0 = R() * 6.283; n = n || 9; for (var i = 0; i < n; i++) { var a = a0 + i / n * 6.283, k = 1 + (R() - .5) * (wob == null ? .14 : wob); out.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); } return out; }
+  function blob(cx, cy, rx, ry, R, wob, n){ return curve(blobPts(cx, cy, rx, ry, R, wob, n)); }
+  // A tapered limb (arm, leg, tail, wing feather) from a to b, wa wide at a and wb wide at b. Always 8 points, so two
+  // limbs can be morphed into each other to make them move.
+  function limb(a, b, wa, wb){
+    var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, vx = -uy, vy = ux, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wm = (wa + wb) / 2 * 1.06;
+    return curve([[a[0] - ux * wa * .45, a[1] - uy * wa * .45], [a[0] + vx * wa / 2, a[1] + vy * wa / 2], [m[0] + vx * wm / 2, m[1] + vy * wm / 2], [b[0] + vx * wb / 2, b[1] + vy * wb / 2], [b[0] + ux * wb * .55, b[1] + uy * wb * .55], [b[0] - vx * wb / 2, b[1] - vy * wb / 2], [m[0] - vx * wm / 2, m[1] - vy * wm / 2], [a[0] - vx * wa / 2, a[1] - vy * wa / 2]]);
+  }
+  function edgeOf(col){ return mix(col, '#2b1d12', .42); }
+  function wash(d, col, op, edge){ return '<path d="' + d + '" fill="' + col + '" fill-opacity="' + (op == null ? .9 : op) + '"' + (edge === 0 ? '' : ' stroke="' + edgeOf(col) + '" stroke-opacity="' + (edge || .42) + '" stroke-width="1.1" stroke-linejoin="round"') + '/>'; }
+  function glaze(d, op){ return '<path d="' + d + '" fill="#ffffff" fill-opacity="' + (op || .26) + '"/>'; }
+  function pen(d, w){ return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-opacity=".5" stroke-width="' + (w || .7) + '" stroke-linecap="round" stroke-dasharray="22 4 9 3" transform="translate(.6 -.5)"/>'; }
+  function ease(n){ var a = []; for (var i = 0; i < n; i++) a.push('.45 0 .55 1'); return a.join(';'); }
+  function cycle(attr, vals, dur, delay, kt){ var n = vals.length - 1, k = kt || []; if (!kt) for (var i = 0; i <= n; i++) k.push(f4(i / n)); return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + k.join(';') + '" calcMode="spline" keySplines="' + ease(n) + '" dur="' + dur + 's"' + (delay ? ' begin="' + n1(delay * 100) / 100 + 's"' : '') + ' repeatCount="indefinite"/>'; }
+  function turn(type, vals, dur, delay, kt){ var n = vals.length - 1, k = kt || []; if (!kt) for (var i = 0; i <= n; i++) k.push(f4(i / n)); return '<animateTransform attributeName="transform" type="' + type + '" values="' + vals.join(';') + '" keyTimes="' + k.join(';') + '" calcMode="spline" keySplines="' + ease(n) + '" dur="' + dur + 's"' + (delay ? ' begin="' + n1(delay * 100) / 100 + 's"' : '') + ' repeatCount="indefinite"/>'; }
+
+  // ---- Splashes and ripples, in the scene's own units: the water darkens and blooms with white foam, drops flick out
+  // and fall back, and broken rings spread and soften, easing out the way real water does.
+  function timedT(type, ch, begin, pairs){
+    var kt = [], vals = [];
+    pairs.forEach(function(p){ var f = Math.max(0, Math.min(1, p[0] / ch.D)); if (kt.length && f <= Number(kt[kt.length - 1])) f = Number(kt[kt.length - 1]) + .0002; if (f > 1) return; kt.push(f4(f)); vals.push(p[1]); });
+    if (kt[0] !== '0') { kt.unshift('0'); vals.unshift(vals[0]); }
+    if (kt[kt.length - 1] !== '1') { kt.push('1'); vals.push(vals[vals.length - 1]); }
+    var ks = []; for (var i = 1; i < kt.length; i++) ks.push('.15 .6 .35 1');
+    return '<animateTransform attributeName="transform" type="' + type + '" dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" calcMode="spline" keySplines="' + ks.join(';') + '" values="' + vals.join(';') + '" keyTimes="' + kt.join(';') + '"/>';
+  }
+  function bloom(ch, begin, t, dur, s0, s1, o, art){ return '<g opacity="0">' + timed('opacity', ch, begin, [[t - .01, 0], [t, o], [t + dur * .35, o], [t + dur, 0]]) + '<g transform="scale(' + s0 + ')">' + timedT('scale', ch, begin, [[t, s0], [t + dur, s1]]) + art + '</g></g>'; }
+  function brokenRing(R, rad, w, op){ var dash = []; for (var i = 0; i < 6; i++) dash.push(n1(4 + R() * 26), n1(2 + R() * 7)); return '<path d="' + blob(0, 0, rad, rad * .92, R, .1, 12) + '" fill="none" stroke="' + FOAM + '" stroke-opacity="' + (op || .85) + '" stroke-width="' + (w || 1.5) + '" stroke-linecap="round" stroke-dasharray="' + dash.join(' ') + '" vector-effect="non-scaling-stroke"/>'; }
+  function rippleAt(ch, begin, x, y, t, size, r, rings){
+    var out = '<g class="life-ripple" transform="translate(' + n1(x) + ' ' + n1(y) + ')">' + bloom(ch, begin, t, 1.8, .2, 1, .16, '<path d="' + blob(0, 0, size * .7, size * .62, r, .2, 10) + '" fill="#1f7f99"/>');
+    for (var i = 0; i < (rings || 2); i++) out += bloom(ch, begin, t + i * .28, 1.7 + i * .4, .12, 1 + i * .32, .8 - i * .2, brokenRing(r, size, 1.4 - i * .3));
+    return out + '</g>';
+  }
   function splashAt(ch, begin, ph, size, r){
-    var x = ph.at[0], y = ph.at[1], t = ph.t1, out = '<g class="life-splash">';
-    for (var i = 0; i < 3; i++) { var t0 = t + i * .22; out += '<circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="1" fill="none" stroke="' + FOAM + '" stroke-width="' + n1(2.2 - i * .5) + '" opacity="0">' + timed('r', ch, begin, [[t0, 1], [t0 + 1.5, size * (1.1 + i * .45)]]) + timed('opacity', ch, begin, [[t0 - .01, 0], [t0, .95], [t0 + 1.5, 0]]) + '</circle>'; }
-    for (var d = 0; d < 9; d++) { var a = d / 9 * Math.PI * 2 + r() * .4, rr = size * (.5 + r() * .45); out += '<circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="' + n1(1.2 + r() * 1.2) + '" fill="' + FOAM + '" opacity="0">' + timed('cx', ch, begin, [[t, x], [t + .6, x + Math.cos(a) * rr]]) + timed('cy', ch, begin, [[t, y], [t + .6, y + Math.sin(a) * rr]]) + timed('opacity', ch, begin, [[t - .01, 0], [t, 1], [t + .65, 0]]) + '</circle>'; }
+    var t = ph.t1, out = '<g class="life-splash" transform="translate(' + n1(ph.at[0]) + ' ' + n1(ph.at[1]) + ')">';
+    out += bloom(ch, begin, t, 2.4, .3, 1.2, .22, '<path d="' + blob(0, 0, size * .9, size * .78, r, .22, 11) + '" fill="#1f7f99"/>');
+    out += bloom(ch, begin, t, 1.5, .2, 1.25, .9, '<path d="' + blob(0, 0, size * .62, size * .56, r, .3, 11) + '" fill="#dff4f7" fill-opacity=".6"/><path d="' + blob(size * .04, -size * .03, size * .45, size * .4, r, .5, 12) + '" fill="' + FOAM + '"/>');
+    for (var i = 0; i < 2; i++) out += bloom(ch, begin, t + .1 + i * .3, 1.5 + i * .4, .15, 1.2 + i * .5, .85 - i * .2, brokenRing(r, size, 1.7 - i * .4));
+    // flicked drops: two sprays thrown out together, a fast near one and a slower far one
+    [[.5, .55, 9], [.85, .85, 7]].forEach(function(sp){
+      var drops = '';
+      for (var d = 0; d < sp[2]; d++) { var a = d / sp[2] * 6.283 + r() * .5, dist = size * (sp[0] + r() * .2) / 3, rd = size * (.006 + r() * .009); drops += '<ellipse cx="' + n1(Math.cos(a) * dist) + '" cy="' + n1(Math.sin(a) * dist) + '" rx="' + n1(rd * 1.5) + '" ry="' + n1(rd) + '" transform="rotate(' + Math.round(a * 57.3) + ' ' + n1(Math.cos(a) * dist) + ' ' + n1(Math.sin(a) * dist) + ')"/>'; }
+      out += bloom(ch, begin, t, sp[1], .4, 3, 1, '<g fill="' + FOAM + '">' + drops + '</g>');
+    });
     return out + '</g>';
   }
 
-  // ---- Artwork. Every figure faces right (+x) and is turned along its path. 16 units ≈ 0.45 m (shoulder width).
-  function person(o){
-    var S = o.skin[1], SD = o.skin[2], H = o.hair, U = o.suit, wd = o.child ? .62 : o.older ? 1.05 : .86;
-    var shadow = '<ellipse cx="-3" cy="3.6" rx="7.5" ry="9.6" fill="' + SHADOW + '" fill-opacity=".17"/>';
-    var limb = function(cx, cy, rx, ry, fill, vals, d){ return '<g><ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '"/>' + (vals ? '<animateTransform attributeName="transform" type="translate" values="' + vals + '" dur="' + (d || wd) + 's" repeatCount="indefinite"/>' : '') + '</g>'; };
-    var hair = o.style === 'long' ? '<ellipse cx="-2.3" rx="5.3" ry="4.5" fill="' + H + '"/><circle cx=".9" r="3.8" fill="' + H + '"/>' : o.style === 'bun' ? '<circle cx=".9" r="3.8" fill="' + H + '"/><circle cx="-3.5" r="2.15" fill="' + H + '"/>' : o.style === 'bald' ? '<path d="M-3.2 -2.2 A3.8 3.8 0 0 0 -3.2 2.2" stroke="' + H + '" stroke-width="1.6" fill="none"/>' : o.style === 'crop' ? '<circle cx=".7" r="3.65" fill="' + H + '" fill-opacity=".9"/>' : '<circle cx="1" r="3.8" fill="' + H + '"/>';
-    var torso = o.sex === 'm' ? '<ellipse cx="-1.5" rx="4.4" ry="6.6" fill="' + U + '"/><ellipse rx="4.4" ry="7.4" fill="' + S + '"/><ellipse cx="-1.6" rx="2.4" ry="6" fill="' + SD + '" fill-opacity=".35"/>'
-      : '<ellipse rx="4.4" ry="7.4" fill="' + S + '"/><ellipse cx="-.6" rx="4" ry="5.9" fill="' + U + '"/><path d="M1.4 -5.4 L-.6 -4.6 M1.4 5.4 L-.6 4.6" stroke="' + U + '" stroke-width="1"/>';
-    var glaze = '<ellipse cx="1" cy="-2" rx="2.2" ry="3.4" fill="#ffffff" fill-opacity=".17"/>';
-    var head = '<circle cx="1.8" r="4" fill="' + S + '"/>' + hair;
-    var pen = '<g fill="none" stroke="' + INK + '" stroke-opacity=".5" stroke-width=".45"><ellipse rx="4.5" ry="7.5"/><circle cx="1.8" r="4.05"/></g>';
-    var walk = shadow + limb(0, -3.3, 3.3, 1.9, S, '5 0;-5 0;5 0') + limb(0, 3.3, 3.3, 1.9, S, '-5 0;5 0;-5 0') + limb(0, -8.4, 4.2, 2.1, S, '-3.5 0;3.5 0;-3.5 0') + limb(0, 8.4, 4.2, 2.1, S, '3.5 0;-3.5 0;3.5 0') + torso + glaze + head + pen;
-    var stand = shadow + limb(0, -8.4, 3.6, 2.1, S) + limb(0, 8.4, 3.6, 2.1, S) + torso + glaze + head + pen;
-    var dive = shadow + limb(-6.5, -2.6, 3.2, 1.8, S) + limb(-6.5, 2.6, 3.2, 1.8, S) + torso + limb(8.5, -2.3, 5.4, 1.8, S) + limb(8.5, 2.3, 5.4, 1.8, S) + glaze + head + pen;
-    var cap = o.cap || H;
-    var crawl = '<ellipse cx="-9" rx="12" ry="4.2" fill="' + S + '" fill-opacity=".38"/><ellipse cx="-4.5" rx="4" ry="4" fill="' + U + '" fill-opacity=".5"/>' +
-      '<path d="M3 -5.5 L-23 -14 M3 5.5 L-23 14" stroke="' + FOAM + '" stroke-opacity=".42" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="-21" cy="-2" r="1.7" fill="' + FOAM + '"><animate attributeName="opacity" values=".15;.9;.15" dur=".5s" repeatCount="indefinite"/></circle><circle cx="-21" cy="2" r="1.7" fill="' + FOAM + '"><animate attributeName="opacity" values=".9;.15;.9" dur=".5s" repeatCount="indefinite"/></circle>' +
-      '<g><ellipse cx="9" cy="-3.8" rx="6.2" ry="1.7" fill="' + S + '"/><circle cx="15.6" cy="-3.8" r="1.9" fill="' + FOAM + '" fill-opacity=".85"/><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.42;.5;.92;1" dur="1.2s" repeatCount="indefinite"/></g>' +
-      '<g opacity="0"><ellipse cx="9" cy="3.8" rx="6.2" ry="1.7" fill="' + S + '"/><circle cx="15.6" cy="3.8" r="1.9" fill="' + FOAM + '" fill-opacity=".85"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.42;.5;.92;1" dur="1.2s" repeatCount="indefinite"/></g>' +
-      '<circle cx="3" r="3.9" fill="' + cap + '"/><circle cx="3" r="6.2" fill="none" stroke="' + FOAM + '" stroke-opacity=".38" stroke-width=".9"/>';
-    var sweep = function(sign){ return '<g><ellipse cx="6" cy="' + (sign * 3.2) + '" rx="5" ry="1.6" fill="' + S + '" fill-opacity=".85"/><animateTransform attributeName="transform" type="rotate" values="0;' + (sign * 38) + ';0" dur="1.7s" repeatCount="indefinite"/></g>'; };
-    var breast = '<circle r="5" fill="none" stroke="' + FOAM + '" stroke-width="1.1"><animate attributeName="r" values="5;14" dur="1.7s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".6;0" dur="1.7s" repeatCount="indefinite"/></circle>' +
-      '<ellipse cx="-6" rx="8" ry="4.4" fill="' + S + '" fill-opacity=".36"/><ellipse cx="-3" rx="3.6" ry="3.8" fill="' + U + '" fill-opacity=".45"/>' + sweep(-1) + sweep(1) +
-      '<g><circle cx="2.4" r="4" fill="' + S + '"/>' + hair.replace(/cx="(-?[\d.]+)"/, function(m, v){ return 'cx="' + (Number(v) + .6) + '"'; }) + '<animateTransform attributeName="transform" type="translate" values="0 0;1.2 0;0 0" dur="1.7s" repeatCount="indefinite"/></g>';
-    return { walk: walk, stand: stand, dive: dive, crawl: crawl, breast: breast };
+  // ---- People, from above, in swimwear. Children have bigger heads for their size; older swimmers move more slowly.
+  // The body and head are painted once (in the layer's defs) and reused in every pose; arms and legs are soft brush
+  // strokes with a darker pigment edge, so they can swing and step cheaply.
+  function bone(a, b){ return 'M' + n1(a[0]) + ' ' + n1(a[1]) + 'L' + n1(b[0]) + ' ' + n1(b[1]); }
+  function brush(segs, col, dur, delay, kt){
+    var edge = '', paint = '';
+    segs.forEach(function(sg){ var ds = sg[0], an = ds.length > 1 ? cycle('d', ds, dur, delay, kt) : '', c = sg[2] || col;
+      if (!sg[3]) edge += '<path d="' + ds[0] + '" stroke="' + edgeOf(c) + '" stroke-opacity=".38" stroke-width="' + n1(sg[1] + 1.8) + '">' + an + '</path>';
+      paint += '<path d="' + ds[0] + '" stroke="' + c + '" stroke-width="' + n1(sg[1]) + '">' + an + '</path>'; });
+    return '<g fill="none" stroke-linecap="round">' + edge + paint + '</g>';
   }
-  var DOG_COLOURS = { golden: ['#d9a35a', '#b07834', '#f2d7a2'], black: ['#33302d', '#181614', '#57524d'], chocolate: ['#6d4329', '#4a2b19', '#8f5f3e'], cream: ['#ecd8b2', '#c9ab7e', '#f9eed6'], spaniel: ['#f3ece2', '#8a4a28', '#fffaf3'] };
-  function dog(kind){
-    var c = DOG_COLOURS[kind] || DOG_COLOURS.golden, C = c[0], D = c[1], L = c[2];
-    var leg = function(x, y, vals){ return '<g><ellipse cx="' + x + '" cy="' + y + '" rx="2.6" ry="1.7" fill="' + D + '"/>' + (vals ? '<animateTransform attributeName="transform" type="translate" values="' + vals + '" dur=".42s" repeatCount="indefinite"/>' : '') + '</g>'; };
-    var tail = function(d){ return '<g transform="translate(-13 0)"><path d="M0 0 Q-6 -1 -11 -3.5" stroke="' + (kind === 'spaniel' ? D : C) + '" stroke-width="3" fill="none" stroke-linecap="round"/><animateTransform attributeName="transform" type="rotate" additive="sum" values="-28;28;-28" dur="' + d + 's" repeatCount="indefinite"/></g>'; };
-    var patches = kind === 'spaniel' ? '<ellipse cx="4" cy="-1.5" rx="4" ry="3" fill="' + D + '"/><ellipse cx="-7" cy="2" rx="3.4" ry="2.6" fill="' + D + '"/>' : '<ellipse cx="-1" rx="10" ry="2.6" fill="' + D + '" fill-opacity=".3"/>';
-    var body = '<ellipse rx="13.5" ry="5.8" fill="' + C + '"/>' + patches + (kind === 'cream' ? '<g fill="' + L + '" fill-opacity=".7"><circle cx="-6" cy="-2" r="1.6"/><circle cx="2" cy="2.4" r="1.5"/><circle cx="7" cy="-1.6" r="1.4"/><circle cx="-2" cy="-3" r="1.3"/></g>' : '');
-    var head = function(nod){ return '<g><ellipse cx="15" rx="5" ry="4.3" fill="' + C + '"/><ellipse cx="19.6" rx="2.8" ry="2.1" fill="' + L + '"/><circle cx="22" r="1" fill="#1a1412"/><ellipse cx="13.6" cy="-4.4" rx="2.9" ry="1.7" fill="' + D + '"/><ellipse cx="13.6" cy="4.4" rx="2.9" ry="1.7" fill="' + D + '"/>' + (nod ? '<animateTransform attributeName="transform" type="translate" values="0 0;2 0;0 0" dur=".9s" repeatCount="indefinite"/>' : '') + '</g>'; };
-    var shadow = '<ellipse cx="-2" cy="3.6" rx="15" ry="7" fill="' + SHADOW + '" fill-opacity=".16"/>', pen = '<g fill="none" stroke="' + INK + '" stroke-opacity=".45" stroke-width=".45"><ellipse rx="13.6" ry="5.9"/><ellipse cx="15" rx="5.1" ry="4.4"/></g>';
+  function person(o, id){
+    var R = rng(hash(o.sex + o.style + o.suit + o.hair + (o.child ? 'c' : '') + (o.older ? 'o' : '')));
+    var S = o.skin[1], SD = o.skin[2], H = o.hair, U = o.suit, T = o.older ? 1.06 : 1, hd = o.child ? 1.2 : 1, per = o.child ? .8 : o.older ? 1.4 : 1.15;
+    var sh = 22.5 * T, dp = 11.5 * T, defs = '', bank = {};
+    var ref = function(k, svg){ if (svg != null) { bank[k] = svg; if (id) defs += '<g id="' + id + k + '">' + svg + '</g>'; return ''; } return id ? '<use href="#' + id + k + '"/>' : bank[k]; };
+    var jit = function(p){ return [p[0] + (R() - .5) * 1.2, p[1] + (R() - .5) * 1.2]; };
+    var torso = curve([[dp * .95, 0], [dp * .88, sh * .42], [dp * .62, sh * .78], [dp * .2, sh * .99], [-dp * .45, sh * .97], [-dp * .9, sh * .72], [-dp, sh * .3], [-dp, -sh * .3], [-dp * .9, -sh * .72], [-dp * .45, -sh * .97], [dp * .2, -sh * .99], [dp * .62, -sh * .78], [dp * .88, -sh * .42]].map(jit));
+    var shadow = '<path d="' + blob(-5, 7, 21, 27, R, .12) + '" fill="' + SHADOW + '" fill-opacity=".14"/>';
+    var suitTop = o.sex === 'm' ? '' : o.suitStyle === 'bikini' ? wash(blob(3, 0, 4.6, sh * .66, R, .1), U, .92)
+      : wash(curve([[dp * .8, 0], [dp * .62, sh * .42], [-dp * .1, sh * .6], [-dp * .85, sh * .5], [-dp * .9, 0], [-dp * .85, -sh * .5], [-dp * .1, -sh * .6], [dp * .62, -sh * .42]].map(jit)), U, .92) + '<path d="M4 ' + n1(sh * .4) + 'L-3 ' + n1(sh * .66) + 'M4 ' + n1(-sh * .4) + 'L-3 ' + n1(-sh * .66) + '" stroke="' + U + '" stroke-width="2.6" stroke-linecap="round"/>';
+    var back = '<path d="' + blob(-dp * .35, sh * .72, 4, 4.5, R, .3, 7) + blob(-dp * .35, -sh * .72, 4, 4.5, R, .3, 7) + '" fill="' + SD + '" fill-opacity=".35"/>' + (o.sex === 'm' ? '<path d="M' + n1(-dp * .8) + ' 0H' + n1(dp * .2) + '" stroke="' + SD + '" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round"/>' : '');
+    ref('b', wash(torso, S, .95) + back + suitTop + glaze(blob(4, -sh * .45, 4.6, 5.5, R, .3)) + glaze(blob(4, sh * .4, 3.4, 4.2, R, .3), .16) + pen(torso));
+    var hx0 = 1.5, hr = 9.6 * hd, hw = 7.7 * hd, headD = blob(hx0, 0, hr, hw, R, .08, 10);
+    var hair = (function(st){
+      if (st === 'long') return wash(limb([-3, 0], [-22 * hd, 0], 13 * hd, 7 * hd), H, .95) + wash(blob(hx0 - 2, 0, hr * .88, hw * 1.04, R, .1), H, .95) + '<path d="M' + n1(hx0 + 5) + ' ' + n1(-hw * .5) + 'Q' + n1(hx0 - 6) + ' 0 ' + n1(-18 * hd) + ' 1" stroke="' + mix(H, '#ffffff', .35) + '" stroke-opacity=".45" stroke-width="1.2" fill="none"/>';
+      if (st === 'bun') return wash(blob(hx0 - 1.8, 0, hr * .86, hw * 1.03, R, .08), H, .95) + wash(blob(hx0 - 10 * hd, 0, 4.3 * hd, 4.3 * hd, R, .15), H, .95);
+      if (st === 'bald') return '<path d="M' + n1(hx0 - 2) + ' ' + n1(-hw * .95) + 'Q' + n1(hx0 - hr * 1.15) + ' 0 ' + n1(hx0 - 2) + ' ' + n1(hw * .95) + '" stroke="' + H + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+      if (st === 'crop') return wash(blob(hx0 - .6, 0, hr * .9, hw * 1.02, R, .1), H, .9) + '<path d="' + blob(hx0 - 3, 0, 3, 3.6, R, .5, 7) + '" fill="' + mix(H, '#000000', .25) + '" fill-opacity=".3"/>';
+      return wash(blob(hx0 - 1.6, 0, hr * .86, hw * 1.03, R, .1), H, .95);
+    })(o.style);
+    var face = wash(headD, S, .95) + '<path d="' + blob(hx0 + hr * .88, 0, 1.6, 1.4, R, .2, 6) + '" fill="' + SD + '" fill-opacity=".7"/><path d="' + blob(hx0 - 1, hw + .4, 1.5, 1.2, R, .2, 6) + blob(hx0 - 1, -hw - .4, 1.5, 1.2, R, .2, 6) + '" fill="' + S + '"/>';
+    ref('h', face + hair + glaze(blob(hx0 + 2, -2.5, 3, 2.2, R, .3), .2) + pen(headD, .6));
+    var cap = o.cap || (o.style === 'long' || o.style === 'bun' ? H : null);
+    if (cap) ref('c', wash(blob(hx0 - 1, 0, hr * .95, hw * 1.05, R, .06), cap, .97) + glaze(blob(hx0, -2.4, 3.4, 2.2, R, .3), .3));
+    var hip = function(s){ return [-4, s * 8.5 * T]; }, shoulder = function(s){ return [-1, s * (sh - 4)]; }, ankle = function(s, fx){ return [fx, s * 10.5 * T]; };
+    var thigh = function(s, fx){ var h = hip(s); return [h[0] + (fx - h[0]) * .42, s * 9.6 * T]; };
+    var legSegs = function(s, xs, delay){ var segs = [[xs.map(function(fx){ return bone(hip(s), ankle(s, fx)); }), 8.6 * T], [xs.map(function(fx){ return bone(hip(s), thigh(s, fx)); }), 12.6 * T, null, 1]];
+      if (o.sex === 'm') segs.push([xs.map(function(fx){ var h = hip(s); return bone(h, [h[0] + (fx - h[0]) * .3, s * 9.4 * T]); }), 13.6 * T, U]);
+      return brush(segs, S, per, delay) + brush([[xs.map(function(fx){ return bone([fx - 1, s * 10.6 * T], [fx + 5, s * 10.9 * T]); }), 5.6, SD, 1]], SD, per, delay); };
+    var armSegs = function(s, hands, outs, kt, dur, delay){ return brush([[hands.map(function(hx, i){ return bone(shoulder(s), [hx, s * (sh + (outs ? outs[i] : 3))]); }), 6.8 * T]], S, dur || per, delay, kt); };
+    var hipsSvg = o.sex === 'm' ? wash(blob(-10 * T, 0, 10 * T, 17.5 * T, R, .1), U, .93) : wash(blob(-9 * T, 0, 8.5 * T, 15 * T, R, .1), U, .93);
+    var F = 25 * T, Bk = -23 * T;
+    // Walking: legs step through, arms swing against them, the body sways a little and the head stays level.
+    var walk = shadow + legSegs(1, [F, Bk, F]) + legSegs(-1, [Bk, F, Bk]) + hipsSvg + '<g>' + turn('rotate', ['-2.5', '2.5', '-2.5'], per) + ref('b') + armSegs(1, [-24, 21, -24], [0, 0, 0]) + armSegs(-1, [21, -24, 21], [0, 0, 0]) + '<g>' + turn('rotate', ['2', '-2', '2'], per) + ref('h') + '</g></g>';
+    var stand = shadow + legSegs(1, [6]) + legSegs(-1, [-2]) + hipsSvg + '<g>' + turn('scale', ['1', '1.012', '1'], 3.4) + ref('b') + armSegs(1, [-6], [-.5]) + armSegs(-1, [-3], [-.5]) + '<g>' + turn('rotate', ['0', '0', '-16', '-16', '0', '0', '14', '14', '0'], 7.5) + ref('h') + '</g></g>';
+    var straight = function(fx, hx){ return brush([[[bone(hip(1), [fx, 3.5])], 8.6 * T], [[bone(hip(-1), [fx, -3.5])], 8.6 * T]], S) + hipsSvg + brush([[[bone(shoulder(1), [hx, 4.5])], 6.8 * T], [[bone(shoulder(-1), [hx, -4.5])], 6.8 * T]], S); };
+    // In the air: stretched out, arms together over the head, legs together.
+    var dive = '<path d="' + blob(-6, 8, 34, 16, R, .12) + '" fill="' + SHADOW + '" fill-opacity=".12"/>' + straight(-40 * T, 40 * T) + ref('b') + ref('h');
+    // Front crawl: the body glides just under the surface, one arm reaches over the water while the other pulls beneath
+    // it, the head turns to breathe, the feet kick up foam and a soft wake trails behind.
+    var cp = 1.25 * (o.child ? .8 : 1), headOn = ref(cap ? 'c' : 'h');
+    var wake = '<path d="' + limb([-6, 14], [-82, 40], 7, 1.5) + limb([-6, -14], [-82, -40], 7, 1.5) + '" fill="' + FOAM + '" fill-opacity=".16"/>';
+    var under = '<g opacity=".5">' + brush([[[bone(hip(1), [-44 * T, 5])], 8.6 * T], [[bone(hip(-1), [-44 * T, -5])], 8.6 * T]], S) + hipsSvg + ref('b') + '</g>';
+    var kick = '<path d="' + blob(-50 * T, 2, 5, 4, R, .45, 7) + blob(-55 * T, -3, 3.6, 2.8, R, .45, 7) + '" fill="' + FOAM + '">' + cycle('fill-opacity', ['.85', '.2', '.85'], .42) + '</path>';
+    var bow = '<path d="M' + n1(hx0 + 13) + ' -11Q' + n1(hx0 + 22) + ' 0 ' + n1(hx0 + 13) + ' 11" stroke="' + FOAM + '" stroke-opacity=".45" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    var crawlArm = function(s, delay){ var P = [[40, 9], [10, 17], [-26, 16], [6, 31], [40, 9]], kt = ['0', '.28', '.55', '.78', '1']; return '<g>' + cycle('opacity', ['1', '.5', '.5', '1', '1'], cp, delay, kt) + brush([[P.map(function(p){ return bone(shoulder(s), [p[0], s * p[1]]); }), 6.8 * T]], S, cp, delay, kt) + '</g>'; };
+    var crawl = wake + under + kick + crawlArm(1, 0) + crawlArm(-1, -cp / 2) + '<g>' + turn('rotate', ['0', '0', '-30', '0', '0'], cp * 2, 0, ['0', '.3', '.42', '.56', '1']) + headOn + '</g>' + bow;
+    // Breaststroke: arms sweep out and back in, the legs draw up and kick together, the head lifts to breathe, and a
+    // broken ring spreads from each stroke.
+    var bp = 1.7 * (o.older ? 1.1 : 1), bkt = ['0', '.32', '.55', '.8', '1'];
+    var bArms = brush([1, -1].map(function(s){ return [[[38, 6], [22, 31], [6, 13], [30, 8], [38, 6]].map(function(p){ return bone(shoulder(s), [p[0], s * p[1]]); }), 6.8 * T]; }), S, bp, 0, bkt);
+    var bLegs = brush([1, -1].map(function(s){ return [[[-42, 5], [-40, 5], [-20, 24], [-34, 30], [-42, 5]].map(function(p){ return bone(hip(s), [p[0] * T, s * p[1]]); }), 8.6 * T]; }), S, bp, 0, ['0', '.3', '.55', '.72', '1']);
+    var ring = '<g opacity="0">' + cycle('opacity', ['0', '.7', '0'], bp, 0, ['0', '.5', '1']) + turn('scale', ['.4', '.4', '1.6'], bp, 0, ['0', '.5', '1']) + '<path d="' + blob(0, 0, 26, 24, R, .12, 12) + '" fill="none" stroke="' + FOAM + '" stroke-width="1.4" stroke-dasharray="16 5 24 6 9 4" vector-effect="non-scaling-stroke"/></g>';
+    var breast = '<path d="' + limb([-6, 12], [-60, 30], 6, 1.5) + limb([-6, -12], [-60, -30], 6, 1.5) + '" fill="' + FOAM + '" fill-opacity=".12"/>' + ring + '<g opacity=".5">' + bLegs + hipsSvg + ref('b') + '</g><g opacity=".8">' + bArms + '</g><g>' + turn('translate', ['0 0', '0 0', '3 0', '0 0', '0 0'], bp, 0, bkt) + ref('h') + '</g>';
+    // The long soft shadow a standing person throws across the paving (as in a photo taken from above): it shows the
+    // whole figure, legs scissoring and arms swinging, and always falls the same way as the painting's shadows.
+    var Ls = 115 * T, hipS = Ls * .46, shS = Ls * .8;
+    var castOf = function(moveIt){ var leg = function(a){ return bone([hipS, 0], [2, a]); }, armS = function(a){ return bone([shS - 2, a * .5], [Ls * .5, a]); };
+      return '<g opacity=".3" fill="#7d78a6">' + brush([[moveIt ? [leg(9), leg(-9), leg(9)] : [leg(4)], 9, null, 1], [moveIt ? [leg(-9), leg(9), leg(-9)] : [leg(-4)], 9, null, 1], [moveIt ? [armS(-12), armS(9), armS(-12)] : [armS(9)], 6.5, null, 1], [moveIt ? [armS(9), armS(-12), armS(9)] : [armS(-9)], 6.5, null, 1]], '#7d78a6', per) + '<path d="' + blob((hipS + shS) / 2 + 2, 0, (shS - hipS) / 2 + 4, 11 * T, R, .12, 9) + blob(Ls * .9, 0, 8.5 * hd, 7.5 * hd, R, .1, 8) + '"/></g>'; };
+    return { walk: walk, stand: stand, dive: dive, crawl: crawl, breast: breast, defs: defs, castWalk: castOf(true), castStand: castOf(false) };
+  }
+
+  // ---- Dogs: each breed at its real size and shape, with its own coat, ears, tail and markings, trotting with the
+  // diagonal legs moving together.
+  var DOG_BREEDS = {
+    golden: ['Golden retriever', 92, 30, ['#d9a35a', '#b07834', '#f2d7a2'], 'drop', 'plume', 'feather', 1],
+    black: ['Black labrador', 90, 31, ['#33302d', '#181614', '#5a554f'], 'drop', 'otter', 'smooth', 1],
+    chocolate: ['Chocolate labrador', 90, 31, ['#6d4329', '#4a2b19', '#94643f'], 'drop', 'otter', 'smooth', 1],
+    yellow: ['Yellow labrador', 90, 31, ['#e2c08a', '#c49a5e', '#f4e2bd'], 'drop', 'otter', 'smooth', 1],
+    cream: ['Cream labradoodle', 84, 30, ['#ecd8b2', '#c9ab7e', '#f9eed6'], 'drop', 'plume', 'curly', 1],
+    cockapoo: ['Cockapoo', 58, 22, ['#d9a070', '#b07a48', '#f0c9a0'], 'long', 'plume', 'curly', .9],
+    spaniel: ['Springer spaniel', 72, 25, ['#f3ece2', '#7a3e22', '#fffaf3'], 'long', 'thin', 'patches', 1],
+    cavalier: ['Cavalier King Charles', 50, 20, ['#f4eee4', '#a8552a', '#fffaf2'], 'long', 'plume', 'blenheim', .8],
+    beagle: ['Beagle', 62, 23, ['#c98a4a', '#2a2420', '#f6f1e8'], 'long', 'flag', 'tricolour', .9],
+    corgi: ['Corgi', 64, 26, ['#d4823a', '#a85e22', '#f7f1e6'], 'prick', 'stub', 'corgi', .8],
+    dachshund: ['Dachshund', 62, 18, ['#9a4f26', '#6a3014', '#c47a48'], 'long', 'thin', 'smooth', 1.1],
+    frenchie: ['French bulldog', 42, 24, ['#c9a273', '#8a6a48', '#e6cfac'], 'bat', 'stub', 'smooth', .45],
+    pug: ['Pug', 38, 22, ['#d8b98a', '#2a2420', '#efdcbc'], 'drop', 'curl', 'pug', .4],
+    collie: ['Border collie', 80, 25, ['#24211f', '#141210', '#f4f1ea'], 'semi', 'plume', 'collie', 1.05],
+    gsd: ['German shepherd', 98, 30, ['#b9813f', '#221d19', '#d8a76a'], 'prick', 'plume', 'saddle', 1.1],
+    dalmatian: ['Dalmatian', 90, 27, ['#f4f1ea', '#1f1c1a', '#ffffff'], 'drop', 'thin', 'spots', 1],
+    jack: ['Jack Russell', 44, 17, ['#f4f1ea', '#b5793e', '#ffffff'], 'semi', 'carrot', 'jack', .85],
+    westie: ['West Highland terrier', 42, 20, ['#f6f3ec', '#d8d2c6', '#ffffff'], 'prick', 'carrot', 'fluffy', .7],
+    staffie: ['Staffie', 62, 27, ['#7a5a42', '#4e3826', '#f4efe6'], 'semi', 'thin', 'brindle', .75],
+    whippet: ['Whippet', 74, 20, ['#c9a07a', '#a07a56', '#f4ece0'], 'rose', 'thin', 'smooth', 1.15]
+  };
+  var DOGS = Object.freeze([['', 'No dog']].concat(Object.keys(DOG_BREEDS).map(function(k){ return [k, DOG_BREEDS[k][0]]; })));
+  function dog(kind, id, still){
+    var B = DOG_BREEDS[kind] || DOG_BREEDS.golden, L = B[1], W = B[2], C = B[3][0], D = B[3][1], Lt = B[3][2], ears = B[4], tailT = B[5], coat = B[6], muz = B[7];
+    var R = rng(hash('dog' + kind)), small = L < 55, per = small ? .4 : L > 85 ? .62 : .52, legs = coat === 'corgi' || kind === 'dachshund' || kind === 'frenchie' || kind === 'pug' ? .55 : 1;
+    var hl = L * (.2 + .06 * muz), hw = W * (kind === 'frenchie' || kind === 'pug' || kind === 'staffie' ? .78 : .64), hxc = L / 2 - hl * .5, nb = hxc - hl * .42;
+    var rump = -L / 2, bodyPts = [[nb, W * .3], [nb - L * .12, W * .5], [-L * .05, W * .47], [-L * .2, W * .42], [rump + L * .12, W * .46], [rump + L * .02, W * .3], [rump - 1, 0], [rump + L * .02, -W * .3], [rump + L * .12, -W * .46], [-L * .2, -W * .42], [-L * .05, -W * .47], [nb - L * .12, -W * .5], [nb, -W * .3], [nb + 2, 0]];
+    var fluffy = coat === 'curly' || coat === 'fluffy' || coat === 'feather';
+    var bodyD = curve(bodyPts.map(function(p){ var k = fluffy ? 1.6 : .7; return [p[0] + (R() - .5) * k, p[1] + (R() - .5) * k]; }));
+    var clip = id ? id + 'Dc' : '', headD = blob(hxc, 0, hl * .52, hw / 2, R, .08, 10), muzD = blob(hxc + hl * .42, 0, hl * .3 * Math.max(.6, muz), hw * .3, R, .1, 8);
+    var markings = (function(){
+      var m = '', dab = function(x, y, rx, ry, col, op){ return '<path d="' + blob(x, y, rx, ry, R, .35, 8) + '" fill="' + col + '" fill-opacity="' + (op || .92) + '"/>'; };
+      if (coat === 'tricolour') m = dab(-L * .1, 0, L * .28, W * .55, D) + dab(nb - 2, 0, L * .07, W * .4, Lt, .95);
+      else if (coat === 'saddle') m = dab(-L * .12, 0, L * .26, W * .5, D, .88);
+      else if (coat === 'corgi' || coat === 'collie') m = dab(nb + 1, 0, L * .08, W * .5, Lt, .95) + (coat === 'collie' ? dab(rump + 4, 0, 4, W * .25, D, 0) : '');
+      else if (coat === 'patches' || coat === 'blenheim') m = dab(-L * .18, W * .1, L * .14, W * .34, D) + dab(L * .08, -W * .12, L * .1, W * .26, D) + (coat === 'patches' ? [0, 1, 2, 3, 4, 5].map(function(){ return dab((R() - .5) * L * .7, (R() - .5) * W * .7, 1.4, 1.1, D, .6); }).join('') : '');
+      else if (coat === 'spots') for (var i = 0; i < 34; i++) m += dab((R() - .5) * L * .95, (R() - .5) * W, 1.3 + R() * 1.3, 1.1 + R(), D, .9);
+      else if (coat === 'jack') m = dab(rump + L * .16, W * .05, L * .12, W * .3, D, .9);
+      else if (coat === 'brindle') for (var j = 0; j < 9; j++) m += '<path d="' + limb([-L * .4 + j * L * .09, -W * .5], [-L * .38 + j * L * .09, W * .5], 2.2, 1.6) + '" fill="' + D + '" fill-opacity=".35"/>';
+      else if (coat === 'curly' || coat === 'fluffy') for (var k = 0; k < 18; k++) m += '<path d="' + blob((R() - .5) * L * .85, (R() - .5) * W * .8, 2.2, 1.8, R, .5, 6) + '" fill="' + (k % 2 ? Lt : D) + '" fill-opacity=".38"/>';
+      else if (coat === 'feather') m = '<path d="' + blob(-L * .05, 0, L * .3, W * .26, R, .3) + '" fill="' + D + '" fill-opacity=".28"/>';
+      else m = '<path d="' + blob(-L * .05, 0, L * .32, W * .22, R, .25) + '" fill="' + D + '" fill-opacity=".3"/>';
+      return m;
+    })();
+    var shine = glaze(blob(-L * .02, -W * .22, L * .2, W * .12, R, .3), .2);
+    var paw = function(x, y, a, b2, delay){ var d0 = blob(0, 0, 4.2 * Math.max(.7, legs), 3.2, R, .2, 7), pd = '<path d="' + d0 + '" fill="' + (coat === 'tricolour' || coat === 'corgi' || coat === 'collie' || coat === 'jack' || kind === 'staffie' ? Lt : D) + '"/>'; return '<g transform="translate(' + n1(x) + ' ' + n1(y) + ')"><g>' + (still ? '' : turn('translate', [a + ' 0', b2 + ' 0', a + ' 0'], per, delay)) + pd + '</g></g>'; };
+    var st = L * .07 * legs, fx = nb - L * .1, bx = rump + L * .16, py = W * .44;
+    var paws = paw(fx, py, st, -st, 0) + paw(bx, -py, st, -st, 0) + paw(fx, -py, -st, st, 0) + paw(bx, py, -st, st, 0);
+    var tail = (function(){
+      var at = [rump + 1, 0], tl = L * (tailT === 'stub' ? .05 : tailT === 'carrot' ? .16 : tailT === 'curl' ? .1 : .34), col = coat === 'tricolour' || coat === 'collie' ? D : coat === 'spots' ? C : C, tip = tailT === 'flag' || coat === 'collie' ? Lt : null, t2 = '';
+      if (tailT === 'stub') return '';
+      if (tailT === 'curl') t2 = '<path d="M0 0 m-1 -4 a4.2 4.2 0 1 0 0.1 0" fill="none" stroke="' + C + '" stroke-width="3.4"/>';
+      else if (tailT === 'plume') t2 = wash(limb([0, 0], [-tl, 2], 6, 5), C, .9) + '<path d="' + blob(-tl * .55, 1, tl * .5, 5.5, R, .4, 11) + '" fill="' + Lt + '" fill-opacity=".35"/>';
+      else t2 = wash(limb([0, 0], [-tl, 1], tailT === 'otter' ? 6.5 : tailT === 'carrot' ? 4.4 : 3, tailT === 'otter' ? 2.2 : 1.2), col, .92) + (tip ? '<path d="' + blob(-tl, 1, 3, 1.8, R, .2, 6) + '" fill="' + tip + '"/>' : '');
+      return '<g transform="translate(' + n1(at[0]) + ' 0)"><g>' + (still ? '' : turn('rotate', ['-26', '26', '-26'], per * .8)) + t2 + '</g></g>';
+    })();
+    var earSvg = (function(){
+      var out = '', ex = hxc - hl * .12;
+      [1, -1].forEach(function(s){
+        if (ears === 'prick') out += wash(limb([ex, s * hw * .3], [ex - hl * .38, s * hw * (kind === 'corgi' ? 1.02 : .82)], hl * .36, 2), kind === 'gsd' ? D : C, .95);
+        else if (ears === 'bat') out += wash(blob(ex - 1, s * hw * .55, hl * .26, hw * .32, R, .12, 8), C, .95);
+        else if (ears === 'long') out += wash(blob(ex - hl * .1, s * hw * .56, hl * .32, hw * .3, R, .2, 9), coat === 'tricolour' || coat === 'blenheim' || coat === 'patches' ? (coat === 'tricolour' ? C : D) : D, .95);
+        else if (ears === 'semi' || ears === 'rose') out += wash(blob(ex - hl * .15, s * hw * .46, hl * .2, hw * .18, R, .2, 7), ears === 'rose' ? D : (coat === 'jack' ? D : C), .95);
+        else out += wash(blob(ex - hl * .05, s * hw * .52, hl * .26, hw * .24, R, .15, 8), coat === 'pug' ? D : mix(C, D, .45), .95);
+      });
+      return out;
+    })();
+    var headMarks = coat === 'tricolour' ? '<path d="' + blob(hxc + hl * .1, 0, hl * .45, hw * .12, R, .2) + '" fill="' + Lt + '"/>' : coat === 'corgi' || coat === 'collie' ? '<path d="' + blob(hxc + hl * .1, 0, hl * .4, hw * .1, R, .2) + '" fill="' + Lt + '"/>' : coat === 'jack' || coat === 'blenheim' || coat === 'patches' ? '<path d="' + blob(hxc - hl * .1, 0, hl * .32, hw * .44, R, .2) + '" fill="' + D + '" fill-opacity=".9"/><path d="' + blob(hxc + hl * .05, 0, hl * .32, hw * .1, R, .2) + '" fill="' + Lt + '"/>' : coat === 'spots' ? [0, 1, 2].map(function(){ return '<path d="' + blob(hxc + (R() - .5) * hl * .6, (R() - .5) * hw * .6, 1.2, 1, R, .3, 6) + '" fill="' + D + '"/>'; }).join('') : '';
+    var muzzle = '<path d="' + muzD + '" fill="' + (coat === 'pug' || kind === 'frenchie' || coat === 'saddle' ? D : coat === 'smooth' && kind !== 'whippet' ? mix(C, D, .25) : Lt) + '" fill-opacity=".92"/><path d="' + blob(hxc + hl * .42 + hl * .3 * Math.max(.6, muz) - 1.4, 0, 1.9, 1.6, R, .2, 6) + '" fill="#1a1412"/>';
+    var headArt = earSvg + wash(headD, C, .95) + headMarks + muzzle + glaze(blob(hxc - 1, -hw * .2, hl * .2, hw * .12, R, .3), .2) + pen(headD, .6), headRef = id ? '<use href="#' + id + 'Dh"/>' : headArt;
+    var headG = function(nod){ return '<g>' + (nod && !still ? turn('translate', ['0 0', '1.2 0', '0 0'], per / 2) : '') + headRef + '</g>'; };
+    var shadow = '<path d="' + blob(-2, W * .2, L * .55, W * .62, R, .12) + '" fill="' + SHADOW + '" fill-opacity=".15"/>';
+    var bodyArt = wash(bodyD, C, .95) + '<g' + (clip ? ' clip-path="url(#' + clip + ')"' : '') + '>' + markings + '</g>' + shine + pen(bodyD), body = id ? '<use href="#' + id + 'Db"/>' : bodyArt;
+    var look = still ? '' : turn('rotate', ['0', '0', '-18', '-18', '0', '0', '16', '16', '0'], 6.5);
     return {
-      walk: shadow + leg(8, -4.6, '3 0;-3 0;3 0') + leg(8, 4.6, '-3 0;3 0;-3 0') + leg(-8, -4.6, '-3 0;3 0;-3 0') + leg(-8, 4.6, '3 0;-3 0;3 0') + tail(.38) + body + head(false) + pen,
-      stand: shadow + leg(8, -4.6) + leg(8, 4.6) + leg(-8, -4.6) + leg(-8, 4.6) + tail(.5) + body + head(true) + pen
+      walk: shadow + paws + tail + body + headG(true),
+      stand: shadow + paws.replace(/<animateTransform[^>]*\/>/g, '') + tail + body + '<g transform="translate(' + n1(nb) + ' 0)"><g>' + look + '<g transform="translate(' + n1(-nb) + ' 0)">' + headG(false) + '</g></g></g>',
+      len: L,
+      defs: id ? '<clipPath id="' + clip + '"><path d="' + bodyD + '"/></clipPath><g id="' + id + 'Db">' + bodyArt + '</g><g id="' + id + 'Dh">' + headArt + '</g>' : ''
     };
   }
+  // A little still painting of a breed for the editor's dog buttons.
+  function dogPicture(kind, size){ if (!DOG_BREEDS[kind]) return ''; var a = dog(kind, 'pcDogPic' + kind, true), L = Math.max(a.len, 70), w = size || 44; // drawn to each other's size: a pug is smaller than a shepherd
+    return '<svg class="pc-dog-picture" viewBox="' + n1(-L * .62) + ' ' + n1(-L * .31) + ' ' + n1(L * 1.24) + ' ' + n1(L * .62) + '" width="' + w + '" height="' + Math.round(w / 2) + '" aria-hidden="true"><defs>' + a.defs + '</defs>' + a.stand + '</svg>'; }
+
+  // ---- Garden and pond wildlife, all at their real size (cm), facing right.
   function swallow(){
-    var wing = function(s){ return '<path d="M1 0 Q-2 ' + (s * -8) + ' -9 ' + (s * -14) + ' Q-1 ' + (s * -8) + ' 3.5 ' + (s * -1) + 'Z" fill="#1f2a44"/>'; };
-    return '<g><g>' + wing(1) + wing(-1) + '<animateTransform attributeName="transform" type="scale" values="1 1;1 .3;1 1" dur=".3s" repeatCount="indefinite"/></g><path d="M-3 0 L-12 -3 M-3 0 L-12 3" stroke="#1f2a44" stroke-width="1.3" fill="none"/><ellipse rx="5" ry="1.8" fill="#24314f"/><circle cx="4.6" r="1.9" fill="#24314f"/><circle cx="5.6" cy=".4" r=".8" fill="#b8402a"/><ellipse cx="0" cy=".2" rx="3" ry=".8" fill="#f2ebe0" fill-opacity=".7"/></g>';
+    var R = rng(41), wing = function(s){ return wash('M3 ' + (s * 1.4) + ' Q1 ' + (s * 9) + ' -6.5 ' + (s * 16.5) + ' Q-2 ' + (s * 8) + ' -1.6 ' + (s * 2.4) + 'Z', '#1d2747', .95); };
+    return '<g><g>' + turn('scale', ['1 1', '1 .3', '1 1', '1 1'], 1.1, 0, ['0', '.16', '.32', '1']) + wing(1) + wing(-1) + '<path d="M1 7 Q-2 10 -5 14 M1 -7 Q-2 -10 -5 -14" stroke="#4a6aa8" stroke-opacity=".5" stroke-width=".6" fill="none"/></g>' + wash(limb([-3.5, .6], [-13, 3.4], 1.8, .45), '#1d2747', .95, 0) + wash(limb([-3.5, -.6], [-13, -3.4], 1.8, .45), '#1d2747', .95, 0) + wash(blob(.5, 0, 6, 2.5, R, .1), '#22305a', .97) + wash(blob(5.8, 0, 2.6, 2.4, R, .1), '#22305a', .97) + '<path d="' + blob(.5, -.6, 3, .9, R, .3) + '" fill="#5a7cc0" fill-opacity=".5"/><circle cx="8" cy="0" r=".8" fill="#b8402a"/></g>';
   }
-  var BUTTERFLIES = [['#e2502e', '#2a2420'], ['#f7f3e8', '#3a3a3a'], ['#f0dd5c', '#c9b436'], ['#a8332c', '#2b2420']];
+  var BUTTERFLIES = [['#b8322a', '#2b2b6a', '#f2e2a0', 'peacock'], ['#e0702e', '#2a2420', '#f2d24a', 'tortoiseshell'], ['#f6f3e8', '#6a6a6a', '#2a2a2a', 'white'], ['#e3dc6e', '#c9b436', '#d9822e', 'brimstone'], ['#2a2420', '#d4462e', '#f4f1ea', 'admiral']];
   function butterfly(i){
-    var c = BUTTERFLIES[i % BUTTERFLIES.length], w = function(s){ return '<ellipse cx="1.6" cy="' + (s * 3.6) + '" rx="3" ry="4" fill="' + c[0] + '" transform="rotate(' + (s * -20) + ' 1.6 ' + (s * 3.6) + ')"/><ellipse cx="-1.8" cy="' + (s * 3) + '" rx="2.3" ry="3" fill="' + c[0] + '"/><circle cx="2.4" cy="' + (s * 5.4) + '" r="1" fill="' + c[1] + '"/>'; };
-    return '<g><g>' + w(1) + w(-1) + '<animateTransform attributeName="transform" type="scale" values="1 1;1 .22;1 1" dur=".24s" repeatCount="indefinite"/></g><path d="M-3.5 0 H3.5" stroke="#2a2420" stroke-width="1.1" stroke-linecap="round"/></g>';
+    var c = BUTTERFLIES[i % BUTTERFLIES.length], R = rng(70 + i);
+    var fw = function(s){ return curve([[.4, s * .3], [1.4, s * 1.6], [1.9, s * 3.1], [.6, s * 3], [-.6, s * 2.3], [-.4, s * .6]]); }, hw = function(s){ return curve([[-.2, s * .4], [-.9, s * 1.3], [-1.9, s * 2.2], [-1.2, s * 2.7], [-.1, s * 2.2], [.2, s * .8]]); };
+    var marks = function(s){ if (c[3] === 'peacock') return '<circle cx="1.2" cy="' + (s * 2.3) + '" r=".55" fill="' + c[2] + '"/><circle cx="1.2" cy="' + (s * 2.3) + '" r=".3" fill="' + c[1] + '"/><circle cx="-1.1" cy="' + (s * 1.9) + '" r=".45" fill="' + c[1] + '"/>'; if (c[3] === 'tortoiseshell') return '<path d="' + blob(.9, s * 1.5, .5, .35, R, .3, 6) + '" fill="' + c[1] + '"/><path d="' + blob(1.5, s * 2.5, .35, .3, R, .3, 6) + '" fill="' + c[2] + '"/>'; if (c[3] === 'white') return '<path d="' + blob(1.5, s * 2.8, .45, .35, R, .3, 6) + '" fill="' + c[1] + '"/><circle cx=".8" cy="' + (s * 1.9) + '" r=".25" fill="' + c[2] + '"/>'; if (c[3] === 'brimstone') return '<circle cx=".9" cy="' + (s * 1.8) + '" r=".2" fill="' + c[2] + '"/>'; return '<path d="' + limb([.3, s * 1.2], [1.1, s * 2.7], .5, .4) + '" fill="' + c[1] + '"/><circle cx="1.5" cy="' + (s * 2.8) + '" r=".2" fill="' + c[2] + '"/>'; };
+    var wings = [1, -1].map(function(s){ return wash(hw(s), c[0], .9, .55) + wash(fw(s), c[0], .92, .55) + marks(s); }).join('');
+    return '<g><g>' + turn('scale', ['1 1', '1 .18', '1 1', '1 .25', '1 1', '1 1'], .62, 0, ['0', '.15', '.3', '.45', '.6', '1']) + wings + '</g>' + wash(limb([-1.7, 0], [1.3, 0], .6, .45), '#2a2420', .95, 0) + '<path d="M1.3 .2 Q2.2 .5 2.6 1 M1.3 -.2 Q2.2 -.5 2.6 -1" stroke="#2a2420" stroke-width=".18" fill="none"/></g>';
   }
-  function robin(){ return '<g><ellipse cx="-1" cy="2.4" rx="4.6" ry="3.4" fill="' + SHADOW + '" fill-opacity=".15"/><path d="M-4 0 L-8 -1.6 L-8 1.6Z" fill="#6f5640"/><ellipse rx="4.2" ry="3" fill="#8a6b4a"/><ellipse cx="2" rx="2.4" ry="2.4" fill="#e0662f"/><circle cx="3.4" r="2.1" fill="#8a6b4a"/><path d="M5.2 0 L6.8 0" stroke="#3a2a1c" stroke-width=".8"/></g>'; }
+  function robin(){
+    var R = rng(53);
+    return '<g><path d="' + blob(-1, 1.6, 6.2, 4, R, .15) + '" fill="' + SHADOW + '" fill-opacity=".14"/>' + wash(limb([-4.5, 0], [-9.5, 0], 2.6, 3.2), '#6d5640', .95) + wash(blob(-.5, 0, 5.4, 3.5, R, .12), '#8a6b4a', .96) + '<path d="' + blob(-1.5, 2.4, 3.2, 1, R, .3) + '" fill="#6d5640" fill-opacity=".6"/><path d="' + blob(-1.5, -2.4, 3.2, 1, R, .3) + '" fill="#6d5640" fill-opacity=".6"/>' +
+      '<g>' + turn('translate', ['0 0', '0 0', '1.4 0', '0 0', '0 0'], 2.2, 0, ['0', '.6', '.68', '.76', '1']) + wash(blob(3.4, 0, 2.6, 3.2, R, .12), '#e0662f', .95) + wash(blob(4.4, 0, 2.3, 2.1, R, .1), '#8a6b4a', .97) + '<path d="M6.5 0 L7.8 0" stroke="#3a2a1c" stroke-width=".7" stroke-linecap="round"/><circle cx="5.2" cy="-1" r=".35" fill="#1a1412"/><circle cx="5.2" cy="1" r=".35" fill="#1a1412"/></g>' + glaze(blob(-1, -1.2, 2, .9, R, .3), .2) + '</g>';
+  }
   function dragonfly(blue){
-    var col = blue ? '#3a8fd8' : '#d64a2a', w = function(x, y){ return '<ellipse cx="' + x + '" cy="' + y + '" rx="1.4" ry="5.6" fill="#ffffff" fill-opacity=".55" stroke="' + INK + '" stroke-opacity=".3" stroke-width=".3"/>'; };
-    return '<g><g>' + w(2, -5.6) + w(2, 5.6) + w(-.8, -5.2) + w(-.8, 5.2) + '<animate attributeName="opacity" values="1;.45;1" dur=".09s" repeatCount="indefinite"/></g><path d="M-10 0 H5" stroke="' + col + '" stroke-width="1.5" stroke-linecap="round"/><circle cx="5.6" r="1.6" fill="' + col + '"/></g>';
+    var col = blue ? '#3a8fd8' : '#d64a2a', R = rng(blue ? 61 : 62), w = function(x, y, s){ return '<path d="' + blob(x, y, .75, 2.3, R, .1, 8) + '" fill="#ffffff" fill-opacity=".45" stroke="' + INK + '" stroke-opacity=".28" stroke-width=".16"/>'; };
+    return '<g><g>' + cycle('opacity', ['1', '.5', '1'], .1) + w(1.4, 2.6) + w(1.4, -2.6) + w(.2, 2.4) + w(.2, -2.4) + '</g>' + wash(limb([-5.6, 0], [0, 0], .5, .75), col, .95, .3) + '<path d="M-5 0 H-.6" stroke="' + mix(col, '#000000', .4) + '" stroke-width=".7" stroke-dasharray=".35 .7" stroke-opacity=".6"/>' + wash(blob(1, 0, 1.2, .9, R, .1, 7), mix(col, '#2a3a2a', .3), .95, .3) + wash(blob(2.3, 0, .8, 1.05, R, .1, 7), col, .95, .3) + '</g>';
   }
   function duck(male){
-    var body = male ? '#a9a39a' : '#9a7a55', head = male ? '#2f6b3f' : '#8a6a46';
-    return '<g><path d="M4 -5 L-18 -12 M4 5 L-18 12" stroke="' + FOAM + '" stroke-opacity=".45" stroke-width="1.1" fill="none"/><circle r="9" fill="none" stroke="' + FOAM + '" stroke-width=".9"><animate attributeName="r" values="8;16" dur="2.2s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".5;0" dur="2.2s" repeatCount="indefinite"/></circle>' +
-      '<ellipse rx="9" ry="5" fill="' + body + '"/><path d="M-6 -3.5 Q-1 -1 3 -3.6 M-6 3.5 Q-1 1 3 3.6" stroke="' + (male ? '#6d5a48' : '#6b5134') + '" stroke-width="1.2" fill="none"/><path d="M-8.6 -1.4 L-11.5 0 L-8.6 1.4Z" fill="' + (male ? '#2b2b2b' : '#5a4430') + '"/>' +
-      (male ? '<ellipse cx="4.6" rx="2" ry="3.6" fill="#7a4a34"/><path d="M6 -2.8 A3.4 3.4 0 0 1 6 2.8" stroke="#ffffff" stroke-width=".9" fill="none"/>' : '') + '<circle cx="7.6" r="3.2" fill="' + head + '"/><ellipse cx="11.2" rx="2.3" ry="1.2" fill="' + (male ? '#e8c23a' : '#d9883a') + '"/>' +
-      '<animateTransform attributeName="transform" type="rotate" values="-3;3;-3" dur="2.4s" repeatCount="indefinite"/></g>';
+    var R = rng(male ? 81 : 82), body = male ? '#b8b2a6' : '#9a7650', out = '<g>';
+    out += '<path d="' + limb([-14, 10], [-70, 28], 6, 1.5) + '" fill="' + FOAM + '" fill-opacity=".2"/><path d="' + limb([-14, -10], [-70, -28], 6, 1.5) + '" fill="' + FOAM + '" fill-opacity=".2"/>';
+    out += '<g opacity="0">' + cycle('opacity', ['0', '.55', '0'], 2.4) + '<g>' + turn('scale', ['.6', '1.5', '1.5'], 2.4) + '<path d="' + blob(0, 0, 26, 18, R, .12, 12) + '" fill="none" stroke="' + FOAM + '" stroke-width="1.2" stroke-dasharray="14 5 22 7 8 4" vector-effect="non-scaling-stroke"/></g></g>';
+    out += '<g>' + turn('rotate', ['-2.5', '2.5', '-2.5'], 2.6) + wash(blob(-3, 0, 22, 12, R, .1, 11), body, .95);
+    if (male) out += '<path d="' + blob(-6, 0, 12, 7, R, .2) + '" fill="#8f897e" fill-opacity=".45"/>' + wash(blob(-22, 0, 3.6, 4.6, R, .2), '#f2efe8', .95) + wash(blob(-25.5, 0, 2.6, 2, R, .2), '#2b2b2b', .95) + wash(blob(9, 0, 8, 10, R, .12), '#7a4630', .95) + '<path d="' + limb([13.2, -5], [13.2, 5], 1.6, 1.6) + '" fill="#ffffff" fill-opacity=".9"/>' + wash(blob(18, 0, 6.6, 5.6, R, .1), '#2f6e45', .97) + glaze(blob(18, -2, 3, 1.6, R, .3), .3) + wash(limb([23.5, 0], [29.5, 0], 4.2, 3), '#e2c03a', .97, .3) + '<path d="' + blob(-8, 7.8, 3, 1.4, R, .3) + '" fill="#3a5fb0" fill-opacity=".8"/><path d="' + blob(-8, -7.8, 3, 1.4, R, .3) + '" fill="#3a5fb0" fill-opacity=".8"/>';
+    else out += [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(function(){ return '<path d="' + blob(-3 + (R() - .5) * 34, (R() - .5) * 18, 1.6, 1, R, .4, 6) + '" fill="#6b4f30" fill-opacity=".55"/>'; }).join('') + wash(blob(-22, 0, 3.4, 4, R, .2), '#7a5a3a', .95) + wash(blob(17, 0, 6.2, 5.2, R, .1), '#8a6a46', .97) + '<path d="M13 -1.6 L21.5 -1.2 M13 1.6 L21.5 1.2" stroke="#4a3520" stroke-width=".8" stroke-opacity=".7"/>' + wash(limb([22.5, 0], [28.5, 0], 4, 2.8), '#d9883a', .97, .3) + '<path d="' + blob(25.5, 0, 1.6, 1.2, R, .3, 6) + '" fill="#4a3520" fill-opacity=".7"/>';
+    out += pen(blob(-3, 0, 22, 12, R, .1, 11)) + '</g></g>';
+    return out;
   }
-  function frog(){ return '<g><ellipse cx="-3.5" cy="-3" rx="2.6" ry="1.4" fill="#4f8a3a"/><ellipse cx="-3.5" cy="3" rx="2.6" ry="1.4" fill="#4f8a3a"/><ellipse rx="4.6" ry="3.7" fill="#6ea64c"/><circle cx="-1" cy="-1" r=".8" fill="#3d6a2c"/><circle cx="-2" cy="1.4" r=".7" fill="#3d6a2c"/><circle cx="2.8" cy="-1.9" r="1.2" fill="#8cc061"/><circle cx="2.8" cy="1.9" r="1.2" fill="#8cc061"/><circle cx="3.1" cy="-1.9" r=".5" fill="#1a1a1a"/><circle cx="3.1" cy="1.9" r=".5" fill="#1a1a1a"/></g>'; }
-  function kingfisher(){ var w = function(s){ return '<path d="M1 0 Q-1 ' + (s * -6) + ' -5 ' + (s * -9) + ' Q0 ' + (s * -5) + ' 3 ' + (s * -1) + 'Z" fill="#1688c9"/>'; }; return '<g><g>' + w(1) + w(-1) + '<animateTransform attributeName="transform" type="scale" values="1 1;1 .25;1 1" dur=".12s" repeatCount="indefinite"/></g><ellipse rx="4.8" ry="2" fill="#1a8fd0"/><ellipse cx="1" cy=".6" rx="2.6" ry="1" fill="#e8823a"/><circle cx="4.4" r="2.1" fill="#1677b0"/><path d="M6.2 0 L10 0" stroke="#222222" stroke-width="1" stroke-linecap="round"/></g>'; }
-  function bee(){ return '<g><ellipse cx="0" cy="-2" rx="1.6" ry="2.2" fill="#ffffff" fill-opacity=".6"><animate attributeName="opacity" values="1;.3;1" dur=".08s" repeatCount="indefinite"/></ellipse><ellipse cx="0" cy="2" rx="1.6" ry="2.2" fill="#ffffff" fill-opacity=".6"/><ellipse rx="2.4" ry="1.5" fill="#e8b92e"/><path d="M-.8 -1.4 V1.4 M.8 -1.4 V1.4" stroke="#2a2420" stroke-width=".6"/></g>'; }
+  function frog(){
+    var R = rng(91);
+    return '<g>' + wash(blob(-2.6, 2.7, 2.3, 1.2, R, .2, 7), '#5a9440', .95) + wash(blob(-2.6, -2.7, 2.3, 1.2, R, .2, 7), '#5a9440', .95) + wash(blob(2.3, 2.3, 1, .7, R, .2, 6), '#5a9440', .95) + wash(blob(2.3, -2.3, 1, .7, R, .2, 6), '#5a9440', .95) + wash(blob(0, 0, 3.7, 2.8, R, .12, 9), '#6ea64c', .96) +
+      [0, 1, 2, 3, 4].map(function(){ return '<path d="' + blob((R() - .6) * 4.5, (R() - .5) * 3.6, .6, .45, R, .4, 6) + '" fill="#3f6e2e" fill-opacity=".7"/>'; }).join('') + '<circle cx="2.2" cy="-1.4" r=".85" fill="#9fcf6e"/><circle cx="2.2" cy="1.4" r=".85" fill="#9fcf6e"/><circle cx="2.45" cy="-1.4" r=".38" fill="#1a1a1a"/><circle cx="2.45" cy="1.4" r=".38" fill="#1a1a1a"/>' + glaze(blob(-.4, -1, 1.6, .8, R, .3), .25) + '</g>';
+  }
+  function kingfisher(){
+    var R = rng(97), wing = function(s){ return wash('M2.5 ' + (s * 1.2) + ' Q.5 ' + (s * 7) + ' -4.5 ' + (s * 12) + ' Q-1.5 ' + (s * 6) + ' -1.2 ' + (s * 2) + 'Z', '#1a7fc0', .95); };
+    return '<g><g>' + turn('scale', ['1 1', '1 .25', '1 1'], .14) + wing(1) + wing(-1) + '</g>' + wash(limb([-3.2, 0], [-7.5, 0], 2, 2.4), '#1677b0', .95) + wash(blob(0, 0, 4.6, 2.1, R, .1), '#1688c9', .97) + '<path d="' + limb([-3, 0], [3, 0], 1.1, .9) + '" fill="#4fd8e0" fill-opacity=".9"/><path d="' + blob(.8, 1.9, 2.2, .7, R, .3) + '" fill="#e8823a"/><path d="' + blob(.8, -1.9, 2.2, .7, R, .3) + '" fill="#e8823a"/>' + wash(blob(4.4, 0, 2.3, 2.2, R, .1), '#1677b0', .97) + '<path d="' + blob(4.6, 1.6, 1, .6, R, .3, 6) + '" fill="#e8823a"/><path d="' + blob(4.6, -1.6, 1, .6, R, .3, 6) + '" fill="#e8823a"/>' + wash(limb([6.3, 0], [11.5, 0], 1.1, .3), '#2a2420', .97, 0) + '</g>';
+  }
+  function bee(){
+    var R = rng(99);
+    return '<g><g>' + cycle('opacity', ['1', '.3', '1'], .08) + '<path d="' + blob(0, -.9, .5, .7, R, .2, 6) + '" fill="#ffffff" fill-opacity=".6"/><path d="' + blob(0, .9, .5, .7, R, .2, 6) + '" fill="#ffffff" fill-opacity=".6"/></g>' + wash(blob(0, 0, .85, .6, R, .25, 8), '#e2b02e', .97, .3) + '<path d="M-.35 -.55 V.55 M.25 -.58 V.58" stroke="#2a2420" stroke-width=".22"/></g>';
+  }
 
   // ---- The whole layer
   function build(g){
     var sc = sceneOf(g.layout), B = g.box, x0 = B.x0, y0 = B.y0, x1 = B.x1, y1 = B.y1, cx = B.cx, cy = B.cy, pw = x1 - x0, ph = y1 - y0;
     if (!sc.on) return '';
     var r = rng(hash(g.seed + '|life')), ppm = g.ppm, s = Math.max(1.1, Math.min(2.8, ppm * .45 / 16 * 1.25)), samples = g.samples, N = samples.length;
+    // Everything alive is drawn in centimetres at its real size. Small creatures are drawn a little larger than life
+    // (or they would vanish), but never so large that a bird looks bigger than a person.
+    var real = function(exag, minScale){ return Math.max(minScale, ppm / 100 * exag); };
     var T = g.terr, inT = function(p, pad){ return [Math.max(T[0] + pad, Math.min(T[2] - pad, p[0])), Math.max(T[1] + pad, Math.min(T[3] - pad, p[1]))]; };
     // A point on a ring round the pool, stepped aside from flower beds, trees and buildings so nobody walks through them.
     var avoid = g.avoid || [], blocked = function(p){ for (var a = 0; a < avoid.length; a++) { var o = avoid[a], dx = (p[0] - o.x) / (o.rx + 14), dy = (p[1] - o.y) / (o.ry + 14); if (dx * dx + dy * dy < 1) return true; } return false; };
@@ -184,7 +380,7 @@
     else if (P === 'older') cast = [mk('f', 0, { role: 'gentle', older: true, hair: GREYS[0], style: 'bun', cap: '#f2ede4' }), mk('m', 1, { role: 'gentle', older: true, hair: GREYS[1], style: 'bald', late: true })];
     var poseT = 0;
     cast.forEach(function(o, idx){
-      var art = person(o), k = s * (o.child ? .72 : 1), sp = walkSpeed * (o.child ? 1.25 : o.older ? .75 : 1), start = ring(o.role === 'lengths' || o.role === 'gentle' && o.late ? homeB : homeA, walkOff + (idx % 2) * 6);
+      var art = person(o, uid + 'P' + idx), k = real(1.2, .42) * (o.child ? .72 : 1), sp = walkSpeed * (o.child ? 1.25 : o.older ? .75 : 1), start = ring(o.role === 'lengths' || o.role === 'gentle' && o.late ? homeB : homeA, walkOff + (idx % 2) * 6);
       var steps = [], edgeI, jumpTo, ch, swimPts;
       if (o.role === 'jump' || o.role === 'kid') {
         edgeI = o.role === 'kid' ? (sideI + (o.late ? 5 : 0)) % N : deepI;
@@ -217,21 +413,24 @@
         steps.push({ kind: 'walk', to: around(exitI, homeI, walkOff).concat([start]), speed: sp });
         steps.push({ kind: 'stand', dur: 2.6 });
       }
+      defs.push(art.defs);
       ch = choreo(start, steps);
       var begin = -((idx * 7.3 + (o.late ? 3.1 : 0)) % ch.D);
       if (idx === 0) { var jp = ch.phases.filter(function(p){ return p.kind === 'jump'; })[0]; poseT = jp ? (jp.t0 + jp.t1 * 2) / 3 : ch.D * .3; }
       var jumpScale = '';
       ch.phases.forEach(function(ph){ if (ph.kind === 'jump') jumpScale = '<animateTransform attributeName="transform" type="scale" dur="' + ch.D + 's" begin="' + begin + 's" repeatCount="indefinite" values="1;1;1.5;.82;1;1" keyTimes="0;' + f4(ph.t0 / ch.D) + ';' + f4((ph.t0 + ph.t1) / 2 / ch.D) + ';' + f4(ph.t1 / ch.D) + ';' + f4(ph.t1 / ch.D + .0004) + ';1"/>'; });
       var body = layer(ch, begin, function(k2){ return k2 === 'walk'; }, art.walk) + layer(ch, begin, function(k2){ return k2 === 'stand'; }, art.stand) + layer(ch, begin, function(k2){ return k2 === 'jump'; }, art.dive) + layer(ch, begin, function(k2){ return k2 === 'crawl'; }, art.crawl) + layer(ch, begin, function(k2){ return k2 === 'breast'; }, art.breast);
+      parts.people.push('<g class="life-cast">' + motion(ch, begin, '0') + '<g transform="rotate(50) scale(' + n1(k * 100) / 100 + ')">' + layer(ch, begin, function(k2){ return k2 === 'walk'; }, art.castWalk) + layer(ch, begin, function(k2){ return k2 === 'stand'; }, art.castStand) + '</g></g>');
       parts.people.push('<g class="life-person" data-life-who="' + (o.child ? 'child' : o.sex === 'f' ? 'woman' : 'man') + '">' + motion(ch, begin) + '<g>' + jumpScale + '<g transform="scale(' + n1(k * 100) / 100 + ')">' + body + '</g></g></g>');
-      ch.phases.forEach(function(ph){ if (ph.splash) parts.people.push(splashAt(ch, begin, ph, 1.1 * ppm * (o.child ? .7 : 1), r)); if (ph.ripple) parts.people.push('<circle cx="' + n1(ph.at[0]) + '" cy="' + n1(ph.at[1]) + '" r="2" fill="none" stroke="' + FOAM + '" stroke-width="1.4" opacity="0">' + timed('r', ch, begin, [[ph.t1 - .6, 2], [ph.t1 + 1.2, .8 * ppm]]) + timed('opacity', ch, begin, [[ph.t1 - .61, 0], [ph.t1 - .6, .8], [ph.t1 + 1.2, 0]]) + '</circle>'); });
+      ch.phases.forEach(function(ph){ if (ph.splash) parts.people.push(splashAt(ch, begin, ph, 1.1 * ppm * (o.child ? .7 : 1), r)); if (ph.ripple) parts.people.push(rippleAt(ch, begin, ph.at[0], ph.at[1], ph.t1 - .6, .8 * ppm, r, 3)); });
     });
 
     // --- The dog trots round, stops to sniff, looks at the water
     if (sc.dog) {
-      var dA = dog(sc.dog), d0 = (homeA + Math.floor(N * .55)) % N, dStart = ring(d0, dogOff), dsp = 1.35 * ppm, quarter = Math.floor(N / 3);
+      var dA = dog(sc.dog, uid), dk2 = real(1.15, .4), d0 = (homeA + Math.floor(N * .55)) % N, dStart = ring(d0, dogOff), dsp = 1.35 * ppm, quarter = Math.floor(N / 3);
       var dch = choreo(dStart, [{ kind: 'walk', to: around(d0, d0 + quarter, dogOff, 1), speed: dsp }, { kind: 'stand', dur: 2.6 }, { kind: 'walk', to: around(d0 + quarter, d0 + 2 * quarter, dogOff, 1), speed: dsp }, { kind: 'walk', to: [g.outward((d0 + 2 * quarter) % N, g.copW + 6)], dur: 1 }, { kind: 'stand', dur: 2.4 }, { kind: 'walk', to: [ring(d0 + 2 * quarter, dogOff)].concat(around(d0 + 2 * quarter, d0, dogOff, 1)), speed: dsp }, { kind: 'stand', dur: 1.8 }]);
-      parts.animals.push('<g class="life-dog" data-life-dog="' + esc(sc.dog) + '">' + motion(dch, -4) + '<g transform="scale(' + n1(s * 100) / 100 + ')">' + layer(dch, -4, function(k2){ return k2 === 'walk'; }, dA.walk) + layer(dch, -4, function(k2){ return k2 === 'stand'; }, dA.stand) + '</g></g>');
+      defs.push(dA.defs);
+      parts.animals.push('<g class="life-dog" data-life-dog="' + esc(sc.dog) + '">' + motion(dch, -4) + '<g transform="scale(' + n1(dk2 * 100) / 100 + ')">' + layer(dch, -4, function(k2){ return k2 === 'walk'; }, dA.walk) + layer(dch, -4, function(k2){ return k2 === 'stand'; }, dA.stand) + '</g></g>');
     }
 
     // --- Wildlife (outdoors only)
@@ -240,7 +439,7 @@
       var ch2 = choreo(pts[0], [{ kind: 'fly', to: pts.slice(1), speed: speed }, { kind: 'rest', dur: idle }]);
       var vis = showWhen(ch2, begin, function(k2){ return k2 === 'fly'; });
       var g2 = '<g class="' + cls + '" opacity="' + vis.first + '">' + vis.anim + motion(ch2, begin) + '<g transform="scale(' + n1(size * 100) / 100 + ')">' + art + '</g></g>';
-      if (shadow) { var sh = pts.map(function(p){ return [p[0] + shadow[0], p[1] + shadow[1]]; }), chs = choreo(sh[0], [{ kind: 'fly', to: sh.slice(1), speed: speed }, { kind: 'rest', dur: idle }]); chs.D = ch2.D; var vs = showWhen(chs, begin, function(k2){ return k2 === 'fly'; }); g2 = '<g class="' + cls + '-shadow" opacity="' + vs.first + '">' + vs.anim + motion(chs, begin) + '<g transform="scale(' + n1(size * 100) / 100 + ')"><ellipse rx="6" ry="2" fill="' + SHADOW + '" fill-opacity=".12"/></g></g>' + g2; }
+      if (shadow) { var sh = pts.map(function(p){ return [p[0] + shadow[0], p[1] + shadow[1]]; }), chs = choreo(sh[0], [{ kind: 'fly', to: sh.slice(1), speed: speed }, { kind: 'rest', dur: idle }]); chs.D = ch2.D; var vs = showWhen(chs, begin, function(k2){ return k2 === 'fly'; }); g2 = '<g class="' + cls + '-shadow" opacity="' + vs.first + '">' + vs.anim + motion(chs, begin) + '<g transform="scale(' + n1(size * 100) / 100 + ')"><path d="M4 0 Q0 9 -6 16 Q-3 4 -10 0 Q-3 -4 -6 -16 Q0 -9 4 0Z" fill="' + SHADOW + '" fill-opacity=".1"/></g></g>' + g2; }
       return { svg: g2, ch: ch2 };
     }
     if (sc.wildlife && !g.indoor) {
@@ -250,34 +449,34 @@
         var yA = VY + VH * (.15 + r() * .55), yB = VY + VH * (.15 + r() * .55), from = [VX - 40, yA], to = [VX + VW + 40, yB], mid = [VX + VW * (.35 + r() * .3), (yA + yB) / 2 + (r() - .5) * 160];
         var path = b === 0 ? [from, [cx - pw * .35, cy - ph * .1], [cx, cy + ph * .1], [cx + pw * .35, cy - ph * .1], to] : [from, mid, to];
         if (b % 2) path = path.slice().reverse().map(function(p){ return p; });
-        var fl = flyer(swallow(), path, (5.5 + r() * 2) * ppm, 1.3 * s, 6 + r() * 7, -(b * 4.1), 'life-bird', [26, 34]);
+        var fl = flyer(swallow(), path, (5.5 + r() * 2) * ppm, real(1.5, .22), 6 + r() * 7, -(b * 4.1), 'life-bird', [26, 34]);
         parts.wild.push(fl.svg);
-        if (b === 0) { var tTouch = fl.ch.phases[0].t0 + (fl.ch.phases[0].t1 - fl.ch.phases[0].t0) * .5; parts.wild.push('<circle cx="' + n1(cx) + '" cy="' + n1(cy + ph * .1) + '" r="2" fill="none" stroke="' + FOAM + '" stroke-width="1.4" opacity="0">' + timed('r', fl.ch, -(b * 4.1), [[tTouch, 2], [tTouch + 1.6, .9 * ppm]]) + timed('opacity', fl.ch, -(b * 4.1), [[tTouch - .01, 0], [tTouch, .85], [tTouch + 1.6, 0]]) + '</circle>'); }
+        if (b === 0) { var tTouch = fl.ch.phases[0].t0 + (fl.ch.phases[0].t1 - fl.ch.phases[0].t0) * .5; parts.wild.push(rippleAt(fl.ch, -(b * 4.1), cx, cy + ph * .1, tTouch, .5 * ppm, r, 2)); }
       }
       // butterflies drift between the flowers
       // butterflies drift along the flower borders, never over the pool
       var band = function(t, lat){ var i0 = [T[0] - 18, T[1] - 18, T[2] + 18, T[3] + 18], o0 = [A[0] + 26, A[1] + 26, A[2] - 26, A[3] - 26], m = [(i0[0] + o0[0]) / 2, (i0[1] + o0[1]) / 2, (i0[2] + o0[2]) / 2, (i0[3] + o0[3]) / 2], W2 = m[2] - m[0], H2 = m[3] - m[1], per = 2 * (W2 + H2), d = ((t % 1) + 1) % 1 * per, p, half;
         if (d < W2) { p = [m[0] + d, m[1]]; half = (i0[1] - o0[1]) / 2; p[1] += lat * half; } else if (d < W2 + H2) { p = [m[2], m[1] + d - W2]; half = (o0[2] - i0[2]) / 2; p[0] += lat * half; } else if (d < 2 * W2 + H2) { p = [m[2] - (d - W2 - H2), m[3]]; half = (o0[3] - i0[3]) / 2; p[1] += lat * half; } else { p = [m[0], m[3] - (d - 2 * W2 - H2)]; half = (i0[0] - o0[0]) / 2; p[0] += lat * half; }
         if (g.yard && p[0] > g.yard.x - 12 && p[0] < g.yard.x + g.yard.w + 12 && p[1] > g.yard.y - 12 && p[1] < g.yard.y + g.yard.h + 12) p = [p[0], g.yard.y + g.yard.h + 22]; return p; };
-      for (var bf = 0; bf < (g.nat ? 4 : 3); bf++) { var tb = r(), bp = [band(tb, r() * 1.4 - .7)]; for (var bq = 0; bq < 7; bq++) { tb += (r() < .5 ? -1 : 1) * (.015 + r() * .035); bp.push(band(tb, r() * 1.4 - .7)); } bp.push(bp[0]); parts.wild.push(flyer(butterfly(bf), bp, .6 * ppm, ppm / 30, .01, -(bf * 3.7), 'life-butterfly').svg); }
+      for (var bf = 0; bf < (g.nat ? 4 : 3); bf++) { var tb = r(), bp = [band(tb, r() * 1.4 - .7)]; for (var bq = 0; bq < 7; bq++) { tb += (r() < .5 ? -1 : 1) * (.015 + r() * .035); bp.push(band(tb, r() * 1.4 - .7)); } bp.push(bp[0]); parts.wild.push(flyer(butterfly(bf), bp, .6 * ppm, real(2.6, 1.7), .01, -(bf * 3.7), 'life-butterfly').svg); }
       // a robin hops about the edge of the paving
-      if (!g.nat) { var rb0 = band(r(), r() - .5), hops = [rb0], rsteps = []; for (var h = 0; h < 6; h++) { var lp = hops[hops.length - 1], np = [lp[0] + (r() - .5) * 44, lp[1] + (r() - .5) * 30]; if (Math.hypot(np[0] - rb0[0], np[1] - rb0[1]) > 40) np = [(np[0] + rb0[0]) / 2, (np[1] + rb0[1]) / 2]; hops.push(np); rsteps.push({ kind: 'hop', to: [np], dur: .22 }, { kind: 'peck', dur: .9 + r() * 1.4 }); } rsteps.push({ kind: 'hop', to: [rb0], dur: .3 }, { kind: 'peck', dur: 1.2 }); var rch = choreo(rb0, rsteps); parts.wild.push('<g class="life-robin">' + motion(rch, -2) + '<g transform="scale(' + n1(ppm / 22 * 100) / 100 + ')">' + robin() + '</g></g>'); }
+      if (!g.nat) { var rb0 = band(r(), r() - .5), hops = [rb0], rsteps = []; for (var h = 0; h < 6; h++) { var lp = hops[hops.length - 1], np = [lp[0] + (r() - .5) * 44, lp[1] + (r() - .5) * 30]; if (Math.hypot(np[0] - rb0[0], np[1] - rb0[1]) > 40) np = [(np[0] + rb0[0]) / 2, (np[1] + rb0[1]) / 2]; hops.push(np); rsteps.push({ kind: 'hop', to: [np], dur: .22 }, { kind: 'peck', dur: .9 + r() * 1.4 }); } rsteps.push({ kind: 'hop', to: [rb0], dur: .3 }, { kind: 'peck', dur: 1.2 }); var rch = choreo(rb0, rsteps); parts.wild.push('<g class="life-robin">' + motion(rch, -2) + '<g transform="scale(' + n1(real(1.8, .6) * 100) / 100 + ')">' + robin() + '</g></g>'); }
       if (g.nat) {
         var zone = function(want, tries){ for (var t2 = 0; t2 < (tries || 60); t2++) { var p2 = [x0 + r() * pw, y0 + r() * ph]; if (want.indexOf(g.nat.zoneOf(p2[0], p2[1])) >= 0) return p2; } return [cx, cy]; };
         // dragonflies dart and hover over the planting
-        for (var df = 0; df < 3; df++) { var dp = zone(['p', 'l']), dsteps = []; for (var dd = 0; dd < 7; dd++) { dsteps.push({ kind: 'hover', dur: .8 + r() * 1.6 }, { kind: 'dart', to: [zone(dd % 3 ? ['p', 'l'] : ['p', 'l', 's'])], dur: .35 + r() * .3 }); } dsteps.push({ kind: 'dart', to: [dp], dur: .4 }); var dch2 = choreo(dp, dsteps); parts.wild.push('<g class="life-dragonfly">' + motion(dch2, -(df * 2.3)) + '<g transform="scale(' + n1(ppm / 30 * 100) / 100 + ')">' + dragonfly(df % 2 === 0) + '</g></g>'); }
+        for (var df = 0; df < 3; df++) { var dp = zone(['p', 'l']), dsteps = []; for (var dd = 0; dd < 7; dd++) { dsteps.push({ kind: 'hover', dur: .8 + r() * 1.6 }, { kind: 'dart', to: [zone(dd % 3 ? ['p', 'l'] : ['p', 'l', 's'])], dur: .35 + r() * .3 }); } dsteps.push({ kind: 'dart', to: [dp], dur: .4 }); var dch2 = choreo(dp, dsteps); parts.wild.push('<g class="life-dragonfly">' + motion(dch2, -(df * 2.3)) + '<g transform="scale(' + n1(real(2.2, 1) * 100) / 100 + ')">' + dragonfly(df % 2 === 0) + '</g></g>'); }
         // a pair of mallards paddle slowly round the lily zone
         var lz = []; for (var lzq = 0; lzq < 7; lzq++) lz.push(zone(['l', 's'])); lz.sort(function(a2, b2){ return Math.atan2(a2[1] - cy, a2[0] - cx) - Math.atan2(b2[1] - cy, b2[0] - cx); }); lz.push(lz[0]);
-        [true, false].forEach(function(male, mi){ var off = mi ? 16 : 0, pts3 = lz.map(function(p){ return [p[0] - off, p[1] + off * .5]; }); var dk = choreo(pts3[0], [{ kind: 'swim', to: pts3.slice(1), speed: .28 * ppm }]); parts.wild.push('<g class="life-duck">' + motion(dk, -(mi * 2.2)) + '<g transform="scale(' + n1(s * 100) / 100 + ')">' + duck(male) + '</g></g>'); });
+        [true, false].forEach(function(male, mi){ var off = mi ? 16 : 0, pts3 = lz.map(function(p){ return [p[0] - off, p[1] + off * .5]; }); var dk = choreo(pts3[0], [{ kind: 'swim', to: pts3.slice(1), speed: .28 * ppm }]); parts.wild.push('<g class="life-duck">' + motion(dk, -(mi * 2.2)) + '<g transform="scale(' + n1(real(1.1, .3) * 100) / 100 + ')">' + duck(male) + '</g></g>'); });
         // a frog hops from lily pad to lily pad
-        var pads = (g.nat.lilies || []).slice(0, 6); if (pads.length >= 2) { var fsteps = []; for (var fp = 1; fp <= pads.length; fp++) fsteps.push({ kind: 'sit', dur: 2.4 + r() * 2.5 }, { kind: 'hop', to: [pads[fp % pads.length]], dur: .45, ripple: true }); var fch = choreo(pads[0], fsteps); var fscale = ''; fch.phases.forEach(function(ph){ if (ph.kind === 'hop') fscale += ''; }); parts.wild.push('<g class="life-frog">' + motion(fch, -1) + '<g transform="scale(' + n1(ppm / 24 * 100) / 100 + ')">' + frog() + '</g></g>'); fch.phases.forEach(function(ph){ if (ph.ripple) parts.wild.push('<circle cx="' + n1(ph.at[0]) + '" cy="' + n1(ph.at[1]) + '" r="2" fill="none" stroke="' + FOAM + '" stroke-width="1.1" opacity="0">' + timed('r', fch, -1, [[ph.t1, 2], [ph.t1 + 1.2, 16]]) + timed('opacity', fch, -1, [[ph.t1 - .01, 0], [ph.t1, .8], [ph.t1 + 1.2, 0]]) + '</circle>'); }); }
+        var pads = (g.nat.lilies || []).slice(0, 6); if (pads.length >= 2) { var fsteps = []; for (var fp = 1; fp <= pads.length; fp++) fsteps.push({ kind: 'sit', dur: 2.4 + r() * 2.5 }, { kind: 'hop', to: [pads[fp % pads.length]], dur: .45, ripple: true }); var fch = choreo(pads[0], fsteps); parts.wild.push('<g class="life-frog">' + motion(fch, -1) + '<g transform="scale(' + n1(real(2.2, 1) * 100) / 100 + ')">' + frog() + '</g></g>'); fch.phases.forEach(function(ph){ if (ph.ripple) parts.wild.push(rippleAt(fch, -1, ph.at[0], ph.at[1], ph.t1, .3 * ppm, r, 2)); }); }
         // a kingfisher flashes across and dives
         var kd = zone(['l']), kpath = [[VX - 30, kd[1] - 120], [kd[0] - 60, kd[1] - 20], kd, [kd[0] + 70, kd[1] - 30], [VX + VW + 30, kd[1] - 140]];
-        var kf = flyer(kingfisher(), kpath, 9 * ppm, ppm / 22, 16, -6, 'life-kingfisher');
+        var kf = flyer(kingfisher(), kpath, 9 * ppm, real(1.8, .55), 16, -6, 'life-kingfisher');
         parts.wild.push(kf.svg); var kt = 0, acc = 0, tot = 0; for (var kk = 1; kk < kpath.length; kk++) tot += Math.hypot(kpath[kk][0] - kpath[kk - 1][0], kpath[kk][1] - kpath[kk - 1][1]); for (var kk2 = 1; kk2 <= 2; kk2++) acc += Math.hypot(kpath[kk2][0] - kpath[kk2 - 1][0], kpath[kk2][1] - kpath[kk2 - 1][1]); kt = (acc / tot) * kf.ch.phases[0].t1;
         parts.wild.push(splashAt(kf.ch, -6, { at: kd, t1: kt }, .6 * ppm, r));
         // bees round the moist edge
-        if (g.nat.bog) { var bg = g.nat.bog; for (var be = 0; be < 3; be++) { var bpts = []; for (var bq2 = 0; bq2 < 8; bq2++) bpts.push([bg[0] + r() * (bg[2] - bg[0]), bg[1] + r() * (bg[3] - bg[1])]); bpts.push(bpts[0]); parts.wild.push(flyer(bee(), bpts, .9 * ppm, ppm / 22, .01, -be, 'life-bee').svg); } }
+        if (g.nat.bog) { var bg = g.nat.bog; for (var be = 0; be < 3; be++) { var bpts = []; for (var bq2 = 0; bq2 < 8; bq2++) bpts.push([bg[0] + r() * (bg[2] - bg[0]), bg[1] + r() * (bg[3] - bg[1])]); bpts.push(bpts[0]); parts.wild.push(flyer(bee(), bpts, .9 * ppm, real(4, 2.4), .01, -be, 'life-bee').svg); } }
       }
     }
 
@@ -421,5 +620,5 @@
   }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') wire();
 
-  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, skins: SKINS, version: '1.154.0' });
+  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, dogPicture: dogPicture, skins: SKINS, version: '1.155.0' });
 })(typeof window !== 'undefined' ? window : globalThis);
