@@ -5,6 +5,9 @@
 // draws the water's journey through the pipes with captions; "Evening" dims the garden and lights the pool.
 // The layer uses SVG's own animation, so the painting underneath is never repainted. It starts paused for anyone who
 // prefers reduced motion, pauses when off screen, and can be paused with a button.
+// v1.156 Piano music: three original tunes played by a piano made in the browser, only when the customer asks.
+// v1.156 How it works follows the parts actually placed, one step at a time, with cut-aways of the natural pool filters;
+// pool lights glow the water at night and never past the coping.
 // v1.155 Redrawn in the painting's watercolour style: everything alive at its real size, people with soft shadows and
 // a lifelike walk and strokes, splashes of foam, drops and broken rings, and many more dog breeds.
 (function(root){
@@ -31,7 +34,8 @@
       skin: s.skin === 'mixed' || SKINS[s.skin] ? s.skin : 'mixed',
       dog: has(DOGS, s.dog) ? s.dog : '',
       wildlife: s.wildlife !== false,
-      working: s.working !== false
+      working: s.working !== false,
+      music: s.music === '' || PIECES[s.music] ? s.music : 'calm'
     };
   }
 
@@ -489,7 +493,10 @@
       else if (hk.t === 'skimmer' || hk.t === 'gravelskimmer') { a = flow(-1) + '<g><ellipse rx="3" ry="1.6" fill="#b5873f"/><animateMotion dur="9s" repeatCount="indefinite" keyTimes="0;.7;1" keyPoints="0;1;1" calcMode="linear" path="M8 60 Q3 30 0 6"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.05;.66;.7;1" dur="9s" repeatCount="indefinite"/></g>'; pipesIn.push(hk); }
       else if (hk.t === 'drain') { a = '<g><path d="M-14 0 A14 14 0 0 1 14 0 M-8 0 A8 8 0 0 0 8 0" fill="none" stroke="' + FOAM + '" stroke-opacity=".45" stroke-width="1.6"/><animateTransform attributeName="transform" type="rotate" values="0;-360" dur="6s" repeatCount="indefinite"/></g>'; pipesIn.push(hk); }
       else if (hk.t === 'floorinlet') { a = '<circle r="4" fill="none" stroke="' + FOAM + '" stroke-width="1.4"><animate attributeName="r" values="4;22" dur="2.4s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".7;0" dur="2.4s" repeatCount="indefinite"/></circle>'; pipesOut.push(hk); }
-      else if (hk.t === 'light') { a = '<circle cy="12" r="26" fill="url(#' + uid + (hk.hue != null ? 'Hue' + hk.hue : 'Glow') + ')"><animate attributeName="opacity" values=".35;.65;.35" dur="4s" repeatCount="indefinite"/></circle>'; parts.dusk.push('<circle cx="' + n1(hk.x) + '" cy="' + n1(hk.y) + '" r="' + n1(1.7 * ppm) + '" fill="url(#' + uid + (hk.hue != null ? 'Hue' + hk.hue : 'Glow') + ')"/>'); }
+      else if (hk.t === 'light') { parts.comps.push('<g clip-path="url(#' + uid + 'LPool)"><g class="life-comp" data-life-comp="light"' + tr + '><circle cy="12" r="26" fill="url(#' + uid + (hk.hue != null ? 'Hue' + hk.hue : 'Glow') + ')"><animate attributeName="opacity" values=".35;.65;.35" dur="4s" repeatCount="indefinite"/></circle></g></g>'); return; } // light only shines into the water
+      else if (hk.t === 'uv') { a = '<rect x="-10" y="-2.2" width="20" height="4.4" rx="2" fill="#c9a6ff"><animate attributeName="opacity" values=".35;1;.35" dur="2.2s" repeatCount="indefinite"/></rect>'; }
+      else if (hk.t === 'drumfilter') { a = '<circle r="8.5" fill="none" stroke="#eef3f5" stroke-width="1.6" stroke-dasharray="3 3"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="6s" repeatCount="indefinite"/></circle>'; }
+      else if (hk.t === 'oxygenator') { for (var ox = 0; ox < 5; ox++) a += '<circle cx="' + n1((r() - .5) * 12) + '" r="' + n1(1.2 + r() * 1.4) + '" fill="' + FOAM + '"><animate attributeName="cy" values="0;-16" dur="' + n1(.9 + r() * .5) + 's" begin="' + n1(-r()) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values=".95;0" dur="' + n1(.9 + r() * .5) + 's" begin="' + n1(-r()) + 's" repeatCount="indefinite"/></circle>'; }
       else if (hk.t === 'jet') { for (var bb = 0; bb < 6; bb++) a += '<circle cx="' + n1((r() - .5) * 10) + '" cy="6" r="' + n1(1.4 + r() * 1.6) + '" fill="' + FOAM + '"><animate attributeName="cy" values="6;' + n1(26 + r() * 16) + '" dur="' + n1(1 + r() * .6) + 's" begin="' + n1(-r()) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="' + n1(1 + r() * .6) + 's" begin="' + n1(-r()) + 's" repeatCount="indefinite"/></circle>'; }
       else if (hk.t === 'swimjet') { for (var sj = 0; sj < 3; sj++) a += '<path d="M-14 0 q14 8 28 0" fill="none" stroke="' + FOAM + '" stroke-width="2.6" stroke-linecap="round"><animateTransform attributeName="transform" type="translate" values="0 6;0 80" dur="1.5s" begin="' + (-sj * .5) + 's" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".9;0" dur="1.5s" begin="' + (-sj * .5) + 's" repeatCount="indefinite"/></path>'; pipesOut.push(hk); }
       else if (hk.t === 'bubbler' || hk.t === 'airlift') { a = '<circle r="5" fill="' + FOAM + '" fill-opacity=".6"><animate attributeName="r" values="4;7;4" dur=".8s" repeatCount="indefinite"/></circle>'; for (var rr = 0; rr < 2; rr++) a += '<circle r="5" fill="none" stroke="' + FOAM + '" stroke-width="1.3"><animate attributeName="r" values="5;20" dur="1.8s" begin="' + (-rr * .9) + 's" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values=".7;0" dur="1.8s" begin="' + (-rr * .9) + 's" repeatCount="indefinite"/></circle>'; }
@@ -510,55 +517,127 @@
       else return;
       parts.comps.push('<g class="life-comp" data-life-comp="' + esc(hk.t) + '"' + tr + '>' + a + '</g>');
     });
+    defs.push('<clipPath id="' + uid + 'LPool"><path d="' + g.poolPath + '"/></clipPath>');
     defs.push('<radialGradient id="' + uid + 'Glow"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".45" stop-color="#bff3ff" stop-opacity=".55"/><stop offset="1" stop-color="#bff3ff" stop-opacity="0"/></radialGradient>');
     ['#ff8fd0', '#8fd0ff', '#b38fff', '#8fffc8'].forEach(function(c, i){ defs.push('<radialGradient id="' + uid + 'Hue' + i + '"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".4" stop-color="' + c + '" stop-opacity=".6"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>'); });
     defs.push('<radialGradient id="' + uid + 'Warm"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>');
 
-    // --- How it works: the water's journey, step by step, with captions
-    var WD = 20, steps2 = [], room = g.room ? [g.room.x + g.room.w / 2, g.room.y + g.room.h / 2] : [T[2] - 30, T[1] + 30];
-    function cap(n, text, at, i, total){
-      var t0 = i / total, t1 = Math.min(1, (i + 1.6) / total), w = Math.min(320, text.length * 6.9 + 44), bx = Math.max(g.vb[0] + 12, Math.min(g.vb[0] + g.vb[2] - w - 12, at[0] - w / 2)), by = Math.max(g.vb[1] + 12, Math.min(g.vb[1] + g.vb[3] - 52, at[1] - 54));
-      return '<g class="life-caption" opacity="0"><animate attributeName="opacity" dur="' + WD + 's" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;' + f4(t0) + ';' + f4(t0 + .02) + ';' + f4(Math.max(t0 + .03, t1 - .02)) + ';' + f4(t1) + ';1"/><rect x="' + n1(bx) + '" y="' + n1(by) + '" width="' + n1(w) + '" height="36" rx="10" fill="#fffaf0" fill-opacity=".95" stroke="' + INK + '" stroke-opacity=".35"/><circle cx="' + n1(bx + 18) + '" cy="' + n1(by + 18) + '" r="11" fill="' + INK + '"/><text x="' + n1(bx + 18) + '" y="' + n1(by + 22.5) + '" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#fffaf0">' + n + '</text><text x="' + n1(bx + 36) + '" y="' + n1(by + 23) + '" font-family="Georgia,serif" font-style="italic" font-size="14" fill="' + INK + '">' + esc(text) + '</text></g>';
+    // --- How it works: the water's journey, one step at a time, made from the parts actually placed. Each step's pipes
+    // appear as it is told and stay, so the journey builds up; the parts in that step are ringed; filters show a little
+    // cut-away of what happens inside them.
+    var steps2 = [], journey = [], room = g.room ? [g.room.x + g.room.w / 2, g.room.y + g.room.h / 2] : [T[2] - 30, T[1] + 30];
+    var allOf = function(t){ return hooks.filter(function(h){ return h.t === t && h.x != null; }); }, posOf = function(h){ return [h.x, h.y]; };
+    function step(text, at, marks, pipes, inset, extra){ journey.push({ text: text, at: at, marks: marks || [], pipes: pipes || '', inset: inset || '', extra: extra || null }); }
+    function lines(text){ if (text.length <= 46) return [text]; var mid = Math.floor(text.length / 2), a = text.lastIndexOf(' ', mid), b = text.indexOf(' ', mid), cut = a < 0 ? b : b < 0 ? a : (mid - a <= b - mid ? a : b); return [text.slice(0, cut), text.slice(cut + 1)]; }
+    function cap(n, text, at, t0, t1, D, inset){
+      var ls = lines(text), w = Math.min(420, Math.max.apply(null, ls.map(function(l){ return l.length; })) * 7.4 + 54), h = ls.length > 1 ? 54 : 36, ih = inset ? 98 : 0, top = g.vb[1] + 12, bottom = g.vb[1] + g.vb[3] - 12;
+      // The caption and its cut-away stack above the part, so the part stays in view; below it if there is no room above.
+      var above = at[1] - 24 - h - ih >= top, by = above ? at[1] - 24 - h : Math.min(bottom - h - ih, at[1] + 26), iy = above ? by - ih : by + h + 6;
+      var bx = Math.max(g.vb[0] + 12, Math.min(g.vb[0] + g.vb[2] - w - 12, at[0] - w / 2)), ins = '';
+      if (inset) { var ix = Math.max(g.vb[0] + 12, Math.min(g.vb[0] + g.vb[2] - 182, at[0] - 85)); ins = '<g class="life-inset" transform="translate(' + n1(ix) + ' ' + n1(iy) + ')"><rect width="170" height="92" rx="10" fill="#fffaf0" fill-opacity=".96" stroke="' + INK + '" stroke-opacity=".3"/>' + inset + '</g>'; }
+      return '<g class="life-caption" opacity="0"><animate attributeName="opacity" dur="' + D + 's" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;' + f4(t0) + ';' + f4(t0 + .01) + ';' + f4(t1 - .01) + ';' + f4(t1) + ';1"/><rect x="' + n1(bx) + '" y="' + n1(by) + '" width="' + n1(w) + '" height="' + h + '" rx="10" fill="#fffaf0" fill-opacity=".95" stroke="' + INK + '" stroke-opacity=".35"/><circle cx="' + n1(bx + 18) + '" cy="' + n1(by + 18) + '" r="11" fill="' + INK + '"/><text x="' + n1(bx + 18) + '" y="' + n1(by + 22.5) + '" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#fffaf0">' + n + '</text>' + ls.map(function(l, i){ return '<text x="' + n1(bx + 36) + '" y="' + n1(by + 23 + i * 18) + '" font-family="Georgia,serif" font-style="italic" font-size="14" fill="' + INK + '">' + esc(l) + '</text>'; }).join('') + ins + '</g>';
+    }
+    // Little cut-aways, drawn in a 170 x 92 card; the label sits along the bottom.
+    function insetLabel(t){ return '<text x="85" y="84" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="' + INK + '">' + esc(t) + '</text>'; }
+    function flowLines(x0f, x1f, ys, col){ return ys.map(function(y, i){ return '<path d="M' + x0f + ' ' + y + ' H' + x1f + '" stroke="' + (col || '#ffffff') + '" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 9" stroke-opacity=".9"><animate attributeName="stroke-dashoffset" values="0;-26" dur="' + (1 + i * .15) + 's" repeatCount="indefinite"/></path>'; }).join(''); }
+    function bit(x0b, x1b, y, col, dur, delay){ return '<circle cy="' + y + '" r="2" fill="' + col + '"><animate attributeName="cx" values="' + x0b + ';' + x1b + ';' + x1b + '" keyTimes="0;.6;1" dur="' + dur + 's" begin="' + delay + 's" repeatCount="indefinite"/></circle>'; }
+    var INSET = {
+      matfilter: '<rect x="10" y="10" width="150" height="56" rx="4" fill="#cfe6ea" stroke="' + INK + '" stroke-opacity=".3"/>' + flowLines(14, 156, [24, 38, 52]) +
+        [[40, 7], [72, 5], [104, 3.4], [136, 2.2]].map(function(b){ return '<rect x="' + (b[0] - 4) + '" y="12" width="8" height="52" fill="#4a5d66" fill-opacity=".8"/><path d="M' + b[0] + ' 13 V63" stroke="#e8f2f4" stroke-width="5" stroke-dasharray="1.2 ' + b[1] + '"/>'; }).join('') +
+        bit(14, 33, 30, '#8a6a3c', 2.2, 0) + bit(14, 33, 47, '#8a6a3c', 2.2, -1.1) + bit(44, 65, 40, '#a78a5a', 2.6, -.6) + bit(76, 97, 28, '#b9a07a', 3, -1.4) + insetLabel('Mesh boards, coarse to fine'),
+      gravel: '<rect x="10" y="8" width="150" height="14" fill="#cfe6ea"/>' + [0, 1, 2].map(function(row){ var o = ''; for (var gx = 0; gx < 15; gx++) o += '<circle cx="' + (15 + gx * 10 + (row % 2) * 5) + '" cy="' + (28 + row * 11) + '" r="' + (5 - row * 1.2) + '" fill="' + ['#b9a98a', '#a8977a', '#97866a'][row] + '" fill-opacity=".85"/>'; return o; }).join('') +
+        '<rect x="14" y="58" width="142" height="9" rx="4.5" fill="#6f7f88" fill-opacity=".85"/><path d="M20 62.5 H150" stroke="#e8f2f4" stroke-width="2" stroke-dasharray="1.5 8"/>' +
+        [30, 70, 110, 145].map(function(x, i){ return '<path d="M' + x + ' 10 V56" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 8" stroke-opacity=".9"><animate attributeName="stroke-dashoffset" values="0;-22" dur="' + (1.3 + i * .2) + 's" repeatCount="indefinite"/></path>'; }).join('') + insetLabel('Down through the gravel to the pipes'),
+      uv: '<rect x="12" y="20" width="146" height="34" rx="17" fill="#d9dee2" stroke="' + INK + '" stroke-opacity=".3"/><rect x="30" y="31" width="110" height="12" rx="6" fill="#b48cff"><animate attributeName="fill-opacity" values=".55;1;.55" dur="1.8s" repeatCount="indefinite"/></rect>' + flowLines(16, 154, [25, 49], '#9ad0de') +
+        bit(16, 70, 26, '#5f9e4a', 2.4, 0) + bit(16, 70, 48, '#5f9e4a', 2.4, -1.2) + '<circle cy="26" r="2" fill="#9aa69a"><animate attributeName="cx" values="90;150;150" keyTimes="0;.6;1" dur="2.4s" begin="-.6s" repeatCount="indefinite"/></circle>' + insetLabel('UV light stops green water'),
+      drumfilter: '<rect x="10" y="10" width="150" height="58" rx="4" fill="#cfe6ea" stroke="' + INK + '" stroke-opacity=".3"/><g transform="translate(85 38)"><circle r="24" fill="#e8f2f4" fill-opacity=".7" stroke="#6f7f88" stroke-width="3" stroke-dasharray="2 2.5"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="8s" repeatCount="indefinite"/></circle></g>' +
+        flowLines(14, 60, [32, 44]) + flowLines(110, 156, [32, 44]) + bit(14, 58, 38, '#8a6a3c', 2, 0) + bit(14, 58, 30, '#8a6a3c', 2, -1) + '<path d="M70 12 v6 M85 12 v6 M100 12 v6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><animate attributeName="stroke-opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/></path>' + insetLabel('A fine mesh drum, rinsed clean'),
+      phosphate: '<rect x="55" y="8" width="60" height="62" rx="10" fill="#e3e6d8" stroke="' + INK + '" stroke-opacity=".3"/>' + (function(){ var o = ''; for (var py = 0; py < 5; py++) for (var px = 0; px < 5; px++) o += '<circle cx="' + (64 + px * 10.5 + (py % 2) * 3) + '" cy="' + (18 + py * 10.5) + '" r="3.6" fill="#c9d1a8"/>'; return o; })() +
+        flowLines(12, 55, [39]) + flowLines(115, 158, [39]) + bit(12, 52, 39, '#5f9e4a', 2.2, 0) + insetLabel('The media holds the phosphate'),
+      sieve: '<rect x="10" y="10" width="150" height="58" rx="4" fill="#cfe6ea" stroke="' + INK + '" stroke-opacity=".3"/><path d="M30 16 Q85 70 140 16" fill="none" stroke="#7c8c95" stroke-width="3" stroke-dasharray="2 1.6"/>' +
+        '<path d="M30 16 Q85 70 140 16" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 10"><animate attributeName="stroke-dashoffset" values="0;-28" dur="1.2s" repeatCount="indefinite"/></path><ellipse rx="4" ry="2" fill="#8a6a3c"><animateMotion dur="3s" repeatCount="indefinite" path="M30 16 Q85 70 140 16"/></ellipse>' + insetLabel('A curved screen catches debris'),
+      oxygenator: '<rect x="10" y="8" width="150" height="60" rx="4" fill="#cfe6ea" stroke="' + INK + '" stroke-opacity=".3"/><ellipse cx="85" cy="62" rx="16" ry="4" fill="#6f7f88"/>' + (function(){ var o = ''; for (var bq = 0; bq < 9; bq++) { var bx2 = 72 + (bq * 7) % 26, d2 = 1.6 + (bq % 3) * .4; o += '<circle cx="' + bx2 + '" r="' + (1.5 + bq % 3) + '" fill="#ffffff" fill-opacity=".9"><animate attributeName="cy" values="60;12" dur="' + d2 + 's" begin="' + (-bq * .23) + 's" repeatCount="indefinite"/></circle>'; } return o; })() + insetLabel('An air stone adds oxygen')
+    };
+    var TEXT = {
+      sieve: 'The sieve pre-filter screens out leaves and debris',
+      drumfilter: 'The drum filter catches fine dirt on a turning mesh drum and rinses itself clean',
+      pump: 'A low-energy pump keeps the water moving gently',
+      matfilter: 'Layered mesh boards filter it, coarse to fine, and good bacteria on them eat the waste',
+      phosphate: 'The phosphate filter locks phosphate away, so algae have nothing to feed on',
+      uv: 'The UV clarifier’s light stops green water, after the filters where the water runs clear'
+    };
+    var lilies = g.nat && (g.nat.lilies || []).length;
+    if (g.nat) {
+      var pz = g.nat.plantedAt ? g.nat.plantedAt(x0 + pw * .1, cy) : [x0 + pw * .1, cy], swimC = [cx + pw * .15, cy];
+      var skims = [].concat(allOf('skimmer'), allOf('gravelskimmer')), drains = allOf('drain'), gravel = allOf('gravelpipes');
+      var kit = ['sieve', 'drumfilter', 'pump', 'matfilter', 'phosphate', 'uv'].map(function(t){ return allOf(t)[0]; }).filter(Boolean);
+      var rets = [].concat(allOf('return'), allOf('floorinlet'), allOf('waterfall'));
+      if (!skims.length && !drains.length && !gravel.length && !kit.length) {
+        // Nothing placed yet: the classic planted pool, water drifting through the gravel and plant roots
+        var drift = ''; for (var ar = -1; ar <= 1; ar++) drift += pipe([swimC[0], swimC[1] + ar * ph * .22], [pz[0], pz[1] + ar * ph * .22], '#2f8f7a', 1, true);
+        step('Water drifts gently from the swim zone into the planted gravel', swimC, [], drift);
+        step('The gravel and the plant roots clean it: no chlorine, no salt', pz, [pz], pipe(pz, room, '#2f8f7a', 1), INSET.gravel);
+        step('A low-energy pump sends the clean water back to swim in', room, [room], pipe(room, [x1 - pw * .1, cy], '#3d8fc4', 1));
+      } else {
+        var first = kit.length ? posOf(kit[0]) : room, last = kit.length ? posOf(kit[kit.length - 1]) : room;
+        if (skims.length) step(skims.length > 1 ? 'The skimmers draw leaves and pollen off the surface' : 'The skimmer draws leaves and pollen off the surface', posOf(skims[0]), skims.map(posOf), skims.map(function(h){ return pipe(posOf(h), first, '#2f8f7a', 1); }).join(''));
+        if (drains.length) step('The bottom drain draws silt off the floor', posOf(drains[0]), drains.map(posOf), drains.map(function(h){ return pipe(posOf(h), first, '#2f8f7a', 1); }).join(''));
+        if (gravel.length) step('Water is drawn down through the gravel, where bacteria and plant roots clean it', posOf(gravel[0]), gravel.map(posOf), gravel.map(function(h){ return pipe(posOf(h), first, '#2f8f7a', 1); }).join(''), INSET.gravel);
+        if (!skims.length && !drains.length && !gravel.length) step('Water is drawn from the swim zone to the filters', swimC, [], pipe(swimC, first, '#2f8f7a', 1));
+        kit.forEach(function(h, i){ step(TEXT[h.t], posOf(h), [posOf(h)], i ? pipe(posOf(kit[i - 1]), posOf(h), '#2f8f7a', 1, true) : '', INSET[h.t] || ''); });
+        if (!kit.length) step('The pump in the plant room keeps the water moving', room, [room]);
+        var back = rets.length ? rets : [{ x: x1 - pw * .1, y: cy }], fall = allOf('waterfall').length;
+        step(fall ? 'Clean water tumbles back over the waterfall, picking up oxygen' : 'Clean water flows back into the swim zone', posOf(back[0]), rets.map(posOf), back.map(function(h){ return pipe(last, posOf(h), '#3d8fc4', 1); }).join(''));
+      }
+      allOf('oxygenator').slice(0, 1).forEach(function(h){ step('The oxygenator bubbles air in: oxygen for the good bacteria, plants and wildlife', posOf(h), allOf('oxygenator').map(posOf), '', INSET.oxygenator); });
+      allOf('airlift').slice(0, 1).forEach(function(h){ step('The airlift lifts water with rising bubbles, using very little power', posOf(h), allOf('airlift').map(posOf)); });
+      allOf('flushvalve').slice(0, 1).forEach(function(h){ step('The flush valve rinses settled silt out of the gravel pipes', posOf(h), [posOf(h)]); });
+      if (lilies) step('Lilies shade the water and keep algae down', [cx - pw * .1, cy - ph * .3]);
+    } else {
+      var inP = [].concat(allOf('skimmer'), allOf('drain'), allOf('overflow')), outP = [].concat(allOf('return'), allOf('floorinlet'), allOf('swimjet')), heat = allOf('heatpump')[0];
+      var inShow = inP.length ? inP : [{ x: x1 - pw * .2, y: y0 }], outShow = outP.length ? outP : [{ x: x0 + pw * .25, y: y1 }, { x: x0 + pw * .7, y: y1 }];
+      var hasSk = allOf('skimmer').length || !inP.length, hasDr = allOf('drain').length, hasOv = allOf('overflow').length;
+      var inText = hasOv ? 'Water spills over the edge into the overflow channel' + (hasDr ? ' and the main drain draws from the floor' : '') : hasSk && hasDr ? 'Skimmers and the main drain draw the water out' : hasDr ? 'The main drain draws the water out' : 'The skimmer draws the water off the surface';
+      step(inText, posOf(inShow[0]), inP.map(posOf), inShow.map(function(h){ return pipe(posOf(h), room, '#3d8fc4', 1); }).join(''));
+      step('The filter in the plant room cleans it', room, [room]);
+      if (heat) step('The heat pump warms it', posOf(heat), [posOf(heat)], pipe(room, posOf(heat), '#3d8fc4', 1));
+      step('Return inlets send it back clean' + (heat ? ' and warm' : '') + ', keeping it moving', posOf(outShow[0]), outP.map(posOf), outShow.map(function(h){ return pipe(heat ? posOf(heat) : room, posOf(h), heat ? '#e0794a' : '#3d8fc4', 1); }).join(''));
+      var cover = hookOf('roller') || hookOf('cover');
+      if (cover) {
+        var cw = cover.x > cx ? -1 : 1, startX = cw < 0 ? x1 : x0;
+        step('The cover rolls out to keep the heat in and the leaves out', [startX, y0 + ph * .3], [], '', '', function(t0, D){
+          var a = f4(t0), b = f4(Math.min(.9, t0 + 2.6 / D)), c = f4(Math.min(.95, t0 + 3.4 / D));
+          return '<g clip-path="url(#' + uid + 'LPool)"><rect x="' + n1(cw < 0 ? x1 : x0) + '" y="' + n1(y0 - 4) + '" width="0" height="' + n1(ph + 8) + '" fill="#e9f1f3" fill-opacity=".9"><animate attributeName="width" dur="' + D + 's" repeatCount="indefinite" values="0;0;' + n1(pw + 8) + ';' + n1(pw + 8) + ';0" keyTimes="0;' + a + ';' + b + ';' + c + ';1"/>' + (cw < 0 ? '<animate attributeName="x" dur="' + D + 's" repeatCount="indefinite" values="' + n1(x1) + ';' + n1(x1) + ';' + n1(x0 - 4) + ';' + n1(x0 - 4) + ';' + n1(x1) + '" keyTimes="0;' + a + ';' + b + ';' + c + ';1"/>' : '') + '</rect></g>';
+        });
+      }
     }
     // Pipes run round under the paving, the way they are laid, never across the water.
     function route(a, b){ var ia = g.nearest(a[0], a[1]), ib = g.nearest(b[0], b[1]), aIn = g.inPool(a[0], a[1]) || Math.hypot(samples[ia][0] - a[0], samples[ia][1] - a[1]) < g.copW + 8, bIn = g.inPool(b[0], b[1]) || Math.hypot(samples[ib][0] - b[0], samples[ib][1] - b[1]) < g.copW + 8; if (!aIn && !bIn) return [a, b]; var off = g.copW + 12, pts = [a, ring(ia, off)].concat(around(ia, ib, off)); pts.push(b); return pts; }
     function pipe(a, b, col, dir, direct){ var pts = direct ? [a, b] : route(a, b), d = 'M' + pts.map(function(p){ return n1(p[0]) + ' ' + n1(p[1]); }).join('L'); return '<path d="' + d + '" stroke="' + col + '" stroke-opacity=".45" stroke-width="7" fill="none" stroke-linecap="round"/><path d="' + d + '" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-dasharray="1 13"><animate attributeName="stroke-dashoffset" values="0;' + (dir * -28) + '" dur=".9s" repeatCount="indefinite"/></path>'; }
-    if (g.nat) {
-      var pz = g.nat.plantedAt ? g.nat.plantedAt(x0 + pw * .1, cy) : [x0 + pw * .1, cy], swimC = [cx + pw * .15, cy], pumpAt = hookOf('pump') ? [hookOf('pump').x, hookOf('pump').y] : room;
-      for (var ar = -1; ar <= 1; ar++) steps2.push(pipe([swimC[0], swimC[1] + ar * ph * .22], [pz[0], pz[1] + ar * ph * .22], '#2f8f7a', 1, true));
-      steps2.push(pipe(pz, pumpAt, '#2f8f7a', 1), pipe(pumpAt, [x1 - pw * .1, cy], '#3d8fc4', 1));
-      var capsN = [['Water drifts gently from the swim zone into the planted gravel', swimC], ['The gravel and the plant roots clean it: no chlorine, no salt', pz], ['A low-energy pump sends the clean water back to swim in', pumpAt], ['Lilies shade the water and keep algae down', [cx - pw * .1, cy - ph * .3]]];
-      capsN.forEach(function(c2, i){ steps2.push(cap(i + 1, c2[0], c2[1], i, capsN.length)); });
-    } else {
-      var inP = pipesIn.length ? pipesIn : [{ x: x1 - pw * .2, y: y0 }], outP = pipesOut.length ? pipesOut : [{ x: x0 + pw * .25, y: y1 }, { x: x0 + pw * .7, y: y1 }], heat = hookOf('heatpump');
-      inP.forEach(function(h2){ steps2.push(pipe([h2.x, h2.y], room, '#3d8fc4', 1)); });
-      outP.forEach(function(h2){ steps2.push(pipe(heat ? [heat.x, heat.y] : room, [h2.x, h2.y], heat ? '#e0794a' : '#3d8fc4', 1)); });
-      if (heat) steps2.push(pipe(room, [heat.x, heat.y], '#3d8fc4', 1));
-      var caps = [['Skimmers and the main drain draw the water out', [inP[0].x, inP[0].y]], ['The filter in the plant room cleans it', room]];
-      if (heat) caps.push(['The heat pump warms it', [heat.x, heat.y]]);
-      caps.push(['Return inlets send it back clean' + (heat ? ' and warm' : '') + ', keeping it moving', [outP[0].x, outP[0].y]]);
-      var cover = hookOf('roller') || hookOf('cover');
-      if (cover) {
-        var cw = cover.x > cx ? -1 : 1, startX = cw < 0 ? x1 : x0;
-        defs.push('<clipPath id="' + uid + 'Pool"><path d="' + g.poolPath + '"/></clipPath>');
-        var t0c = (caps.length) / (caps.length + 1) * WD;
-        steps2.push('<g clip-path="url(#' + uid + 'Pool)"><rect x="' + n1(cw < 0 ? x1 : x0) + '" y="' + n1(y0 - 4) + '" width="0" height="' + n1(ph + 8) + '" fill="#e9f1f3" fill-opacity=".9"><animate attributeName="width" dur="' + WD + 's" repeatCount="indefinite" values="0;0;' + n1(pw + 8) + ';' + n1(pw + 8) + ';0" keyTimes="0;' + f4(t0c / WD) + ';' + f4((t0c + 2.6) / WD) + ';' + f4((t0c + 3.4) / WD) + ';1"/>' + (cw < 0 ? '<animate attributeName="x" dur="' + WD + 's" repeatCount="indefinite" values="' + n1(x1) + ';' + n1(x1) + ';' + n1(x0 - 4) + ';' + n1(x0 - 4) + ';' + n1(x1) + '" keyTimes="0;' + f4(t0c / WD) + ';' + f4((t0c + 2.6) / WD) + ';' + f4((t0c + 3.4) / WD) + ';1"/>' : '') + '</rect></g>');
-        caps.push(['The cover rolls out to keep the heat in and the leaves out', [startX, y0 + ph * .3]]);
-      }
-      caps.forEach(function(c2, i){ steps2.push(cap(i + 1, c2[0], c2[1], i, caps.length)); });
-    }
+    journey = journey.slice(0, 14);
+    var nJ = journey.length, WD = Math.max(20, Math.round(nJ * 4.5));
+    journey.forEach(function(st, i){
+      var t0 = i / nJ, t1 = (i + 1) / nJ - .004, on = f4(Math.min(.965, t0 + .03));
+      if (st.pipes) steps2.push('<g class="life-step-pipes" opacity="0"><animate attributeName="opacity" dur="' + WD + 's" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;' + f4(t0) + ';' + on + ';.97;1"/>' + st.pipes + '</g>');
+      if (st.extra) steps2.push(st.extra(t0, WD));
+      st.marks.slice(0, 6).forEach(function(m){ steps2.push('<circle class="life-mark" cx="' + n1(m[0]) + '" cy="' + n1(m[1]) + '" r="14" fill="none" stroke="#f0a830" stroke-width="3" opacity="0"><animate attributeName="opacity" dur="' + WD + 's" repeatCount="indefinite" values="0;0;.95;.95;0;0" keyTimes="0;' + f4(t0) + ';' + f4(t0 + .01) + ';' + f4(t1 - .01) + ';' + f4(t1) + ';1"/><animate attributeName="r" values="12;24;12" dur="1.6s" repeatCount="indefinite"/></circle>'); });
+      steps2.push(cap(i + 1, st.text, st.at, t0, t1, WD, st.inset));
+    });
     parts.works = steps2;
 
     // --- Evening: the garden dims and the lights come on
     var dusk = '<rect x="' + n1(g.vb[0]) + '" y="' + n1(g.vb[1]) + '" width="' + n1(g.vb[2]) + '" height="' + n1(g.vb[3]) + '" fill="#1b2350" fill-opacity=".42"/>';
-    if (!parts.dusk.length && g.lightsDefault) g.lightsDefault.forEach(function(lp){ parts.dusk.push('<circle cx="' + n1(lp[0]) + '" cy="' + n1(lp[1]) + '" r="' + n1(1.7 * ppm) + '" fill="url(#' + uid + (lp[2] != null ? 'Hue' + lp[2] : 'Glow') + ')"/>'); });
+    // Pool lights shine into the water, so the glow is held inside the pool wall: the water lights up, the coping does not.
+    var lamps = hooks.filter(function(h){ return h.t === 'light' && h.x != null; }).map(function(h){ var a3 = (h.ang || 0) * Math.PI / 180, d3 = 1.1 * ppm; return [h.x - Math.sin(a3) * d3, h.y + Math.cos(a3) * d3, h.hue]; });
+    if (!lamps.length && g.lightsDefault) lamps = g.lightsDefault.map(function(lp){ return [lp[0], lp[1], lp[2]]; });
+    var poolGlow = lamps.length ? '<path d="' + g.poolPath + '" fill="#3fc3ee" fill-opacity=".2"><animate attributeName="fill-opacity" values=".17;.24;.19;.23;.17" dur="7s" repeatCount="indefinite"/></path>' + lamps.map(function(lp, i){ return '<circle cx="' + n1(lp[0]) + '" cy="' + n1(lp[1]) + '" r="' + n1(2.7 * ppm) + '" fill="url(#' + uid + (lp[2] != null ? 'Hue' + lp[2] : 'Glow') + ')"><animate attributeName="opacity" values=".85;1;.9;1;.85" dur="' + n1(4 + i * .7) + 's" repeatCount="indefinite"/></circle>'; }).join('') : '';
     if (tableHook) parts.dusk.push('<circle cx="' + n1(tableHook.x) + '" cy="' + n1(tableHook.y) + '" r="' + n1(1.3 * ppm) + '" fill="url(#' + uid + 'Warm)"><animate attributeName="opacity" values=".8;1;.85;1;.8" dur="3s" repeatCount="indefinite"/></circle>');
     if (g.indoor) for (var cl = 0; cl < 6; cl++) parts.dusk.push('<circle cx="' + n1(T[0] + (T[2] - T[0]) * (cl % 3 + .5) / 3) + '" cy="' + n1(T[1] + (T[3] - T[1]) * (Math.floor(cl / 3) + .5) / 2) + '" r="' + n1(2 * ppm) + '" fill="url(#' + uid + 'Warm)" fill-opacity=".7"/>');
     var eveningOk = g.indoor || hooks.some(function(h){ return h.t === 'light'; }); // the evening view is for a pool with lights
 
-    return '<svg class="pc-life" viewBox="' + g.vb.map(n1).join(' ') + '" aria-hidden="true" focusable="false" data-life-pose="' + n1(poseT) + '" data-life-evening="' + (eveningOk ? 'yes' : 'no') + '" data-life-mode="scene">' +
+    return '<svg class="pc-life" viewBox="' + g.vb.map(n1).join(' ') + '" aria-hidden="true" focusable="false" data-life-pose="' + n1(poseT) + '" data-life-evening="' + (eveningOk ? 'yes' : 'no') + '" data-life-music="' + esc(sc.music) + '" data-life-mode="scene">' +
       '<defs>' + defs.join('') + '</defs>' +
-      '<g class="life-dusk" display="none">' + dusk + '<g style="mix-blend-mode:screen">' + parts.dusk.join('') + '</g></g>' +
+      '<g class="life-dusk" display="none">' + dusk + (poolGlow ? '<g class="life-pool-glow" clip-path="url(#' + uid + 'LPool)" style="mix-blend-mode:screen">' + poolGlow + '</g>' : '') + '<g style="mix-blend-mode:screen">' + parts.dusk.join('') + '</g></g>' +
       '<g class="life-comps">' + parts.comps.join('') + '</g>' +
       '<g class="life-wild">' + parts.wild.join('') + '</g>' +
       '<g class="life-people">' + parts.animals.join('') + parts.people.join('') + '</g>' +
@@ -568,24 +647,143 @@
   // Buttons under the painting. The host places them; the controller below makes them work.
   function controls(lifeSvg, o){
     if (!lifeSvg) return '';
-    var evening = /data-life-evening="yes"/.test(lifeSvg);
+    var evening = /data-life-evening="yes"/.test(lifeSvg), music = /data-life-music="[a-z]/.test(lifeSvg);
     return '<div class="pc-life-controls" role="group" aria-label="' + esc((o && o.label) || 'Painting animation') + '">' +
       '<button type="button" data-life-action="play" aria-pressed="true">Pause</button>' +
       '<button type="button" data-life-action="works" aria-pressed="false">How it works</button>' +
-      (evening ? '<button type="button" data-life-action="evening" aria-pressed="false">Evening</button>' : '') + '</div>';
+      (evening ? '<button type="button" data-life-action="evening" aria-pressed="false">Evening</button>' : '') +
+      (music ? '<button type="button" data-life-action="music" aria-pressed="false">Play music</button>' : '') + '</div>';
+  }
+
+  // ---- Piano music (v1.156). Three original tunes written for The Pool Shed, played by a little piano made in the
+  // browser, so there are no sound files. It never starts by itself: the customer presses Play music. It fades away
+  // when the painting is off screen or the page is hidden, and turns mellow in the evening.
+  var MUSIC = Object.freeze([['', 'No music'], ['calm', 'Calm morning'], ['summer', 'Summer afternoon'], ['evening', 'Quiet evening']]);
+  var CHORD = { M: [0, 4, 7], m: [0, 3, 7], s: [0, 5, 7], d7: [0, 4, 10], m7: [0, 3, 10], M9: [0, 4, 14] };
+  // Left hand: the notes of each bar in quavers. b = bass, f = the fifth above it, a = the chord an octave up.
+  var LH = {
+    flow: function(b, f, a){ return [b, f, a[0], a[1], a[2], a[1], a[0], f]; },
+    lilt: function(b, f, a){ return [b, a[0], a[1], a[2], f, a[1], a[2], a[1]]; },
+    waltz: function(b, f, a){ return [b, f, a[1], a[2], a[1], f]; }
+  };
+  // Each bar: [bass, chord root, chord, melody as "note/beat/length" in beats]. `end` closes every second time round.
+  var PIECES = {
+    calm: { bpm: 70, beats: 4, lh: 'flow', key: 2, minor: false, bars: [
+      [38, 38, 'M9', '78/0/1.5 76/1.5/.5 74/2/1 69/3/1'], [35, 35, 'm', '71/0/1.5 73/1.5/.5 74/2/1 78/3/1'],
+      [31, 31, 'M', '79/0/2 78/2/1 76/3/1'], [33, 33, 'M', '76/0/3 73/3/1'],
+      [42, 38, 'M', '78/0/1.5 81/1.5/.5 86/2/1.5 85/3.5/.5'], [43, 43, 'M', '83/0/1 81/1/1 79/2/1 83/3/1'],
+      [40, 40, 'm7', '81/0/1.5 79/1.5/.5 78/2/1 76/3/1'], [33, 33, 'd7', '76/0/2 73/2/1 76/3/1']],
+      end: [38, 38, 'M9', '74/0/4'] },
+    summer: { bpm: 92, beats: 4, lh: 'lilt', key: 5, minor: false, bars: [
+      [41, 41, 'M', '72/0/.5 77/.5/.5 81/1/1 79/2/.5 77/2.5/.5 79/3/1'], [40, 36, 'M', '76/0/1.5 72/1.5/.5 79/2/2'],
+      [38, 38, 'm', '77/0/.5 76/.5/.5 74/1/1 81/2/1.5 77/3.5/.5'], [34, 34, 'M', '79/0/2 74/2/1 77/3/1'],
+      [45, 41, 'M', '81/0/.5 84/.5/.5 81/1/1 79/2/.5 81/2.5/.5 77/3/1'], [34, 34, 'M', '86/0/1.5 84/1.5/.5 82/2/1 81/3/1'],
+      [43, 43, 'm7', '79/0/1 81/1/.5 82/1.5/.5 81/2/1 79/3/1'], [36, 36, 'd7', '76/0/2 79/2/1 72/3/1']],
+      end: [41, 41, 'M', '77/0/4'] },
+    evening: { bpm: 66, beats: 3, lh: 'waltz', key: 9, minor: true, bars: [
+      [45, 45, 'm', '76/0/1.5 74/1.5/.5 72/2/1'], [41, 41, 'M', '69/0/2 72/2/1'],
+      [36, 36, 'M', '79/0/1.5 77/1.5/.5 76/2/1'], [43, 43, 'M', '74/0/3'],
+      [45, 45, 'm', '76/0/1 81/1/1.5 79/2.5/.5'], [38, 38, 'm7', '77/0/1.5 76/1.5/.5 74/2/1'],
+      [40, 40, 's', '76/0/1 74/1/1 71/2/1'], [40, 40, 'M', '71/0/2 68/2/1']],
+      end: [45, 45, 'm', '69/0/3'] }
+  };
+  function third(m, p){ // the note a third below in the tune's key, for a soft second voice
+    var sc = p.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], pc = ((m - p.key) % 12 + 12) % 12, i = sc.indexOf(pc);
+    if (i < 0) return m - 4;
+    var j = i - 2, oct = 0; if (j < 0) { j += 7; oct = -12; }
+    return m - pc + sc[j] + oct;
+  }
+  function pianoWave(ctx){ // the harmonics of a piano string; made once per sound system
+    if (ctx.__psWave) return ctx.__psWave;
+    var amp = [0, 1, .52, .3, .21, .12, .08, .05, .03, .02], re = new Float32Array(amp.length), im = new Float32Array(amp);
+    return (ctx.__psWave = ctx.createPeriodicWave(re, im));
+  }
+  function strike(ctx, out, t, m, vel, len){
+    var f = 440 * Math.pow(2, (m - 69) / 12), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), end = t + len + 1.4, pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    o1.setPeriodicWave(pianoWave(ctx)); o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 1.0012; g2.gain.value = .35;
+    lp.type = 'lowpass'; lp.Q.value = .5;
+    lp.frequency.setValueAtTime(Math.min(12000, f * (3 + vel * 9)), t); lp.frequency.setTargetAtTime(Math.max(f * 1.3, 260), t + .02, Math.max(.25, .9 - (m - 50) * .012));
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * .3, t + .005);
+    g.gain.setTargetAtTime(0, t + .005, Math.max(.4, 2.6 - (m - 40) * .035)); g.gain.setTargetAtTime(0, t + len, .16);
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp);
+    if (pan) { pan.pan.value = Math.max(-.5, Math.min(.5, (m - 62) / 50)); lp.connect(pan); pan.connect(out); } else lp.connect(out);
+    o1.start(t); o2.start(t); o1.stop(end); o2.stop(end);
+  }
+  function playBar(ctx, out, p, bar, t0, second){
+    var bt = 60 / p.bpm, e = bt / 2, barLen = p.beats * bt, bass = bar[0], ch = CHORD[bar[2]], base = bar[1], sway = function(){ return (Math.random() - .5) * .016; };
+    while (base < bass) base += 12; while (base >= bass + 12) base -= 12;
+    var a = [base + 12 + ch[0], base + 12 + ch[1], base + 12 + ch[2]];
+    LH[p.lh](bass, base + 7, a).forEach(function(m, i){ strike(ctx, out, t0 + i * e + (i ? sway() : 0), m, i ? (i % 2 ? .2 : .25) + Math.random() * .04 : .4, barLen - i * e + .2); });
+    String(bar[3]).split(' ').forEach(function(nt){
+      var x = nt.split('/'), m = Number(x[0]), at = t0 + Number(x[1]) * bt + sway(), l = Number(x[2]);
+      strike(ctx, out, at, m, .5 + Math.min(l, 2) * .05 + Math.random() * .05, l * bt + .12);
+      if (second && l >= 1) strike(ctx, out, at + .012, third(m, p), .28, l * bt + .1);
+    });
+    return barLen;
+  }
+  function room(ctx, secs){ // a made-up room for the piano to ring in
+    var n = Math.floor(ctx.sampleRate * secs), b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = b.getChannelData(c), lp = 0; for (var i = 0; i < n; i++) { var k = i / n; lp += ((Math.random() * 2 - 1) - lp) * (.55 - k * .4); d[i] = lp * Math.pow(1 - k, 3) * Math.min(1, i / (ctx.sampleRate * .012)); } }
+    return b;
+  }
+  function soundChain(ctx){
+    var master = ctx.createGain(), comp = ctx.createDynamicsCompressor(), tone = ctx.createBiquadFilter(), bus = ctx.createGain(), verb = ctx.createConvolver(), wet = ctx.createGain();
+    comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .3;
+    tone.type = 'lowpass'; tone.frequency.value = 7500; bus.gain.value = .55; wet.gain.value = .3; verb.buffer = room(ctx, 2.6);
+    bus.connect(tone); tone.connect(comp); tone.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(master); master.connect(ctx.destination);
+    return { master: master, tone: tone, bus: bus };
+  }
+  // Writes a tune into any sound context from the start, e.g. to make a sample to listen to.
+  function renderMusic(ctx, key, secs){
+    var p = PIECES[key]; if (!p) return 0; var ch = soundChain(ctx), t = .05, i = 0, pass = 0;
+    ch.master.gain.value = .9;
+    while (t < secs) { var last = i === p.bars.length - 1; t += playBar(ctx, ch.bus, p, last && pass % 2 ? p.end : p.bars[i], t, pass % 2 === 1); if (++i >= p.bars.length) { i = 0; pass++; } }
+    return t;
+  }
+  var PIANO = null;
+  function piano(){
+    if (PIANO) return PIANO;
+    var AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
+    try { var ctx = new AC(); PIANO = Object.assign({ ctx: ctx, s: null, key: '', timer: 0, audible: false }, soundChain(ctx)); PIANO.master.gain.value = 0; } catch (_) { PIANO = null; }
+    return PIANO;
+  }
+  function tick(P){
+    var s = P.s; if (!s) { clearInterval(P.timer); P.timer = 0; return; }
+    var p = PIECES[s.key];
+    while (s.next < P.ctx.currentTime + .9) { var last = s.bar === p.bars.length - 1; s.next += playBar(P.ctx, s.out, p, last && s.pass % 2 ? p.end : p.bars[s.bar], s.next, s.pass % 2 === 1); if (++s.bar >= p.bars.length) { s.bar = 0; s.pass++; } }
+  }
+  function endTune(P){ var s = P.s; if (!s) return; P.s = null; P.key = ''; s.out.gain.setTargetAtTime(0, P.ctx.currentTime, .3); setTimeout(function(){ try { s.out.disconnect(); } catch (_) {} }, 3000); }
+  function musicTo(key, evening, audible){
+    var P = key ? piano() : PIANO; if (!P) return;
+    var ctx = P.ctx, now = ctx.currentTime;
+    if (!key || !PIECES[key]) { endTune(P); audible = false; }
+    else if (P.key !== key) { endTune(P); var out = ctx.createGain(); out.connect(P.bus); P.s = { key: key, out: out, bar: 0, pass: 0, next: now + .15 }; P.key = key; if (!P.timer) P.timer = setInterval(function(){ tick(P); }, 120); tick(P); }
+    P.tone.frequency.setTargetAtTime(evening ? 2600 : 7500, now, .5);
+    P.audible = !!audible;
+    if (audible) { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); P.master.gain.cancelScheduledValues(now); P.master.gain.setTargetAtTime(.9, now, .4); }
+    else { P.master.gain.cancelScheduledValues(now); P.master.gain.setTargetAtTime(0, now, .2); setTimeout(function(){ if (!P.audible && ctx.state === 'running' && ctx.suspend) ctx.suspend(); }, 1200); }
   }
 
   // ---- Controller (browser only)
   var STATE = {};
-  function stateOf(id){ return STATE[id] || (STATE[id] = { epoch: Date.now(), paused: null, pausedAt: 0, mode: 'scene', evening: false }); }
+  function stateOf(id){ return STATE[id] || (STATE[id] = { epoch: Date.now(), paused: null, pausedAt: 0, mode: 'scene', evening: false, music: false }); }
   function reduced(){ try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
   function svgOf(stage){ return stage ? stage.querySelector('svg.pc-life') : null; }
   function label(stage){
     var st = stateOf(stage.getAttribute('data-life-id') || 'x'), wrap = (stage.closest && stage.closest('.pc-life-wrap')) || stage.parentNode || stage, find = function(a){ return wrap.querySelector('[data-life-action="' + a + '"]'); };
-    var p = find('play'), w = find('works'), e = find('evening');
+    var p = find('play'), w = find('works'), e = find('evening'), m = find('music');
     if (p) { p.textContent = st.paused ? 'Play' : 'Pause'; p.setAttribute('aria-pressed', st.paused ? 'false' : 'true'); }
     if (w) { w.textContent = st.mode === 'works' ? 'Back to the garden' : 'How it works'; w.setAttribute('aria-pressed', st.mode === 'works' ? 'true' : 'false'); }
     if (e) { e.textContent = st.evening ? 'Daytime' : 'Evening'; e.setAttribute('aria-pressed', st.evening ? 'true' : 'false'); }
+    if (m) { m.textContent = st.music ? 'Stop music' : 'Play music'; m.setAttribute('aria-pressed', st.music ? 'true' : 'false'); }
+  }
+  // One painting plays at a time: the first one with music on that has a tune chosen.
+  function syncMusic(){
+    if (!PIANO || typeof document === 'undefined') return;
+    var list = document.querySelectorAll('.pc-life-stage'), pick = null;
+    for (var i = 0; i < list.length && !pick; i++) { var st = STATE[list[i].getAttribute('data-life-id') || 'x'], svg = svgOf(list[i]), key = svg && svg.getAttribute('data-life-music'); if (st && st.music && !key) st.music = false; // tune taken away: it waits for Play music again
+      if (st && st.music && key) pick = { key: key, evening: st.evening, audible: !st.offscreen && !document.hidden }; }
+    if (pick) musicTo(pick.key, pick.evening, pick.audible); else musicTo('', false, false);
   }
   function apply(stage){
     var svg = svgOf(stage); if (!svg || !svg.pauseAnimations) return;
@@ -608,17 +806,19 @@
       var holder = b.closest('.pc-life-wrap') || b.parentNode.parentNode, stage = holder && holder.querySelector ? holder.querySelector('.pc-life-stage') : null; if (!stage) return;
       var st = stateOf(stage.getAttribute('data-life-id') || 'x'), svg = svgOf(stage), a = b.getAttribute('data-life-action');
       if (a === 'play') { if (st.paused) { st.paused = false; st.epoch = Date.now() - (st.pausedAt || 0) * 1000; } else { st.paused = true; st.pausedAt = svg && svg.getCurrentTime ? svg.getCurrentTime() : 0; } }
-      if (a === 'works') { st.mode = st.mode === 'works' ? 'scene' : 'works'; st.epoch = Date.now(); st.pausedAt = 0; if (reduced() && st.paused) { st.paused = false; } }
+      if (a === 'works') { st.mode = st.mode === 'works' ? 'scene' : 'works'; st.epoch = Date.now(); st.pausedAt = 0; if (st.mode === 'works') st.paused = false; } // the journey always plays from step 1
       if (a === 'evening') st.evening = !st.evening;
-      apply(stage);
+      if (a === 'music') { var on = !st.music; Object.keys(STATE).forEach(function(k){ STATE[k].music = false; }); st.music = on; if (on) piano(); var all = document.querySelectorAll('.pc-life-stage[data-life-ready]'); for (var i = 0; i < all.length; i++) label(all[i]); }
+      apply(stage); syncMusic();
     });
-    var io = root.IntersectionObserver ? new root.IntersectionObserver(function(list){ list.forEach(function(en){ var stage = en.target, st = stateOf(stage.getAttribute('data-life-id') || 'x'); st.offscreen = !en.isIntersecting; var svg = svgOf(stage); if (!svg || !svg.pauseAnimations) return; if (st.offscreen || st.paused) svg.pauseAnimations(); else svg.unpauseAnimations(); }); }) : null;
+    var io = root.IntersectionObserver ? new root.IntersectionObserver(function(list){ list.forEach(function(en){ var stage = en.target; if (!stage.isConnected) { io.unobserve(stage); return; } var st = stateOf(stage.getAttribute('data-life-id') || 'x'); st.offscreen = !en.isIntersecting; var svg = svgOf(stage); if (!svg || !svg.pauseAnimations) return; if (st.offscreen || st.paused) svg.pauseAnimations(); else svg.unpauseAnimations(); }); syncMusic(); }) : null;
     var scan = function(){ var list = document.querySelectorAll('.pc-life-stage:not([data-life-ready])'); for (var i = 0; i < list.length; i++) { list[i].setAttribute('data-life-ready', '1'); apply(list[i]); if (io) io.observe(list[i]); } };
     var pending = false;
-    new MutationObserver(function(){ if (pending) return; pending = true; (root.requestAnimationFrame || setTimeout)(function(){ pending = false; scan(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(function(){ if (pending) return; pending = true; (root.requestAnimationFrame || setTimeout)(function(){ pending = false; scan(); syncMusic(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('visibilitychange', syncMusic);
     if (document.readyState !== 'loading') scan(); else document.addEventListener('DOMContentLoaded', scan);
   }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') wire();
 
-  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, dogPicture: dogPicture, skins: SKINS, version: '1.155.0' });
+  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, dogPicture: dogPicture, skins: SKINS, music: MUSIC, renderMusic: renderMusic, version: '1.156.0' });
 })(typeof window !== 'undefined' ? window : globalThis);

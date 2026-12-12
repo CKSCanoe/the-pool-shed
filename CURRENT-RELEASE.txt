@@ -1,3 +1,9 @@
+Pool Shed v1.156.0 - Piano music, How it works and night lights
+
+The customer's painting can now play gentle piano music. Choose a tune for each quote in Quote Studio under Life in the painting: Calm morning, Summer afternoon or Quiet evening, or no music. The tunes are written for The Pool Shed, so there is nothing to license. Music never starts by itself: the customer presses Play music under the painting, and it fades away when they scroll past it.
+
+How it works now follows the parts you place, one step at a time, and works properly after a pause. Natural pools have the filters used on swimming ponds and koi ponds as options: drum filter, a biofilter of layered mesh boards, UV clarifier and oxygenator, alongside the skimmer, pump, sieve and phosphate filter. Each filter shows a little cut-away of what happens inside. At night the pool lights make the water glow, and the light stays inside the pool, never over the coping.
+
 Pool Shed v1.155.0 - Watercolour life
 
 The life in the customer's painting is now painted in the same watercolour style as the garden, and everything is its real size, so birds and butterflies sit properly beside the people. People walk, swim front crawl and breaststroke more like real people and throw a soft shadow. Splashes are foam, drops and spreading rings instead of straight lines. Choose from 20 dog breeds, including a beagle, corgi, dachshund, border collie, cockapoo and French bulldog, each shown as a little painting on its button.

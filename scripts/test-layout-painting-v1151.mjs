@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.version, '1.155.0');
+assert.equal(pkg.version, '1.156.0');
 
 const ws = read('public/quote-studio-workspace.js');
 const fn = name => { const i = ws.indexOf('function ' + name + '('); assert.ok(i >= 0, name + ' exists'); return ws.slice(i, ws.indexOf('\n', i)); };

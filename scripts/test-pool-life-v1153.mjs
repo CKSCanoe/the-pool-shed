@@ -52,8 +52,8 @@ assert.ok(plain.includes('data-sketch-key="cleaner"><rect'), 'without the moving
 assert.equal(S.draw({ layout: base, choices, seed: 'C' }).life, '', 'no moving layer unless asked for');
 
 // ---- Life
-assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({}))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: true, working: true }, 'defaults');
-assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({ scene: { people: '<b>', skin: 'blue', dog: 'cat', on: 0, wildlife: false } }))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: false, working: true }, 'odd choices fall back safely');
+assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({}))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: true, working: true, music: 'calm' }, 'defaults');
+assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({ scene: { people: '<b>', skin: 'blue', dog: 'cat', on: 0, wildlife: false } }))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: false, working: true, music: 'calm' }, 'odd choices fall back safely');
 const L = (layout, ch) => S.draw({ layout: Object.assign({}, base, layout), choices: ch || choices, seed: 'Q-life', life: true });
 const d0 = L({});
 assert.ok(d0.life.startsWith('<svg class="pc-life"') && d0.life.includes('viewBox="' + d0.svg.match(/viewBox="([^"]+)"/)[1] + '"'), 'the layer shares the painting’s viewBox');
@@ -78,13 +78,15 @@ assert.ok(!dI.life.includes('life-bird') && !dI.life.includes('life-butterfly'),
 const nat = { kind: 'natural', length: 12, width: 6, natural: { side: 'left', planted: 32, lily: 15, plants: ['hardy-lily', 'white-lily', 'hornwort', 'meadowsweet', 'marsh-marigold'].map(id => ({ id })) } };
 const dN = S.draw({ layout: nat, choices: [], seed: 'N', life: true });
 assert.ok(clean(dN.life) && count(dN.life, /class="life-duck"/g) === 2 && count(dN.life, /class="life-dragonfly"/g) === 3 && dN.life.includes('life-frog') && dN.life.includes('life-kingfisher') && dN.life.includes('life-bee'), 'natural pool wildlife: ducks, dragonflies, a frog, a kingfisher, bees');
-assert.ok(/Water drifts gently from the swim zone into the planted gravel/.test(dN.life) && /no chlorine, no salt/.test(dN.life), 'how a natural pool cleans itself');
+const dNtext = dN.life.replace(/<\/text><text[^>]*>/g, ' '); // long captions wrap onto two lines (v1.156)
+assert.ok(/Water drifts gently from the swim zone into the planted gravel/.test(dNtext) && /no chlorine, no salt/.test(dNtext), 'how a natural pool cleans itself');
 // Components working
 const comps = L({ components: [{ type: 'skimmer', x: 560, y: 90 }, { type: 'return', x: 250, y: 380 }, { type: 'jet', x: 640, y: 200 }, { type: 'waterfall', x: 330, y: 90 }, { type: 'deckjet', x: 450, y: 90 }, { type: 'bubbler', x: 400, y: 250 }, { type: 'swimjet', x: 670, y: 235 }] }, ['Air source heat pump', 'Sand filter']);
 for (const t of ['skimmer', 'return', 'jet', 'waterfall', 'deckjet', 'bubbler', 'swimjet', 'heatpump']) assert.ok(comps.life.includes('data-life-comp="' + t + '"'), t + ' shown working');
 assert.ok(!L({ scene: { working: false }, components: [{ type: 'skimmer', x: 560, y: 90 }] }).life.includes('data-life-comp'), 'part animations can be switched off');
 // How it works and Evening
-assert.ok(/class="life-works" display="none"/.test(comps.life) && /Skimmers and the main drain draw the water out/.test(comps.life) && /The heat pump warms it/.test(comps.life) && /Return inlets send it back clean and warm/.test(comps.life), 'how it works, step by step');
+const compsText = comps.life.replace(/<\/text><text[^>]*>/g, ' '); // v1.156: captions name the parts placed and wrap onto two lines
+assert.ok(/class="life-works" display="none"/.test(comps.life) && /(Skimmers and the main drain draw the water out|The skimmer draws the water off the surface)/.test(compsText) && /The heat pump warms it/.test(compsText) && /Return inlets send it back clean and warm/.test(compsText), 'how it works, step by step');
 assert.ok(/The cover rolls out/.test(d0.life), 'the cover is shown rolling out');
 assert.ok(/data-life-evening="yes"/.test(d0.life) && /class="life-dusk" display="none"/.test(d0.life), 'evening is ready when there are lights');
 assert.ok(/data-life-evening="no"/.test(S.draw({ layout: base, choices: [], seed: 'x', life: true }).life), 'no evening without lights');
@@ -101,7 +103,7 @@ assert.ok(/prefers-reduced-motion: reduce/.test(lifeSrc) && /IntersectionObserve
 // ---- Quote Studio and the customer page
 assert.ok(/function settingButtons\(l\)/.test(ws) && /data-qs-setting="'\+x\[0\]\+'"/.test(ws) && /Natural pools are outdoor/.test(ws), 'indoor or outdoor toggle');
 assert.ok(/function surroundView\(qt,l\)/.test(ws) && /data-qs-surface-type/.test(ws) && /data-qs-surface-colour/.test(ws) && /data-qs-surface-pattern/.test(ws) && /data-qs-surface-clear/.test(ws), 'coping and paving choices');
-assert.ok(/function lifeView\(qt,l\)/.test(ws) && /data-qs-scene="'\+key\+'"/.test(ws) && /\^\(on\|people\|skin\|dog\|wildlife\|working\)\$/.test(ws), 'life choices, only known keys saved');
+assert.ok(/function lifeView\(qt,l\)/.test(ws) && /data-qs-scene="'\+key\+'"/.test(ws) && /\^\(on\|people\|skin\|dog\|wildlife\|working(\|music)?\)\$/.test(ws), 'life choices, only known keys saved');
 assert.ok(/life:true\}\),Lf=global\.PoolShedPoolLife/.test(ws) && /data-life-id="editor-/.test(ws), 'Quote Studio painting comes to life');
 assert.ok(/life:true\}\),Lf=window\.PoolShedPoolLife/.test(portal) && /data-life-id="customer"/.test(portal) && /Bring your pool to life/.test(portal), 'customer page painting comes to life');
 for (const f of ['public/index.html', 'public/proposal.html']) assert.ok(read(f).indexOf('quote-pool-life.js') > 0 && read(f).indexOf('quote-pool-life.js') < read(f).indexOf('quote-pool-sketch.js'), f + ' loads the life layer');
