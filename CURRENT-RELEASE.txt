@@ -1,3 +1,9 @@
+Pool Shed v1.158.0 - Scale the garden and the whole design, and background music
+
+On the Pool layout step, the customer's garden can now be resized by dragging any edge or corner of the plan; everything in it stays where it really is. A new Scale the whole design control grows or shrinks the garden, where the pool sits and everything in it together, by a percentage or to a measured garden width, with quick -10% / -5% / +5% / +10% buttons. The pool and its paving keep their quoted size unless you tick to scale them too. Zoom buttons make big or detailed gardens easier to work on. Undo brings back any change.
+
+Background music: the customer's proposal now plays Rolling Downs quietly on a loop by itself, until the customer presses the music button (a music note) on the bar with the total. Where a browser holds sound back until the page is touched, it starts at the first tap. Off is remembered on that device. It pauses while the page is hidden or a painting's piano tune is playing. Each quote can turn it off under Quote details, Background music.
+
 Pool Shed v1.157.0 - Project investment and extras, any time
 
 The investment section of the customer's proposal now matches the rest of the brochure: it sits on the same pool water as the cover, with teal labels and a clean white card. The card shows the total with the before-VAT and VAT lines, a "What is included" list of every choice (names only where a section hides its prices), and How you pay as numbered stages with a bar showing the split. Underneath, the customer can go straight on to Review and sign, or ask a question first.

@@ -238,6 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Scale the garden and the whole design, and background music · v1.158.0 · built
+
+Owner (12 Dec 2026): "need to be able to scale the garden space and the overall… I need to be able to scale the design". Findings: the garden plan could only be resized by typing a width and depth, which left everything at its old place, and there was no way to scale the design as a whole or to zoom in on it.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| DS1 | Drag any edge or corner of the garden plan to resize it, to scale in metres. Everything stays where it really is: dragging the left or top edge shifts the measurements to match. Never smaller than the pool and its paving need, never over 120 m | **New · Tested** | Unit test; real browser drag |
+| DS2 | Scale the whole design: the garden, where the pool sits and every item grow or shrink together, by a percentage, to a measured garden width, or with -10% / -5% / +5% / +10% buttons; it stops where the pool would no longer fit, and says so | **New · Tested** | 120% scales a 18 × 13 m garden to 21.6 × 15.6 m with every item in proportion |
+| DS3 | The pool and its paving keep their quoted size unless "Scale the pool and its paving too" is ticked (length, width, shallow and slope lengths and the hopper scale with it); an accepted quote's pool size stays locked | **New · Tested** | — |
+| DS4 | The paving width asked for is kept when a garden is scaled down tight, so it comes back when the garden grows again | **Tested** | — |
+| DS5 | Zoom the garden plan (50% to 300%, and Fit) for big or detailed gardens; Undo brings back any resize or scale | **New · Tested** | Real browser |
+| DS6 | Background music (owner, 12 Dec 2026: "use this song to play auto until pressed music off with a symbol on the freeze panel with the total on"): Rolling Downs, the owner's own track, plays quietly on a loop when the customer's proposal opens, until they press the music-note button on the bar with the total (on the signing page it sits at the top). Where a browser holds sound back, it starts at the first tap. Off is remembered on that device | **New · Tested** | Real browser: 19 checks, including a browser that holds sound back |
+| DS7 | It pauses while the page is hidden and while a painting's piano tune plays, then carries on; never in the Quote Studio editor; each quote can turn it off (Quote details, Background music); music can never stop the proposal loading | **New · Tested** | — |
+| DS8 | The song file has its tags removed (no account names in the public repository); audio streams from the network rather than the offline cache, so seeking works | **Checked** | — |
+| DS9 | App release | **Built · not yet released** | — |
+
 ## Project investment and extras, any time · v1.157.0 · deployed
 
 Owner (12 Dec 2026): the "Your project investment" section "needs to match the style and improve it if you can". Findings: the rest of the proposal uses the cover's deep pool water with soft waves, teal labels and white rounded cards; the investment section was a flat dark panel with gold labels and loose figures, so it read as a different document at the moment that matters most.

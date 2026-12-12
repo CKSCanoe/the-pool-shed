@@ -563,3 +563,14 @@ html body .pc-shell .pc-accepted-banner a + a { margin-left: 16px; }
   html body .pc-shell .pc-extra-send { width: 100%; justify-content: center; }
 }
 @media print { html body .pc-shell .pc-extra-form, html body .pc-shell .pc-extra-withdraw, html body .pc-shell .pc-extra-open { display: none !important; } html body .pc-shell .pc-extras-grid { grid-template-columns: 1fr; } }
+
+/* v1.158 Background music button on the bar with the total (and on the signing page): a music note, struck through when off. */
+html body .pc-shell .pc-music-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-shell-text) 32%, transparent); background: transparent; color: var(--color-shell-text); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+html body .pc-shell .pc-music-btn:hover, html body .pc-shell .pc-music-btn:focus-visible { background: color-mix(in srgb, var(--color-shell-text) 10%, transparent); }
+html body .pc-shell .pc-music-btn.is-on { border-color: var(--brand-grad-start); color: var(--brand-grad-start); }
+html body .pc-shell .pc-music-btn.is-on svg { animation: pcMusicNote 2.4s ease-in-out infinite; transform-origin: 50% 80%; }
+html body .pc-shell .pc-nav-tools .pc-music-btn { height: 34px; color: inherit; border-color: color-mix(in srgb, currentColor 30%, transparent); }
+@keyframes pcMusicNote { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { html body .pc-shell .pc-music-btn.is-on svg { animation: none; } }
+@media (max-width: 760px) { html body .pc-shell .pc-music-btn { width: 42px; padding: 0; justify-content: center; } html body .pc-shell .pc-music-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media print { html body .pc-shell .pc-music-btn { display: none !important; } }
