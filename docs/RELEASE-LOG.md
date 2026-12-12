@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Project investment and extras, any time · v1.157.0 · built
+## Project investment and extras, any time · v1.157.0 · deployed
 
 Owner (12 Dec 2026): the "Your project investment" section "needs to match the style and improve it if you can". Findings: the rest of the proposal uses the cover's deep pool water with soft waves, teal labels and white rounded cards; the investment section was a flat dark panel with gold labels and loose figures, so it read as a different document at the moment that matters most.
 
@@ -255,9 +255,9 @@ Owner (12 Dec 2026): the "Your project investment" section "needs to match the s
 | IN9 | Quote Studio Extras tab: every request, how many still need an answer, and a clear check when all are answered; Being priced, Add to this proposal (before signing), Not possible (with a reason the customer sees), and Quote this extra, which starts a quote carrying the request. Once the project exists it is a linked project extra, so approval updates the project once, as before | **New · Tested** | Real browser: the new quote carries the request and the project link |
 | IN10 | The customer has the power: when the linked quote is sent their request shows Quote ready, and they open, review and sign it from their own proposal link; approved extras show beside the investment. A linked quote opens only from the proposal it answers, and has a way back to it | **New · Tested** | Server: another customer's link and an unlinked quote are refused; signing marks the request Approved |
 | IN11 | No database change: requests use the existing proposal record and question messages; staff updates need a signed-in Admin or Operator | **Checked** | — |
-| IN12 | App release | **Built · not yet released** | — |
+| IN12 | App release | **Deployed 12 Dec 2026** | PR 164 merged; live serves `pool-shed-v1.157.0-investment-extras`; check-live: all 252 files match; customer page, Quote Studio, engine, Design view, plan and proposal files identical to the build; portal and app CSS identical to the built copies; the extras server action answers on live; GitHub build and live checks and Vercel passed |
 
-## Piano music, How it works and night lights · v1.156.0 · built
+## Piano music, How it works and night lights · v1.156.0 · deployed
 
 Owner (12 Dec 2026): "maybe have nice piano music in it"; then make sure How it works on the pool layout works properly and shows the natural pool systems (skimmer, oxygenator, phosphate filter, UV, filters of layered mesh boards, as on a koi pond) as options; and the pool lights should glow the water at night without the light passing the coping. Findings: browsers block sound until the person presses something, so music must start from a button; recorded tracks bring licences and file storage, so the tunes are written for The Pool Shed and played by a piano made in the browser (Web Audio), which needs no files and adds about 9 KB.
 
@@ -272,7 +272,7 @@ Owner (12 Dec 2026): "maybe have nice piano music in it"; then make sure How it 
 | PM7 | Cut-aways in How it works show what happens inside: the mesh boards catching dirt coarse to fine, water drawn down through the gravel to the pipes, the drum's fine mesh rinsed clean, the media holding phosphate, UV light stopping green water, and the air stone adding oxygen | **New · Tested** | Five cut-aways for a full kit, each labelled |
 | PM8 | Quote Studio advises on natural pool filters: a small planted zone needs a biofilter and phosphate filter; a UV clarifier should run sparingly on a timer, as it also removes the tiny water life that keeps a natural pool clear; the chlorine or salt warning stays | **New · Tested** | — |
 | PM9 | Pool lights at night: in Evening the water glows from each light, shining into the pool from its wall, and the glow is held inside the pool wall so the coping and paving stay dark; the daytime shimmer is kept in the water too; lights glow even with part animations switched off | **Fixed · Tested** | Glow clipped to the pool outline; no light glow outside the water; real browser: Evening shows the glow inside the pool |
-| PM10 | App release | **Built · not yet released** | — |
+| PM10 | App release | **Deployed 12 Dec 2026** | PR 163 merged; live served `pool-shed-v1.156.0-music-works-lights`; life, sketch, studio, plan and customer page files identical to main; GitHub build and live checks and Vercel passed |
 
 ## Watercolour life · v1.155.0 · deployed
 
