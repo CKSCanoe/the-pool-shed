@@ -238,7 +238,23 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Project investment and extras, any time · v1.157.0 · built
+## Scale the garden and the whole design, and background music · v1.158.0 · built
+
+Owner (12 Dec 2026): "need to be able to scale the garden space and the overall… I need to be able to scale the design". Findings: the garden plan could only be resized by typing a width and depth, which left everything at its old place, and there was no way to scale the design as a whole or to zoom in on it.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| DS1 | Drag any edge or corner of the garden plan to resize it, to scale in metres. Everything stays where it really is: dragging the left or top edge shifts the measurements to match. Never smaller than the pool and its paving need, never over 120 m | **New · Tested** | Unit test; real browser drag |
+| DS2 | Scale the whole design: the garden, where the pool sits and every item grow or shrink together, by a percentage, to a measured garden width, or with -10% / -5% / +5% / +10% buttons; it stops where the pool would no longer fit, and says so | **New · Tested** | 120% scales a 18 × 13 m garden to 21.6 × 15.6 m with every item in proportion |
+| DS3 | The pool and its paving keep their quoted size unless "Scale the pool and its paving too" is ticked (length, width, shallow and slope lengths and the hopper scale with it); an accepted quote's pool size stays locked | **New · Tested** | — |
+| DS4 | The paving width asked for is kept when a garden is scaled down tight, so it comes back when the garden grows again | **Tested** | — |
+| DS5 | Zoom the garden plan (50% to 300%, and Fit) for big or detailed gardens; Undo brings back any resize or scale | **New · Tested** | Real browser |
+| DS6 | Background music (owner, 12 Dec 2026: "use this song to play auto until pressed music off with a symbol on the freeze panel with the total on"): Rolling Downs, the owner's own track, plays quietly on a loop when the customer's proposal opens, until they press the music-note button on the bar with the total (on the signing page it sits at the top). Where a browser holds sound back, it starts at the first tap. Off is remembered on that device | **New · Tested** | Real browser: 19 checks, including a browser that holds sound back |
+| DS7 | It pauses while the page is hidden and while a painting's piano tune plays, then carries on; never in the Quote Studio editor; each quote can turn it off (Quote details, Background music); music can never stop the proposal loading | **New · Tested** | — |
+| DS8 | The song file has its tags removed (no account names in the public repository); audio streams from the network rather than the offline cache, so seeking works | **Checked** | — |
+| DS9 | App release | **Built · not yet released** | — |
+
+## Project investment and extras, any time · v1.157.0 · deployed
 
 Owner (12 Dec 2026): the "Your project investment" section "needs to match the style and improve it if you can". Findings: the rest of the proposal uses the cover's deep pool water with soft waves, teal labels and white rounded cards; the investment section was a flat dark panel with gold labels and loose figures, so it read as a different document at the moment that matters most.
 
@@ -255,9 +271,9 @@ Owner (12 Dec 2026): the "Your project investment" section "needs to match the s
 | IN9 | Quote Studio Extras tab: every request, how many still need an answer, and a clear check when all are answered; Being priced, Add to this proposal (before signing), Not possible (with a reason the customer sees), and Quote this extra, which starts a quote carrying the request. Once the project exists it is a linked project extra, so approval updates the project once, as before | **New · Tested** | Real browser: the new quote carries the request and the project link |
 | IN10 | The customer has the power: when the linked quote is sent their request shows Quote ready, and they open, review and sign it from their own proposal link; approved extras show beside the investment. A linked quote opens only from the proposal it answers, and has a way back to it | **New · Tested** | Server: another customer's link and an unlinked quote are refused; signing marks the request Approved |
 | IN11 | No database change: requests use the existing proposal record and question messages; staff updates need a signed-in Admin or Operator | **Checked** | — |
-| IN12 | App release | **Built · not yet released** | — |
+| IN12 | App release | **Deployed 12 Dec 2026** | PR 164 merged; live serves `pool-shed-v1.157.0-investment-extras`; check-live: all 252 files match; customer page, Quote Studio, engine, Design view, plan and proposal files identical to the build; portal and app CSS identical to the built copies; the extras server action answers on live; GitHub build and live checks and Vercel passed |
 
-## Piano music, How it works and night lights · v1.156.0 · built
+## Piano music, How it works and night lights · v1.156.0 · deployed
 
 Owner (12 Dec 2026): "maybe have nice piano music in it"; then make sure How it works on the pool layout works properly and shows the natural pool systems (skimmer, oxygenator, phosphate filter, UV, filters of layered mesh boards, as on a koi pond) as options; and the pool lights should glow the water at night without the light passing the coping. Findings: browsers block sound until the person presses something, so music must start from a button; recorded tracks bring licences and file storage, so the tunes are written for The Pool Shed and played by a piano made in the browser (Web Audio), which needs no files and adds about 9 KB.
 
@@ -272,7 +288,7 @@ Owner (12 Dec 2026): "maybe have nice piano music in it"; then make sure How it 
 | PM7 | Cut-aways in How it works show what happens inside: the mesh boards catching dirt coarse to fine, water drawn down through the gravel to the pipes, the drum's fine mesh rinsed clean, the media holding phosphate, UV light stopping green water, and the air stone adding oxygen | **New · Tested** | Five cut-aways for a full kit, each labelled |
 | PM8 | Quote Studio advises on natural pool filters: a small planted zone needs a biofilter and phosphate filter; a UV clarifier should run sparingly on a timer, as it also removes the tiny water life that keeps a natural pool clear; the chlorine or salt warning stays | **New · Tested** | — |
 | PM9 | Pool lights at night: in Evening the water glows from each light, shining into the pool from its wall, and the glow is held inside the pool wall so the coping and paving stay dark; the daytime shimmer is kept in the water too; lights glow even with part animations switched off | **Fixed · Tested** | Glow clipped to the pool outline; no light glow outside the water; real browser: Evening shows the glow inside the pool |
-| PM10 | App release | **Built · not yet released** | — |
+| PM10 | App release | **Deployed 12 Dec 2026** | PR 163 merged; live served `pool-shed-v1.156.0-music-works-lights`; life, sketch, studio, plan and customer page files identical to main; GitHub build and live checks and Vercel passed |
 
 ## Watercolour life · v1.155.0 · deployed
 

@@ -568,3 +568,17 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 .qs-extra-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:46%}
 .qs-extra-answer small{color:var(--color-text-secondary)}
 @media (max-width:760px){.qs-extra-row{flex-direction:column}.qs-extra-actions{max-width:none;justify-content:flex-start}}
+
+/* v1.158 Garden plan: drag edges and corners to resize, zoom in for detail */
+.qs-site-zoom{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:8px}
+.qs-site-zoom span{min-width:46px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--color-text-secondary)}
+.qs-site-zoom .qs-btn{min-width:34px;padding-left:10px;padding-right:10px}
+.qs-site-scroll{overflow:auto;max-height:720px;border-radius:8px}
+.qs-site-handle{touch-action:none}
+.qs-site-handle .qs-site-grip{fill:var(--color-surface-default);stroke:var(--color-action-primary);stroke-width:2;vector-effect:non-scaling-stroke;opacity:.85}
+.qs-site-handle:hover .qs-site-grip,.qs-site-handle.dragging .qs-site-grip{fill:var(--color-action-primary);opacity:1}
+.qs-site-handle.dragging line{stroke:var(--color-action-primary);stroke-opacity:.35}
+.qs-site-scale-quick .qs-btn{min-width:56px}
+.qs-site{min-width:0;max-width:100%}
+.qs-site-scroll{width:100%;max-width:100%;min-width:0}
+#screen-quotes .qs-layout-canvas .qs-site-scroll svg.qs-site-svg{max-width:none}

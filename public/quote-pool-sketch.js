@@ -1,4 +1,4 @@
-/* Pool Shed v1.157.0 — The customer's pool, painted as a watercolour garden plan seen from above.
+/* Pool Shed v1.158.0 — The customer's pool, painted as a watercolour garden plan seen from above.
    Turns a quote's pool layout and the customer's current choices into an artist's watercolour impression on paper:
    the pool's own shape and size with water tinted by the chosen finish, coping and a stone or porcelain terrace,
    loosely painted planting, boulders and loungers, and each chosen feature (steps, sun ledge, bench, cover, lights, heating, plant
@@ -195,6 +195,48 @@
     return { w: w, d: d, px: px, py: py, surround: sur, pxMin: pxMin, pxMax: pxMax, pyMin: pyMin, pyMax: pyMax, fitted: fitted,
       north: ['up', 'right', 'down', 'left'].indexOf(s.north) >= 0 ? s.north : 'up',
       boundary: { top: side('top', 'fence'), right: side('right', 'fence'), bottom: side('bottom', 'house'), left: side('left', 'fence') }, items: items };
+  }
+
+  // v1.158 Scaling the garden plan. resizeSite moves one or two edges of the garden: everything in it stays where it really
+  // is, so dragging the left or top edge shifts the measurements to match. scaleSite grows or shrinks the whole design
+  // together (the garden, where the pool sits and everything in it, about the garden's own proportions); the pool and
+  // its paving keep their quoted size unless asked to scale too. Both return plain values, normalised by siteOf.
+  function r1v(v){ return Math.round(Number(v) * 10) / 10; }
+  function siteRaw(n){ return { w: n.w, d: n.d, px: n.px, py: n.py, surround: n.surround, north: n.north, boundary: { top: n.boundary.top, right: n.boundary.right, bottom: n.boundary.bottom, left: n.boundary.left }, items: n.items.map(function(it){ return { id: it.id, type: it.type, x: it.x, y: it.y, w: it.w, h: it.h, label: it.label }; }) }; }
+  function siteTidy(layout, raw){ var L = num(layout.length, 10), Wd = num(layout.width, 4), n = siteOf({ site: raw }, L, Wd), out = siteRaw(n); ['w', 'd', 'px', 'py', 'surround'].forEach(function(k){ out[k] = r1v(out[k]); }); out.items.forEach(function(it){ ['x', 'y', 'w', 'h'].forEach(function(k){ it[k] = r1v(it[k]); }); }); out.surround = r1v(clampN(raw.surround, 0, 6, out.surround)); return out; }
+  function resizeSite(layout, edge, dx, dy){
+    layout = layout || {}; var L = num(layout.length, 10), Wd = num(layout.width, 4), n = siteOf(layout, L, Wd); if (!n) return null;
+    edge = String(edge || ''); dx = Number(dx) || 0; dy = Number(dy) || 0;
+    var minW = Math.max(4, L + .9 + 0), minD = Math.max(4, Wd + .9), raw = siteRaw(n), shiftX = 0, shiftY = 0;
+    if (edge.indexOf('r') >= 0) raw.w = clampN(n.w + dx, minW, 120, n.w);
+    if (edge.indexOf('b') >= 0) raw.d = clampN(n.d + dy, minD, 120, n.d);
+    if (edge.indexOf('l') >= 0) { raw.w = clampN(n.w - dx, minW, 120, n.w); shiftX = n.w - raw.w; }
+    if (edge.indexOf('t') >= 0) { raw.d = clampN(n.d - dy, minD, 120, n.d); shiftY = n.d - raw.d; }
+    raw.px = n.px - shiftX; raw.py = n.py - shiftY;
+    raw.items.forEach(function(it){ it.x -= shiftX; it.y -= shiftY; });
+    // Keep the paving width that was asked for, so a garden made roomier gives it back.
+    if (layout.site && layout.site.surround != null) raw.surround = clampN(layout.site.surround, 0, 6, n.surround);
+    return siteTidy(layout, raw);
+  }
+  function scaleSite(layout, k, opts){
+    layout = layout || {}; opts = opts || {}; var L = num(layout.length, 10), Wd = num(layout.width, 4), n = siteOf(layout, L, Wd); if (!n) return null;
+    var pool = !!opts.pool, want = clampN(k, .25, 4, 1);
+    // The garden stays between 4 and 120 m each way and big enough for the pool.
+    var lo = pool ? Math.max(4 / n.w, 4 / n.d) : Math.max((L + .9) / n.w, (Wd + .9) / n.d, 4 / n.w, 4 / n.d), hi = Math.min(120 / n.w, 120 / n.d);
+    k = Math.max(lo, Math.min(hi, want));
+    var L2 = pool ? r1v(L * k) : L, W2 = pool ? r1v(Wd * k) : Wd, raw = siteRaw(n);
+    raw.w = n.w * k; raw.d = n.d * k;
+    raw.px = (n.px + L / 2) * k - L2 / 2; raw.py = (n.py + Wd / 2) * k - W2 / 2;
+    raw.surround = pool ? n.surround * k : (layout.site && layout.site.surround != null ? clampN(layout.site.surround, 0, 6, n.surround) : n.surround);
+    raw.items.forEach(function(it){ it.x *= k; it.y *= k; it.w *= k; it.h *= k; });
+    var outLayout = { length: L2, width: W2 }, site = siteTidy(outLayout, raw), res = { site: site, k: Math.round(k * 1000) / 1000, limited: Math.abs(k - want) > .001 };
+    if (pool) {
+      res.length = L2; res.width = W2;
+      ['shallowLength', 'slopeLength'].forEach(function(f){ var v = Number(layout[f]); if (layout[f] !== '' && layout[f] != null && isFinite(v)) res[f] = r1v(v * k); });
+      var h = layout.hopper && typeof layout.hopper === 'object' ? layout.hopper : null;
+      if (h) { res.hopper = {}; Object.keys(h).forEach(function(f){ var v = Number(h[f]); res.hopper[f] = ['from', 'len', 'wid', 'off'].indexOf(f) >= 0 && h[f] !== '' && h[f] != null && isFinite(v) ? Math.round(v * k * 100) / 100 : h[f]; }); }
+    }
+    return res;
   }
 
   // ---- Pool finishes: the liner, tiles or render chosen on the Pool layout step set the colour of the water in the
@@ -998,5 +1040,5 @@
   }
   function shapeName(s){ s = String(s || 'rectangle').toLowerCase(); return ({ rectangle: 'Rectangle', roman: 'Roman end', oval: 'Oval', kidney: 'Kidney', lshape: 'L-shape', 'l-shape': 'L-shape', hopper: 'Rectangle with hopper', custom: 'Freeform' })[s] || 'Rectangle'; }
 
-  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.157.0' });
+  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, resizeSite: resizeSite, scaleSite: scaleSite, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.158.0' });
 })(typeof window !== 'undefined' ? window : globalThis);
