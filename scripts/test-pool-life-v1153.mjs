@@ -52,8 +52,8 @@ assert.ok(plain.includes('data-sketch-key="cleaner"><rect'), 'without the moving
 assert.equal(S.draw({ layout: base, choices, seed: 'C' }).life, '', 'no moving layer unless asked for');
 
 // ---- Life
-assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({}))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: true, working: true, music: 'calm' }, 'defaults');
-assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({ scene: { people: '<b>', skin: 'blue', dog: 'cat', on: 0, wildlife: false } }))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: false, working: true, music: 'calm' }, 'odd choices fall back safely');
+assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({}))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: true, working: true }, 'defaults');
+assert.deepEqual(JSON.parse(JSON.stringify(Lf.scene({ scene: { people: '<b>', skin: 'blue', dog: 'cat', on: 0, wildlife: false } }))), { on: true, people: 'couple', skin: 'mixed', dog: '', wildlife: false, working: true }, 'odd choices fall back safely');
 const L = (layout, ch) => S.draw({ layout: Object.assign({}, base, layout), choices: ch || choices, seed: 'Q-life', life: true });
 const d0 = L({});
 assert.ok(d0.life.startsWith('<svg class="pc-life"') && d0.life.includes('viewBox="' + d0.svg.match(/viewBox="([^"]+)"/)[1] + '"'), 'the layer shares the painting’s viewBox');

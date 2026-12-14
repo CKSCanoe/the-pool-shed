@@ -64,14 +64,14 @@ console.log('PASS v1.158 design scale: drag to resize the garden, scale the whol
 
 // Background music: the song is in the app with its tags removed; it plays from the bar with the total until turned off;
 // audio skips the offline cache; and each quote can switch it off.
-const mp3 = fs.readFileSync(new URL('../public/assets/audio/rolling-downs.mp3', import.meta.url));
+const mp3 = fs.readFileSync(new URL('../public/assets/audio/secluded-river-pool.mp3', import.meta.url));
 assert.ok(mp3.length > 3e6 && mp3[0] === 0xff && (mp3[1] & 0xe0) === 0xe0, 'an MP3 starting on an audio frame');
 assert.ok(!mp3.subarray(0, 4096).toString('latin1').includes('ID3') && !/suno|aaronboyer/i.test(mp3.toString('latin1')), 'no tags or account names in the file');
 const portal = read('public/quote-customer-portal.js'), sw = read('public/service-worker.js');
-assert.ok(/const SONG_SRC='\.\/assets\/audio\/rolling-downs\.mp3'/.test(portal) && /song\.loop=true/.test(portal), 'the song, on a loop');
+assert.ok(/const SONG_SRC='\.\/assets\/audio\/secluded-river-pool\.mp3'/.test(portal) && /song\.loop=true/.test(portal), 'the song, on a loop');
 assert.ok(/'<\/strong><\/div>'\+songButton\(\)\+\(canInteract\(\)/.test(portal), 'the music button sits on the bar with the total');
 assert.ok(/localStorage\.setItem\(SONG_KEY,'off'\)/.test(portal) && /function songArm\(\)/.test(portal) && /proposal\.presentation\?\.song!=='off'/.test(portal) && /!editMode/.test(portal), 'off remembered, starts at the first tap if held back, per-quote switch, never in the editor');
 assert.ok(/try\{startSong\(\)\}catch\(_\)\{\}/.test(portal), 'music can never break the proposal');
 assert.ok(/request\.destination === 'audio'/.test(sw), 'audio is not cached offline');
-assert.ok(/selectField\('Background music','song'/.test(ws) && /qt\.presentation\.song=v\.song==='off'\?'off':'rolling-downs'/.test(ws), 'Quote details choice');
-console.log('PASS v1.158 background music: Rolling Downs on the bar with the total, until turned off; tags removed; per-quote switch');
+assert.ok(/selectField\('Background music','song'/.test(ws) && /qt\.presentation\.song=v\.song==='off'\?'off':'secluded-river-pool'/.test(ws), 'Quote details choice');
+console.log('PASS v1.158 background music (v1.164: Secluded River Pool) on the bar with the total, until turned off; tags removed; per-quote switch');
