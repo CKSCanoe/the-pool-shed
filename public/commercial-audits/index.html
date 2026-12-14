@@ -86,18 +86,22 @@
             return copy;
         };
 
-        // Applies the stored rotation and brightness to a copy of each photo for the PDF. Large photos are scaled to 2000 px.
+        // Applies the stored rotation and brightness to a copy of each photo for the PDF. Large photos are scaled to 1600 px.
+        // v1.165: every photo is redrawn, not only edited ones: the browser applies the phone's "this way up" tag when it draws,
+        // which the PDF library ignores, so unedited portrait photos used to appear on their side. It also keeps the PDF small.
         const processPhoto = (source, photo) => new Promise((resolve, reject) => {
             const img = new Image();
             img.onload = () => {
                 try {
                     const turn = reportStudio.rotation(photo);
-                    const scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+                    const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
                     const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
                     const canvas = document.createElement('canvas');
                     canvas.width = turn % 180 ? h : w;
                     canvas.height = turn % 180 ? w : h;
                     const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
                     ctx.translate(canvas.width / 2, canvas.height / 2);
                     ctx.rotate(turn * Math.PI / 180);
                     ctx.drawImage(img, -w / 2, -h / 2, w, h);
@@ -108,7 +112,7 @@
                         for (let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] * gain); d[i + 1] = Math.min(255, d[i + 1] * gain); d[i + 2] = Math.min(255, d[i + 2] * gain); }
                         ctx.putImageData(pixels, 0, 0);
                     }
-                    resolve(canvas.toDataURL('image/jpeg', 0.9));
+                    resolve(canvas.toDataURL('image/jpeg', 0.85));
                 } catch (error) { reject(new Error('A photo could not be prepared for the report.')); }
             };
             img.onerror = () => reject(new Error('A photo could not be prepared for the report.'));
@@ -120,7 +124,7 @@
             const walk = value => {
                 if (Array.isArray(value)) return value.forEach(walk);
                 if (!value || typeof value !== 'object') return;
-                if (typeof value.image === 'string' && value.image && reportStudio.isEdited(value) && value.inReport !== false) {
+                if (typeof value.image === 'string' && value.image && value.inReport !== false) {
                     jobs.push(processPhoto(photoUrl(value.image), value).then(image => { value.image = image; value.rotation = 0; value.brightness = 1; }));
                 }
                 Object.keys(value).forEach(key => { if (key !== 'image') walk(value[key]); });
@@ -721,7 +725,7 @@
                         <article key={action.itemId} className="action-card">
                             <div className="action-card-top">
                                 <div><span className="eyebrow">ACTION {String(index + 1).padStart(2, '0')} · {action.sectionTitle}</span><h3>{action.label}</h3><p>{action.finding}</p></div>
-                                <span className={`risk-chip ${action.severity}`}>{action.severity === 'red' ? 'Priority review' : 'Planned review'}</span>
+                                <span className={`risk-chip ${action.severity}`}>{action.severity === 'red' ? 'Priority action' : 'Planned improvement'}</span>
                             </div>
                             <div className="action-fields">
                                 <label className="action-wide"><span>Recommended action</span><textarea value={action.recommendation} onChange={event => onUpdate(action.itemId, { recommendation: event.target.value })} placeholder="Describe the control or repair required" /></label>
@@ -822,7 +826,7 @@
                         </div>
                     </section>}
                     <section className="report-card">
-                        <header><h3>Traffic lights by area</h3><p>Each area takes the colour of its worst rated check. Add a short comment to explain an area in your own words; it is printed on that area's findings page.</p></header>
+                        <header><h3>Traffic lights by area</h3><p>Each area takes the colour of its most serious check. Add a short comment to explain an area in your own words; it is printed on that area's findings page.</p></header>
                         <div className="scorecard">
                             {sections.map(section => { const change = comparison?.sections.find(row => row.id === section.id); return <div key={section.id} className="scorecard-block">
                                 <div className="scorecard-row">
@@ -1313,6 +1317,7 @@
             };
             const generatePDF = async savedAudit => {
                 const reportData = await applyPhotoEdits(await prepareReportMedia(savedAudit));
+                reportData.metadata = Object.fromEntries(Object.entries(reportData.metadata || {}).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]));
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF();
                 const logo = await window.PoolReportKit.loadLogo();
@@ -1395,7 +1400,8 @@
                 doc.setFontSize(22);
                 doc.setTextColor(...ink);
                 doc.text('Pool plant, water and safety site review', 15, coverY + 2);
-                coverY = kit.paragraph(`Site review for ${reportData.metadata['site-name'] || 'the site'}${reportData.metadata['org-name'] ? `, ${reportData.metadata['org-name']}` : ''}. It records the checks made on this visit, the traffic-light findings for each area and the actions recommended for the pool operator.`, coverY + 11);
+                const coverOrg = reportData.metadata['org-name'] && reportData.metadata['org-name'].toLowerCase() !== String(reportData.metadata['site-name'] || '').toLowerCase() ? reportData.metadata['org-name'] : '';
+                coverY = kit.paragraph(`Site review for ${reportData.metadata['site-name'] || 'the site'}${coverOrg ? `, ${coverOrg}` : ''}. It records the checks made on this visit, the traffic-light findings for each area and the actions recommended for the pool operator.`, coverY + 11);
                 coverY = kit.info([
                     ['Customer / organisation', reportData.metadata['org-name'] || 'Not entered'],
                     ['Site', reportData.metadata['site-name'] || 'Unnamed site'],
@@ -1409,15 +1415,15 @@
                 coverY = kit.subheading('Visit result', coverY + 3);
                 const scoreColour = kit.LIGHTS[visitExtras.scoreLight(coverScore)] || kit.BLUE_TEXT;
                 coverY = kit.figures([
-                    { label: 'Overall rating', value: rating.label, colour: rating.colour, note: 'Most serious area sets it' },
-                    { label: 'Compliance score', value: coverScore == null ? '—' : `${coverScore}%`, colour: coverScore == null ? kit.MUTED : scoreColour, note: 'Green 1, amber ½, red 0' },
-                    { label: 'Red findings', value: String(coverStats.red || 0), colour: coverStats.red ? kit.LIGHTS.red : kit.LIGHTS.green, note: 'Act on these first' },
-                    { label: 'Amber findings', value: String(coverStats.amber || 0), colour: coverStats.amber ? kit.LIGHTS.amber : kit.LIGHTS.green, note: 'Plan to put right' }
+                    { label: 'Overall rating', value: rating.label, colour: rating.colour, note: rating.overridden ? 'Set by the inspector' : 'Set by the most serious area' },
+                    { label: 'Compliance score', value: coverScore == null ? '—' : `${coverScore}%`, colour: coverScore == null ? kit.MUTED : scoreColour, note: 'Green in full, amber half' },
+                    { label: 'Red findings', value: String(coverStats.red || 0), colour: coverStats.red ? kit.LIGHTS.red : kit.LIGHTS.green, note: 'Priority actions' },
+                    { label: 'Amber findings', value: String(coverStats.amber || 0), colour: coverStats.amber ? kit.LIGHTS.amber : kit.LIGHTS.green, note: 'Planned improvements' }
                 ], coverY);
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(10);
                 doc.setTextColor(...ink);
-                const headlineLines = doc.splitTextToSize(rating.headline || '', 180);
+                const headlineLines = doc.splitTextToSize(`Overall site rating: ${rating.label} · ${rating.headline}${rating.overridden ? ', set by the inspector' : ''}.${coverStats.red ? ` The ${coverStats.red} red finding${coverStats.red === 1 ? ' is' : 's are'} listed as priority actions.` : ''}`, 180);
                 doc.text(headlineLines, 15, coverY);
                 coverY += headlineLines.length * 4.6 + 4;
                 const coverActions = auditModel.actions(reportData, checklistConfig).sort((a, b) => (a.severity === 'red' ? 0 : 1) - (b.severity === 'red' ? 0 : 1)).slice(0, 4);
@@ -1425,14 +1431,14 @@
                     coverY = kit.table({
                         startY: coverY + 6,
                         head: [['Priority actions at a glance', 'Owner and target date']],
-                        body: coverActions.map(action => [`${action.severity === 'red' ? 'Priority' : 'Planned'}: ${action.recommendation || action.label}`, [action.owner, action.dueDate && assetReport.formatDate(action.dueDate)].filter(Boolean).join(' · ') || 'To be agreed']),
+                        body: coverActions.map(action => [`${action.severity === 'red' ? 'Priority' : 'Planned'}: ${String(action.recommendation || action.label).split(/(?<=\.)\s/)[0]}`, [action.owner, action.dueDate && assetReport.formatDate(action.dueDate)].filter(Boolean).join(' · ') || 'To be agreed']),
                         columnStyles: { 0: { cellWidth: 125 }, 1: { cellWidth: 55 } },
                         pageBreak: 'avoid', margin: { left: 15, right: 15, top: 22, bottom: 30 }
                     }) + 4;
                 }
                 doc.setFontSize(8.5);
                 doc.setTextColor(...kit.MUTED);
-                const statusNote = visitStage === 'Report issued' ? 'Document status: issued report. Findings reflect the conditions seen on the visit date.' : 'Document status: draft for manager review. Issue only after checking the recorded evidence.';
+                const statusNote = visitStage === 'Report issued' ? 'Document status: issued report. Findings reflect the conditions seen on the visit date.' : visitStage === 'Completed' ? 'Document status: completed and signed off. Findings reflect the conditions seen on the visit date.' : 'Document status: draft for manager review. Issue only after checking the recorded evidence.';
                 doc.text(doc.splitTextToSize(statusNote, 180), 15, Math.min(coverY + 2, 268));
                 if (reportData.historicalExample) {
                     doc.setFont('helvetica', 'bold');
@@ -1486,7 +1492,7 @@
                     y += height + 3;
                 });
                 y += 5;
-                y = callout(y, ink, 'How the overall rating is worked out', 'Each area of the pool takes the colour of its most serious finding, and the site takes the colour of its most serious area, so a single red check makes the site red. Grey checks are not counted as passes. The inspector may adjust the overall rating; when they do, the reason is printed on the summary page.');
+                y = callout(y, ink, 'How the overall rating is worked out', 'Each area of the pool takes the colour of its most serious check, so one red check makes that area red. The overall site rating follows the most serious area unless the inspector sets it to reflect the site as a whole; when they do, the report says so and gives the reason. Red checks always stay red and are listed as priority actions. Grey checks are not counted as passes.');
                 y += 8;
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(11);
@@ -1525,29 +1531,35 @@
 
                 doc.addPage();
                 y = section('Executive summary', 'Overview');
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                const ratingLines = doc.splitTextToSize(rating.overridden && rating.reason ? rating.reason : rating.meaning, 143).slice(0, 4);
+                const ratingBox = 26 + ratingLines.length * 4;
                 doc.setFillColor(...tint(rating.colour));
                 doc.setDrawColor(...rating.colour);
                 doc.setLineWidth(0.4);
-                doc.roundedRect(15, y, 180, 31, 3, 3, 'FD');
+                doc.roundedRect(15, y, 180, ratingBox, 3, 3, 'FD');
                 doc.setFillColor(...rating.colour);
-                doc.circle(31, y + 15.5, 9, 'F');
+                doc.circle(31, y + ratingBox / 2, 9, 'F');
                 doc.setTextColor(255, 255, 255);
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(7);
-                doc.text(rating.label.toUpperCase(), 31, y + 17, { align: 'center' });
+                doc.text(rating.label.toUpperCase(), 31, y + ratingBox / 2 + 1.5, { align: 'center' });
                 doc.setTextColor(...ink);
                 doc.setFontSize(7.5);
-                doc.text('OVERALL SITE RATING', 46, y + 9);
+                doc.text(rating.overridden ? 'OVERALL SITE RATING · SET BY THE INSPECTOR' : 'OVERALL SITE RATING', 46, y + 9);
                 doc.setFontSize(15);
                 doc.text(rating.headline, 46, y + 17);
                 doc.setFont('helvetica', 'normal');
                 doc.setFontSize(9);
                 doc.setTextColor(55, 65, 81);
-                doc.text(doc.splitTextToSize(rating.overridden && rating.reason ? rating.reason : rating.meaning, 143).slice(0, 2), 46, y + 23.5);
-                y += 41;
+                doc.text(ratingLines, 46, y + 23.5);
+                y += ratingBox + 10;
 
                 const block = (heading, body, empty, continued) => {
-                    const lines = doc.splitTextToSize(String(body || '').trim() || empty, 180);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    const lines = doc.splitTextToSize(String(body || '').trim() || empty, 176);
                     if (y + 18 > 270) { doc.addPage(); y = pageHeader(continued, 'Continued'); }
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(11);
@@ -1569,6 +1581,7 @@
                 block('Mission for this visit', [summary.visitType && `Type of visit: ${summary.visitType}`, summary.purpose].filter(Boolean).join('\n'), 'No mission statement was entered for this visit.', 'Executive summary (continued)');
                 block('About this location', summary.location, 'No site overview was entered for this visit.', 'Executive summary (continued)');
                 block('Summary of findings', summary.findings || reportStudio.draftFindings(reportData, checklistConfig), 'No checks were rated on this visit.', 'Executive summary (continued)');
+                block('Key recommendations', summary.recommendations || reportStudio.draftRecommendations(reportData, checklistConfig), 'No amber or red findings were recorded, so no corrective recommendations are made.', 'Executive summary (continued)');
 
                 if (y + 45 > 272) { doc.addPage(); y = pageHeader('Executive summary (continued)', 'Continued'); }
                 doc.setFont('helvetica', 'bold');
@@ -1588,7 +1601,7 @@
                     barX += width;
                 });
                 y += 9;
-                [['green', 'Acceptable'], ['amber', 'Review planned'], ['red', 'Priority review'], ['na', 'Not applicable'], ['ni', 'Not inspected']].forEach(([key, label], index) => {
+                [['green', 'Acceptable at visit'], ['amber', 'Planned improvement'], ['red', 'Priority action'], ['na', 'Not applicable'], ['ni', 'Not inspected']].forEach(([key, label], index) => {
                     const x = 15 + index * 36.6;
                     const colour = reportGuidance.status(key).colour;
                     doc.setFillColor(...tint(colour, 0.88));
@@ -1613,14 +1626,14 @@
                 }
                 const nextStep = reportExplain.light(rating.light === 'none' ? 'ni' : rating.light);
                 if (y + 25 > 272) { doc.addPage(); y = pageHeader('Executive summary (continued)', 'Continued'); }
-                callout(y, rating.colour, 'What happens next', rating.light === 'none' ? 'Rate the checks on site before issuing this report.' : `${nextStep.next} The action register lists each amber and red finding with the recommended action, owner and target date.`);
+                callout(y, rating.colour, 'What happens next', rating.light === 'none' ? 'Rate the checks on site before issuing this report.' : stats.red ? `Deal with the red findings first: ${reportExplain.light('red').next.charAt(0).toLowerCase()}${reportExplain.light('red').next.slice(1)}${stats.amber ? ' Then plan the amber items into your maintenance schedule.' : ''} The action register lists each finding with the recommended action, owner and target date.` : `${nextStep.next} The action register lists each amber and red finding with the recommended action, owner and target date.`);
 
                 // --- 2b. SCORECARD, RECOMMENDATIONS AND PRIORITIES ---
                 doc.addPage();
                 y = section('Traffic-light scorecard', 'Results by area');
                 doc.setFontSize(9);
                 doc.setTextColor(75, 85, 101);
-                doc.text('Each area takes the colour of its worst rated check. Not inspected checks are not counted as a pass.', 15, y - 3);
+                doc.text(doc.splitTextToSize(`Each area takes the colour of its most serious check, so one red check makes the area red.${rating.overridden ? ` The overall site rating (${rating.label}) is the inspector's judgement of the site as a whole.` : ''}`, 180), 15, y - 3);
                 const lightCell = (data, keyFor, label) => {
                     const key = keyFor(data.row.raw);
                     const x = data.cell.x + data.cell.width / 2;
@@ -1645,10 +1658,10 @@
                 });
                 y = doc.lastAutoTable.finalY + 8;
                 [
-                    ['green', 'Green: acceptable at visit. No issue recorded in the reviewed scope.'],
-                    ['amber', 'Amber: review or planned improvement is recommended.'],
-                    ['red', 'Red: priority manager review and proportionate risk control are recommended.'],
-                    ['ni', 'Grey: not inspected or not applicable; no pass is implied.']
+                    ['red', `Red · ${reportExplain.light('red').title}: ${reportExplain.light('red').means}`],
+                    ['amber', `Amber · ${reportExplain.light('amber').title}: ${reportExplain.light('amber').means}`],
+                    ['green', `Green · ${reportExplain.light('green').title}: ${reportExplain.light('green').means}`],
+                    ['ni', `Grey · ${reportExplain.light('ni').title}: grey is not a pass.`]
                 ].forEach(([key, description]) => {
                     doc.setFillColor(...reportGuidance.status(key).colour);
                     doc.circle(18, y - 1.2, 1.8, 'F');
@@ -1667,18 +1680,16 @@
                     doc.text(doc.splitTextToSize('Imported historical material is illustrative only. Reassess each item on site before using it as a current finding.', 180), 15, y - 4);
                     y += 6;
                 }
-                block('Key recommendations', summary.recommendations || reportStudio.draftRecommendations(reportData, checklistConfig), 'No amber or red findings were recorded, so no corrective recommendations are made.', 'Scorecard (continued)');
 
                 const priorityFindings = reportItems.map(([sectionId, item]) => ({
                     sectionId, item, response: reportData.responses[item.id] || {}
-                })).filter(entry => entry.response.status === 'red' || entry.response.status === 'amber')
-                    .sort((a, b) => (a.response.status === 'red' ? 0 : 1) - (b.response.status === 'red' ? 0 : 1)).slice(0, 6);
+                })).filter(entry => entry.response.status === 'red');
                 if (priorityFindings.length) {
                     if (y + 30 > 270) { doc.addPage(); y = pageHeader('Scorecard (continued)', 'Continued'); }
                     doc.setFont('helvetica', 'bold');
                     doc.setTextColor(...ink);
                     doc.setFontSize(11);
-                    doc.text('Priority findings for manager review', 15, y);
+                    doc.text(`Red findings: priority actions (${priorityFindings.length})`, 15, y);
                     doc.setFont('helvetica', 'normal');
                     doc.autoTable({
                         startY: y + 4,
@@ -1709,7 +1720,7 @@
                 if (water.entered.length || water.notes) {
                     doc.addPage();
                     y = section('Water test results', 'On-site readings');
-                    y = kit.paragraph(`Readings taken on site${water.takenAt ? ` at ${water.takenAt}` : ''}${water.kit ? ` with ${water.kit}` : ''}, compared with the usual operating range for a ${water.typeLabel.toLowerCase()} (PWTAG guidance where it applies).`, y, 180, 9.5);
+                    y = kit.paragraph(`Readings taken on site${water.takenAt ? (/^\d{4}-\d{2}-\d{2}$/.test(water.takenAt) ? ` on ${assetReport.formatDate(water.takenAt)}` : ` at ${water.takenAt}`) : ''}${water.kit ? ` with ${water.kit}` : ''}, compared with the usual operating range for a ${water.typeLabel.toLowerCase()} (PWTAG guidance where it applies).`, y, 180, 9.5);
                     if (water.entered.length) {
                         y = kit.table({
                             startY: y,
@@ -1891,7 +1902,7 @@
                         const photoHeight = box.height;
                         doc.setFontSize(9);
                         const titleLines = doc.splitTextToSize(`Asset photo ${index + 1}.${photoIndex + 1} | ${asset.name}`, 180);
-                        const captionLines = doc.splitTextToSize(photo.caption || 'No caption recorded.', 180);
+                        const captionLines = photo.caption ? doc.splitTextToSize(photo.caption, 180) : [];
                         const blockHeight = titleLines.length * 4.5 + photoHeight + captionLines.length * 4.2 + 15;
                         if (assetY + blockHeight > 274) {
                             doc.addPage();
@@ -1944,7 +1955,7 @@
                     section('Corrective action register', 'Follow-up');
                     doc.setFontSize(9);
                     doc.setTextColor(75, 85, 101);
-                    doc.text(doc.splitTextToSize('Actions remain open for operator review. Ready for review is a follow-up stage, not confirmation that a risk is closed.', 180), 15, 35);
+                    doc.text(doc.splitTextToSize('Every red and amber finding, with the recommended action, who is responsible and the target date. Red items are priority actions. "Ready for review" is a follow-up stage, not confirmation that a risk is closed.', 180), 15, 35);
                     doc.autoTable({
                         startY: 46,
                         head: [['Priority', 'Recorded finding', 'Recommended action', 'Owner / target', 'Follow-up']],
@@ -1953,7 +1964,7 @@
                             `${action.sectionTitle} / ${action.label}\n${action.finding}`,
                             action.recommendation || 'Not entered',
                             `${action.owner || 'Unassigned'}\n${action.dueDate ? assetReport.formatDate(action.dueDate) : 'Date not set'}`,
-                            `${action.followUp}\n${action.evidence || 'No reassessment evidence recorded'}`
+                            action.evidence ? `${action.followUp}\n${action.evidence}` : action.followUp
                         ]),
                         theme: 'striped',
                         headStyles: { fillColor: kit.BLUE },
@@ -2078,45 +2089,80 @@
                     doc.setTextColor(75, 85, 101);
                     doc.text("Each figure is linked to the numbered reference in its checklist finding.", 15, 35);
                 }
-                let imgY = 46;
+                // v1.165: photos sit two to a row at one size, so the appendix is even and short; a caption prints only when one was written.
+                let imgY = 42;
                 let lastPhotoSection = null;
+                const cellWidth = 87, cellGap = 6, boxHeight = 54;
+                const appendixPage = () => {
+                    doc.addPage();
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(14);
+                    doc.setTextColor(27, 37, 50);
+                    doc.text('Photographic appendix (continued)', 15, 26);
+                    doc.setFont('helvetica', 'normal');
+                    imgY = 36;
+                    lastPhotoSection = null;
+                };
+                const photoCell = photo => {
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.5);
+                    const title = doc.splitTextToSize(`Figure ${photo.figure}  |  ${photo.itemLabel}`, cellWidth).slice(0, 2);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.5);
+                    const caption = photo.caption ? doc.splitTextToSize(photo.caption, cellWidth).slice(0, 2) : [];
+                    return { photo, title, caption, height: title.length * 3.8 + 2 + boxHeight + (caption.length ? 3 + caption.length * 3.4 : 0) + 8 };
+                };
+                const rows = [];
                 evidencePhotos.forEach(photo => {
-                    const properties = doc.getImageProperties(photo.image);
-                    const box = reportStudio.reportBox(photo, properties.width, properties.height);
-                    const imageHeight = box.height;
-                    doc.setFontSize(9);
-                    const titleLines = doc.splitTextToSize(`Figure ${photo.figure} | ${photo.itemLabel}`, 180);
-                    const captionLines = doc.splitTextToSize(photo.caption || 'No caption recorded.', 180);
-                    const sectionSpace = 9;
-                    const blockHeight = sectionSpace + titleLines.length * 4.5 + imageHeight + captionLines.length * 4.2 + 17;
-                    if (imgY + blockHeight > 274) {
-                        doc.addPage();
-                        doc.setFontSize(16);
-                        doc.setTextColor(27, 37, 50);
-                        doc.text('Photographic appendix (continued)', 15, 24);
-                        imgY = 34;
-                        lastPhotoSection = null;
-                    }
-                    if (lastPhotoSection !== photo.sectionId) {
-                        doc.setFontSize(11);
-                        doc.setTextColor(27, 37, 50);
-                        doc.text(photo.sectionTitle, 15, imgY);
-                        imgY += 9;
-                        lastPhotoSection = photo.sectionId;
-                    }
-                    doc.setFontSize(9);
-                    doc.setTextColor(28, 43, 64);
-                    doc.text(titleLines, 15, imgY);
-                    imgY += titleLines.length * 4.5 + 2;
-                    drawPhoto(photo.image, 15, imgY, box);
-                    imgY += imageHeight + 6;
-                    doc.setFontSize(8);
-                    doc.setTextColor(78, 88, 103);
-                    doc.text(captionLines, 15, imgY);
-                    imgY += captionLines.length * 4.2 + 7;
-                    doc.setDrawColor(223, 230, 237);
-                    doc.line(15, imgY - 3, 195, imgY - 3);
+                    const last = rows[rows.length - 1];
+                    if (last && last.sectionId === photo.sectionId && last.cells.length < 2) last.cells.push(photoCell(photo));
+                    else rows.push({ sectionId: photo.sectionId, sectionTitle: photo.sectionTitle, cells: [photoCell(photo)] });
                 });
+                rows.forEach(row => {
+                    const heading = lastPhotoSection !== row.sectionId;
+                    const rowHeight = Math.max(...row.cells.map(cell => cell.height)) + (heading ? 9 : 0);
+                    if (imgY + rowHeight > 274) appendixPage();
+                    if (lastPhotoSection !== row.sectionId) {
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(10.5);
+                        doc.setTextColor(27, 37, 50);
+                        doc.text(row.sectionTitle, 15, imgY);
+                        doc.setFillColor(...kit.BLUE);
+                        doc.rect(15, imgY + 1.8, 12, 0.7, 'F');
+                        doc.setFont('helvetica', 'normal');
+                        imgY += 8;
+                        lastPhotoSection = row.sectionId;
+                    }
+                    let tallest = 0;
+                    row.cells.forEach((cell, index) => {
+                        const x = 15 + index * (cellWidth + cellGap);
+                        let cy = imgY;
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(8.5);
+                        doc.setTextColor(28, 43, 64);
+                        doc.text(cell.title, x, cy);
+                        cy += cell.title.length * 3.8;
+                        doc.setFillColor(...kit.ZEBRA);
+                        doc.rect(x, cy, cellWidth, boxHeight, 'F');
+                        try {
+                            const props = doc.getImageProperties(cell.photo.image);
+                            const scale = Math.min(cellWidth / props.width, boxHeight / props.height);
+                            const w = props.width * scale, h = props.height * scale;
+                            drawPhoto(cell.photo.image, x + (cellWidth - w) / 2, cy + (boxHeight - h) / 2, { width: w, height: h });
+                        } catch (_) { /* a photo that cannot be read is left out */ }
+                        cy += boxHeight;
+                        if (cell.caption.length) {
+                            doc.setFont('helvetica', 'normal');
+                            doc.setFontSize(7.5);
+                            doc.setTextColor(78, 88, 103);
+                            doc.text(cell.caption, x, cy + 4);
+                            cy += 3 + cell.caption.length * 3.4;
+                        }
+                        tallest = Math.max(tallest, cy - imgY);
+                    });
+                    imgY += tallest + 9;
+                });
+                doc.setFont('helvetica', 'normal');
 
                 // --- VISIT RECORD AND SIGN-OFF ---
                 doc.addPage();
@@ -2128,7 +2174,7 @@
                 y = kit.info([
                     ['Report status', visitStage],
                     ['Time on site', [sign.arrivedAt && `Arrived ${sign.arrivedAt}`, sign.leftAt && `left ${sign.leftAt}`].filter(Boolean).join(', ')],
-                    ['Visit completed', wf.completedAt ? `${when(wf.completedAt)}${wf.completedBy ? ` by ${wf.completedBy}` : ''}` : 'Not yet marked complete'],
+                    ['Visit completed', wf.completedAt ? `${when(wf.completedAt)}${sign.surveyor.name || wf.completedBy ? ` by ${sign.surveyor.name || wf.completedBy}` : ''}` : 'Not yet marked complete'],
                     ['Next visit', wf.nextVisit ? `${assetReport.formatDate(wf.nextVisit)}${wf.nextVisitNote ? ` · ${wf.nextVisitNote}` : ''}` : 'Not booked'],
                     ['Required photographs', `${shotList.done} of ${shotList.total} taken`]
                 ], y, ['Visit record', 'Details']);

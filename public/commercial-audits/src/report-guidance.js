@@ -59,8 +59,8 @@
   function status(value) {
     const states = {
       green: { label: 'Acceptable at visit', colour: [33, 133, 97] },
-      amber: { label: 'Review planned', colour: [181, 116, 17] },
-      red: { label: 'Priority review', colour: [196, 39, 48] },
+      amber: { label: 'Planned improvement', colour: [181, 116, 17] },
+      red: { label: 'Priority action', colour: [196, 39, 48] },
       na: { label: 'Not applicable', colour: [129, 140, 154] },
       ni: { label: 'Not inspected', colour: [129, 140, 154] }
     };

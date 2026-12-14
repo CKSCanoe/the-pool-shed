@@ -238,6 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Audit reports: clean logo, upright photos, clear traffic lights · v1.165.0 · built
+
+Owner (14 Dec 2026): the logo "looks weird with the black bit in the middle not being removed", the report "looks different and not uniformed", "make it easy to read but professional", "seems confusion on all the traffic light sections that are red". Findings from the downloaded 35-page report: the logo's three gaps between POOL and BROS were solid black; photos not edited in the app went into the PDF raw, and the PDF library ignores the phone's "this way up" tag, so portrait photos printed on their side (and made a 58 MB file); paragraphs were measured for line breaks before their font size was set, so after small table text they ran off the right edge; the traffic lights had four different sets of words; and with the inspector's Amber rating the cover still said "Most serious area sets it" and the guide said one red check makes the site red, while 7 of 8 areas showed red. The real report rebuilt with this code is 27 pages and 9 MB.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| AR1 | Logo: the three middle gaps are see-through; letter holes and the white edge kept (both logo sizes, 960 × 584 and 360 × 219, still transparent PNG) | **Fixed · Tested** | Source test: image size and transparency; checked on white, pink and dark |
+| AR2 | Every report photo is redrawn (up to 1600 px, white behind it), so phone photos are upright and the PDF is far smaller | **Fixed · Tested** | Real browser: a sideways-tagged phone photo prints upright |
+| AR3 | Paragraphs are measured at the size they print and kept inside the margin | **Fixed · Tested** | Source test |
+| AR4 | One set of words for the lights everywhere: Red · Priority action, Amber · Planned improvement, Green · Acceptable at visit, Grey · Not inspected or not applicable | **Changed · Tested** | Source test |
+| AR5 | Inspector-set rating explained: cover "Set by the inspector", summary "Set by the inspector" with the full reason, scorecard note, plain rule in the guide; red checks stay red and every one is listed as a priority action | **Changed · Tested** | Source test; real report |
+| AR6 | Key recommendations moved into the executive summary; cover names the site once, says "Green in full, amber half", and a completed report is no longer called a draft | **Changed · Tested** | Source test |
+| AR7 | Photo appendix: six photos to a page at one size, captions only where written; action register without the repeated "No reassessment evidence recorded"; sign-off names the inspector | **Changed · Tested** | Real browser |
+| AR8 | App release | **Built · not yet released** | — |
+
 ## One music: Secluded River Pool, a clear music button, the old piano removed · v1.164.0 · deployed
 
 Owner (13 Dec 2026): "I have now the new music on there so can we please remove the old one" (screenshot of the painting's Play music button). Findings: two kinds of music were on the proposal, the v1.158 background song on the bar and the v1.156 piano under the painting, with code making the song step aside while the piano played.
