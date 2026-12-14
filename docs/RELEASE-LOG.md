@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## One music: Secluded River Pool, a clear music button, the old piano removed · v1.164.0 · built
+
+Owner (13 Dec 2026): "I have now the new music on there so can we please remove the old one" (screenshot of the painting's Play music button). Findings: two kinds of music were on the proposal, the v1.158 background song on the bar and the v1.156 piano under the painting, with code making the song step aside while the piano played.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| OM1 | Painting's Play music button, its three tunes and the piano made in the browser removed | **Removed · Tested** | Source test: no piano code left |
+| OM2 | Quote Studio's Piano music choice removed; saved quotes with a tune draw the same painting | **Removed · Tested** | Source test: identical painting |
+| OM3 | Background song no longer steps aside for the piano; it stays the one music button on the page | **Tested** | Real browser |
+| OM4 | Owner then asked: "change the song to this one and make sure the button for music off is clear". Background song is now Secluded River Pool (tags with the account name and song link removed); Rolling Downs file removed; saved quotes with music on play the new song | **New · Tested** | Source and real-browser tests |
+| OM5 | Music button says what it does: "Turn music off" / "Turn music on", speaker with waves or crossed out, quieter look when off; phones show "Mute" / "Unmute" | **New · Tested** | Real browser, desktop and phone |
+| OM6 | App release | **Built · not yet released** | — |
+
 ## Welcome cover sized to the screen · v1.163.0 · built
 
 Owner (12 Dec 2026): "welcome banner is too big, how can I make this usable". Findings: the proposal's welcome cover was a fixed 665 px tall with a headline up to 68 px, so on a 1366 × 768 laptop it filled the screen on its own, left empty space above the headline and the project bar covered the project details.

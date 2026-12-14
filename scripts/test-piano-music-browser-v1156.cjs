@@ -1,7 +1,6 @@
-// v1.156 in a real browser (built app, sample data, no server): piano music chosen per quote in Quote Studio, a Play
-// music button under the painting there and on the customer page, nothing playing until it is pressed, one painting at a
-// time, quiet when scrolled away, and Stop music; How it works after a pause, the natural pool filters told step by step
-// with cut-aways, and pool lights glowing the water at night inside the coping. Needs Chrome. Pass a folder as the first argument to save screenshots.
+// v1.156 in a real browser (built app, sample data, no server): How it works after a pause, the natural pool filters
+// told step by step with cut-aways, and pool lights glowing the water at night inside the coping; the painting's buttons
+// on the customer page. (The v1.156 piano music was removed in v1.164; the background music took its place.)
 const fs = require('node:fs'), http = require('node:http'), path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
@@ -28,7 +27,6 @@ let server, browser;
   browser = await chromium.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
-  await ctx.addInitScript(() => { const AC = window.AudioContext; window.__ctxs = []; window.AudioContext = function(){ const c = new AC(); window.__ctxs.push(c); return c; }; });
   const page = await ctx.newPage(); page.setDefaultTimeout(8000); const errs = [], results = [];
   page.on('pageerror', e => errs.push(e.message));
   page.on('dialog', d => d.accept());
@@ -53,28 +51,8 @@ let server, browser;
   const tab = async t => { await page.evaluate(t => { const b = [...document.querySelectorAll('[data-qs-tab]')].find(x => x.dataset.qsTab === t); if (b) b.click(); }, t); await page.waitForTimeout(500); };
   const click = async sel => { const ok = await page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel); await page.waitForTimeout(450); return ok; };
 
-  const sound = p => p.evaluate(() => (window.__ctxs || []).map(c => c.state));
-  const btn = (p, scope) => p.evaluate(s => { const b = document.querySelector(s + ' [data-life-action="music"]'); return b ? b.textContent + ':' + b.getAttribute('aria-pressed') : ''; }, scope);
   await tab('Pool Layout');
-  await page.evaluate(() => document.querySelector('.qs-life').scrollIntoView({ block: 'center' })); await page.waitForTimeout(300);
-  check('Piano music is offered under Life in the painting', await page.evaluate(() => ['', 'calm', 'summer', 'evening'].every(v => document.querySelector('.qs-life [data-qs-scene="music"][data-qs-scene-value="' + v + '"]'))));
-  check('Calm morning is chosen to start with', await page.evaluate(() => document.querySelector('.qs-life [data-qs-scene="music"][data-qs-scene-value="calm"]').getAttribute('aria-pressed') === 'true'));
-  if (OUT) await page.locator('.qs-life').screenshot({ path: path.join(OUT, '1-music-choice.png') });
-  await click('.qs-life [data-qs-scene="music"][data-qs-scene-value="summer"]');
-  check('The choice is saved with the layout', (await Q()).poolLayout.scene.music === 'summer');
-  check('The painting carries the tune', await page.evaluate(() => document.querySelector('#qsLayoutPainting svg.pc-life').getAttribute('data-life-music') === 'summer'));
-  await page.evaluate(() => document.querySelector('.qs-layout-painting').scrollIntoView({ block: 'center' })); await page.waitForTimeout(400);
-  check('Play music sits under the preview', await btn(page, '#qsLayoutPainting') === 'Play music:false');
-  check('Nothing plays until it is pressed', (await sound(page)).length === 0);
-  await page.locator('#qsLayoutPainting [data-life-action="music"]').click(); await page.waitForTimeout(1500);
-  check('Pressing it plays the piano', (await sound(page)).join() === 'running' && await btn(page, '#qsLayoutPainting') === 'Stop music:true', (await sound(page)).join());
-  if (OUT) await page.locator('.qs-layout-painting').screenshot({ path: path.join(OUT, '2-studio-playing.png') });
-  await click('.qs-life [data-qs-scene="music"][data-qs-scene-value="evening"]'); await page.waitForTimeout(600);
-  check('Changing the tune while it plays carries on with the new one', (await sound(page)).join() === 'running' && await btn(page, '#qsLayoutPainting') === 'Stop music:true');
-  await click('.qs-life [data-qs-scene="music"][data-qs-scene-value=""]'); await page.waitForTimeout(1800);
-  check('No music removes the button and goes quiet', await btn(page, '#qsLayoutPainting') === '' && (await sound(page)).join() === 'suspended', (await sound(page)).join());
-  await click('.qs-life [data-qs-scene="music"][data-qs-scene-value="calm"]'); await page.waitForTimeout(600);
-  check('Choosing a tune again waits for Play music', await btn(page, '#qsLayoutPainting') === 'Play music:false' && (await sound(page)).join() === 'suspended', await btn(page, '#qsLayoutPainting'));
+  check('Quote Studio no longer offers piano music', await page.evaluate(() => !document.querySelector('[data-qs-scene="music"]') && !/Piano music/.test(document.body.innerText)));
   // ===== How it works and the natural pool filters
   const paint = () => page.evaluate(() => document.querySelector('.qs-layout-painting').scrollIntoView({ block: 'center', behavior: 'instant' })).then(() => page.waitForTimeout(400));
   const capsNow = () => page.evaluate(() => [...document.querySelectorAll('#qsLayoutPainting .life-caption')].filter(c => Number(getComputedStyle(c).opacity) > .5).map(c => [...c.querySelectorAll(':scope > text')].slice(1).map(t => t.textContent).join(' ')));
@@ -115,21 +93,12 @@ let server, browser;
   await cp.waitForFunction(() => !document.getElementById('pcOpening') && document.querySelector('#pcLayout .pc-life-stage[data-life-ready]'), null, { timeout: 20000 });
   // Bring the buttons into view as a person would, then press with the mouse
   const toButtons = () => cp.evaluate(() => document.querySelector('#pcLayout .pc-life-controls').scrollIntoView({ block: 'center', behavior: 'instant' })).then(() => cp.waitForTimeout(1200));
-  const press = async () => { const bb = await cp.locator('#pcLayout [data-life-action="music"]').boundingBox(); await cp.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); };
   await toButtons();
-  check('The customer sees Play music under their painting', await btn(cp, '#pcLayout') === 'Play music:false');
-  check('Nothing plays when the page opens', (await sound(cp)).length === 0);
-  await press(); await cp.waitForTimeout(1500);
-  check('The customer can play it', (await sound(cp)).join() === 'running' && await btn(cp, '#pcLayout') === 'Stop music:true', (await sound(cp)).join());
-  check('The pressed button stands out', await cp.evaluate(() => { const b = document.querySelector('#pcLayout [data-life-action="music"]'), c = getComputedStyle(b); return c.backgroundColor !== getComputedStyle(document.querySelector('#pcLayout [data-life-action="works"]')).backgroundColor; }));
-  if (OUT) await cp.locator('#pcLayout .pc-life-wrap').screenshot({ path: path.join(OUT, '3-customer-playing.png') });
-  await cp.evaluate(() => window.scrollTo(0, 0)); await cp.waitForTimeout(1800);
-  check('It goes quiet when scrolled past', (await sound(cp)).join() === 'suspended', (await sound(cp)).join());
-  await toButtons();
-  check('…and plays again when back', (await sound(cp)).join() === 'running');
-  const y0 = await cp.evaluate(() => scrollY); await press(); await cp.waitForTimeout(1800);
-  const y1 = await cp.evaluate(() => scrollY); check('Pressing the button leaves the page where it is', Math.abs(y1 - y0) < 2, y0 + ' -> ' + y1);
-  check('Stop music stops it', (await sound(cp)).join() === 'suspended' && await btn(cp, '#pcLayout') === 'Play music:false');
+  const cb = await cp.evaluate(() => [...document.querySelectorAll('#pcLayout .pc-life-controls button')].map(b => b.textContent).join('|'));
+  check('The customer sees the painting\u2019s buttons, with no piano', /^Pause\|How it works/.test(cb) && !/music/i.test(cb), cb);
+  const y0 = await cp.evaluate(() => scrollY); await cp.evaluate(() => document.querySelector('#pcLayout [data-life-action="works"]').click()); await cp.waitForTimeout(800);
+  check('How it works plays for the customer too, leaving the page where it is', await cp.evaluate(() => document.querySelector('#pcLayout svg.pc-life').getAttribute('data-life-mode') === 'works') && Math.abs((await cp.evaluate(() => scrollY)) - y0) < 2);
+  check('The pressed button stands out', await cp.evaluate(() => { const b = document.querySelector('#pcLayout [data-life-action="works"]'), c = getComputedStyle(b); return b.getAttribute('aria-pressed') === 'true' && c.backgroundColor !== getComputedStyle(document.querySelector('#pcLayout [data-life-action="play"]')).backgroundColor; }));
   check('No errors on the customer page', !cperr.length, cperr.join(' | '));
   await cp.close();
   check('No page errors', !errs.length, errs.join(' | '));
@@ -137,5 +106,5 @@ let server, browser;
   await browser.close(); server.close();
   const failed = results.filter(r => !r.ok);
   assert.equal(failed.length, 0, failed.map(r => r.name + ' ' + r.detail).join('\n'));
-  console.log('PASS v1.156 piano music, how it works and night lights in the browser: ' + results.length + ' checks');
+  console.log('PASS v1.156 how it works, natural pool filters and night lights in the browser: ' + results.length + ' checks');
 })().catch(async e => { console.error(e); process.exitCode = 1; try { if (browser) await browser.close(); } catch (_) {} try { if (server) server.close(); } catch (_) {} });

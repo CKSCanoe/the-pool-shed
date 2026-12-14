@@ -1,3 +1,7 @@
+Pool Shed v1.164.0 - One music: Secluded River Pool, a clear music button, the old piano removed
+
+The customer proposal now has one music: the new background song, Secluded River Pool, on the bar with the total. It replaces Rolling Downs; quotes that had music on simply play the new song. The music button now says what pressing it does: "Turn music off" while it plays, "Turn music on" when it is off, with a speaker that shows sound waves or is crossed out, and it looks plainly quieter when off. On phones it shows the speaker with "Mute" or "Unmute". The painting's old Play music button and its three piano tunes (from v1.156) are gone, and so is the Piano music choice under Life in the painting in Quote Studio. The background song no longer stops to make way for the piano. Quotes saved with a tune chosen draw exactly the same painting as before, just without the button. Pause, How it works and Evening under the painting are unchanged.
+
 Pool Shed v1.163.0 - Welcome cover sized to the screen
 
 The customer proposal's welcome cover no longer fills the whole screen. On a laptop it now takes about half the screen (400 px instead of 665), with a smaller headline and no empty space above it, so the project details sit clear of the project bar and the next section shows below, inviting the customer to scroll. On a big screen it stays no taller than 520 px; on a phone it is sized to its words. Nothing else about the cover changes: the title, intro, cover picture, waves and project details are all as before.

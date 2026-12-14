@@ -5,7 +5,7 @@
 // draws the water's journey through the pipes with captions; "Evening" dims the garden and lights the pool.
 // The layer uses SVG's own animation, so the painting underneath is never repainted. It starts paused for anyone who
 // prefers reduced motion, pauses when off screen, and can be paused with a button.
-// v1.156 Piano music: three original tunes played by a piano made in the browser, only when the customer asks.
+// v1.164 The v1.156 piano music has gone: the proposal's background music (v1.158) is the one tune now.
 // v1.156 How it works follows the parts actually placed, one step at a time, with cut-aways of the natural pool filters;
 // pool lights glow the water at night and never past the coping.
 // v1.155 Redrawn in the painting's watercolour style: everything alive at its real size, people with soft shadows and
@@ -34,8 +34,7 @@
       skin: s.skin === 'mixed' || SKINS[s.skin] ? s.skin : 'mixed',
       dog: has(DOGS, s.dog) ? s.dog : '',
       wildlife: s.wildlife !== false,
-      working: s.working !== false,
-      music: s.music === '' || PIECES[s.music] ? s.music : 'calm'
+      working: s.working !== false
     };
   }
 
@@ -759,7 +758,7 @@
     var eveningOk = g.indoor || hooks.some(function(h){ return h.t === 'light'; }); // the evening view is for a pool with lights
     defs.push(MPATHS.join('')); MPATHS = null;
 
-    return '<svg class="pc-life" viewBox="' + g.vb.map(n1).join(' ') + '" aria-hidden="true" focusable="false" data-life-pose="' + n1(poseT) + '" data-life-evening="' + (eveningOk ? 'yes' : 'no') + '" data-life-music="' + esc(sc.music) + '" data-life-mode="scene">' +
+    return '<svg class="pc-life" viewBox="' + g.vb.map(n1).join(' ') + '" aria-hidden="true" focusable="false" data-life-pose="' + n1(poseT) + '" data-life-evening="' + (eveningOk ? 'yes' : 'no') + '" data-life-mode="scene">' +
       '<defs>' + defs.join('') + '</defs>' +
       '<g class="life-dusk" display="none">' + dusk + (poolGlow ? '<g class="life-pool-glow" clip-path="url(#' + uid + 'LPool)" style="mix-blend-mode:screen">' + poolGlow + '</g>' : '') + '<g style="mix-blend-mode:screen">' + parts.dusk.join('') + '</g></g>' +
       '<g class="life-comps">' + parts.comps.join('') + '</g>' +
@@ -771,143 +770,24 @@
   // Buttons under the painting. The host places them; the controller below makes them work.
   function controls(lifeSvg, o){
     if (!lifeSvg) return '';
-    var evening = /data-life-evening="yes"/.test(lifeSvg), music = /data-life-music="[a-z]/.test(lifeSvg);
+    var evening = /data-life-evening="yes"/.test(lifeSvg);
     return '<div class="pc-life-controls" role="group" aria-label="' + esc((o && o.label) || 'Painting animation') + '">' +
       '<button type="button" data-life-action="play" aria-pressed="true">Pause</button>' +
       '<button type="button" data-life-action="works" aria-pressed="false">How it works</button>' +
-      (evening ? '<button type="button" data-life-action="evening" aria-pressed="false">Evening</button>' : '') +
-      (music ? '<button type="button" data-life-action="music" aria-pressed="false">Play music</button>' : '') + '</div>';
-  }
-
-  // ---- Piano music (v1.156). Three original tunes written for The Pool Shed, played by a little piano made in the
-  // browser, so there are no sound files. It never starts by itself: the customer presses Play music. It fades away
-  // when the painting is off screen or the page is hidden, and turns mellow in the evening.
-  var MUSIC = Object.freeze([['', 'No music'], ['calm', 'Calm morning'], ['summer', 'Summer afternoon'], ['evening', 'Quiet evening']]);
-  var CHORD = { M: [0, 4, 7], m: [0, 3, 7], s: [0, 5, 7], d7: [0, 4, 10], m7: [0, 3, 10], M9: [0, 4, 14] };
-  // Left hand: the notes of each bar in quavers. b = bass, f = the fifth above it, a = the chord an octave up.
-  var LH = {
-    flow: function(b, f, a){ return [b, f, a[0], a[1], a[2], a[1], a[0], f]; },
-    lilt: function(b, f, a){ return [b, a[0], a[1], a[2], f, a[1], a[2], a[1]]; },
-    waltz: function(b, f, a){ return [b, f, a[1], a[2], a[1], f]; }
-  };
-  // Each bar: [bass, chord root, chord, melody as "note/beat/length" in beats]. `end` closes every second time round.
-  var PIECES = {
-    calm: { bpm: 70, beats: 4, lh: 'flow', key: 2, minor: false, bars: [
-      [38, 38, 'M9', '78/0/1.5 76/1.5/.5 74/2/1 69/3/1'], [35, 35, 'm', '71/0/1.5 73/1.5/.5 74/2/1 78/3/1'],
-      [31, 31, 'M', '79/0/2 78/2/1 76/3/1'], [33, 33, 'M', '76/0/3 73/3/1'],
-      [42, 38, 'M', '78/0/1.5 81/1.5/.5 86/2/1.5 85/3.5/.5'], [43, 43, 'M', '83/0/1 81/1/1 79/2/1 83/3/1'],
-      [40, 40, 'm7', '81/0/1.5 79/1.5/.5 78/2/1 76/3/1'], [33, 33, 'd7', '76/0/2 73/2/1 76/3/1']],
-      end: [38, 38, 'M9', '74/0/4'] },
-    summer: { bpm: 92, beats: 4, lh: 'lilt', key: 5, minor: false, bars: [
-      [41, 41, 'M', '72/0/.5 77/.5/.5 81/1/1 79/2/.5 77/2.5/.5 79/3/1'], [40, 36, 'M', '76/0/1.5 72/1.5/.5 79/2/2'],
-      [38, 38, 'm', '77/0/.5 76/.5/.5 74/1/1 81/2/1.5 77/3.5/.5'], [34, 34, 'M', '79/0/2 74/2/1 77/3/1'],
-      [45, 41, 'M', '81/0/.5 84/.5/.5 81/1/1 79/2/.5 81/2.5/.5 77/3/1'], [34, 34, 'M', '86/0/1.5 84/1.5/.5 82/2/1 81/3/1'],
-      [43, 43, 'm7', '79/0/1 81/1/.5 82/1.5/.5 81/2/1 79/3/1'], [36, 36, 'd7', '76/0/2 79/2/1 72/3/1']],
-      end: [41, 41, 'M', '77/0/4'] },
-    evening: { bpm: 66, beats: 3, lh: 'waltz', key: 9, minor: true, bars: [
-      [45, 45, 'm', '76/0/1.5 74/1.5/.5 72/2/1'], [41, 41, 'M', '69/0/2 72/2/1'],
-      [36, 36, 'M', '79/0/1.5 77/1.5/.5 76/2/1'], [43, 43, 'M', '74/0/3'],
-      [45, 45, 'm', '76/0/1 81/1/1.5 79/2.5/.5'], [38, 38, 'm7', '77/0/1.5 76/1.5/.5 74/2/1'],
-      [40, 40, 's', '76/0/1 74/1/1 71/2/1'], [40, 40, 'M', '71/0/2 68/2/1']],
-      end: [45, 45, 'm', '69/0/3'] }
-  };
-  function third(m, p){ // the note a third below in the tune's key, for a soft second voice
-    var sc = p.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], pc = ((m - p.key) % 12 + 12) % 12, i = sc.indexOf(pc);
-    if (i < 0) return m - 4;
-    var j = i - 2, oct = 0; if (j < 0) { j += 7; oct = -12; }
-    return m - pc + sc[j] + oct;
-  }
-  function pianoWave(ctx){ // the harmonics of a piano string; made once per sound system
-    if (ctx.__psWave) return ctx.__psWave;
-    var amp = [0, 1, .52, .3, .21, .12, .08, .05, .03, .02], re = new Float32Array(amp.length), im = new Float32Array(amp);
-    return (ctx.__psWave = ctx.createPeriodicWave(re, im));
-  }
-  function strike(ctx, out, t, m, vel, len){
-    var f = 440 * Math.pow(2, (m - 69) / 12), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), end = t + len + 1.4, pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    o1.setPeriodicWave(pianoWave(ctx)); o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 1.0012; g2.gain.value = .35;
-    lp.type = 'lowpass'; lp.Q.value = .5;
-    lp.frequency.setValueAtTime(Math.min(12000, f * (3 + vel * 9)), t); lp.frequency.setTargetAtTime(Math.max(f * 1.3, 260), t + .02, Math.max(.25, .9 - (m - 50) * .012));
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * .3, t + .005);
-    g.gain.setTargetAtTime(0, t + .005, Math.max(.4, 2.6 - (m - 40) * .035)); g.gain.setTargetAtTime(0, t + len, .16);
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp);
-    if (pan) { pan.pan.value = Math.max(-.5, Math.min(.5, (m - 62) / 50)); lp.connect(pan); pan.connect(out); } else lp.connect(out);
-    o1.start(t); o2.start(t); o1.stop(end); o2.stop(end);
-  }
-  function playBar(ctx, out, p, bar, t0, second){
-    var bt = 60 / p.bpm, e = bt / 2, barLen = p.beats * bt, bass = bar[0], ch = CHORD[bar[2]], base = bar[1], sway = function(){ return (Math.random() - .5) * .016; };
-    while (base < bass) base += 12; while (base >= bass + 12) base -= 12;
-    var a = [base + 12 + ch[0], base + 12 + ch[1], base + 12 + ch[2]];
-    LH[p.lh](bass, base + 7, a).forEach(function(m, i){ strike(ctx, out, t0 + i * e + (i ? sway() : 0), m, i ? (i % 2 ? .2 : .25) + Math.random() * .04 : .4, barLen - i * e + .2); });
-    String(bar[3]).split(' ').forEach(function(nt){
-      var x = nt.split('/'), m = Number(x[0]), at = t0 + Number(x[1]) * bt + sway(), l = Number(x[2]);
-      strike(ctx, out, at, m, .5 + Math.min(l, 2) * .05 + Math.random() * .05, l * bt + .12);
-      if (second && l >= 1) strike(ctx, out, at + .012, third(m, p), .28, l * bt + .1);
-    });
-    return barLen;
-  }
-  function room(ctx, secs){ // a made-up room for the piano to ring in
-    var n = Math.floor(ctx.sampleRate * secs), b = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (var c = 0; c < 2; c++) { var d = b.getChannelData(c), lp = 0; for (var i = 0; i < n; i++) { var k = i / n; lp += ((Math.random() * 2 - 1) - lp) * (.55 - k * .4); d[i] = lp * Math.pow(1 - k, 3) * Math.min(1, i / (ctx.sampleRate * .012)); } }
-    return b;
-  }
-  function soundChain(ctx){
-    var master = ctx.createGain(), comp = ctx.createDynamicsCompressor(), tone = ctx.createBiquadFilter(), bus = ctx.createGain(), verb = ctx.createConvolver(), wet = ctx.createGain();
-    comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .3;
-    tone.type = 'lowpass'; tone.frequency.value = 7500; bus.gain.value = .55; wet.gain.value = .3; verb.buffer = room(ctx, 2.6);
-    bus.connect(tone); tone.connect(comp); tone.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(master); master.connect(ctx.destination);
-    return { master: master, tone: tone, bus: bus };
-  }
-  // Writes a tune into any sound context from the start, e.g. to make a sample to listen to.
-  function renderMusic(ctx, key, secs){
-    var p = PIECES[key]; if (!p) return 0; var ch = soundChain(ctx), t = .05, i = 0, pass = 0;
-    ch.master.gain.value = .9;
-    while (t < secs) { var last = i === p.bars.length - 1; t += playBar(ctx, ch.bus, p, last && pass % 2 ? p.end : p.bars[i], t, pass % 2 === 1); if (++i >= p.bars.length) { i = 0; pass++; } }
-    return t;
-  }
-  var PIANO = null;
-  function piano(){
-    if (PIANO) return PIANO;
-    var AC = root.AudioContext || root.webkitAudioContext; if (!AC) return null;
-    try { var ctx = new AC(); PIANO = Object.assign({ ctx: ctx, s: null, key: '', timer: 0, audible: false }, soundChain(ctx)); PIANO.master.gain.value = 0; } catch (_) { PIANO = null; }
-    return PIANO;
-  }
-  function tick(P){
-    var s = P.s; if (!s) { clearInterval(P.timer); P.timer = 0; return; }
-    var p = PIECES[s.key];
-    while (s.next < P.ctx.currentTime + .9) { var last = s.bar === p.bars.length - 1; s.next += playBar(P.ctx, s.out, p, last && s.pass % 2 ? p.end : p.bars[s.bar], s.next, s.pass % 2 === 1); if (++s.bar >= p.bars.length) { s.bar = 0; s.pass++; } }
-  }
-  function endTune(P){ var s = P.s; if (!s) return; P.s = null; P.key = ''; s.out.gain.setTargetAtTime(0, P.ctx.currentTime, .3); setTimeout(function(){ try { s.out.disconnect(); } catch (_) {} }, 3000); }
-  function musicTo(key, evening, audible){
-    var P = key ? piano() : PIANO; if (!P) return;
-    var ctx = P.ctx, now = ctx.currentTime;
-    if (!key || !PIECES[key]) { endTune(P); audible = false; }
-    else if (P.key !== key) { endTune(P); var out = ctx.createGain(); out.connect(P.bus); P.s = { key: key, out: out, bar: 0, pass: 0, next: now + .15 }; P.key = key; if (!P.timer) P.timer = setInterval(function(){ tick(P); }, 120); tick(P); }
-    P.tone.frequency.setTargetAtTime(evening ? 2600 : 7500, now, .5);
-    P.audible = !!audible;
-    if (audible) { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); P.master.gain.cancelScheduledValues(now); P.master.gain.setTargetAtTime(.9, now, .4); }
-    else { P.master.gain.cancelScheduledValues(now); P.master.gain.setTargetAtTime(0, now, .2); setTimeout(function(){ if (!P.audible && ctx.state === 'running' && ctx.suspend) ctx.suspend(); }, 1200); }
+      (evening ? '<button type="button" data-life-action="evening" aria-pressed="false">Evening</button>' : '') + '</div>';
   }
 
   // ---- Controller (browser only)
   var STATE = {};
-  function stateOf(id){ return STATE[id] || (STATE[id] = { epoch: Date.now(), paused: null, pausedAt: 0, mode: 'scene', evening: false, music: false }); }
+  function stateOf(id){ return STATE[id] || (STATE[id] = { epoch: Date.now(), paused: null, pausedAt: 0, mode: 'scene', evening: false }); }
   function reduced(){ try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } }
   function svgOf(stage){ return stage ? stage.querySelector('svg.pc-life') : null; }
   function label(stage){
     var st = stateOf(stage.getAttribute('data-life-id') || 'x'), wrap = (stage.closest && stage.closest('.pc-life-wrap')) || stage.parentNode || stage, find = function(a){ return wrap.querySelector('[data-life-action="' + a + '"]'); };
-    var p = find('play'), w = find('works'), e = find('evening'), m = find('music');
+    var p = find('play'), w = find('works'), e = find('evening');
     if (p) { p.textContent = st.paused ? 'Play' : 'Pause'; p.setAttribute('aria-pressed', st.paused ? 'false' : 'true'); }
     if (w) { w.textContent = st.mode === 'works' ? 'Back to the garden' : 'How it works'; w.setAttribute('aria-pressed', st.mode === 'works' ? 'true' : 'false'); }
     if (e) { e.textContent = st.evening ? 'Daytime' : 'Evening'; e.setAttribute('aria-pressed', st.evening ? 'true' : 'false'); }
-    if (m) { m.textContent = st.music ? 'Stop music' : 'Play music'; m.setAttribute('aria-pressed', st.music ? 'true' : 'false'); }
-  }
-  // One painting plays at a time: the first one with music on that has a tune chosen.
-  function syncMusic(){
-    if (!PIANO || typeof document === 'undefined') return;
-    var list = document.querySelectorAll('.pc-life-stage'), pick = null;
-    for (var i = 0; i < list.length && !pick; i++) { var st = STATE[list[i].getAttribute('data-life-id') || 'x'], svg = svgOf(list[i]), key = svg && svg.getAttribute('data-life-music'); if (st && st.music && !key) st.music = false; // tune taken away: it waits for Play music again
-      if (st && st.music && key) pick = { key: key, evening: st.evening, audible: !st.offscreen && !document.hidden }; }
-    if (pick) musicTo(pick.key, pick.evening, pick.audible); else musicTo('', false, false);
   }
   function apply(stage){
     var svg = svgOf(stage); if (!svg || !svg.pauseAnimations) return;
@@ -932,17 +812,15 @@
       if (a === 'play') { if (st.paused) { st.paused = false; st.epoch = Date.now() - (st.pausedAt || 0) * 1000; } else { st.paused = true; st.pausedAt = svg && svg.getCurrentTime ? svg.getCurrentTime() : 0; } }
       if (a === 'works') { st.mode = st.mode === 'works' ? 'scene' : 'works'; st.epoch = Date.now(); st.pausedAt = 0; if (st.mode === 'works') st.paused = false; } // the journey always plays from step 1
       if (a === 'evening') st.evening = !st.evening;
-      if (a === 'music') { var on = !st.music; Object.keys(STATE).forEach(function(k){ STATE[k].music = false; }); st.music = on; if (on) piano(); var all = document.querySelectorAll('.pc-life-stage[data-life-ready]'); for (var i = 0; i < all.length; i++) label(all[i]); }
-      apply(stage); syncMusic();
+      apply(stage);
     });
-    var io = root.IntersectionObserver ? new root.IntersectionObserver(function(list){ list.forEach(function(en){ var stage = en.target; if (!stage.isConnected) { io.unobserve(stage); return; } var st = stateOf(stage.getAttribute('data-life-id') || 'x'); st.offscreen = !en.isIntersecting; var svg = svgOf(stage); if (!svg || !svg.pauseAnimations) return; if (st.offscreen || st.paused) svg.pauseAnimations(); else svg.unpauseAnimations(); }); syncMusic(); }) : null;
+    var io = root.IntersectionObserver ? new root.IntersectionObserver(function(list){ list.forEach(function(en){ var stage = en.target; if (!stage.isConnected) { io.unobserve(stage); return; } var st = stateOf(stage.getAttribute('data-life-id') || 'x'); st.offscreen = !en.isIntersecting; var svg = svgOf(stage); if (!svg || !svg.pauseAnimations) return; if (st.offscreen || st.paused) svg.pauseAnimations(); else svg.unpauseAnimations(); }); }) : null;
     var scan = function(){ var list = document.querySelectorAll('.pc-life-stage:not([data-life-ready])'); for (var i = 0; i < list.length; i++) { list[i].setAttribute('data-life-ready', '1'); apply(list[i]); if (io) io.observe(list[i]); } };
     var pending = false;
-    new MutationObserver(function(){ if (pending) return; pending = true; (root.requestAnimationFrame || setTimeout)(function(){ pending = false; scan(); syncMusic(); }); }).observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener('visibilitychange', syncMusic);
+    new MutationObserver(function(){ if (pending) return; pending = true; (root.requestAnimationFrame || setTimeout)(function(){ pending = false; scan(); }); }).observe(document.documentElement, { childList: true, subtree: true });
     if (document.readyState !== 'loading') scan(); else document.addEventListener('DOMContentLoaded', scan);
   }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') wire();
 
-  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, dogPicture: dogPicture, skins: SKINS, music: MUSIC, renderMusic: renderMusic, version: '1.156.0' });
+  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, dogPicture: dogPicture, skins: SKINS, version: '1.164.0' });
 })(typeof window !== 'undefined' ? window : globalThis);
