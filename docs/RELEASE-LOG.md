@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## One music: Secluded River Pool, a clear music button, the old piano removed · v1.164.0 · built
+## One music: Secluded River Pool, a clear music button, the old piano removed · v1.164.0 · deployed
 
 Owner (13 Dec 2026): "I have now the new music on there so can we please remove the old one" (screenshot of the painting's Play music button). Findings: two kinds of music were on the proposal, the v1.158 background song on the bar and the v1.156 piano under the painting, with code making the song step aside while the piano played.
 
@@ -249,9 +249,9 @@ Owner (13 Dec 2026): "I have now the new music on there so can we please remove 
 | OM3 | Background song no longer steps aside for the piano; it stays the one music button on the page | **Tested** | Real browser |
 | OM4 | Owner then asked: "change the song to this one and make sure the button for music off is clear". Background song is now Secluded River Pool (tags with the account name and song link removed); Rolling Downs file removed; saved quotes with music on play the new song | **New · Tested** | Source and real-browser tests |
 | OM5 | Music button says what it does: "Turn music off" / "Turn music on", speaker with waves or crossed out, quieter look when off; phones show "Mute" / "Unmute" | **New · Tested** | Real browser, desktop and phone |
-| OM6 | App release | **Built · not yet released** | — |
+| OM6 | App release | **Deployed 14 Dec 2026** | PR 171 merged 14 Dec 2026; live serves `pool-shed-v1.164.0-one-music`; check-live: all 253 files match; Secluded River Pool song, painting life, customer page, portal CSS, Quote Studio and engine files identical to the build; the old Rolling Downs file is gone from live (404); GitHub build and live checks and Vercel passed |
 
-## Welcome cover sized to the screen · v1.163.0 · built
+## Welcome cover sized to the screen · v1.163.0 · deployed
 
 Owner (12 Dec 2026): "welcome banner is too big, how can I make this usable". Findings: the proposal's welcome cover was a fixed 665 px tall with a headline up to 68 px, so on a 1366 × 768 laptop it filled the screen on its own, left empty space above the headline and the project bar covered the project details.
 
@@ -259,9 +259,9 @@ Owner (12 Dec 2026): "welcome banner is too big, how can I make this usable". Fi
 |---|---|---|---|
 | WC1 | Cover about half a laptop screen (52% of the height, 340–520 px), headline 34–54 px, less padding; next section shows below | **New · Tested** | Real browser: 399 px of 768 |
 | WC2 | Project details clear of the project bar; phones sized to the words with a 32 px headline | **New · Tested** | Real browser: laptop, big screen and phone |
-| WC3 | App release | **Built · not yet released** | — |
+| WC3 | App release | **Deployed 12 Dec 2026** | PR 170 merged 12 Dec 2026; live now serves v1.164.0, which includes it; check-live: all files match |
 
-## What the customer did · v1.162.0 · built
+## What the customer did · v1.162.0 · deployed
 
 Owner (12 Dec 2026) asked for the next improvement. Findings: the proposal already sent a heartbeat every 15 seconds, section views, opens and closes, but Quote Studio showed only totals and a long timeline, mostly heartbeats. Nothing said where the customer's time went, how their visits went, or what to do next.
 
@@ -271,9 +271,9 @@ Owner (12 Dec 2026) asked for the next improvement. Findings: the proposal alrea
 | CI2 | Server accepts the two new kinds of event (music, painting); no database change (event type is free text) | **New · Tested** | Source test |
 | CI3 | Quote Studio adds up time per part, each visit and its length, and the moments, each event once however often it refreshes | **New · Tested** | Real browser: refreshed twice, counted once |
 | CI4 | Engagement tab: suggested follow-up, where they spent their time, visits with gaps, what stood out, music across all proposals; heartbeats left out of the timeline | **New · Tested** | Real browser, 23 checks |
-| CI5 | App release | **Built · not yet released** | — |
+| CI5 | App release | **Deployed 12 Dec 2026** | PR 169 merged 12 Dec 2026; live now serves v1.164.0, which includes it; check-live: all files match |
 
-## Garden plan tools · v1.161.0 · built
+## Garden plan tools · v1.161.0 · deployed
 
 Owner (12 Dec 2026) chose "Garden plan tools" from the suggestions. Findings: with the garden resizable and scalable (v1.158), placing things accurately was the slow part: no way to check a distance on the plan, items dropped only to the nearest 10 cm with nothing to line them up, and repeated items had to be sized one by one.
 
@@ -282,9 +282,9 @@ Owner (12 Dec 2026) chose "Garden plan tools" from the suggestions. Findings: wi
 | GT1 | Measure: drag across the plan to read metres; ends snap to edges and centres; Shift for straight lines; diagonals show across and down; stays until cleared; Escape finishes; never saved into the quote, never moves anything | **New · Tested** | Real browser: the pool measures exactly its length |
 | GT2 | Guides: dragging an item or the pool shows a guide line and lines it up exactly with garden edges, the pool and paving, and other items' edges and centres; reach is 10 screen pixels at any zoom; Alt places freely | **New · Tested** | Real browser: an item dropped 7 cm off lands exactly on the pool edge |
 | GT3 | Same size as: match a selected item to another, or make every item of its kind the same size; recorded in the audit trail; Undo | **New · Tested** | Real browser, 17 checks |
-| GT4 | App release | **Built · not yet released** | — |
+| GT4 | App release | **Deployed 12 Dec 2026** | PR 168 merged 12 Dec 2026; live now serves v1.164.0, which includes it; check-live: all files match |
 
-## Finishing the movement in the painting · v1.160.0 · built
+## Finishing the movement in the painting · v1.160.0 · deployed
 
 Owner (12 Dec 2026): "Finish the movement". Findings after v1.159: people slowed before stopping but their legs kept striding at full pace until the pose cut to standing, so feet slid; pose blends dipped to half see-through at the midpoint; the swimmer's wake was a fixed shape stuck to the body; the water had no movement of its own; the dog swerved tightly round bed ends; every route was written out twice (figure and shadow).
 
@@ -296,9 +296,9 @@ Owner (12 Dec 2026): "Finish the movement". Findings after v1.159: people slowed
 | MF4 | Living water: ribbons of sunlight glint and drift across the pool, kept inside the water; indoor and natural pools too | **New · Tested** | — |
 | MF5 | The dog swings a little wider round beds (fewer quick turns) and never steps on the water | **Tested** | 25 gardens checked |
 | MF6 | Each route is written once and shared by figure, shadow and wake (keeps the busiest scene under 200 KB with the new wake and shimmer) | **Changed · Tested** | Busiest 197 KB |
-| MF7 | App release | **Built · not yet released** | — |
+| MF7 | App release | **Deployed 12 Dec 2026** | PR 167 merged 12 Dec 2026; live now serves v1.164.0, which includes it; check-live: all files match |
 
-## Movement in the painting that flows · v1.159.0 · built
+## Movement in the painting that flows · v1.159.0 · deployed
 
 Owner (12 Dec 2026): "can you improve the moment of the animation more?" Findings: everyone in the painting moved along straight lines at one steady speed, so they snapped round every corner (up to 180° from one frame to the next), started and stopped dead, flipped round at the end of each swimming length, and changed pose with a hard cut. Measured frame by frame in Chrome on a sample family scene over 60 seconds: 125 quick turns before, under 50 after, and none flipping round while moving.
 
@@ -310,9 +310,9 @@ Owner (12 Dec 2026): "can you improve the moment of the animation more?" Finding
 | LM4 | Poses blend over a fifth of a second instead of cutting; the jump crouches, rises fast, hangs and drops into the splash | **New · Tested** | Close-up frames of the jump |
 | LM5 | Fixed on the way: the children set off from where they are sitting (they used to jump across and double back); swimmers keep every length | **Fixed · Tested** | — |
 | LM6 | Scenes stay light (busiest 189 KB, limit 200 KB); every shape, natural and indoor pool checked for clean timing | **Checked** | 168 scenes swept |
-| LM7 | App release | **Built · not yet released** | — |
+| LM7 | App release | **Deployed 12 Dec 2026** | PR 166 merged 12 Dec 2026; live now serves v1.164.0, which includes it; check-live: all files match |
 
-## Scale the garden and the whole design, and background music · v1.158.0 · built
+## Scale the garden and the whole design, and background music · v1.158.0 · deployed
 
 Owner (12 Dec 2026): "need to be able to scale the garden space and the overall… I need to be able to scale the design". Findings: the garden plan could only be resized by typing a width and depth, which left everything at its old place, and there was no way to scale the design as a whole or to zoom in on it.
 
@@ -326,7 +326,7 @@ Owner (12 Dec 2026): "need to be able to scale the garden space and the overall�
 | DS6 | Background music (owner, 12 Dec 2026: "use this song to play auto until pressed music off with a symbol on the freeze panel with the total on"): Rolling Downs, the owner's own track, plays quietly on a loop when the customer's proposal opens, until they press the music-note button on the bar with the total (on the signing page it sits at the top). Where a browser holds sound back, it starts at the first tap. Off is remembered on that device | **New · Tested** | Real browser: 19 checks, including a browser that holds sound back |
 | DS7 | It pauses while the page is hidden and while a painting's piano tune plays, then carries on; never in the Quote Studio editor; each quote can turn it off (Quote details, Background music); music can never stop the proposal loading | **New · Tested** | — |
 | DS8 | The song file has its tags removed (no account names in the public repository); audio streams from the network rather than the offline cache, so seeking works | **Checked** | — |
-| DS9 | App release | **Built · not yet released** | — |
+| DS9 | App release | **Deployed 12 Dec 2026** | PR 165 merged 12 Dec 2026; live now serves v1.164.0, which includes it; check-live: all files match |
 
 ## Project investment and extras, any time · v1.157.0 · deployed
 
