@@ -136,7 +136,7 @@ run_node_stage "workspace and sales safety" \
   test-layout-painting-v1151.mjs \
   test-pool-components-v1152.mjs \
   test-pool-life-v1153.mjs \
-  test-hopper-v1154.mjs test-watercolour-life-v1155.mjs test-piano-removed-v1164.mjs test-natural-works-v1156.mjs test-investment-v1157.mjs test-extras-api-v1157.mjs test-design-scale-v1158.mjs test-life-motion-v1159.mjs test-life-finish-v1160.mjs test-garden-tools-v1161.mjs test-customer-insights-v1162.mjs test-welcome-cover-v1163.mjs test-audit-report-tidy-v1165.mjs \
+  test-hopper-v1154.mjs test-watercolour-life-v1155.mjs test-piano-removed-v1164.mjs test-natural-works-v1156.mjs test-investment-v1157.mjs test-extras-api-v1157.mjs test-design-scale-v1158.mjs test-life-motion-v1159.mjs test-life-finish-v1160.mjs test-garden-tools-v1161.mjs test-customer-insights-v1162.mjs test-welcome-cover-v1163.mjs test-audit-report-tidy-v1165.mjs test-change-requests-v1166.mjs \
   test-audit-device-recovery.mjs \
   test-quiet-shared-autosave-v1462.mjs \
   test-workspace-sync.mjs \

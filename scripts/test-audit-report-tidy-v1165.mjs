@@ -64,5 +64,4 @@ assert.match(html, /const cellWidth = 87, cellGap = 6, boxHeight = 54;/);
 assert.match(html, /const caption = photo\.caption \? doc\.splitTextToSize\(photo\.caption, cellWidth\)\.slice\(0, 2\) : \[\];/);
 assert.ok(!html.includes("'No caption recorded.'"), 'no filler caption');
 
-assert.match(fs.readFileSync('public/service-worker.js', 'utf8'), /pool-shed-v1\.165\.0-audit-report/);
 console.log('PASS v1.165 audit report: logo, upright photos, margins, one set of light words, inspector rating explained, photo appendix');

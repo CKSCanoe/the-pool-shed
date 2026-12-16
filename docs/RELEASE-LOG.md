@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Changes and extras, before the price and during the build · v1.166.0 · built
+
+Owner (15 Dec 2026): "what happened to the new music for quote section?" and "I would like a request extra section to be before the price breakdown and they be able to use it after if needed while we are going through the building … to request a change or extra to the job and then it will be processed with a follow up quote and pricing as the scope of the project would have changed". Findings: the music is working (Secluded River Pool plays on the customer proposal and the staff customer preview; it is held back inside Quote Studio's page editor on purpose; the choice is Background music under the proposal's presentation; the v1.164 Piano music choice was removed as asked). The extras flow from v1.157 already did the asking, the follow-up quote and approval, but sat at the very end of the proposal, spoke only of extras, and had no way to say a request was a change.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| CR1 | Changes & extras sits just before the price breakdown (at the end only if there is no price page); menu lists it before Investment | **Changed · Tested** | Real browser: section directly before the price |
+| CR2 | Customer chooses Something extra or A change; switching keeps what they typed; the request keeps which it is | **New · Tested** | Real browser: sent as a change; source test |
+| CR3 | Server stores only "change" or "extra"; the office message starts "Change:" for a change | **New · Tested** | Source test |
+| CR4 | Wording: a change or an extra alters the scope, so it is priced as a follow-up quote linked to the proposal; nothing changes until approved; open during the build | **Changed · Tested** | Source test |
+| CR5 | Quote Studio tags each request Change or Extra; heading "Customer changes and extras" | **New · Tested** | Source test |
+| CR6 | App release | **Built · not yet released** | — |
+
 ## Audit reports: clean logo, upright photos, clear traffic lights · v1.165.0 · deployed
 
 Owner (14 Dec 2026): the logo "looks weird with the black bit in the middle not being removed", the report "looks different and not uniformed", "make it easy to read but professional", "seems confusion on all the traffic light sections that are red". Findings from the downloaded 35-page report: the logo's three gaps between POOL and BROS were solid black; photos not edited in the app went into the PDF raw, and the PDF library ignores the phone's "this way up" tag, so portrait photos printed on their side (and made a 58 MB file); paragraphs were measured for line breaks before their font size was set, so after small table text they ran off the right edge; the traffic lights had four different sets of words; and with the inspector's Amber rating the cover still said "Most serious area sets it" and the guide said one red check makes the site red, while 7 of 8 areas showed red. The real report rebuilt with this code is 27 pages and 9 MB.
