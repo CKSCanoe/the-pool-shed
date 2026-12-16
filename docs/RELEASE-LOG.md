@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Changes and extras, before the price and during the build · v1.166.0 · built
+## Changes and extras, before the price and during the build · v1.166.0 · deployed
 
 Owner (15 Dec 2026): "what happened to the new music for quote section?" and "I would like a request extra section to be before the price breakdown and they be able to use it after if needed while we are going through the building … to request a change or extra to the job and then it will be processed with a follow up quote and pricing as the scope of the project would have changed". Findings: the music is working (Secluded River Pool plays on the customer proposal and the staff customer preview; it is held back inside Quote Studio's page editor on purpose; the choice is Background music under the proposal's presentation; the v1.164 Piano music choice was removed as asked). The extras flow from v1.157 already did the asking, the follow-up quote and approval, but sat at the very end of the proposal, spoke only of extras, and had no way to say a request was a change.
 
@@ -249,7 +249,7 @@ Owner (15 Dec 2026): "what happened to the new music for quote section?" and "I 
 | CR3 | Server stores only "change" or "extra"; the office message starts "Change:" for a change | **New · Tested** | Source test |
 | CR4 | Wording: a change or an extra alters the scope, so it is priced as a follow-up quote linked to the proposal; nothing changes until approved; open during the build | **Changed · Tested** | Source test |
 | CR5 | Quote Studio tags each request Change or Extra; heading "Customer changes and extras" | **New · Tested** | Source test |
-| CR6 | App release | **Built · not yet released** | — |
+| CR6 | App release | **Deployed 16 Dec 2026** | PR 175 merged 16 Dec 2026; live serves `pool-shed-v1.166.0-change-requests`; check-live: all 253 files match; GitHub build and live checks and Vercel passed |
 
 ## Audit reports: clean logo, upright photos, clear traffic lights · v1.165.0 · deployed
 
