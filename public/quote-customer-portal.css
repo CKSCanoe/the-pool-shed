@@ -513,6 +513,15 @@ html body .pc-shell .pc-extra-form, html body .pc-shell .pc-extra-list { backgro
 html body .pc-shell .pc-extra-form label { display: block; font-family: var(--serif); font-size: 24px; letter-spacing: -.02em; color: var(--color-text-primary); margin-bottom: 12px; }
 html body .pc-shell .pc-extra-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; line-height: 1.5; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--color-border-default); background: var(--color-surface-raised); color: var(--color-text-primary); resize: vertical; min-height: 110px; }
 html body .pc-shell .pc-extra-form textarea:focus { outline: 2px solid var(--brand-grad-start); outline-offset: 1px; background: var(--color-surface-default); }
+/* v1.166 the customer says whether they want a change to the plan or something extra */
+html body .pc-shell .pc-extra-kinds { border: 0; padding: 0; margin: 0 0 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body .pc-shell .pc-extra-kinds legend { padding: 0; margin-bottom: 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted); }
+html body .pc-shell .pc-extra-kinds button { font: inherit; text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; }
+html body .pc-shell .pc-extra-kinds button b { font-size: 15px; }
+html body .pc-shell .pc-extra-kinds button span { font-size: 13px; color: var(--color-text-secondary); }
+html body .pc-shell .pc-extra-kinds button[aria-pressed="true"] { border-color: var(--brand-grad-start); box-shadow: inset 0 0 0 1px var(--brand-grad-start); background: color-mix(in srgb, var(--brand-grad-start) 8%, var(--color-surface-default)); }
+html body .pc-shell .pc-extra-kinds button:focus-visible { outline: 2px solid var(--brand-grad-start); outline-offset: 2px; }
+html body .pc-shell .pc-extra-kind { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--color-text-muted); }
 html body .pc-shell .pc-extra-ideas { margin-top: 14px; }
 html body .pc-shell .pc-extra-ideas small { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px; }
 html body .pc-shell .pc-extra-ideas div { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -8,7 +8,7 @@ vm.runInContext(read('public/quote-pool-life.js'), ctx); vm.runInContext(read('p
 const S = box.PoolShedPoolSketch, Lf = box.PoolShedPoolLife;
 const life = read('public/quote-pool-life.js'), ws = read('public/quote-studio-workspace.js'), portal = read('public/quote-customer-portal.js'), css = read('public/quote-customer-portal.css'), eng = read('public/quote-studio-engine.js');
 assert.ok(!/AudioContext|createOscillator|PIECES|renderMusic|syncMusic|function piano\(/.test(life), 'no piano code left in the painting');
-assert.ok(!('music' in Lf) && !('renderMusic' in Lf) && Lf.version === '1.165.0', 'nothing about the piano offered to other parts');
+assert.ok(!('music' in Lf) && !('renderMusic' in Lf) && Lf.version === '1.166.0', 'nothing about the piano offered to other parts');
 assert.ok(!('music' in Lf.scene({ scene: { music: 'summer' } })), 'scene settings no longer carry a tune');
 const L = scene => S.draw({ layout: { shape: 'rectangle', length: 10, width: 5, scene }, choices: [], seed: 'Q-music', life: true }).life;
 const saved = L({ music: 'summer', dog: 'beagle', people: 'family' }), plain = L({ dog: 'beagle', people: 'family' });

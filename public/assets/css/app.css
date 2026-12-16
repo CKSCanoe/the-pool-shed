@@ -13913,6 +13913,9 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 .qs-extra-top{display:flex;align-items:center;gap:10px}
 .qs-extra-top time{font-size:12px;color:var(--color-text-muted)}
 .qs-extra-text{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--color-text-primary);white-space:pre-line}
+/* v1.166 each customer request says whether it is a change to the plan or something extra */
+.qs-extra-kind{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:1px;background:var(--color-surface-raised);color:var(--color-text-secondary)}
+.qs-extra-kind.is-change{background:var(--color-status-attention-bg);color:var(--color-status-attention-text)}
 .qs-extra-note,.qs-extra-link{margin:6px 0 0;font-size:12px;color:var(--color-text-secondary)}
 .qs-extra-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:46%}
 .qs-extra-answer small{color:var(--color-text-secondary)}

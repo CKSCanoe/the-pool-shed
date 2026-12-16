@@ -93,7 +93,8 @@ let server, browser;
   const openPreview = async (w) => { const pv = await page.evaluate(() => window.PoolShedQuoteStudio.savePreview(window.PoolShedQuoteStudio.getQuote(window.__QA.quote))); const cp = await ctx.newPage(); await cp.setViewportSize({ width: w || 1440, height: 1000 }); cp.__errs = []; cp.on('pageerror', e => cp.__errs.push(e.message)); cp.on('dialog', d => d.accept()); await cp.goto(url + 'proposal.html?preview=' + pv, { waitUntil: 'load' }); await cp.waitForFunction(() => !document.getElementById('pcOpening') && document.getElementById('pcExtras'), null, { timeout: 20000 }); await cp.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('pcExtras').scrollIntoView({ block: 'start' }); }); await cp.waitForTimeout(900); return cp; };
   let cp = await openPreview(1440);
   s = await cp.evaluate(() => ({ nav: [...document.querySelectorAll('.pc-menu a')].map(a => a.textContent), ideas: document.querySelectorAll('[data-extra-idea]').length, empty: !!document.querySelector('.pc-extra-empty'), label: document.querySelector('#pcExtras .pc-section-label')?.textContent }));
-  check('The customer page has an Extras section and menu link', s.nav.includes('Extras') && /Extras, any time/.test(s.label), JSON.stringify(s.nav));
+  // v1.166: named "Changes & extras" and placed before Investment
+  check('The customer page has an Extras section and menu link', s.nav.includes('Changes & extras') && s.nav.indexOf('Changes & extras') < s.nav.indexOf('Investment') && /Changes & extras/.test(s.label), JSON.stringify(s.nav));
   check('Ideas come from the choices they have not picked', s.ideas >= 1 && s.empty, s.ideas);
   await cp.locator('[data-extra-idea]').first().click(); const idea = await cp.inputValue('#pcExtraText');
   await cp.fill('#pcExtraText', 'An outdoor shower by the steps'); await cp.click('.pc-extra-send'); await cp.waitForTimeout(500);
@@ -120,13 +121,13 @@ let server, browser;
   await ctx.route(/\/api\/quote\?/, async route => { const u = new URL(route.request().url()), a = u.searchParams.get('action'), ex = u.searchParams.get('extra');
     if (a === 'public' && ex === IDS.child) return route.fulfill({ json: { proposal: { ...proposalJson, quoteId: 'Q-EXTRA-1', projectName: 'Extra: Two more lights' }, publication: { id: IDS.child, quoteId: 'Q-EXTRA-1', version: 1, status: 'live', accepted: false, permissions: 'standard' }, customerState: { selections: {} }, extraOf: { requestId: IDS.a, text: 'Two more lights at the deep end', projectName: 'Sample family pool' } } });
     if (a === 'public') return route.fulfill({ json: { proposal: proposalJson, publication: { id: 'P1', quoteId: proposalJson.quoteId, version: 1, status: 'accepted', accepted: true, permissions: 'standard' }, customerState: { selections: {} }, payment: { required: false }, extras: extrasList } });
-    if (a === 'extra-request') { const b = JSON.parse(route.request().postData() || '{}'); posted.push(b); extrasList.push({ id: '99999999-9999-4999-8999-999999999999', text: b.text, at: '2026-12-12T10:00:00Z', status: 'requested', note: '' }); return route.fulfill({ json: { extras: extrasList } }); }
+    if (a === 'extra-request') { const b = JSON.parse(route.request().postData() || '{}'); posted.push(b); extrasList.push({ id: '9999999' + posted.length + '-9999-4999-8999-999999999999', text: b.text, kind: b.kind, at: '2026-12-12T10:00:00Z', status: 'requested', note: '' }); return route.fulfill({ json: { extras: extrasList } }); }
     return route.fulfill({ json: { ok: true } }); });
   const lp = await ctx.newPage(); lp.__errs = []; lp.on('pageerror', e => lp.__errs.push(e.message)); await lp.setViewportSize({ width: 1440, height: 1000 });
   await lp.goto(url + 'proposal.html?token=test-token-abcdefghijklmnopqrstu', { waitUntil: 'load' }); await lp.waitForFunction(() => !document.getElementById('pcOpening') && document.getElementById('pcExtras'), null, { timeout: 20000 });
   await lp.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('pcExtras').scrollIntoView({ block: 'start' }); }); await lp.waitForTimeout(900);
   s = await lp.evaluate(() => ({ pills: [...document.querySelectorAll('.pc-extra .pc-extra-pill')].map(x => x.textContent), open: document.querySelector('.pc-extra-open')?.getAttribute('href') || '', note: document.querySelector('.pc-extra.is-not-possible .pc-extra-note')?.textContent || '', extrasLine: document.querySelector('.pc-invest-sums .is-extras')?.textContent || '', banner: [...document.querySelectorAll('.pc-accepted-banner a')].map(a => a.textContent), form: !!document.getElementById('pcExtraForm') }));
-  check('After signing the customer can still ask', s.form && s.banner.includes('Ask for an extra'), JSON.stringify(s.banner));
+  check('After signing the customer can still ask', s.form && s.banner.includes('Ask for a change or extra'), JSON.stringify(s.banner));
   check('Each request shows where it has got to, newest first', JSON.stringify(s.pills) === JSON.stringify(['Being priced', 'Quote ready', 'Approved', 'Not possible']), JSON.stringify(s.pills));
   check('A quote ready opens from their own link', s.open.includes('token=test-token-abcdefghijklmnopqrstu') && s.open.includes('extra=' + IDS.child), s.open);
   check('A reason is shown when something is not possible', /Not safe at this depth/.test(s.note));
@@ -134,6 +135,15 @@ let server, browser;
   if (OUT) await lp.locator('#pcExtras').screenshot({ path: path.join(OUT, '2-customer-extras-statuses.png') });
   await lp.fill('#pcExtraText', 'A second cover for winter'); await lp.click('.pc-extra-send'); await lp.waitForTimeout(600);
   check('Sending a request reaches the server and is listed', posted.length === 1 && posted[0].text === 'A second cover for winter' && await lp.evaluate(() => /A second cover for winter/.test(document.querySelector('.pc-extra-list').textContent)));
+  // v1.166: the section sits just before the price breakdown; the customer can say it is a change, and switching keeps what they typed
+  check('Changes and extras come just before the price breakdown', await lp.evaluate(() => { const x = document.getElementById('pcExtras'), inv = document.getElementById('pcInvestment'); return !!(x && inv && (x.compareDocumentPosition(inv) & Node.DOCUMENT_POSITION_FOLLOWING) && x.nextElementSibling === inv); }));
+  check('An extra is sent as an extra by default', posted[0].kind === 'extra', JSON.stringify(posted[0]));
+  await lp.fill('#pcExtraText', 'Move the steps to the shallow end'); await lp.click('[data-extra-kind="change"]'); await lp.waitForTimeout(200);
+  s = await lp.evaluate(() => ({ text: document.getElementById('pcExtraText').value, pressed: document.querySelector('[data-extra-kind="change"]').getAttribute('aria-pressed'), label: document.querySelector('label[for="pcExtraText"]').textContent }));
+  check('Choosing "A change" keeps the typed words and asks what to change', s.text === 'Move the steps to the shallow end' && s.pressed === 'true' && /change/.test(s.label), JSON.stringify(s));
+  await lp.click('.pc-extra-send'); await lp.waitForTimeout(600);
+  check('A change is sent as a change', posted.length === 2 && posted[1].kind === 'change' && posted[1].text === 'Move the steps to the shallow end', JSON.stringify(posted[1]));
+  check('After sending, the choice goes back to an extra', await lp.evaluate(() => document.querySelector('[data-extra-kind="extra"]').getAttribute('aria-pressed') === 'true'));
   await lp.click('.pc-extra-open'); await lp.waitForFunction(() => document.querySelector('.pc-extra-banner'), null, { timeout: 20000 });
   s = await lp.evaluate(() => ({ banner: document.querySelector('.pc-extra-banner')?.textContent || '', back: document.querySelector('.pc-extra-banner a')?.getAttribute('href') || '', extras: !!document.getElementById('pcExtras'), search: location.search }));
   check('The linked quote says what it answers and has a way back', /You asked: “Two more lights at the deep end”/.test(s.banner) && /token=test-token-abcdefghijklmnopqrstu#pcExtras$/.test(s.back) && !/extra=/.test(s.back), JSON.stringify(s));
