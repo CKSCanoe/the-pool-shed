@@ -11,7 +11,7 @@ const src = fs.readFileSync('public/quote-starter-templates.js', 'utf8');
 const ctx = { window: {} }; ctx.globalThis = ctx; vm.createContext(ctx); vm.runInContext(src, ctx);
 const S = ctx.window.PoolShedQuoteStarters || ctx.PoolShedQuoteStarters;
 const list = JSON.parse(JSON.stringify(S.list())); // plain copies, so deepEqual compares like with like
-assert.equal(list.map(t => t.id).join(), 'QTPL-STARTER-POOL-BUILD,QTPL-STARTER-BAG-LINER', 'both starters, the pool build first');
+assert.equal(list.map(t => t.id).slice(0, 2).join(), 'QTPL-STARTER-POOL-BUILD,QTPL-STARTER-BAG-LINER', 'the pool build first, then the bag liner (v1.168 adds the site liner starters after)');
 assert.ok(S.isStarter(list[1]) && list[1].builtIn === true, 'marked as built in');
 const t = list[1], pool = list[0];
 assert.equal(t.name, 'Bag liner replacement');
@@ -74,15 +74,15 @@ assert.ok(!/\bPR-?\d{3,}|\bQ-?\d{4,}/.test(copy), 'no proposal numbers');
 const portal = fs.readFileSync('public/quote-customer-portal.js', 'utf8');
 assert.match(portal, /function optionCard\(section,o\)\{if\(section\.layout==='swatches'\)return swatchCard\(section,o\);/);
 assert.match(portal, /'<\/span><\/div>'\+linerWrap\(section,'<div class="pc-options layout-'/);
-assert.match(portal, /function linerWrap\(section,html\)\{if\(!\['floor','wall','band'\]\.includes\(section\.liner\)\)return html;/);
+assert.match(portal, /function linerWrap\(section,html\)\{if\(!\['floor','wall','band'(,'steps')?\]\.includes\(section\.liner\)\)return html;/); // v1.168 adds steps
 assert.match(portal, /const LINER_RULES=\{plain:\{floor:'plain',wall:'plain',band:'none'\}/);
 assert.match(portal, /data-liner-water="1" aria-pressed="'\+linerWater\+'">With water/);
 assert.match(portal, /aria-pressed="'\+selected\+'" aria-label="'\+esc\(section\.title\+': '\+o\.title\)\+'"/);
 assert.ok(!/<image href="http/.test(portal), 'the drawing only uses the quote’s own pictures');
 // Publishing passes on which part each group is, and each swatch's kind.
 const engine = fs.readFileSync('public/quote-studio-engine.js', 'utf8');
-assert.match(engine, /map\(s=>\(\{id:s\.id,liner:s\.liner\|\|'',/);
-assert.match(engine, /map\(o=>\(\{id:o\.id,liner:o\.liner\|\|'',kind:o\.kind,/);
+assert.match(engine, /map\(s=>\(\{id:s\.id,liner:s\.liner\|\|'',/); // v1.168 adds when and slip after these
+assert.match(engine, /map\(o=>\(\{id:o\.id,liner:o\.liner\|\|'',(slip:!!o\.slip,)?kind:o\.kind,/);
 // Any section can be shown as swatches.
 const studio = fs.readFileSync('public/quote-studio-workspace.js', 'utf8');
 assert.match(studio, /\{value:'compact',label:'Compact upgrades'\},\{value:'swatches',label:'Colour swatches'\}\]/);

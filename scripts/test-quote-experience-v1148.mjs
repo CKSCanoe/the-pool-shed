@@ -11,7 +11,7 @@ const box = {}; vm.runInNewContext(read('public/quote-starter-templates.js'), { 
 const S = box.PoolShedQuoteStarters;
 assert.ok(S && Object.isFrozen(S), 'starters load');
 const list = S.list();
-assert.equal(list.length, 2, 'the pool build, then (v1.167) the bag liner'); assert.equal(list[1].id, 'QTPL-STARTER-BAG-LINER');
+assert.equal(list.length, 4, 'the pool build, then the liner starters (v1.167 bag liner, v1.168 site lining and the choice)'); assert.equal(list[1].id, 'QTPL-STARTER-BAG-LINER');
 const t = list[0];
 assert.equal(t.id, 'QTPL-STARTER-POOL-BUILD');
 assert.equal(t.builtIn, true);
@@ -55,8 +55,8 @@ assert.match(ws, /prefers-reduced-motion: reduce/);
 const index = read('public/index.html');
 assert.ok(index.indexOf('quote-starter-templates.js') > index.indexOf('quote-looks.js') && index.indexOf('quote-starter-templates.js') < index.indexOf('quote-studio-engine.js'), 'starters load before the engine');
 const sw = read('public/service-worker.js');
-assert.match(sw, /const CACHE = 'pool-shed-v1\.167\.0-/);
-for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.167.0'), f + ' kept for offline use');
+assert.match(sw, /const CACHE = 'pool-shed-v1\.168\.0-/);
+for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.168.0'), f + ' kept for offline use');
 
 // ---- customer page: opening screen and motion, under its security policy
 const html = read('public/proposal.html');

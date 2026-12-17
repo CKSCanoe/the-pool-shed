@@ -238,7 +238,22 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Bag liner quotes: choose the colours, see them on the pool · v1.167.0 · built
+## Site lining, and bag liner or site lining · v1.168.0 · built
+
+Owner (17 Dec 2026): "can we make a template for site lining only too as this is different and all included with install … and then make a template with both bag and site liner if the customer wants to make the choice but make the best quote templates and professional". Swatches and photos come from the Certikin Infinite On-Site Lining brochure in the owner's library; no customer details or prices are in the templates.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SL1 | Built-in starter "Site lining": cover, letter, gallery, what site lining is, choices, timeline, good to know, questions, documents, terms, investment, signing; every price starts at nothing | **New · Tested** | Source test; real browser: made from Quote Studio |
+| SL2 | Package: Preparing your pool (priced), six membrane ranges, Supply and installation included in the price, finishing touches | **New · Tested** | Real browser: total is preparation and the membrane only |
+| SL3 | Floor, walls, waterline border and steps from 66 real swatches plus 3 installer photos, web-sized with no camera data, 3.9 MB in all | **New · Tested** | Source test: every file used, sizes, no metadata; real browser: all load |
+| SL4 | Only the chosen range's designs show, with "Show designs from every range" for the rest | **New · Tested** | Real browser: 16 Aquasense designs, then all 66, then only the 8 Plain 2000 colours |
+| SL5 | Steps in the pool-corner drawing; a design from another range and plain steps on a floor that isn't anti-slip are pointed out, never blocked | **New · Tested** | Real browser: both notes shown, cleared by Relief steps and by changing range |
+| SL6 | Built-in starter "Bag liner or site lining": the customer chooses one and sees and pays for only that package, switching freely before signing | **New · Tested** | Real browser: packages, drawing and price swap both ways; choice saved |
+| SL7 | Sections shown only with one choice (`when`): Quote Studio totals, the proposal and the server's accepted lines leave out the package not chosen, locked groups included; Quote Studio's section settings offer "Show this section" | **New · Tested** | Source test: server prices bag and site correctly; existing quote tests pass |
+| SL8 | App release | **Built · not yet released** | — |
+
+## Bag liner quotes: choose the colours, see them on the pool · v1.167.0 · deployed
 
 Owner (16 Dec 2026): "make a template for a bag liner quote … the price can be changed but I want it to be visual and the customer be able to choose colour etc … look on First Direct Pools website on how they sell it online but I want more professional finish for the brochure … use the images etc and if you find a better quality online use that". The brochure and the sample quote were read for structure only; no customer details or prices are in the template.
 
@@ -250,7 +265,7 @@ Owner (16 Dec 2026): "make a template for a bag liner quote … the price can be
 | BL4 | Live pool-corner drawing beside each colour group, with water or empty; picks shown and saved straight away | **New · Tested** | Real browser: floor, walls, contemporary wall and band each change the drawing |
 | BL5 | Choices that don't suit the style are pointed out, never blocked | **New · Tested** | Real browser: patterned floor on Plain with tile band, cleared by changing style |
 | BL6 | "Colour swatches" layout for any section in Quote Studio; phones show three swatches a row under the drawing | **New · Tested** | Real browser at 390 px |
-| BL7 | App release | **Built · not yet released** | — |
+| BL7 | App release | **Deployed · verified on live** 17 Dec 2026 via PR #177 (`7d2516a`; live cache `pool-shed-v1.167.0-bag-liner`, GitHub build and Vercel green) | Live quote files and the proposal page identical to the merge; all 38 bag liner pictures load |
 
 ## Changes and extras, before the price and during the build · v1.166.0 · deployed
 
