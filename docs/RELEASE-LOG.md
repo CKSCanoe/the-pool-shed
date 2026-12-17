@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Delete a quote made by mistake · v1.170.0 · tested locally
+## Delete a quote made by mistake · v1.170.0 · deployed
 
 Owner (17 Dec 2026): "need to be able to delete full quotes if ive made a mistake". No database change: the customer link's "withdrawn" status already exists.
 
@@ -249,7 +249,7 @@ Owner (17 Dec 2026): "need to be able to delete full quotes if ive made a mistak
 | QD3 | A sent quote's customer link is switched off on the server first (new staff action `withdraw`: write access, same site, audited); refused offline and if the customer has accepted | **New · Tested** | Source test: offline and server refusal keep the quote; restored quote comes back as a draft |
 | QD4 | Accepted, won or converted quotes can't be deleted, with the reason shown | **New · Tested** | Source test and real browser: no Delete on the row, disabled in the header and menu |
 | QD5 | Quote numbers are never reused, after a delete or a delete for good | **New · Tested** | Source test: next numbers skip deleted ones; real browser: Q-…-0005 after deleting 0001 and 0002 |
-| QD6 | App release | **Outstanding** · awaiting "Release it" | — |
+| QD6 | App release | **Deployed · verified on live** 17 Dec 2026 via PR #181 (`ec404ed`; live cache `pool-shed-v1.170.0-quote-delete`, GitHub build and Vercel green) | check-live: all 398 files match; signed-out API refused (401); the new withdraw action refuses signed-out (401), other sites (403) and GET (405) |
 
 ## Liner quotes, design first: a 3D pool, real lined pools and no brand names · v1.169.0 · deployed
 
