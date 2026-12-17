@@ -1,12 +1,12 @@
-/* Pool Shed v1.166.0 — Built-in starter templates for Quote Studio.
+/* Pool Shed v1.167.0 — Built-in starter templates for Quote Studio.
    "New pool build" is a complete customer brochure for an in-ground pool: cover, letter, about, the full
    specification as choice groups, layout, build stages, what is and is not included, questions, terms,
    investment and signing. Prices are left for you to set ("Make it yours" copies it into your own templates);
    nothing here is a real price. Starter templates cannot be deleted or changed, only used or copied. */
 (function(global){
   'use strict';
-  var n = 0;
-  function id(prefix){ n += 1; return prefix + '-STARTER-' + String(n).padStart(3, '0'); }
+  var n = 0, ns = 'STARTER';
+  function id(prefix){ n += 1; return prefix + '-' + ns + '-' + String(n).padStart(3, '0'); }
   function choice(title, description, benefits, extra){
     return Object.assign({ id: id('OPT'), kind: 'custom', productId: '', skuSnapshot: '', supplierSkuSnapshot: '', supplierSnapshot: '', title: title,
       subtitle: '', description: description, qty: 1, unitPrice: 0, costSnapshot: 0, vatRate: 20, selected: false, visible: true, recommended: false,
@@ -20,7 +20,7 @@
   function page(type, title, settings){ return { id: id('PAGE'), type: type, title: title, visible: true, order: 0, settings: settings || {} }; }
 
   function poolBuild(){
-    n = 0;
+    n = 0; ns = 'STARTER';
     var sections = [
       group('Pool construction', 'How the pool shell is built. Each method gives a strong, watertight pool; they differ in finish options, shape freedom and build time.', 'single', [
         choice('Block and render with liner', 'Reinforced blockwork walls on a concrete base, rendered smooth and finished with a made-to-measure liner.', ['Proven, durable structure', 'Any rectangular or freeform size', 'Liner can be renewed in years to come'], { selected: true, recommended: true, badge: 'Most chosen' }),
@@ -119,7 +119,92 @@
       mediaLibrary: []
     };
   }
+
+  // v1.167 "Bag liner replacement": a visual brochure for a new made-to-measure liner. The customer picks the liner style,
+  // then the floor, walls and tile band from real swatches, and sees them together on a drawing of their pool corner
+  // (section.liner tells the proposal which part each group is). Swatches and the installed liner photo are from the
+  // Certikin bag liner brochure (the liners Pool Bros fits); the garden photos are free to use under the Unsplash licence.
+  var LIB = '/assets/quote-library/bag-liner/';
+  function swatch(file, title, kind, note, extra){
+    return choice(title, note || '', [], Object.assign({ image: LIB + file + '.jpg', liner: kind, badge: kind === 'plain' ? 'Plain colour' : kind === 'pattern' ? 'Pattern' : kind === 'contemporary' ? 'Contemporary' : kind === 'band' ? 'Tile band' : '' }, extra || {}));
+  }
+  var PLAINS = [['plain-white', 'White'], ['plain-adriatic-blue', 'Adriatic Blue'], ['plain-ice-blue', 'Ice Blue'], ['plain-sand', 'Sand'], ['plain-aqua', 'Aqua'], ['plain-pale-grey', 'Pale Grey'], ['plain-dark-grey', 'Dark Grey']];
+  var PATTERNS = [['pt-black-slate', 'Black Slate'], ['pt-granit-grey', 'Granit Grey'], ['pt-granit-green', 'Granit Green'], ['pt-mosaic', 'Mosaic'], ['pt-crystal-mosaic', 'Crystal Mosaic'], ['pt-gemstone-light-blue', 'Gemstone Light Blue'], ['pt-persia-blue-mosaic', 'Persia Blue Mosaic'], ['pt-persia-sand-mosaic', 'Persia Sand Mosaic'], ['pt-persia-grey-mosaic', 'Persia Grey Mosaic'], ['pt-ocean-midnight', 'Ocean Midnight'], ['pt-antigua', 'Antigua'], ['pt-sandstone', 'Sandstone'], ['pt-riverstone', 'Riverstone'], ['pt-blue-marble', 'Blue Marble']];
+  var CONTEMPORARY = [['ct-silver-horizon', 'Silver Horizon'], ['ct-rayleigh', 'Rayleigh'], ['ct-sierra-midnight', 'Sierra Midnight'], ['ct-blue-slate-aquashimmer', 'Blue Slate Aquashimmer']];
+  var BANDS = [['tb-mosaic', 'Mosaic'], ['tb-crystal-mosaic', 'Crystal Mosaic'], ['tb-persia-blue-mosaic', 'Persia Blue Mosaic'], ['tb-persia-grey', 'Persia Grey'], ['tb-persia-sand-mosaic', 'Persia Sand Mosaic'], ['tb-oxford-grey', 'Oxford Grey'], ['tb-oxford-sand', 'Oxford Sand']];
+  function swatchGroup(title, intro, part, options){
+    return group(title, intro, 'single', options, { eyebrow: 'Design your liner', layout: 'swatches', liner: part, priceMode: 'included', questions: false, columns: 4, style: { columns: 4, width: 'wide', radius: 12, spacing: 12, align: 'left' } });
+  }
+
+  function bagLiner(){
+    n = 0; ns = 'BAGLINER';
+    var sections = [
+      group('Preparing your pool', 'Before the new liner goes in we make sure the pool is sound, so it lasts as long as it should.', 'locked', [
+        choice('Leak test, liner removal and shell inspection', 'We pressure test all accessible pipework and find any leak, drain the pool safely, take out and dispose of the old liner with its fittings and fixings, then inspect the exposed shell for movement, damage or anything that may have caused the old liner to fail. Any repairs are agreed with you before we go on.', ['Leak detection and pressure testing', 'Old liner removed and taken away', 'Pool shell inspected'], { selected: true, image: LIB + 'life-family-garden-pool.jpg' })
+      ], { eyebrow: 'Included as standard', priceMode: 'full', columns: 1, style: { columns: 1, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
+      group('Your liner style', 'Every style is a 0.75 mm (30 thou) Certikin bag liner, made to measure for your pool. The style sets how the floor, walls and waterline look; you choose the colours below.', 'single', [
+        choice('Plain', 'One plain colour across the floor and walls. Clean, calm and timeless.', ['One colour throughout', 'The simplest, cleanest look'], { image: LIB + 'plain-adriatic-blue.jpg', liner: 'plain' }),
+        choice('Plain with tile band', 'A plain floor and walls with a printed tile band at the waterline, which frames the water and hides the waterline mark.', ['Tile band frames the water', 'Hides the waterline mark'], { image: LIB + 'tb-crystal-mosaic.jpg', liner: 'plain-band', selected: true, recommended: true, badge: 'Most chosen' }),
+        choice('Patterned floor, plain walls and tile band', 'A patterned floor with plain walls and a tile band: depth and movement underfoot with calm walls.', ['Patterned floor', 'Plain walls with a tile band'], { image: LIB + 'pt-persia-blue-mosaic.jpg', liner: 'mixed' }),
+        choice('Traditional fully patterned', 'A mosaic or stone pattern over the floor and walls for the look of a fully tiled pool, with a tile band if you would like one.', ['Pattern on floor and walls', 'The look of a tiled pool'], { image: LIB + 'pt-mosaic.jpg', liner: 'pattern' }),
+        choice('Contemporary fully patterned', 'Certikin\'s contemporary designs: a bold pre-printed border over a co-ordinated wall, with a matching floor.', ['Designer border and wall', 'Exclusive Certikin designs'], { image: LIB + 'ct-rayleigh.jpg', liner: 'contemporary' })
+      ], { eyebrow: 'Your liner', liner: 'style', layout: 'cards', columns: 3, style: { columns: 3, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
+      swatchGroup('Floor', 'Choose the floor. Plain colours suit Plain and tile band styles; patterns suit the patterned styles.', 'floor',
+        PLAINS.map(function(x, i){ return swatch(x[0], x[1], 'plain', '', i === 1 ? { selected: true } : {}); }).concat(PATTERNS.map(function(x){ return swatch(x[0], x[1], 'pattern'); }))),
+      swatchGroup('Walls', 'Choose the walls. Most pools match the floor; a contemporary design brings its own border and wall.', 'wall',
+        [choice('Same as the floor', 'The walls match the floor you have chosen.', [], { liner: 'match', selected: true, badge: 'Matches the floor' })]
+          .concat(PLAINS.map(function(x){ return swatch(x[0], x[1], 'plain'); }), PATTERNS.map(function(x){ return swatch(x[0], x[1], 'pattern'); }), CONTEMPORARY.map(function(x){ return swatch(x[0], x[1], 'contemporary'); }))),
+      swatchGroup('Tile band', 'The band of printed tiles that runs round the pool at the waterline. Band widths vary a little from design to design.', 'band',
+        [choice('No tile band', 'The walls run up to the coping in one finish.', [], { liner: 'none', badge: 'None' })]
+          .concat(BANDS.map(function(x, i){ return swatch(x[0], x[1], 'band', '', i === 1 ? { selected: true } : {}); }))),
+      group('Installation', 'Fitted by the Pool Bros team, with everything the liner needs to sit right and stay right.', 'locked', [
+        choice('Supply and fit your new liner', 'Delivery of your made-to-measure liner, then fitting with a new deluxe underlay, Linerlock where needed, tape and adhesive. We vacuum the liner into place, fit the faceplates and seals, and fill the pool.', ['Deluxe underlay for a softer, smoother finish', 'Linerlock, tape and adhesive included', 'Faceplates and seals refitted', 'Pool filled and checked'], { selected: true, image: LIB + 'life-pool-ladder-lawn.jpg' })
+      ], { eyebrow: 'Included as standard', priceMode: 'full', columns: 1, style: { columns: 1, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
+      group('Finishing touches', 'Optional extras that make the most of a new liner. Add any that suit you.', 'multi', [
+        choice('Solar cover', 'A made-to-measure solar cover to keep heat in, cut evaporation and keep the new liner clean between swims.', ['Keeps heat in', 'Protects the new liner']),
+        choice('Water balancing and start-up', 'We balance the water after the fill and leave the pool ready to swim, with the right levels for a new liner.', ['Balanced water from day one', 'Protects your liner warranty']),
+        choice('Non-slip step finish', 'A non-slip finish on the steps where your pool has them.', ['Safer underfoot'])
+      ], { eyebrow: 'Add to your pool' })
+    ];
+    var pages = [
+      page('welcome', 'Cover', {}),
+      page('letter', 'Intro letter', { label: 'A note from us', heading: 'Thank you for asking us to reline your pool', body: 'A new liner is the quickest way to make a pool feel brand new.\n\nThis proposal sets out how we will prepare your pool, the liner we would fit and exactly what it costs. Choose your style and colours below and you will see them together on your pool. If you would like to see the real thing, we are happy to bring free samples.', name: '', role: '' }),
+      page('gallery', 'Inspiration', { label: 'Inspiration', heading: 'A new liner changes everything', intro: 'Plain and calm, or patterned and bold: the liner sets the whole look of your pool and garden.', images: [LIB + 'life-family-garden-pool.jpg', LIB + 'life-pool-ladder-lawn.jpg', LIB + 'photo-slate-liner-pool.jpg', LIB + 'life-oval-pool-patio.jpg'] }),
+      page('text', 'Why a Certikin liner', { label: 'Made to measure', heading: 'A Certikin bag liner, built for your pool', body: 'Your liner is made to measure in Certikin\'s UK factory from premium vinyl by Renolit, Elbtal and Canadian General Tower, and comes with a 10 year pro-rata guarantee on the seams and joins.\n\n• Lacquered surface protects against UV, staining and wear\n• Anti-microbial protection against biological growth and marking\n• Flexible, tough and resistant to tears and punctures\n• Smooth-seam welding for flatter, neater seams\n• Delivered rolled in a reinforced drum, not folded in a box', image: LIB + 'photo-smooth-seam-welding.jpg', side: 'right' }),
+      page('options', 'Your liner', {}),
+      page('timeline', 'How we reline your pool', { label: 'The work', heading: 'From measuring to swimming', intro: 'Most liner replacements take two to three days on site once the liner arrives. Liners are made to order and usually arrive within a few weeks of measuring.', steps: [
+        { title: 'Accept and measure', text: 'Sign online, then we measure your pool precisely and order your liner.' },
+        { title: 'Test and drain', text: 'We pressure test the pipework, then drain the pool safely.' },
+        { title: 'Remove and inspect', text: 'The old liner comes out and we inspect the shell, agreeing any repairs with you.' },
+        { title: 'Underlay and liner', text: 'New deluxe underlay goes down, then the liner is fitted and vacuumed into place.' },
+        { title: 'Fittings and fill', text: 'Faceplates and seals go back on and the pool is filled.' },
+        { title: 'Ready to swim', text: 'We check everything, balance the water and hand the pool back to you.' }
+      ] }),
+      page('text', 'Good to know', { label: 'Good to know', heading: 'Getting the best from your new liner', body: 'Bag liners are made in the factory to your pool\'s measurements. They are very accurate, but they cannot match the precision of lining on site: a few millimetres\' difference across a pool can leave small creases. If you want a completely crease-free finish, ask us about on-site lining.\n\nPatterns may not line up exactly at the seams, and darker vinyls can show a fine lighter line along a weld. Both are normal and are not faults.\n\nColours look different once the pool is full: water deepens blues and greens. The drawing in this proposal is a guide; ask us for free samples to see the real vinyl.\n\nWe fit liners when it is 10°C or warmer, so the vinyl stretches correctly.', image: LIB + 'photo-slate-liner-pool.jpg', side: 'left' }),
+      page('faqs', 'Questions and answers', { label: 'Questions', heading: 'Questions customers often ask', items: [
+        { q: 'How long will my new liner last?', a: 'With balanced water and a cover between swims, a 0.75 mm liner typically lasts 10 to 15 years or more. It carries a 10 year pro-rata guarantee on the seams and joins.' },
+        { q: 'How long will the pool be out of use?', a: 'Usually two to three days on site, plus the time to fill. We agree the dates with you once your liner is ordered.' },
+        { q: 'Can I see the colours in real life?', a: 'Yes. Certikin samples are free and we are happy to bring them to you.' },
+        { q: 'What if the shell needs repairs?', a: 'We inspect it once the old liner is out. If anything needs doing we explain it, price it and agree it with you before we go on.' },
+        { q: 'Do you need to measure the pool?', a: 'Yes, we measure precisely before ordering, so the liner is made for your pool.' }
+      ] }),
+      page('documents', 'Documents', { heading: 'Everything useful, kept with your proposal.', intro: 'The Certikin bag liner brochure and anything else useful for your pool.' }),
+      page('terms', 'Terms', { label: 'Terms', heading: 'Our terms in plain words', body: 'Add your terms here: deposit, when the balance is due, what happens if the shell needs repairs, access and working hours, and how changes are agreed.' }),
+      page('investment', 'Investment', { heading: 'Your investment, clearly set out', intro: 'Your current choices are reflected below. Prices include VAT and relate to this version of your proposal.' }),
+      page('acceptance', 'Accept and sign', {})
+    ];
+    pages.forEach(function(p, i){ p.order = (i + 1) * 10; });
+    return {
+      id: 'QTPL-STARTER-BAG-LINER', builtIn: true, name: 'Bag liner replacement', projectType: 'Liner Replacement',
+      description: 'A visual brochure for a new made-to-measure liner: preparation, liner style, floor, walls and tile band chosen from real swatches and shown together on the pool, installation, extras and signing. Add your prices, then choose Quote steps, Save as a template to keep them.',
+      createdAt: '2026-12-16T00:00:00.000Z', pages: pages, sections: sections,
+      presentation: { heroTitle: 'A new liner, made to measure for your pool.', heroIntro: 'Your private proposal from Pool Bros: choose your style and colours, see them on your pool, and know exactly what it costs.', heroImage: LIB + 'life-evening-garden-pool.jpg', heroImagePosition: 'center',
+        about: 'Pool Bros relines pools with one team responsible from the first measure to the day you swim again.', theme: { style: 'waterline', gradient: 'pool' } },
+      poolLayout: { shape: 'rectangle', length: 10, width: 4, shallowDepth: 1.1, deepDepth: 1.8, shallowLength: 3, slopeLength: 3, customPoints: [], components: [], notes: '' },
+      mediaLibrary: []
+    };
+  }
   var cache = null;
-  function list(){ if (!cache) cache = [poolBuild()]; return JSON.parse(JSON.stringify(cache)); }
+  function list(){ if (!cache) cache = [poolBuild(), bagLiner()]; return JSON.parse(JSON.stringify(cache)); }
   global.PoolShedQuoteStarters = Object.freeze({ list: list, isStarter: function(t){ return !!(t && t.builtIn); } });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

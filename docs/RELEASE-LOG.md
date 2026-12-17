@@ -238,6 +238,20 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Bag liner quotes: choose the colours, see them on the pool · v1.167.0 · built
+
+Owner (16 Dec 2026): "make a template for a bag liner quote … the price can be changed but I want it to be visual and the customer be able to choose colour etc … look on First Direct Pools website on how they sell it online but I want more professional finish for the brochure … use the images etc and if you find a better quality online use that". The brochure and the sample quote were read for structure only; no customer details or prices are in the template.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| BL1 | Built-in starter "Bag liner replacement": cover, letter, gallery, liner page, choices, timeline, good to know, questions, documents, terms, investment, signing; every price starts at nothing | **New · Tested** | Source test; real browser: made from Quote Studio |
+| BL2 | Package: Preparing your pool and Installation included as priced packages, five liner styles, three optional finishing touches | **New · Tested** | Source test; real browser: total counts preparation, style and installation only |
+| BL3 | Floor, walls and tile band chosen from 38 real swatches and photos (Certikin 2025 brochure; Unsplash licence photos), web-sized with no camera data, 3.9 MB in all | **New · Tested** | Source test: every file used, sizes, no metadata; real browser: all load |
+| BL4 | Live pool-corner drawing beside each colour group, with water or empty; picks shown and saved straight away | **New · Tested** | Real browser: floor, walls, contemporary wall and band each change the drawing |
+| BL5 | Choices that don't suit the style are pointed out, never blocked | **New · Tested** | Real browser: patterned floor on Plain with tile band, cleared by changing style |
+| BL6 | "Colour swatches" layout for any section in Quote Studio; phones show three swatches a row under the drawing | **New · Tested** | Real browser at 390 px |
+| BL7 | App release | **Built · not yet released** | — |
+
 ## Changes and extras, before the price and during the build · v1.166.0 · deployed
 
 Owner (15 Dec 2026): "what happened to the new music for quote section?" and "I would like a request extra section to be before the price breakdown and they be able to use it after if needed while we are going through the building … to request a change or extra to the job and then it will be processed with a follow up quote and pricing as the scope of the project would have changed". Findings: the music is working (Secluded River Pool plays on the customer proposal and the staff customer preview; it is held back inside Quote Studio's page editor on purpose; the choice is Background music under the proposal's presentation; the v1.164 Piano music choice was removed as asked). The extras flow from v1.157 already did the asking, the follow-up quote and approval, but sat at the very end of the proposal, spoke only of extras, and had no way to say a request was a change.
