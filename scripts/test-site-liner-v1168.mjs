@@ -11,7 +11,7 @@ import { selectedOptionIds, acceptedLines, acceptedTotals, hiddenSectionIds } fr
 
 const ctx = { window: {} }; ctx.globalThis = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync('public/quote-starter-templates.js', 'utf8'), ctx);
 const list = JSON.parse(JSON.stringify((ctx.window.PoolShedQuoteStarters || ctx.PoolShedQuoteStarters).list()));
-assert.equal(list.map(t => t.id).join(), 'QTPL-STARTER-POOL-BUILD,QTPL-STARTER-BAG-LINER,QTPL-STARTER-SITE-LINER,QTPL-STARTER-LINER-CHOICE');
+assert.equal(list.map(t => t.id).slice(0, 4).join(), 'QTPL-STARTER-POOL-BUILD,QTPL-STARTER-BAG-LINER,QTPL-STARTER-SITE-LINER,QTPL-STARTER-LINER-CHOICE'); // v1.171 adds the pool cover starter after these
 const [pool, bag, site, both] = list;
 assert.equal(site.name, 'Site lining'); assert.equal(both.name, 'Bag liner or site lining');
 assert.ok(site.builtIn && both.builtIn && site.projectType === 'Liner Replacement' && both.projectType === 'Liner Replacement');
@@ -98,7 +98,7 @@ assert.match(portal, /is not an anti-slip finish\. For safety we recommend a tex
 assert.match(portal, /function otherRange\(section,o,k\)\{return !!k&&!editMode&&/);
 assert.match(portal, /data-liner-all="'\+esc\(section\.id\)\+'" aria-expanded="'\+all\+'"/);
 const studio = fs.readFileSync('public/quote-studio-workspace.js', 'utf8');
-assert.match(studio, /function whenField\(s\)\{const t=\(q\(\)\?\.sections\|\|\[\]\)\.find\(x=>x\.liner==='type'\);if\(!t\|\|t===s\)return '';/);
+assert.match(studio, /function whenField\(s\)\{const drivers=\(q\(\)\?\.sections\|\|\[\]\)\.filter\(x=>\(x\.liner==='type'\|\|x\.cover==='type'\)&&x!==s\)/); // v1.171: the cover choice can drive it too
 assert.match(studio, /if\('when' in v\)s\.when=String\(v\.when\|\|''\);/);
 
 // Pictures: every one used, present, web-sized and free of camera data.
