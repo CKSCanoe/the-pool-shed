@@ -80,7 +80,7 @@ for (const src of [engine, portal]) assert.match(src, /String\((s|sec)\.when\)\.
 assert.match(fs.readFileSync('server/quote.js', 'utf8'), /export function hiddenSectionIds\(publicPayload,state=\{\}\)/);
 
 // 6. The proposal: a 3D pool, a real-pool photo view, look filters, tucked-away walls, price levels, no brand words.
-assert.match(portal, /function p3Scene\(x,wet\)\{/);
+assert.match(portal, /function p3Scene\(x,wet(,extra,label)?\)\{/); // v1.171 lets a cover be laid over the pool
 assert.match(portal, /function p3Face\(o,u,v,w,h,style,attrs\)\{const n=\[u\[1\]\*v\[2\]-u\[2\]\*v\[1\]/, 'faces placed with matrix3d');
 assert.match(portal, /data-liner-view="photo" aria-pressed="'\+!!photo\+'">A real pool<\/button>/);
 assert.match(portal, /data-liner-look="'\+esc\(v\)\+'" data-section="'\+esc\(section\.id\)\+'" aria-pressed="'\+\(cur===v\)\+'"/);

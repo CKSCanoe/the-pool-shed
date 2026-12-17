@@ -238,6 +238,24 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Automatic pool covers: Coverstar and Roldeck, on a 3D pool · v1.171.0 · ready to release
+
+Owner (17 Dec 2026), with the Coverstar 2023 and Roldeck 2026 brochures: "also set up these on the quote for options too and make sure its the best way possible and after go through the quote system … give me a list of ideas to improve and add to it". Owner's choice: show the maker names to customers. No database change.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| PC1 | New starter "Automatic pool cover" (welcome, letter, inspiration, why a cover, fabric or slats, options, fitting timeline, good to know, questions, documents, terms, investment, signing) | **New · Tested** | `test-pool-covers-v1171`; real browser |
+| PC2 | The cover choice shows only its own groups: Coverstar (10 fabric colours, 4 fittings, finish over the roller, 8 decking colours with a decking lid, extras, what is included) or Roldeck (13 slats, 6 fittings, housing colour, extras, what is included); only the chosen cover is priced; the server hides the same groups | **New · Tested** | Source test: totals and the server's hidden sections; real browser: groups swap both ways |
+| PC3 | New pool build: the generic cover becomes the floating cover plus both automatic covers, with their groups hidden until one is chosen | **New · Tested** | `test-quote-experience-v1148` (updated) and real browser: 11 groups shown with the floating cover |
+| PC4 | 3D cover on the pool: fabric with webbing, or solid, see-through and solar slats; closed, half open or open; leading edge, guides, roller, housings, consoles, solar panel, pit lid (aluminium, trays or decking in its colour), bench, cave or floor panels in the chosen colour, or the waterline slot; fits phones | **New · Tested** | Real browser: 30 checks, screenshots at desktop and phone size |
+| PC5 | Points out choices that don't go together, without blocking: a slatted cover without safety straps; Easy Cover over 12 x 6 m or with PVC blue or clear slats; under-coping guides on a shaped pool; a lid that doesn't suit the fitting | **New · Tested** | Real browser: each note appears and clears |
+| PC6 | Maker names for customers; staff-only ordering codes on every choice; Certikin never named | **New · Tested** | Source test scans all starters; real browser: page text and the published copy |
+| PC7 | 57 pictures: maker brochure photos and swatches (cropped clear of logos and words; none of the photos credited to other pool companies), plus our own fitting diagrams and colour chips; no camera, location or editing data | **New · Tested** | Source test: every file used, none missing, no Exif, XMP or Photoshop data |
+| PC8 | Quote Studio "Show this section" can use the cover choice as well as the liner choice | **New · Tested** | Source test |
+| PC9 | Quote system review and ideas: docs/QUOTE-SYSTEM-IDEAS.md | **New** | Compared with Qwilr, PandaDoc, Proposify, Better Proposals, Salesforce CPQ, ServiceTitan, Jobber, Buildertrend, Houzz Pro and Pool Studio |
+| PC10 | The v1.170 delete-quote source test now runs in every build | **Fixed** | `scripts/build.sh` |
+| PC11 | App release | **Ready** | Build gate passes; browser suites v1171 (30), v1170 (19), v1169 (63), v1149 (69), v1148, v1157 extras (33) and investment (20), v1163 and v1145 all pass |
+
 ## Delete a quote made by mistake · v1.170.0 · deployed
 
 Owner (17 Dec 2026): "need to be able to delete full quotes if ive made a mistake". No database change: the customer link's "withdrawn" status already exists.

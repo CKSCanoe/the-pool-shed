@@ -11,7 +11,7 @@ const box = {}; vm.runInNewContext(read('public/quote-starter-templates.js'), { 
 const S = box.PoolShedQuoteStarters;
 assert.ok(S && Object.isFrozen(S), 'starters load');
 const list = S.list();
-assert.equal(list.length, 4, 'the pool build, then the liner starters (v1.167 bag liner, v1.168 site lining and the choice)'); assert.equal(list[1].id, 'QTPL-STARTER-BAG-LINER');
+assert.equal(list.length, 5, 'the pool build, then the liner starters (v1.167 bag liner, v1.168 site lining and the choice), then v1.171 automatic pool cover'); assert.equal(list[4].id, 'QTPL-STARTER-POOL-COVER'); assert.equal(list[1].id, 'QTPL-STARTER-BAG-LINER');
 const t = list[0];
 assert.equal(t.id, 'QTPL-STARTER-POOL-BUILD');
 assert.equal(t.builtIn, true);
@@ -19,16 +19,20 @@ assert.equal(t.projectType, 'New Pool Build');
 assert.ok(S.isStarter(t) && !S.isStarter({}));
 assert.notStrictEqual(S.list()[0], t, 'each call gives a fresh copy, so edits never leak into the starter');
 list[0].name = 'changed'; assert.notEqual(S.list()[0].name, 'changed');
-assert.equal(t.sections.length, 11, 'eleven choice groups');
-assert.deepEqual([...t.sections.map(s => s.title)], ['Pool construction', 'Interior finish', 'Steps and features', 'Filtration and water care', 'Heating', 'Pool cover', 'Lighting', 'Control and automation', 'Coping and surround', 'Extras', 'Included in your build']);
+// v1.171: the generic 'Pool cover' group became the real covers (Coverstar and Roldeck) with their colours, fittings and
+// extras, each shown only when that cover is chosen; the other ten groups are unchanged.
+const coverGroups = t.sections.filter(s => s.cover), plain = t.sections.filter(s => !s.cover);
+assert.equal(plain.length, 10, 'ten choice groups besides the cover'); assert.equal(coverGroups.length, 12, 'the cover choice and its eleven groups');
+assert.deepEqual([...plain.map(s => s.title)], ['Pool construction', 'Interior finish', 'Steps and features', 'Filtration and water care', 'Heating', 'Lighting', 'Control and automation', 'Coping and surround', 'Extras', 'Included in your build']);
+assert.equal(t.sections[5].title, 'Pool cover'); assert.ok(coverGroups.slice(1).every(s => /^cover-/.test(s.when)), 'cover details show only with their cover');
 const ids = new Set();
 for (const s of t.sections) {
   assert.ok(s.intro && s.intro.length > 20, s.title + ' has an introduction');
-  assert.ok(['Your specification', 'Add to your pool', 'Included as standard'].includes(s.eyebrow), s.title + ' has a proper label');
+  assert.ok(['Your specification', 'Add to your pool', 'Included as standard'].includes(s.eyebrow) || (s.cover && ['Your cover', 'Add to your cover', 'Included in your price'].includes(s.eyebrow)), s.title + ' has a proper label');
   assert.ok(s.options.length >= (s.rule === 'optional' ? 1 : 2), s.title + ' offers choices');
   for (const o of s.options) {
     assert.equal(o.unitPrice, 0, 'no real prices are shipped');
-    assert.ok(o.description && (s.rule === 'locked' || o.benefits.length), o.title + ' is described');
+    assert.ok(s.layout === 'swatches' ? o.image : o.description && (s.rule === 'locked' || o.benefits.length), o.title + ' is described');
     assert.ok(!ids.has(o.id), 'ids are unique'); ids.add(o.id);
   }
   if (s.rule === 'single') assert.ok(s.options.filter(o => o.selected).length <= 1, s.title + ' starts with at most one pick');
@@ -55,8 +59,8 @@ assert.match(ws, /prefers-reduced-motion: reduce/);
 const index = read('public/index.html');
 assert.ok(index.indexOf('quote-starter-templates.js') > index.indexOf('quote-looks.js') && index.indexOf('quote-starter-templates.js') < index.indexOf('quote-studio-engine.js'), 'starters load before the engine');
 const sw = read('public/service-worker.js');
-assert.match(sw, /const CACHE = 'pool-shed-v1\.170\.0-/);
-for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.170.0'), f + ' kept for offline use');
+assert.match(sw, /const CACHE = 'pool-shed-v1\.171\.0-/);
+for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.171.0'), f + ' kept for offline use');
 
 // ---- customer page: opening screen and motion, under its security policy
 const html = read('public/proposal.html');

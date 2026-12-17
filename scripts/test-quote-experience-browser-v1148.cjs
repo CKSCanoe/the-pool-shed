@@ -45,11 +45,11 @@ function serve() {
     await app.waitForFunction(() => !document.getElementById('psBootScreen'), null, { timeout: 15000 });
     await app.waitForSelector('#screen-quotes .qs-template-card.is-starter', { state: 'visible', timeout: 10000 });
     assert.ok(studio.card, 'starter card shown');
-    assert.match(studio.text, /New pool build/); assert.match(studio.text, /Make it yours/); assert.match(studio.text, /11 choice groups/);
+    assert.match(studio.text, /New pool build/); assert.match(studio.text, /Make it yours/); assert.match(studio.text, /22 choice groups/);
     assert.equal(studio.del, false, 'a starter cannot be deleted');
     await app.click('#screen-quotes .qs-template-card.is-starter [data-qs-action="duplicate-template"]');
     const copies = await app.evaluate(() => window.PoolShedQuoteStudio.templates().filter(t => /\(yours\)$/.test(t.name)).map(t => ({ builtIn: !!t.builtIn, sections: t.sections.length })));
-    assert.equal(copies.length, 1, 'Make it yours makes one copy'); assert.equal(copies[0].builtIn, false); assert.equal(copies[0].sections, 11);
+    assert.equal(copies.length, 1, 'Make it yours makes one copy'); assert.equal(copies[0].builtIn, false); assert.equal(copies[0].sections, 22); // v1.171: 11 cover groups, hidden until a Coverstar or Roldeck is chosen
     await app.evaluate(() => document.querySelector('#screen-quotes [data-qs-action="back-list"]').click()); // the button sits behind the sidebar's Quotes link
     await app.waitForTimeout(200);
     assert.equal(await app.evaluate(() => activeSubPage.quotes), 'Quotes', 'Back to quotes leaves Templates');

@@ -74,7 +74,7 @@ assert.ok(!/\bPR-?\d{3,}|\bQ-?\d{4,}/.test(copy), 'no proposal numbers');
 // The proposal: swatch tiles, the drawing, the checks, and the water toggle.
 const portal = fs.readFileSync('public/quote-customer-portal.js', 'utf8');
 assert.match(portal, /function optionCard\(section,o\)\{if\(section\.layout==='swatches'\)return swatchCard\(section,o\);/);
-assert.match(portal, /'<\/span><\/div>'\+linerWrap\(section,'<div class="pc-options layout-'/);
+assert.match(portal, /'<\/span><\/div>'\+(linerWrap|\(section\.cover\?coverWrap:linerWrap\))\(section,'<div class="pc-options layout-'/); // v1.171 covers use their own wrapper
 assert.match(portal, /function linerWrap\(section,html\)\{if\(!\['floor','wall','band'(,'steps')?\]\.includes\(section\.liner\)\)return html;/); // v1.168 adds steps
 assert.match(portal, /const LINER_RULES=\{plain:\{floor:'plain',wall:'plain',band:'none'\}/);
 assert.match(portal, /data-liner-water="1" aria-pressed="'\+linerWater\+'">With water/);

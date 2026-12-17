@@ -1,4 +1,4 @@
-/* Pool Shed v1.170.0 — Built-in starter templates for Quote Studio.
+/* Pool Shed v1.171.0 — Built-in starter templates for Quote Studio.
    "New pool build" is a complete customer brochure for an in-ground pool: cover, letter, about, the full
    specification as choice groups, layout, build stages, what is and is not included, questions, terms,
    investment and signing. Prices are left for you to set ("Make it yours" copies it into your own templates);
@@ -49,11 +49,8 @@
         choice('Gas boiler', 'Fast, powerful heating that warms the pool quickly whatever the weather.', ['Fastest heat-up', 'Works in any season']),
         choice('No heating', 'Leave heating out for now; we can allow for it later.', ['Lowest build cost'])
       ]),
-      group('Pool cover', 'A cover keeps heat in, debris out and, with an automatic cover, the pool safe.', 'single', [
-        choice('Floating insulated cover with roller', 'A thick insulated cover on a roller at the pool end.', ['Keeps heat in', 'Simple to use'], { selected: true }),
-        choice('Automatic slatted cover', 'Slats roll out across the water at the turn of a key.', ['One-touch opening', 'Keeps heat in', 'Adds a layer of safety'], { recommended: true }),
-        choice('Automatic cover in a hidden pit', 'The slatted cover rolls away into a pit below the floor or behind a wall, out of sight.', ['Invisible when open', 'Clean architectural look'])
-      ]),
+      coverTypeGroup(true)
+    ].concat(coverGroups(), [
       group('Lighting', 'Underwater lights bring the pool to life after dark.', 'single', [
         choice('White LED lights', 'Bright, efficient LED lights.', ['Crisp, clear light', 'Long life'], { selected: true }),
         choice('Colour-changing LED lights', 'LED lights with colours and scenes, controlled from a remote or app.', ['Set the mood', 'App control'], { recommended: true })
@@ -77,7 +74,7 @@
         choice('Plant room equipment and pipework', 'Pump, filtration, valves and all the pipework between the pool and the plant room.', [], { selected: true }),
         choice('Commissioning and handover', 'We fill, balance and start up the pool, then show you how everything works.', [], { selected: true })
       ])
-    ];
+    ]);
     var pages = [
       page('welcome', 'Cover', {}),
       page('letter', 'Intro letter', { label: 'A note from us', heading: 'Thank you for inviting us to design your pool', body: 'It was a pleasure to meet you and talk through the plans for your garden.\n\nThis proposal sets out the pool we would build for you, the choices still open to you and exactly what it costs. Take your time, choose the options that suit you, and get in touch with any questions. We are always happy to talk it through.', name: '', role: '' }),
@@ -354,7 +351,139 @@
       ['Your pool, relined: bag liner or site lining.', 'Your private proposal from Pool Bros: compare both ways to reline your pool, choose your design, see it on your pool, and know exactly what each costs.', PHOTO + 'pool-white-arch.jpg']);
   }
 
+  // ---------- v1.171 Automatic pool covers ----------
+  // Two makers, shown by name to customers (owner's choice): Coverstar automatic safety covers (fabric on a roller,
+  // in guides) and Roldeck slatted covers. The customer chooses the cover, then only that cover's colours, ways of
+  // fitting, finish over the roller and extras show (when: 'cover-…'); the 3D pool draws the cover as chosen
+  // (section.cover and option.cover). Every price starts at nothing: the cover's price goes on its choice, and any
+  // fitting, finish or extra that costs more on its own option. Photos from the makers' brochures, cropped clear of
+  // logos and words; photos the brochures credit to other pool companies are not used. Diagrams are our own.
+  var COV = '/assets/quote-library/covers/';
+  var COVER_INTRO = 'A cover keeps the heat in and the leaves out, and an automatic cover opens and closes at the turn of a key.';
+  // [file, plain name, maker's colour name, hex]
+  var FABRICS = [['navy-blue', 'Navy blue', 'Navy Blue', '#34445c'], ['royal-blue', 'Royal blue', 'Royal Blue', '#32407e'], ['light-blue', 'Light blue', 'Light Blue', '#3482c3'], ['forest-green', 'Forest green', 'Forest Green', '#3e5b4c'], ['aqua', 'Aqua', 'Aqua', '#00838e'], ['tan', 'Tan', 'Tan', '#c6b48d'], ['mocha', 'Mocha', 'Mocha', '#78624f'], ['light-grey', 'Light grey', 'Light Grey', '#a9b3b0'], ['charcoal', 'Charcoal', 'Charcoal', '#556266'], ['black', 'Black', 'Black', '#40413a']];
+  // [file, name, cover (kind:hex:material; pvcx = not for the freestanding Easy Cover), maker's slat name, badge]
+  var SLATS = [
+    ['slat-pvc-white', 'White', 'slat:#f2f3f1:pvc', 'PVC50 White', 'Solid · PVC'],
+    ['slat-pvc-grey', 'Grey', 'slat:#c3c8cc:pvc', 'PVC50 Grey', 'Solid · PVC'],
+    ['slat-pvc-cream', 'Cream', 'slat:#efe6cc:pvc', 'PVC50 Cream', 'Solid · PVC'],
+    ['slat-pvc-blue', 'Light blue', 'slat:#a9d9ef:pvcx', 'PVC50 Blue', 'Solid · PVC'],
+    ['slat-pvc-clear-blue', 'Clear blue', 'clear:#8fc0ea:pvcx', 'PVC50 Transparent Blue', 'See-through · PVC'],
+    ['slat-pvc-clear-blue-solar', 'Clear blue solar', 'solar:#2d4a7e:pvcx', 'PVC50 Transparent Blue Solar', 'Solar · PVC'],
+    ['slat-crystal-clear', 'Crystal clear', 'clear:#dfe6ea:pc', 'Crystal Clear Eclipse (PC60)', 'See-through · polycarbonate'],
+    ['slat-ocean', 'Ocean blue', 'clear:#6aa2d6:pc', 'Ocean Eclipse (PC60)', 'See-through · polycarbonate'],
+    ['slat-lagoon', 'Lagoon green', 'clear:#45b3a6:pc', 'Lagoon Eclipse (PC60)', 'See-through · polycarbonate'],
+    ['slat-blue-solar', 'Blue solar', 'solar:#33509a:pc', 'Solar Eclipse Blue', 'Solar · polycarbonate'],
+    ['slat-transparent-solar', 'Smoke solar', 'solar:#3a3d42:pc', 'Solar Eclipse Transparent', 'Solar · polycarbonate'],
+    ['slat-volcano-grey', 'Volcano grey solar', 'solar:#2b2e33:pc', 'Solar Eclipse Volcano Grey', 'Solar · polycarbonate'],
+    ['slat-alu-look', 'Aluminium look solar', 'solar:#8b9196:pc', 'Solar Eclipse Alu-look', 'Solar · polycarbonate']
+  ];
+  var DECKS = [['antique-oak', 'Antique oak'], ['brushed-basalt', 'Brushed basalt'], ['burnt-cedar', 'Burnt cedar'], ['golden-oak', 'Golden oak'], ['limed-oak', 'Limed oak'], ['coppered-oak', 'Coppered oak'], ['jarrah', 'Jarrah'], ['smoked-oak', 'Smoked oak']];
+  var COV_WIDE = { columns: 2, style: { columns: 2, width: 'standard', radius: 14, spacing: 18, align: 'left' } };
+  function coverSwatches(title, intro, part, options, when){
+    return group(title, intro, 'single', options, { eyebrow: 'Your cover', layout: 'swatches', cover: part, priceMode: 'included', questions: false, when: when, columns: 4, style: { columns: 4, width: 'wide', radius: 12, spacing: 12, align: 'left' } });
+  }
+  // The cover itself. manual: the pool build offers a simple floating cover too.
+  function coverTypeGroup(manual){
+    var opts = [
+      choice('Coverstar automatic safety cover', 'A strong fabric cover that runs in guides along both sides of the pool and rolls away at the turn of a key. Closed, it keeps children and pets out of the water and meets the French safety standard NF P90-308.', ['Keeps children and pets out of the pool', 'Up to 70% less heating and chemicals, up to 90% less evaporation', '20 year warranty on the mechanism'], { image: COV + 'coverstar-grey.jpg', tier: 'cover-safety', cover: 'safety', badge: 'Safety cover', supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Coverstar automatic safety cover', selected: !manual }),
+      choice('Roldeck automatic slatted cover', 'Hollow slats that float on the water and roll up at the end of the pool: a sleek finish that keeps the heat in, in 13 colours including see-through and solar slats that warm the water.', ['Up to 70% energy saving', '13 slat colours, including solar and see-through', 'Can be hidden completely below the water'], { image: COV + 'roldeck-garden-blue.jpg', tier: 'cover-slatted', cover: 'slatted', badge: 'Slatted cover', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Roldeck slatted cover' })
+    ];
+    if (manual) opts.unshift(choice('Floating insulated cover with roller', 'A thick insulated cover on a roller at the pool end, put on and taken off by hand.', ['Keeps heat in', 'Simple to use', 'The most economical cover'], { tier: 'cover-manual', cover: 'manual', selected: true }));
+    return group('Pool cover', COVER_INTRO + ' Choose the cover to see its colours, how it is fitted and what is included.', 'single', opts, Object.assign({ eyebrow: 'Your cover', cover: 'type' }, COV_WIDE));
+  }
+  function coverGroups(){
+    var fit = function(title, desc, benefits, image, key, extra){ return choice(title, desc, benefits, Object.assign({ image: COV + image, cover: 'fit:' + key }, extra || {})); };
+    return [
+      coverSwatches('Your cover colour', 'Ten colours of Ultra Guard III fabric, with colour-matched heat-sealed webbing. Colours look deeper on the water; we can show you samples.', 'colour',
+        FABRICS.map(function(f, i){ return choice(f[1], '', [], { image: COV + 'fabric-' + f[0] + '.svg', cover: 'fabric:' + f[3], selected: i === 8, supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Ultra Guard III fabric – ' + f[2] }); }), 'cover-safety'),
+      coverSwatches('Your slat colour', 'Solid slats, see-through slats that glow when the pool lights are on, and solar slats that warm the water from the first rays of sun. PVC slats are 50 mm wide; polycarbonate slats are 60 mm, tougher in hail and storms and more resistant to heat.', 'colour',
+        SLATS.map(function(s, i){ return choice(s[1], '', [], { image: COV + s[0] + '.jpg', cover: s[2], badge: s[4], selected: i === 0, supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Slats – ' + s[3] }); }), 'cover-slatted'),
+      group('How your cover is fitted', 'Where the roller goes sets the look of the pool end. We confirm what suits your pool when we survey it.', 'single', [
+        fit('Hidden under the coping', 'The neatest finish for rectangular pools. The guides are built into the pool wall while the pool is built, so they are virtually hidden, and the roller sits in a dry pit at the end under a lid of your choice.', ['Guides virtually invisible', 'The neatest finish', 'Built in while the pool is built'], 'fit-coping.svg', 'coping', { badge: 'Neatest finish', selected: true, supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Under coping (encapsulated) guide' }),
+        fit('Roller in a pit, guides on the coping', 'Suits existing and shaped pools. A dry pit is built at the end of the pool for the roller, with a lid for access; the guides sit on top of the coping or flush with it.', ['Suits existing pools', 'Roller out of sight', 'Easy access for servicing'], 'fit-pit.svg', 'pit', { supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Top or flush guide, recessed pit mount roller' }),
+        fit('Roller on the paving', 'Fitted to an existing pool with no changes to the surround, as long as it is solid and level. The roller sits on the paving at the end, with white housings over its mechanisms, and the guides sit on the coping.', ['No building work', 'Quickest to fit', 'Ideal for existing pools'], 'fit-deck.svg', 'deck', { badge: 'No building work', supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Top or flush guide, deck mount roller' }),
+        fit('Under-guide track', 'A deck-mounted system with the guides tucked under the coping: ideal for existing pools, shaped pools and pools with a step bay. We check the paving at the roller end so the cover runs cleanly.', ['Guides tucked out of sight', 'Suits shaped pools and step bays', 'For liner and tiled pools'], 'fit-underguide.svg', 'underguide', { supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Encapsulated under guide track' })
+      ], Object.assign({ eyebrow: 'Your cover', cover: 'fit', priceMode: 'full', when: 'cover-safety' }, COV_WIDE)),
+      group('How your cover is fitted', 'Where the roller goes sets the look of the pool end. Some ways suit new pools, others existing ones; we confirm what suits yours when we survey it.', 'single', [
+        fit('Easy Cover, freestanding', 'An electric cover on two consoles at the pool end, opened and closed with a key switch. Quick to fit to new and existing pools up to 12 x 6 m, with no building work.', ['No building work', 'Quickest to fit', 'For pools up to 12 x 6 m'], 'roldeck-above-ground.jpg', 'above', { badge: 'Quickest to fit', selected: true, supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Easy Cover Basic' }),
+        fit('Easy Cover Solar, freestanding', 'As the Easy Cover, but run by a solar panel, so no cable is needed. Touch keys send it to the right end point every time, with a key switch for safety.', ['No cable needed', 'No building work', 'For pools up to 12 x 6 m'], 'fit-above-solar.svg', 'above-solar', { supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Easy Cover Solar' }),
+        fit('Below the pool floor', 'For new pools: the roller sits in a pit below the floor at the end of the pool, behind a fixed fibreglass panel, so nothing shows above the water.', ['Completely hidden', 'Clean architectural look', 'For new pools'], 'fit-floor.svg', 'floor', { badge: 'Completely hidden', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Built in below floor, fixed lid' }),
+        fit('In a cave in the end wall', 'The roller is built into the end wall of the pool, behind a hinged fibreglass panel that lifts for servicing. Ideal for deck-level pools.', ['Hidden below the water', 'Panel lifts for servicing', 'For new pools'], 'fit-cave.svg', 'cave', { supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Recessed in a cave, hinged front panel' }),
+        fit('In the pool, under a bench', 'Ideal for existing pools: the roller is fitted in the pool at one end and hidden by a fibreglass bench you can sit on.', ['Ideal for existing pools', 'Makes a seat in the pool', 'Nothing on the paving'], 'fit-bench.svg', 'bench', { supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'In-pool roller, bench panels' }),
+        fit('In a pit beside the pool', 'The roller sits in a pit behind the end wall on cantilever brackets, and the slats pass through a slot at the waterline. Nothing shows on the paving.', ['Nothing on the paving', 'Roller out of the water', 'For new pools'], 'fit-letterbox.svg', 'letterbox', { supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Below ground in pit, cantilever brackets (letter box)' })
+      ], Object.assign({ eyebrow: 'Your cover', cover: 'fit', priceMode: 'full', when: 'cover-slatted' }, COV_WIDE)),
+      group('Over the roller', 'How the roller end is finished. A pit can have a lid, trays that carry your paving, or composite decking; a roller on the paving has white housings.', 'single', [
+        choice('Aluminium lid', 'A flat aluminium lid over the pit that lifts off for servicing.', ['Hard-wearing', 'Easy access'], { image: COV + 'lid-aluminium.svg', cover: 'lid:alu', tier: 'lid-alu', selected: true, supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Aluminium flat pit lid' }),
+        choice('Trays carrying your paving', 'Shallow trays carry your coping or paving over the pit, so the surround runs unbroken to the end of the pool.', ['Paving runs unbroken', 'Almost invisible'], { image: COV + 'coverstar-sandstone.jpg', cover: 'lid:tray', tier: 'lid-tray', supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Pit lid trays for coping stones' }),
+        choice('Composite decking', 'A composite decking lid in a choice of eight colours, to match a deck or stand out from the paving.', ['Eight colours', 'Warm underfoot'], { image: COV + 'coverstar-decking.jpg', cover: 'lid:deck', tier: 'lid-deck', supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Composite decking pit lid' }),
+        choice('White housings', 'For a roller on the paving: two white fibreglass housings cover the mechanisms at each end.', ['For a roller on the paving'], { image: COV + 'fit-deck.svg', cover: 'lid:housing', tier: 'lid-housing', supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Deck mount fibreglass housings' })
+      ], Object.assign({ eyebrow: 'Your cover', cover: 'lid', priceMode: 'full', when: 'cover-safety' }, COV_WIDE)),
+      coverSwatches('Decking colour', 'Eight colours of composite decking for the lid. We can bring samples.', 'deck',
+        DECKS.map(function(d, i){ return choice(d[1], '', [], { image: COV + 'deck-' + d[0] + '.jpg', cover: 'deck', selected: i === 1, supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Composite decking – ' + d[1] }); }), 'cover-safety lid-deck'),
+      coverSwatches('Colour of the roller housing', 'The fibreglass panels that hide the roller in a cave, under the floor or under a bench, and the Easy Cover consoles. Any RAL colour can be made to order.', 'panel', [
+        choice('White and light blue', '', [], { image: COV + 'panel-white-light-blue.svg', cover: 'panel:#f3f6f7', selected: true, badge: 'Standard', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Fibreglass panel – white/light blue' }),
+        choice('Blue', '', [], { image: COV + 'panel-blue.svg', cover: 'panel:#4d86c3', badge: 'Standard', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Fibreglass panel – blue' }),
+        choice('Light grey', '', [], { image: COV + 'panel-light-grey.svg', cover: 'panel:#d2d6d9', badge: 'Standard', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Fibreglass panel – light grey' }),
+        choice('Your choice of RAL colour', '', [], { image: COV + 'panel-ral.svg', cover: 'panel:#7d7f82', badge: 'Made to order', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Fibreglass panel – RAL colour (state RAL)' })
+      ], 'cover-slatted'),
+      group('Add to your cover', 'Optional extras. Add any that suit you.', 'multi', [
+        choice('Hidden leading edge bar', 'The bar along the front of the cover can be hidden completely on most fittings. The pool and pit need preparing for it, so tell us early.', ['A completely clean look'], { image: COV + 'coverstar-garden.jpg', cover: 'extra:hidden-edge', supplierSnapshot: 'Coverstar', supplierSkuSnapshot: 'Concealed leading edge bar' }),
+        choice('Annual cover service', 'Coverstar asks for a service every year, like a car: we clean the guides, lubricate the pulleys and check every moving part, so the cover keeps running smoothly.', ['Keeps the warranty in good standing', 'Cover runs smoothly'], { image: COV + 'coverstar-open.jpg', cover: 'extra:service', recommended: true })
+      ], { eyebrow: 'Add to your cover', cover: 'extras', when: 'cover-safety', columns: 2, style: { columns: 2, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
+      group('Add to your cover', 'Optional extras. Add any that suit you.', 'multi', [
+        choice('Safety straps and end-wall lock', 'A slatted cover is not a safety cover on its own. With a safety ledge built into the pool, straps and a lock in the end wall it can meet the French safety standard NF P90-308.', ['Extra peace of mind with children and pets'], { image: COV + 'roldeck-slats-closeup.jpg', cover: 'extra:straps', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'Safety straps and end wall safety lock' }),
+        choice('S-Switch control with display', 'Open and close the cover, switch the pool lights and see the time and water temperature, with a lock that sets itself after 15 minutes.', ['One switch for cover and lights', 'Locks itself'], { image: COV + 'roldeck-indoor-clear.jpg', cover: 'extra:sswitch', supplierSnapshot: 'Roldeck', supplierSkuSnapshot: 'S-Switch control' }),
+        choice('Annual cover service', 'We check the slats, roller, motor and controls every year and clean the cover, so it keeps running smoothly.', ['Cover runs smoothly', 'Problems caught early'], { image: COV + 'roldeck-slats-macro.jpg', cover: 'extra:service', recommended: true })
+      ], { eyebrow: 'Add to your cover', cover: 'extras', when: 'cover-slatted', columns: 3, style: { columns: 3, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
+      group('What is included: Coverstar', 'Everything below comes with your Coverstar cover and our installation.', 'locked', [
+        choice('Your cover, complete', 'Ultra Guard III fabric with colour-matched heat-sealed webbing and Powerflex diamond braid ropes; guides, pulleys, sliders and bump stops; the roller, leading edge and complete drive mechanism; a UK-made hydraulic power pack; pit brackets and the lid or housings you choose; and a pump to clear rain water from the closed cover.', ['20 year warranty on the mechanism', '7 year fabric warranty (3 years in full, then pro-rata)', '2 year no-break warranty on the ropes'], { image: COV + 'coverstar-planters.jpg', selected: true }),
+        choice('Fitted, tested and handed over', 'Our installers fit the cover, set it up and test it open and closed. The key switch goes where you can see both ends of the pool, and we show you how to use and care for it safely, with the maker\'s homeowner guide.', ['One team from survey to handover', 'Shown how to use it safely'], { image: COV + 'coverstar-open.jpg', selected: true })
+      ], Object.assign({ eyebrow: 'Included in your price', cover: 'included', priceMode: 'included', when: 'cover-safety' }, COV_WIDE)),
+      group('What is included: Roldeck', 'Everything below comes with your Roldeck cover and our installation.', 'locked', [
+        choice('Your cover, complete', 'Slats made to the millimetre for your pool, checked at the factory in Belgium and delivered with every part needed; the roller, motor and fittings for the way you choose; the panels or consoles in your colour; and a key switch or control.', ['Made to measure for your pool', 'Slat warranty: 5 years for PVC, 7 years for polycarbonate (2 years in full, then reducing)', 'Made by Roldeck since 1973'], { image: COV + 'roldeck-garden-blue.jpg', selected: true }),
+        choice('Fitted, tested and handed over', 'Our installers fit the cover, set its end points and test it open and closed, then show you how to use and care for it. Never let anyone walk on a slatted cover.', ['One team from survey to handover', 'Shown how to use it safely'], { image: COV + 'roldeck-slats-macro.jpg', selected: true })
+      ], Object.assign({ eyebrow: 'Included in your price', cover: 'included', priceMode: 'included', when: 'cover-slatted' }, COV_WIDE))
+    ];
+  }
+  // "Automatic pool cover"
+  function poolCover(){
+    n = 0; ns = 'POOLCOVER';
+    var sections = [coverTypeGroup(false)].concat(coverGroups());
+    var pages = [
+      page('welcome', 'Cover', {}),
+      page('letter', 'Intro letter', { label: 'A note from us', heading: 'Thank you for asking us about a pool cover', body: 'An automatic cover is one of the best things you can add to a pool. It keeps the heat in, the leaves out and, with a safety cover, children and pets out of the water, and it opens and closes at the turn of a key.\n\nThis proposal sets out the two covers we recommend, how each would be fitted to your pool and exactly what it costs. Choose a cover and its colour below and you will see it on a pool straight away.', name: '', role: '' }),
+      page('gallery', 'Inspiration', { label: 'Inspiration', heading: 'A cover that finishes the pool', galleryIntro: '', intro: 'Fabric or slats, on the paving or hidden away: a cover can be part of the design.', images: [COV + 'coverstar-planters.jpg', COV + 'roldeck-garden-blue.jpg', COV + 'coverstar-indoor.jpg', COV + 'roldeck-indoor-clear.jpg', COV + 'coverstar-decking.jpg', COV + 'roldeck-above-ground.jpg'] }),
+      page('text', 'Why an automatic cover', { label: 'Why a cover', heading: 'Why an automatic cover pays for itself', body: 'Most of a pool\'s heat is lost from the surface. Covering the water whenever you are not swimming is the single biggest saving you can make.\n\n• Up to 70% less spent on heating\n• Up to 90% less water lost to evaporation\n• Up to 70% fewer chemicals\n• Far less cleaning: leaves and dirt stay out\n• Opens and closes at the turn of a key, so it actually gets used\n• With a Coverstar safety cover, children and pets are kept out of the water\n\nIndoors, a slatted cover also helps control the air in the pool hall, protecting the building.', image: COV + 'roldeck-slats-macro.jpg', side: 'right' }),
+      page('text', 'Fabric or slats', { label: 'Two kinds of cover', heading: 'Safety cover or slatted cover: the difference', body: 'Coverstar automatic safety cover\n• Strong fabric, running in guides along both sides of the pool\n• Closed, it keeps children and pets out of the water (NF P90-308)\n• Ten colours; guides can be hidden under the coping\n• 20 year warranty on the mechanism\n\nRoldeck automatic slatted cover\n• Hollow slats that float on the water\n• Thirteen colours, including see-through slats that glow with the pool lights and solar slats that warm the water\n• Can be hidden completely: below the floor, in the end wall or under a bench\n• Not a safety cover on its own; straps and a lock can be added', image: COV + 'coverstar-indoor.jpg', side: 'left' }),
+      page('options', 'Your cover', {}),
+      page('timeline', 'How we fit your cover', { label: 'The work', heading: 'From survey to first use', intro: 'Covers are made to measure, so we survey first. Fitting usually takes one to two days on site once the cover arrives; built-in pits and guides are done as part of the pool build.', steps: [
+        { title: 'Accept and survey', text: 'Sign online, then we survey and measure your pool and where the roller will go.' },
+        { title: 'Made to measure', text: 'Your cover is made for your pool and we agree a fitting date with you.' },
+        { title: 'Prepare', text: 'Any pit, guides or power supply are prepared, as agreed in your proposal.' },
+        { title: 'Fit and test', text: 'We fit the cover, set its end points and test it open and closed.' },
+        { title: 'Handover', text: 'We show you how to use and care for it, safely.' }
+      ] }),
+      page('text', 'Good to know', { label: 'Good to know', heading: 'Getting the best from your cover', body: 'A fabric cover is made with a little slack: it has to lie on the water to be safe, and fabric shrinks over time. Some folds and wrinkles when it is closed are normal.\n\nKeep the cover and guides clean: wash the cover every six months with a non-detergent soap and rinse the guides and pulleys so grit cannot build up. An annual service keeps everything running smoothly.\n\nA slatted cover is not a safety cover unless straps, a lock and a safety ledge are added. Never let anyone walk on a slatted cover.\n\nColours look deeper on the water. The cover shown in this proposal is a guide; we are happy to bring samples.', image: COV + 'coverstar-open.jpg', side: 'left' }),
+      page('faqs', 'Questions and answers', { label: 'Questions', heading: 'Questions customers often ask', items: [
+        { q: 'Can a cover be fitted to my existing pool?', a: 'Yes. A Coverstar can be fitted with the roller on the paving or in a new pit, and a Roldeck as a freestanding Easy Cover or under an in-pool bench. Hidden fittings are easiest while a pool is being built.' },
+        { q: 'Is a slatted cover safe to walk on?', a: 'No. A Roldeck is not a safety cover; straps and a lock can be added for extra peace of mind. A Coverstar safety cover is designed to keep children and pets out of the water.' },
+        { q: 'How much will it save?', a: 'Up to 70% on heating and chemicals and up to 90% of the water lost to evaporation, depending on how often the pool is covered.' },
+        { q: 'What do rain and leaves do?', a: 'Leaves stay on top of the cover. On a Coverstar, a pump clears rain water from the closed cover.' },
+        { q: 'Does it need servicing?', a: 'Yes, once a year, like a car. We can do it for you.' }
+      ] }),
+      page('documents', 'Documents', { heading: 'Everything useful, kept with your proposal.', intro: 'The makers\' brochures, colour samples and anything else useful for your cover.' }),
+      page('terms', 'Terms', { label: 'Terms', heading: 'Our terms in plain words', body: 'Add your terms here: deposit, when the balance is due, what the site needs (power, a level surround, any pit), access and working hours, and how changes are agreed.' }),
+      page('investment', 'Investment', { heading: 'Your investment, clearly set out', intro: 'Your current choices are reflected below. Prices include VAT and relate to this version of your proposal.' }),
+      page('acceptance', 'Accept and sign', {})
+    ];
+    pages.forEach(function(p, i){ p.order = (i + 1) * 10; });
+    return { id: 'QTPL-STARTER-POOL-COVER', builtIn: true, name: 'Automatic pool cover', projectType: 'Pool Cover', description: 'A visual brochure for an automatic cover: the customer chooses a Coverstar safety cover or a Roldeck slatted cover, its colour, how it is fitted and the finish over the roller, and sees it on a 3D pool, open or closed. Add your prices, then choose Quote steps, Save as a template to keep them.', createdAt: '2026-12-17T00:00:00.000Z', pages: pages, sections: sections,
+      presentation: { heroTitle: 'An automatic cover, made for your pool.', heroIntro: 'Your private proposal from Pool Bros: choose your cover, see it on your pool, and know exactly what it costs.', heroImage: COV + 'coverstar-planters.jpg', heroImagePosition: 'center', about: 'Pool Bros supplies and fits automatic covers with one team responsible from the survey to the handover.', theme: { style: 'waterline', gradient: 'pool' } },
+      poolLayout: { shape: 'rectangle', length: 10, width: 4, shallowDepth: 1.1, deepDepth: 1.8, shallowLength: 3, slopeLength: 3, customPoints: [], components: [], notes: '' }, mediaLibrary: [] };
+  }
+
   var cache = null;
-  function list(){ if (!cache) cache = [poolBuild(), bagLiner(), siteLiner(), linerChoice()]; return JSON.parse(JSON.stringify(cache)); }
+  function list(){ if (!cache) cache = [poolBuild(), bagLiner(), siteLiner(), linerChoice(), poolCover()]; return JSON.parse(JSON.stringify(cache)); }
   global.PoolShedQuoteStarters = Object.freeze({ list: list, isStarter: function(t){ return !!(t && t.builtIn); } });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
