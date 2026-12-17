@@ -161,3 +161,7 @@
 .be-clip-preview{width:100%;max-width:240px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--color-shell)}
 .be-clip-ok{color:var(--color-action-ink)!important}
 .be-field .be-pic-actions small{color:var(--color-text-muted)}
+
+/* v1.170 Delete this quote, last in the Quote steps menu, set apart */
+.be-menu-list button.be-menu-danger{margin-top:4px;border-top:1px solid var(--color-border-default);border-radius:0 0 6px 6px;color:var(--color-status-danger-text)}
+.be-menu-list button.be-menu-danger:disabled{color:var(--color-text-muted);cursor:not-allowed}
