@@ -24,38 +24,39 @@ assert.ok(!b.some(x => a.includes(x)), 'no id shared with the pool build starter
 assert.ok(b.every(x => /BAGLINER/.test(x)), 'bag liner ids are marked as its own');
 assert.ok(a.every(x => /-STARTER-\d{3}$/.test(x)), 'pool build ids unchanged');
 
-// The package: what is included, the style, the swatches, extras. Prices start at nothing.
+// The package: what is included, the swatches, extras. Prices start at nothing. (v1.169: design first, so the style
+// group is gone; the customer picks one design, then a border and different walls if they like.)
 assert.deepEqual(t.sections.map(s => [s.title, s.rule, s.options.length]), [
-  ['Preparing your pool', 'locked', 1], ['Your liner style', 'single', 5], ['Floor', 'single', 21], ['Walls', 'single', 26],
-  ['Tile band', 'single', 8], ['Installation', 'locked', 1], ['Finishing touches', 'multi', 3]]);
+  ['Preparing your pool', 'locked', 1], ['Your liner design', 'single', 21], ['Waterline border', 'single', 8], ['Walls', 'single', 26],
+  ['Supply and installation', 'locked', 1], ['Finishing touches', 'multi', 3]]);
 assert.ok(t.sections.every(s => s.options.every(o => o.unitPrice === 0 && o.vatRate === 20)), 'every price is the team’s to set');
-assert.deepEqual(t.sections.map(s => s.liner || ''), ['', 'style', 'floor', 'wall', 'band', '', '']);
-assert.deepEqual(t.sections.map(s => s.layout), ['cards', 'cards', 'swatches', 'swatches', 'swatches', 'cards', 'cards']);
+assert.deepEqual(t.sections.map(s => s.liner || ''), ['', 'floor', 'band', 'wall', '', '']);
+assert.deepEqual(t.sections.map(s => s.layout), ['cards', 'swatches', 'swatches', 'swatches', 'cards', 'cards']);
 for (const s of t.sections.filter(s => s.layout === 'swatches')) {
   assert.equal(s.priceMode, 'included', s.title + ': colours are part of the spec, not a price');
   assert.equal(s.options.filter(o => o.selected).length, 1, s.title + ': one picked to start');
 }
-assert.deepEqual(t.sections[1].options.map(o => o.liner), ['plain', 'plain-band', 'mixed', 'pattern', 'contemporary']);
-assert.equal(t.sections[1].options.find(o => o.selected).title, 'Plain with tile band', 'starts on the most chosen style');
-// Starting picks suit the starting style: plain floor, walls to match, a band.
-assert.equal(t.sections[2].options.find(o => o.selected).liner, 'plain');
+// Starting picks: a plain design, the most chosen border, walls to match.
+assert.equal(t.sections[1].options.find(o => o.selected).liner, 'plain');
+assert.equal(t.sections[2].options.find(o => o.selected).liner, 'band');
 assert.equal(t.sections[3].options.find(o => o.selected).liner, 'match');
-assert.equal(t.sections[4].options.find(o => o.selected).liner, 'band');
-assert.ok(t.sections[3].options.some(o => o.liner === 'contemporary') && t.sections[4].options[0].liner === 'none');
+assert.ok(t.sections[3].options.some(o => o.liner === 'contemporary') && t.sections[2].options[0].liner === 'none');
 assert.deepEqual(t.pages.map(p => p.type), ['welcome', 'letter', 'gallery', 'text', 'options', 'timeline', 'text', 'faqs', 'documents', 'terms', 'investment', 'acceptance']);
 assert.ok(t.pages.every((p, i) => p.order === (i + 1) * 10));
 const copy = JSON.stringify(t);
 assert.match(copy, /10 year pro-rata guarantee/);
-assert.match(copy, /crease-free finish, ask us about on-site lining/, 'the honest note about creases is kept');
+assert.match(copy, /crease-free finish, ask us about site lining/, 'the honest note about creases is kept');
 assert.match(copy, /10°C or warmer/);
 
 // Every picture the template uses ships with the app, sized for the web, with no camera data.
 const DIR = 'public/assets/quote-library/bag-liner';
 const used = new Set((copy.match(/\/assets\/quote-library\/bag-liner\/[a-z0-9-]+\.jpg/g) || []).map(u => u.split('/').pop()));
 const files = fs.readdirSync(DIR);
-assert.ok(used.size >= 36, 'pictures used: ' + used.size);
+assert.ok(used.size >= 33, 'pictures used: ' + used.size);
 for (const f of used) assert.ok(files.includes(f), 'missing ' + f);
-for (const f of files) assert.ok(used.has(f), 'unused picture ' + f);
+// v1.169 no longer uses the garden photos or the factory photo, but older quotes may still point at them, so they stay.
+const KEPT = ['life-evening-garden-pool.jpg', 'life-family-garden-pool.jpg', 'life-oval-pool-patio.jpg', 'life-pool-ladder-lawn.jpg', 'photo-smooth-seam-welding.jpg'];
+for (const f of files) assert.ok(used.has(f) || KEPT.includes(f), 'unused picture ' + f);
 let total = 0;
 for (const f of files) {
   const buf = fs.readFileSync(path.join(DIR, f)); total += buf.length;
@@ -77,12 +78,12 @@ assert.match(portal, /'<\/span><\/div>'\+linerWrap\(section,'<div class="pc-opti
 assert.match(portal, /function linerWrap\(section,html\)\{if\(!\['floor','wall','band'(,'steps')?\]\.includes\(section\.liner\)\)return html;/); // v1.168 adds steps
 assert.match(portal, /const LINER_RULES=\{plain:\{floor:'plain',wall:'plain',band:'none'\}/);
 assert.match(portal, /data-liner-water="1" aria-pressed="'\+linerWater\+'">With water/);
-assert.match(portal, /aria-pressed="'\+selected\+'" aria-label="'\+esc\(section\.title\+': '\+o\.title\)\+'"/);
+assert.match(portal, /aria-pressed="'\+selected\+'" aria-label="'\+esc\(section\.title\+': '\+o\.title(\+\(t\?' \('\+t\[1\]\+'\)':''\))?\)\+'"/); // v1.169 adds the price level
 assert.ok(!/<image href="http/.test(portal), 'the drawing only uses the quote’s own pictures');
 // Publishing passes on which part each group is, and each swatch's kind.
 const engine = fs.readFileSync('public/quote-studio-engine.js', 'utf8');
 assert.match(engine, /map\(s=>\(\{id:s\.id,liner:s\.liner\|\|'',/); // v1.168 adds when and slip after these
-assert.match(engine, /map\(o=>\(\{id:o\.id,liner:o\.liner\|\|'',(slip:!!o\.slip,)?kind:o\.kind,/);
+assert.match(engine, /map\(o=>\(\{id:o\.id,liner:o\.liner\|\|'',(slip:!!o\.slip,)?(tier:o\.tier\|\|'',look:o\.look\|\|'',photo:o\.photo\|\|'',)?kind:o\.kind,/); // v1.168 adds slip, v1.169 tier, look and photo
 // Any section can be shown as swatches.
 const studio = fs.readFileSync('public/quote-studio-workspace.js', 'utf8');
 assert.match(studio, /\{value:'compact',label:'Compact upgrades'\},\{value:'swatches',label:'Colour swatches'\}\]/);

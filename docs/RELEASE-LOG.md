@@ -238,6 +238,23 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Liner quotes, design first: a 3D pool, real lined pools and no brand names · v1.169.0 · tested locally
+
+Owner (17 Dec 2026): "the liner choices doesn't make sense and i cant have Certikin brand name on it as we could order it elsewhere, but it's the same product … i would like the example what the liner would look like much much better and also the example images doesnt make sense as it isnt liner focused". Owner chose: design first; plain names for customers with the maker's code kept for staff; real lined pools as the pictures. Photos come from the makers' catalogues in the owner's library, cropped clear of logos and text; no customer details or prices are in the templates.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| LD1 | Design first in all three liner starters: one finish, then waterline border, walls and (site) steps; no style or range step | **New · Tested** | Source tests v1.167, v1.168 and v1.169; real browser: bag, site and choice |
+| LD2 | Plain descriptive names for customers; no maker or range names in any customer text or in the customer's copy of the quote | **New · Tested** | Source test scans every customer field; real browser: page text and published copy |
+| LD3 | Staff-only Ordering fields (supplier or maker, their design name or code) on every option in Quote Studio, filled for every finish, border and feature wall; carried to order lines, never to the customer | **New · Tested** | Real browser: Quote Studio shows the maker's design name for a bag design; source test: customer snapshot has no supplier fields |
+| LD4 | 3D pool preview (flat faces placed in 3D): seamless finish at scale on floor, walls and steps, waterline border, coping, paving, lawn, water with sky reflection and soft floor light; with or without water; fits phones | **New · Tested** | Real browser: faces, textures, water toggle and focus, phone fit |
+| LD5 | "A real pool" view: photo of a finished pool in that look for 30 site finishes and the 7 plain bag colours | **New · Tested** | Real browser: photo loads with its caption |
+| LD6 | Look filters on long swatch lists; walls and steps tucked behind one button while "Same as your finish" | **New · Tested** | Real browser: 5 mosaics plus the chosen one; 1 then 26 walls; 1 then 9 steps |
+| LD7 | Site lining priced per level (Standard, Premium, Luxury): badge on every finish; only the chosen finish's supply group is shown, priced and accepted; dearer walls or steps pointed out | **New · Tested** | Source test: server shows one level; real browser: £8,040 / £10,440 / £14,040 sample totals |
+| LD8 | 38 liner photos (real lined pools, steps, before and after), web-sized with no camera data; textured anti-slip and three designer swatches redrawn flat; maker's sticker removed from one bag swatch; logo photos no longer used but kept for older quotes | **New · Tested** | Source tests: sizes, no metadata, every photo used |
+| LD9 | Older quotes (v1.167 style step, v1.168 range step) still work, drawn on the 3D pool | **New · Tested** | Real browser: range filter and range note on an older-style quote |
+| LD10 | App release | **Outstanding** · awaiting "Release it" | — |
+
 ## Site lining, and bag liner or site lining · v1.168.0 · deployed
 
 Owner (17 Dec 2026): "can we make a template for site lining only too as this is different and all included with install … and then make a template with both bag and site liner if the customer wants to make the choice but make the best quote templates and professional". Swatches and photos come from the Certikin Infinite On-Site Lining brochure in the owner's library; no customer details or prices are in the templates.
