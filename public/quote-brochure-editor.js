@@ -62,6 +62,8 @@ function schedulePush(){clearTimeout(S.pushTimer);S.pushTimer=setTimeout(()=>pus
 function focusFrame(){const fr=frame();if(fr&&fr.contentWindow)fr.contentWindow.postMessage({type:'ps-focus',page:S.page},location.origin)}
 
 /* ---------- panels ---------- */
+// v1.170 Delete a quote made by mistake, from the bottom of the Quote steps menu (Quote Studio asks to confirm).
+function deleteItem(qt){const c=engine.canDeleteQuote?engine.canDeleteQuote(qt):{ok:false,reason:''};return '<button type="button" class="be-menu-danger" data-qs-action="delete-quote" data-quote-id="'+esc(qt.id)+'"'+(c.ok?'':' disabled title="'+esc(c.reason)+'"')+'>Delete this quote…</button>'}
 function topBar(qt){const steps=[['Proposal','Quote details'],['Options & Packages','Full option builder'],qt.workflow==='quick'?null:['Pool Layout','Pool layout'],['Commercial','Pricing and payments'],['Engagement','Customer activity'],['Extras','Extras'+((engine.extrasSummary?engine.extrasSummary(qt).waiting:0)?' · '+engine.extrasSummary(qt).waiting+' waiting':'')],['Versions','Versions'],['Handover','Handover']].filter(Boolean);
  const c=engine.customer(qt.customerId),t=engine.totals(qt);
  return '<header class="be-top"><button type="button" class="be-btn ghost" data-qs-action="back-list" title="Back to quotes">← Quotes</button>'+
@@ -69,7 +71,7 @@ function topBar(qt){const steps=[['Proposal','Quote details'],['Options & Packag
  '<span class="be-saved" id="beSaved" data-state="saved">'+(locked(qt)?'Accepted, read only':'Saved')+'</span><span class="be-grow"></span>'+
  '<div class="be-seg" role="group" aria-label="Preview size">'+['desktop','tablet','phone'].map(d=>'<button type="button" class="'+(S.device===d?'on':'')+'" data-be-device="'+d+'" title="'+d[0].toUpperCase()+d.slice(1)+'" aria-pressed="'+(S.device===d)+'">'+ICON[d]+'</button>').join('')+'</div>'+
  '<div class="be-seg"><button type="button" data-qs-action="undo" title="Undo (Ctrl+Z)">↶</button><button type="button" data-qs-action="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>'+
- '<details class="be-menu"><summary class="be-btn">Quote steps</summary><div class="be-menu-list">'+steps.map(s=>'<button type="button" data-qs-tab="'+esc(s[0])+'">'+esc(s[1])+'</button>').join('')+'<button type="button" data-be-save-template>Save as a template…</button></div></details>'+
+ '<details class="be-menu"><summary class="be-btn">Quote steps</summary><div class="be-menu-list">'+steps.map(s=>'<button type="button" data-qs-tab="'+esc(s[0])+'">'+esc(s[1])+'</button>').join('')+'<button type="button" data-be-save-template>Save as a template…</button>'+deleteItem(qt)+'</div></details>'+
  '<button type="button" class="be-btn" data-qs-action="preview">Preview</button><button type="button" class="be-btn primary" data-qs-action="publish">Send to customer</button></header>'}
 function leftHtml(qt){
  if(S.panel==='add'){const have=new Set(visiblePages(qt).filter(p=>p.visible!==false).map(p=>p.type));

@@ -623,3 +623,9 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 
 /* v1.169 Staff-only note under the Ordering fields of a quote option */
 #screen-quotes .qs-field-note{margin:0;font-size:12px;line-height:1.5;color:var(--color-text-muted)}
+
+/* v1.170 Delete a quote: a narrow confirm dialog, and Open and Delete side by side on each quote row */
+#screen-quotes .qs-modal.qs-delete-modal{width:min(560px,100%)}
+#screen-quotes .qs-delete-modal .qs-modal-body{display:grid;gap:12px}
+#screen-quotes .qs-delete-modal .qs-help{margin:0}
+#screen-quotes .qs-row-actions{flex-wrap:nowrap;gap:6px;justify-content:flex-end}

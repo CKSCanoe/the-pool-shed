@@ -238,6 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
+## Delete a quote made by mistake · v1.170.0 · tested locally
+
+Owner (17 Dec 2026): "need to be able to delete full quotes if ive made a mistake". No database change: the customer link's "withdrawn" status already exists.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| QD1 | Delete on each quote row, in the quote header and last in the Design view's Quote steps menu; a confirm dialog with an optional reason | **New · Tested** | Real browser: list, header and Design menu; Cancel keeps the quote |
+| QD2 | Deleted quotes leave every page and wait 30 days in Deleted quotes (kept with the quote settings, which roles without quotes never see), with Restore and Delete for good; cleared on their own after 30 days | **New · Tested** | Source test: listQuotes, restore, purge, 30-day clear; real browser: restore and delete for good |
+| QD3 | A sent quote's customer link is switched off on the server first (new staff action `withdraw`: write access, same site, audited); refused offline and if the customer has accepted | **New · Tested** | Source test: offline and server refusal keep the quote; restored quote comes back as a draft |
+| QD4 | Accepted, won or converted quotes can't be deleted, with the reason shown | **New · Tested** | Source test and real browser: no Delete on the row, disabled in the header and menu |
+| QD5 | Quote numbers are never reused, after a delete or a delete for good | **New · Tested** | Source test: next numbers skip deleted ones; real browser: Q-…-0005 after deleting 0001 and 0002 |
+| QD6 | App release | **Outstanding** · awaiting "Release it" | — |
+
 ## Liner quotes, design first: a 3D pool, real lined pools and no brand names · v1.169.0 · deployed
 
 Owner (17 Dec 2026): "the liner choices doesn't make sense and i cant have Certikin brand name on it as we could order it elsewhere, but it's the same product … i would like the example what the liner would look like much much better and also the example images doesnt make sense as it isnt liner focused". Owner chose: design first; plain names for customers with the maker's code kept for staff; real lined pools as the pictures. Photos come from the makers' catalogues in the owner's library, cropped clear of logos and text; no customer details or prices are in the templates.
