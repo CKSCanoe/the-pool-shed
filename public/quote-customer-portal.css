@@ -660,3 +660,10 @@ html body .pc-shell .pc-swatch-text small { font-size: 12px; color: var(--color-
 @media (max-width: 760px) {
   html body .pc-shell .pc-options.layout-swatches { grid-template-columns: repeat(3, 1fr) !important; gap: 10px; }
 }
+
+/* v1.168 Site lining: swatches from other membrane ranges stay tucked away until the customer asks to see every range. */
+html body .pc-shell .pc-liner-swatches:not(.show-all) .pc-swatch.is-other-range { display: none; }
+html body .pc-shell .pc-liner-more { font: inherit; font-size: 14px; font-weight: 600; margin-top: 18px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+html body .pc-shell .pc-liner-more span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--color-surface-subtle); color: var(--color-text-secondary); }
+html body .pc-shell .pc-liner-more:hover { border-color: var(--brand-grad-start); color: var(--color-action-primary); }
+html body .pc-shell .pc-liner-more:focus-visible { outline: 2px solid var(--color-action-focus); outline-offset: 2px; }
