@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Site lining, and bag liner or site lining · v1.168.0 · built
+## Site lining, and bag liner or site lining · v1.168.0 · deployed
 
 Owner (17 Dec 2026): "can we make a template for site lining only too as this is different and all included with install … and then make a template with both bag and site liner if the customer wants to make the choice but make the best quote templates and professional". Swatches and photos come from the Certikin Infinite On-Site Lining brochure in the owner's library; no customer details or prices are in the templates.
 
@@ -251,7 +251,7 @@ Owner (17 Dec 2026): "can we make a template for site lining only too as this is
 | SL5 | Steps in the pool-corner drawing; a design from another range and plain steps on a floor that isn't anti-slip are pointed out, never blocked | **New · Tested** | Real browser: both notes shown, cleared by Relief steps and by changing range |
 | SL6 | Built-in starter "Bag liner or site lining": the customer chooses one and sees and pays for only that package, switching freely before signing | **New · Tested** | Real browser: packages, drawing and price swap both ways; choice saved |
 | SL7 | Sections shown only with one choice (`when`): Quote Studio totals, the proposal and the server's accepted lines leave out the package not chosen, locked groups included; Quote Studio's section settings offer "Show this section" | **New · Tested** | Source test: server prices bag and site correctly; existing quote tests pass |
-| SL8 | App release | **Built · not yet released** | — |
+| SL8 | App release | **Deployed · verified on live** 17 Dec 2026 via PR #178 (`a190a25`; live cache `pool-shed-v1.168.0-liner-templates`, GitHub build and Vercel green) | check-live: all 360 files match; signed-out API refused (401); all 69 site lining pictures identical on live |
 
 ## Bag liner quotes: choose the colours, see them on the pool · v1.167.0 · deployed
 
