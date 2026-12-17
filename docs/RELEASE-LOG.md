@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Liner quotes, design first: a 3D pool, real lined pools and no brand names · v1.169.0 · tested locally
+## Liner quotes, design first: a 3D pool, real lined pools and no brand names · v1.169.0 · deployed
 
 Owner (17 Dec 2026): "the liner choices doesn't make sense and i cant have Certikin brand name on it as we could order it elsewhere, but it's the same product … i would like the example what the liner would look like much much better and also the example images doesnt make sense as it isnt liner focused". Owner chose: design first; plain names for customers with the maker's code kept for staff; real lined pools as the pictures. Photos come from the makers' catalogues in the owner's library, cropped clear of logos and text; no customer details or prices are in the templates.
 
@@ -253,7 +253,7 @@ Owner (17 Dec 2026): "the liner choices doesn't make sense and i cant have Certi
 | LD7 | Site lining priced per level (Standard, Premium, Luxury): badge on every finish; only the chosen finish's supply group is shown, priced and accepted; dearer walls or steps pointed out | **New · Tested** | Source test: server shows one level; real browser: £8,040 / £10,440 / £14,040 sample totals |
 | LD8 | 38 liner photos (real lined pools, steps, before and after), web-sized with no camera data; textured anti-slip and three designer swatches redrawn flat; maker's sticker removed from one bag swatch; logo photos no longer used but kept for older quotes | **New · Tested** | Source tests: sizes, no metadata, every photo used |
 | LD9 | Older quotes (v1.167 style step, v1.168 range step) still work, drawn on the 3D pool | **New · Tested** | Real browser: range filter and range note on an older-style quote |
-| LD10 | App release | **Outstanding** · awaiting "Release it" | — |
+| LD10 | App release | **Deployed · verified on live** 17 Dec 2026 via PR #180 (`3d14bbe`; live cache `pool-shed-v1.169.0-liner-design`, GitHub build and Vercel green) | check-live: all 398 files match; signed-out API refused (401); all 51 new or redrawn liner pictures identical on live |
 
 ## Site lining, and bag liner or site lining · v1.168.0 · deployed
 
