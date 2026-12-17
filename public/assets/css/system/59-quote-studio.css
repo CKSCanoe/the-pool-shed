@@ -620,3 +620,6 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 .qs-visit span{font-weight:700;font-variant-numeric:tabular-nums}
 .qs-visit small{grid-column:1/-1;color:var(--color-text-secondary);font-size:12px}
 .qs-signals{display:flex;flex-wrap:wrap;gap:6px}
+
+/* v1.169 Staff-only note under the Ordering fields of a quote option */
+#screen-quotes .qs-field-note{margin:0;font-size:12px;line-height:1.5;color:var(--color-text-muted)}

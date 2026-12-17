@@ -1,4 +1,4 @@
-/* Pool Shed v1.168.0 — Built-in starter templates for Quote Studio.
+/* Pool Shed v1.169.0 — Built-in starter templates for Quote Studio.
    "New pool build" is a complete customer brochure for an in-ground pool: cover, letter, about, the full
    specification as choice groups, layout, build stages, what is and is not included, questions, terms,
    investment and signing. Prices are left for you to set ("Make it yours" copies it into your own templates);
@@ -120,153 +120,110 @@
     };
   }
 
-  // v1.167 "Bag liner replacement": a visual brochure for a new made-to-measure liner. The customer picks the liner style,
-  // then the floor, walls and tile band from real swatches, and sees them together on a drawing of their pool corner
-  // (section.liner tells the proposal which part each group is). Swatches and the installed liner photo are from the
-  // Certikin bag liner brochure (the liners Pool Bros fits); the garden photos are free to use under the Unsplash licence.
+  // v1.169 Liner starters, design first. The customer picks one finish for the whole pool from real swatches and sees it
+  // on a 3D pool (and, where we have one, a photo of a real pool in that finish); then an optional waterline border,
+  // different walls and, for site lining, the steps. section.liner tells the proposal which part each group is.
+  // Customers see plain descriptive names only. The maker and its design name are kept for staff in the option's
+  // supplier fields (never shown to the customer), so the same product can be ordered from any supplier.
+  // Swatch and pool photos come from the makers' brochures in the owner's library, cropped clear of logos and text.
   var LIB = '/assets/quote-library/bag-liner/';
-  function swatch(file, title, kind, note, extra){
-    return choice(title, note || '', [], Object.assign({ image: LIB + file + '.jpg', liner: kind, badge: kind === 'plain' ? 'Plain colour' : kind === 'pattern' ? 'Pattern' : kind === 'contemporary' ? 'Contemporary' : kind === 'band' ? 'Tile band' : '' }, extra || {}));
+  var SITE = '/assets/quote-library/site-liner/';
+  var PHOTO = '/assets/quote-library/liner-photos/';
+  var WIDE1 = { columns: 1, style: { columns: 1, width: 'standard', radius: 14, spacing: 18, align: 'left' } };
+  var LOOK_BADGE = { plain: 'Plain colour', mosaic: 'Mosaic and tiles', stone: 'Stone and marble', textured: 'Textured anti-slip', designer: 'Designer 3D', feature: 'Feature wall' };
+  // d: { file, name, look, maker, code, photo, tier, slip, kind }
+  function finish(dir, d, extra){
+    return choice(d.name, '', [], Object.assign({ image: dir + d.file + '.jpg', liner: d.kind || (d.look === 'plain' ? 'plain' : 'pattern'), look: d.look, tier: d.tier || '', slip: !!d.slip,
+      photo: d.photo ? PHOTO + d.photo + '.jpg' : '', badge: LOOK_BADGE[d.look] || '', supplierSnapshot: d.maker, supplierSkuSnapshot: d.code }, extra || {}));
   }
-  var PLAINS = [['plain-white', 'White'], ['plain-adriatic-blue', 'Adriatic Blue'], ['plain-ice-blue', 'Ice Blue'], ['plain-sand', 'Sand'], ['plain-aqua', 'Aqua'], ['plain-pale-grey', 'Pale Grey'], ['plain-dark-grey', 'Dark Grey']];
-  var PATTERNS = [['pt-black-slate', 'Black Slate'], ['pt-granit-grey', 'Granit Grey'], ['pt-granit-green', 'Granit Green'], ['pt-mosaic', 'Mosaic'], ['pt-crystal-mosaic', 'Crystal Mosaic'], ['pt-gemstone-light-blue', 'Gemstone Light Blue'], ['pt-persia-blue-mosaic', 'Persia Blue Mosaic'], ['pt-persia-sand-mosaic', 'Persia Sand Mosaic'], ['pt-persia-grey-mosaic', 'Persia Grey Mosaic'], ['pt-ocean-midnight', 'Ocean Midnight'], ['pt-antigua', 'Antigua'], ['pt-sandstone', 'Sandstone'], ['pt-riverstone', 'Riverstone'], ['pt-blue-marble', 'Blue Marble']];
-  var CONTEMPORARY = [['ct-silver-horizon', 'Silver Horizon'], ['ct-rayleigh', 'Rayleigh'], ['ct-sierra-midnight', 'Sierra Midnight'], ['ct-blue-slate-aquashimmer', 'Blue Slate Aquashimmer']];
-  var BANDS = [['tb-mosaic', 'Mosaic'], ['tb-crystal-mosaic', 'Crystal Mosaic'], ['tb-persia-blue-mosaic', 'Persia Blue Mosaic'], ['tb-persia-grey', 'Persia Grey'], ['tb-persia-sand-mosaic', 'Persia Sand Mosaic'], ['tb-oxford-grey', 'Oxford Grey'], ['tb-oxford-sand', 'Oxford Sand']];
-  function swatchGroup(title, intro, part, options){
-    return group(title, intro, 'single', options, { eyebrow: 'Design your liner', layout: 'swatches', liner: part, priceMode: 'included', questions: false, columns: 4, style: { columns: 4, width: 'wide', radius: 12, spacing: 12, align: 'left' } });
+  function swatchGroup(title, intro, part, options, extra){
+    return group(title, intro, 'single', options, Object.assign({ eyebrow: 'Design your liner', layout: 'swatches', liner: part, priceMode: 'included', questions: false, columns: 4, style: { columns: 4, width: 'wide', radius: 12, spacing: 12, align: 'left' } }, extra || {}));
   }
+  function sameAs(what){ return choice('Same as your finish', 'The ' + what + ' match the finish you have chosen.', [], { liner: 'match', selected: true, badge: 'Matches your finish' }); }
 
-  // The bag liner package (preparation, style, floor, walls, tile band, installation), shared by the bag liner starter and
-  // the bag-or-site starter. extra is merged into every group (v1.168: { when: 'type-bag' } shows them only for a bag liner).
+  // Bag liner designs: [file, plain name, look, maker's design name, photo of a real pool in a finish like it]
+  var BAG = 'Bag liner 0.75 mm – ';
+  var BAG_PLAINS = [['plain-white', 'White', 'White', 'pool-plain-white'], ['plain-adriatic-blue', 'Adriatic blue', 'Adriatic Blue', 'pool-plain-adriatic-blue'], ['plain-ice-blue', 'Ice blue', 'Ice Blue', 'pool-plain-light-blue'], ['plain-sand', 'Sand', 'Sand', 'pool-plain-sand'], ['plain-aqua', 'Aqua', 'Aqua', 'pool-plain-caribbean-green'], ['plain-pale-grey', 'Pale grey', 'Pale Grey', 'pool-plain-light-grey'], ['plain-dark-grey', 'Dark grey', 'Dark Grey', 'pool-plain-dark-grey']]
+    .map(function(x){ return { file: x[0], name: x[1], look: 'plain', maker: 'Certikin', code: BAG + x[2], photo: x[3] }; });
+  var BAG_PATTERNS = [['pt-black-slate', 'Black slate', 'stone', 'Black Slate'], ['pt-granit-grey', 'Grey granite', 'stone', 'Granit Grey'], ['pt-granit-green', 'Green granite', 'stone', 'Granit Green'], ['pt-mosaic', 'Blue mosaic', 'mosaic', 'Mosaic'], ['pt-crystal-mosaic', 'Light blue mosaic', 'mosaic', 'Crystal Mosaic'], ['pt-gemstone-light-blue', 'Light blue pebble', 'stone', 'Gemstone Light Blue'], ['pt-persia-blue-mosaic', 'Classic blue mosaic', 'mosaic', 'Persia Blue Mosaic'], ['pt-persia-sand-mosaic', 'Sand mosaic', 'mosaic', 'Persia Sand Mosaic'], ['pt-persia-grey-mosaic', 'Grey mosaic', 'mosaic', 'Persia Grey Mosaic'], ['pt-ocean-midnight', 'Midnight pebble', 'stone', 'Ocean Midnight'], ['pt-antigua', 'Grey pebble', 'stone', 'Antigua'], ['pt-sandstone', 'Sandstone pebble', 'stone', 'Sandstone'], ['pt-riverstone', 'Blue river pebble', 'stone', 'Riverstone'], ['pt-blue-marble', 'Blue marble', 'stone', 'Blue Marble']]
+    .map(function(x){ return { file: x[0], name: x[1], look: x[2], maker: 'Certikin', code: BAG + x[3] }; });
+  var BAG_FEATURE = [['ct-silver-horizon', 'Black and silver tile wall', 'Silver Horizon'], ['ct-rayleigh', 'Blue lattice border wall', 'Rayleigh'], ['ct-sierra-midnight', 'Grey medallion border wall', 'Sierra Midnight'], ['ct-blue-slate-aquashimmer', 'Blue slate shimmer wall', 'Blue Slate Aquashimmer']]
+    .map(function(x){ return { file: x[0], name: x[1], look: 'feature', kind: 'contemporary', maker: 'Certikin', code: BAG + x[2] + ' (contemporary wall)' }; });
+  var BAG_BORDERS = [['tb-mosaic', 'Blue mosaic border', 'Mosaic'], ['tb-crystal-mosaic', 'Light blue mosaic border', 'Crystal Mosaic'], ['tb-persia-blue-mosaic', 'Classic blue mosaic border', 'Persia Blue Mosaic'], ['tb-persia-grey', 'Grey mosaic border', 'Persia Grey'], ['tb-persia-sand-mosaic', 'Sand mosaic border', 'Persia Sand Mosaic'], ['tb-oxford-grey', 'Grey scroll border', 'Oxford Grey'], ['tb-oxford-sand', 'Sand scroll border', 'Oxford Sand']];
+
+  // The bag liner package, shared by the bag liner starter and the bag-or-site starter. extra is merged into every
+  // group ({ when: 'type-bag' } shows them only when the customer chooses a bag liner).
   function bagGroups(extra){
+    var designs = BAG_PLAINS.concat(BAG_PATTERNS);
     return [
       group('Preparing your pool', 'Before the new liner goes in we make sure the pool is sound, so it lasts as long as it should.', 'locked', [
-        choice('Leak test, liner removal and shell inspection', 'We pressure test all accessible pipework and find any leak, drain the pool safely, take out and dispose of the old liner with its fittings and fixings, then inspect the exposed shell for movement, damage or anything that may have caused the old liner to fail. Any repairs are agreed with you before we go on.', ['Leak detection and pressure testing', 'Old liner removed and taken away', 'Pool shell inspected'], { selected: true, image: LIB + 'life-family-garden-pool.jpg' })
-      ], { eyebrow: 'Included as standard', priceMode: 'full', columns: 1, style: { columns: 1, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
-      group('Your liner style', 'Every style is a 0.75 mm (30 thou) Certikin bag liner, made to measure for your pool. The style sets how the floor, walls and waterline look; you choose the colours below.', 'single', [
-        choice('Plain', 'One plain colour across the floor and walls. Clean, calm and timeless.', ['One colour throughout', 'The simplest, cleanest look'], { image: LIB + 'plain-adriatic-blue.jpg', liner: 'plain' }),
-        choice('Plain with tile band', 'A plain floor and walls with a printed tile band at the waterline, which frames the water and hides the waterline mark.', ['Tile band frames the water', 'Hides the waterline mark'], { image: LIB + 'tb-crystal-mosaic.jpg', liner: 'plain-band', selected: true, recommended: true, badge: 'Most chosen' }),
-        choice('Patterned floor, plain walls and tile band', 'A patterned floor with plain walls and a tile band: depth and movement underfoot with calm walls.', ['Patterned floor', 'Plain walls with a tile band'], { image: LIB + 'pt-persia-blue-mosaic.jpg', liner: 'mixed' }),
-        choice('Traditional fully patterned', 'A mosaic or stone pattern over the floor and walls for the look of a fully tiled pool, with a tile band if you would like one.', ['Pattern on floor and walls', 'The look of a tiled pool'], { image: LIB + 'pt-mosaic.jpg', liner: 'pattern' }),
-        choice('Contemporary fully patterned', 'Certikin\'s contemporary designs: a bold pre-printed border over a co-ordinated wall, with a matching floor.', ['Designer border and wall', 'Exclusive Certikin designs'], { image: LIB + 'ct-rayleigh.jpg', liner: 'contemporary' })
-      ], { eyebrow: 'Your liner', liner: 'style', layout: 'cards', columns: 3, style: { columns: 3, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
-      swatchGroup('Floor', 'Choose the floor. Plain colours suit Plain and tile band styles; patterns suit the patterned styles.', 'floor',
-        PLAINS.map(function(x, i){ return swatch(x[0], x[1], 'plain', '', i === 1 ? { selected: true } : {}); }).concat(PATTERNS.map(function(x){ return swatch(x[0], x[1], 'pattern'); }))),
-      swatchGroup('Walls', 'Choose the walls. Most pools match the floor; a contemporary design brings its own border and wall.', 'wall',
-        [choice('Same as the floor', 'The walls match the floor you have chosen.', [], { liner: 'match', selected: true, badge: 'Matches the floor' })]
-          .concat(PLAINS.map(function(x){ return swatch(x[0], x[1], 'plain'); }), PATTERNS.map(function(x){ return swatch(x[0], x[1], 'pattern'); }), CONTEMPORARY.map(function(x){ return swatch(x[0], x[1], 'contemporary'); }))),
-      swatchGroup('Tile band', 'The band of printed tiles that runs round the pool at the waterline. Band widths vary a little from design to design.', 'band',
-        [choice('No tile band', 'The walls run up to the coping in one finish.', [], { liner: 'none', badge: 'None' })]
-          .concat(BANDS.map(function(x, i){ return swatch(x[0], x[1], 'band', '', i === 1 ? { selected: true } : {}); }))),
-      group('Installation', 'Fitted by the Pool Bros team, with everything the liner needs to sit right and stay right.', 'locked', [
-        choice('Supply and fit your new liner', 'Delivery of your made-to-measure liner, then fitting with a new deluxe underlay, Linerlock where needed, tape and adhesive. We vacuum the liner into place, fit the faceplates and seals, and fill the pool.', ['Deluxe underlay for a softer, smoother finish', 'Linerlock, tape and adhesive included', 'Faceplates and seals refitted', 'Pool filled and checked'], { selected: true, image: LIB + 'life-pool-ladder-lawn.jpg' })
-      ], { eyebrow: 'Included as standard', priceMode: 'full', columns: 1, style: { columns: 1, width: 'standard', radius: 14, spacing: 18, align: 'left' } })
+        choice('Leak test, liner removal and shell inspection', 'We pressure test all accessible pipework and find any leak, drain the pool safely, take out and dispose of the old liner with its fittings and fixings, then inspect the exposed shell for movement, damage or anything that may have caused the old liner to fail. Any repairs are agreed with you before we go on.', ['Leak detection and pressure testing', 'Old liner removed and taken away', 'Pool shell inspected'], { selected: true, image: PHOTO + 'renovation-before-after.jpg' })
+      ], Object.assign({ eyebrow: 'Included as standard', priceMode: 'full' }, WIDE1)),
+      swatchGroup('Your liner design', 'Choose one design for your pool. It is shown on the pool beside the swatches, and where we have one, on a real pool lined in that look. Plain colours are calm and timeless; mosaics and stone give the look of a tiled pool.', 'floor',
+        designs.map(function(d){ return finish(LIB, d, d.file === 'plain-adriatic-blue' ? { selected: true } : {}); })),
+      swatchGroup('Waterline border', 'A band of printed tiles round the pool at the waterline. It frames the water and hides the waterline mark. Leave it out for a clean, modern look.', 'band',
+        [choice('No border', 'The walls run up to the coping in one finish.', [], { liner: 'none', badge: 'None' })]
+          .concat(BAG_BORDERS.map(function(x, i){ return choice(x[1], '', [], { image: LIB + x[0] + '.jpg', liner: 'band', badge: i === 1 ? 'Most chosen' : 'Mosaic border', selected: i === 1, supplierSnapshot: 'Certikin', supplierSkuSnapshot: BAG + x[2] + ' tile band' }); }))),
+      swatchGroup('Walls', 'Most pools have the same design on the floor and walls. You can also choose different walls, such as a plain colour above a stone floor, or a feature wall with its own printed border.', 'wall',
+        [sameAs('walls')].concat(designs.map(function(d){ return finish(LIB, d); }), BAG_FEATURE.map(function(d){ return finish(LIB, d); }))),
+      group('Supply and installation', 'Your liner is made to measure for your pool from 0.75 mm vinyl and fitted by the Pool Bros team, with everything it needs to sit right and stay right.', 'locked', [
+        choice('Made to measure, supplied and fitted', 'We measure your pool precisely and order the liner in your chosen design. Then we lay a new deluxe underlay, fit a liner lock profile where needed with tape and adhesive, vacuum the liner into place, fit the faceplates and seals, and fill the pool.', ['0.75 mm vinyl, made to measure', 'Deluxe underlay for a smoother finish', 'Faceplates and seals refitted', 'Pool filled and checked'], { selected: true, image: LIB + 'photo-slate-liner-pool.jpg' })
+      ], Object.assign({ eyebrow: 'Included as standard', priceMode: 'full' }, WIDE1))
     ].map(function(g){ return Object.assign(g, extra || {}); });
   }
 
-  function bagLiner(){
-    n = 0; ns = 'BAGLINER';
-    var sections = bagGroups().concat([
-      group('Finishing touches', 'Optional extras that make the most of a new liner. Add any that suit you.', 'multi', [
-        choice('Solar cover', 'A made-to-measure solar cover to keep heat in, cut evaporation and keep the new liner clean between swims.', ['Keeps heat in', 'Protects the new liner']),
-        choice('Water balancing and start-up', 'We balance the water after the fill and leave the pool ready to swim, with the right levels for a new liner.', ['Balanced water from day one', 'Protects your liner warranty']),
-        choice('Non-slip step finish', 'A non-slip finish on the steps where your pool has them.', ['Safer underfoot'])
-      ], { eyebrow: 'Add to your pool' })
-    ]);
-    var pages = [
-      page('welcome', 'Cover', {}),
-      page('letter', 'Intro letter', { label: 'A note from us', heading: 'Thank you for asking us to reline your pool', body: 'A new liner is the quickest way to make a pool feel brand new.\n\nThis proposal sets out how we will prepare your pool, the liner we would fit and exactly what it costs. Choose your style and colours below and you will see them together on your pool. If you would like to see the real thing, we are happy to bring free samples.', name: '', role: '' }),
-      page('gallery', 'Inspiration', { label: 'Inspiration', heading: 'A new liner changes everything', intro: 'Plain and calm, or patterned and bold: the liner sets the whole look of your pool and garden.', images: [LIB + 'life-family-garden-pool.jpg', LIB + 'life-pool-ladder-lawn.jpg', LIB + 'photo-slate-liner-pool.jpg', LIB + 'life-oval-pool-patio.jpg'] }),
-      page('text', 'Why a Certikin liner', { label: 'Made to measure', heading: 'A Certikin bag liner, built for your pool', body: 'Your liner is made to measure in Certikin\'s UK factory from premium vinyl by Renolit, Elbtal and Canadian General Tower, and comes with a 10 year pro-rata guarantee on the seams and joins.\n\n• Lacquered surface protects against UV, staining and wear\n• Anti-microbial protection against biological growth and marking\n• Flexible, tough and resistant to tears and punctures\n• Smooth-seam welding for flatter, neater seams\n• Delivered rolled in a reinforced drum, not folded in a box', image: LIB + 'photo-smooth-seam-welding.jpg', side: 'right' }),
-      page('options', 'Your liner', {}),
-      page('timeline', 'How we reline your pool', { label: 'The work', heading: 'From measuring to swimming', intro: 'Most liner replacements take two to three days on site once the liner arrives. Liners are made to order and usually arrive within a few weeks of measuring.', steps: [
-        { title: 'Accept and measure', text: 'Sign online, then we measure your pool precisely and order your liner.' },
-        { title: 'Test and drain', text: 'We pressure test the pipework, then drain the pool safely.' },
-        { title: 'Remove and inspect', text: 'The old liner comes out and we inspect the shell, agreeing any repairs with you.' },
-        { title: 'Underlay and liner', text: 'New deluxe underlay goes down, then the liner is fitted and vacuumed into place.' },
-        { title: 'Fittings and fill', text: 'Faceplates and seals go back on and the pool is filled.' },
-        { title: 'Ready to swim', text: 'We check everything, balance the water and hand the pool back to you.' }
-      ] }),
-      page('text', 'Good to know', { label: 'Good to know', heading: 'Getting the best from your new liner', body: 'Bag liners are made in the factory to your pool\'s measurements. They are very accurate, but they cannot match the precision of lining on site: a few millimetres\' difference across a pool can leave small creases. If you want a completely crease-free finish, ask us about on-site lining.\n\nPatterns may not line up exactly at the seams, and darker vinyls can show a fine lighter line along a weld. Both are normal and are not faults.\n\nColours look different once the pool is full: water deepens blues and greens. The drawing in this proposal is a guide; ask us for free samples to see the real vinyl.\n\nWe fit liners when it is 10°C or warmer, so the vinyl stretches correctly.', image: LIB + 'photo-slate-liner-pool.jpg', side: 'left' }),
-      page('faqs', 'Questions and answers', { label: 'Questions', heading: 'Questions customers often ask', items: [
-        { q: 'How long will my new liner last?', a: 'With balanced water and a cover between swims, a 0.75 mm liner typically lasts 10 to 15 years or more. It carries a 10 year pro-rata guarantee on the seams and joins.' },
-        { q: 'How long will the pool be out of use?', a: 'Usually two to three days on site, plus the time to fill. We agree the dates with you once your liner is ordered.' },
-        { q: 'Can I see the colours in real life?', a: 'Yes. Certikin samples are free and we are happy to bring them to you.' },
-        { q: 'What if the shell needs repairs?', a: 'We inspect it once the old liner is out. If anything needs doing we explain it, price it and agree it with you before we go on.' },
-        { q: 'Do you need to measure the pool?', a: 'Yes, we measure precisely before ordering, so the liner is made for your pool.' }
-      ] }),
-      page('documents', 'Documents', { heading: 'Everything useful, kept with your proposal.', intro: 'The Certikin bag liner brochure and anything else useful for your pool.' }),
-      page('terms', 'Terms', { label: 'Terms', heading: 'Our terms in plain words', body: 'Add your terms here: deposit, when the balance is due, what happens if the shell needs repairs, access and working hours, and how changes are agreed.' }),
-      page('investment', 'Investment', { heading: 'Your investment, clearly set out', intro: 'Your current choices are reflected below. Prices include VAT and relate to this version of your proposal.' }),
-      page('acceptance', 'Accept and sign', {})
-    ];
-    pages.forEach(function(p, i){ p.order = (i + 1) * 10; });
-    return {
-      id: 'QTPL-STARTER-BAG-LINER', builtIn: true, name: 'Bag liner replacement', projectType: 'Liner Replacement',
-      description: 'A visual brochure for a new made-to-measure liner: preparation, liner style, floor, walls and tile band chosen from real swatches and shown together on the pool, installation, extras and signing. Add your prices, then choose Quote steps, Save as a template to keep them.',
-      createdAt: '2026-12-16T00:00:00.000Z', pages: pages, sections: sections,
-      presentation: { heroTitle: 'A new liner, made to measure for your pool.', heroIntro: 'Your private proposal from Pool Bros: choose your style and colours, see them on your pool, and know exactly what it costs.', heroImage: LIB + 'life-evening-garden-pool.jpg', heroImagePosition: 'center',
-        about: 'Pool Bros relines pools with one team responsible from the first measure to the day you swim again.', theme: { style: 'waterline', gradient: 'pool' } },
-      poolLayout: { shape: 'rectangle', length: 10, width: 4, shallowDepth: 1.1, deepDepth: 1.8, shallowLength: 3, slopeLength: 3, customPoints: [], components: [], notes: '' },
-      mediaLibrary: []
-    };
-  }
-  // v1.168 "Site lining": reinforced membrane (1.5 to 2 mm) laid and heat-welded in the pool, fitting included in the price.
-  // The customer picks a membrane range, then the floor, walls, an optional waterline border and the steps from the real
-  // swatches in Certikin's Infinite On-Site Lining brochure; designs from other ranges are tucked away until asked for.
-  // Each swatch's liner key is its range ('range:aquasense'), so the proposal can point out a design from another range.
-  var SITE = '/assets/quote-library/site-liner/';
-  var WIDE1 = { columns: 1, style: { columns: 1, width: 'standard', radius: 14, spacing: 18, align: 'left' } };
-  // [range key, swatch badge, anti-slip (DIN 51097 Cat C), designs as [file, name]]
+  // Site lining finishes. Each range: [price level, look, anti-slip, maker, maker's range name, photo prefix,
+  // designs as [file, plain name, maker's design name, look (if not the range's), anti-slip (if not the range's), photo]]
   var SITE_RANGES = [
-    ['plain', 'Plain 2000', false, [['plain2000-white', 'White'], ['plain2000-sand', 'Sand'], ['plain2000-light-blue', 'Light Blue'], ['plain2000-adriatic-blue', 'Adriatic Blue'], ['plain2000-caribbean-green', 'Caribbean Green'], ['plain2000-light-grey', 'Light Grey'], ['plain2000-dark-grey', 'Dark Grey'], ['plain2000-black', 'Black']]],
-    ['pattern', 'Pattern 3000', false, [['pattern-persia-blue', 'Persia Blue'], ['pattern-persia-sand', 'Persia Sand'], ['pattern-bysance-blue', 'Bysance Blue'], ['pattern-blue-marble', 'Blue Marble'], ['pattern-carrara', 'Carrara'], ['pattern-platinum', 'Platinum']]],
-    ['aquadecor', 'Aquadecor', false, [['aquadecor-cyrus-blue', 'Cyrus Blue'], ['aquadecor-cyrus-santorini', 'Cyrus Santorini'], ['aquadecor-cyrus-sand', 'Cyrus Sand'], ['aquadecor-skyline-pearl', 'Skyline Pearl'], ['aquadecor-plaza', 'Plaza'], ['aquadecor-jellistone-blue-pearl', 'Jellistone Blue Pearl'], ['aquadecor-jellistone-green-pearl', 'Jellistone Green Pearl'], ['aquadecor-oceanstone', 'Oceanstone'], ['aquadecor-sparkle', 'Sparkle'], ['aquadecor-butterfly-pearl', 'Butterfly Pearl']]],
-    ['relief', 'Relief anti-slip', true, [['relief-white', 'Relief White'], ['relief-sand', 'Relief Sand'], ['relief-light-blue', 'Relief Light Blue'], ['relief-adriatic-blue', 'Relief Adriatic Blue'], ['relief-caribbean-green', 'Relief Caribbean Green'], ['relief-light-grey', 'Relief Light Grey'], ['relief-dark-grey', 'Relief Dark Grey'], ['relief-black', 'Relief Black'], ['tiled-quartz', 'Tiled Quartz'], ['tiled-jade', 'Tiled Jade']]],
-    ['aquasense', 'Aquasense', true, [['aquasense-black-slate', 'Black Slate'], ['aquasense-granit-green', 'Granit Green'], ['aquasense-granit-grey', 'Granit Grey'], ['aquasense-granit-blue', 'Granit Blue'], ['aquasense-granit-sand', 'Granit Sand'], ['aquasense-golden-riviera', 'Golden Riviera'], ['aquasense-white-riviera', 'White Riviera'], ['aquasense-calacatta-marble', 'Calacatta Marble'], ['signature-fidji-green', 'Fidji Green'], ['signature-fidji-vintage-grey', 'Fidji Vintage Grey'], ['signature-fidji-brown-sand', 'Fidji Brown Sand'], ['signature-fidji-french-coast', 'Fidji French Coast'], ['signature-golden-basalt', 'Golden Basalt'], ['signature-brown-basalt', 'Brown Basalt'], ['signature-granit-gold', 'Granit Gold'], ['signature-3d-mosaic', '3D Mosaic']]],
-    ['touch', 'Renolit 3D', true, [['touch-elegance', 'Touch Elegance'], ['touch-relax', 'Touch Relax'], ['touch-vanity', 'Touch Vanity'], ['touch-authentic', 'Touch Authentic'], ['touch-sublime', 'Touch Sublime'], ['touch-prestige', 'Touch Prestige'], ['touch-origin', 'Touch Origin'], ['vogue-tropical', 'Vogue Tropical'], ['vogue-summer', 'Vogue Summer'], ['vogue-urban', 'Vogue Urban'], ['vogue-vintage', 'Vogue Vintage'], ['alive-chandra', 'Alive Chandra'], ['alive-dhyana', 'Alive Dhyana'], ['alive-prana', 'Alive Prana'], ['ceramics-etna', 'Ceramics Etna'], ['ceramics-atenea', 'Ceramics Atenea']]]
+    ['tier-standard', 'plain', false, 'Renolit Alkorplan', 'Alkorplan 2000', [['plain2000-white', 'White', 'White', 0, 0, 'pool-plain-white'], ['plain2000-sand', 'Sand', 'Sand', 0, 0, 'pool-plain-sand'], ['plain2000-light-blue', 'Light blue', 'Light Blue', 0, 0, 'pool-plain-light-blue'], ['plain2000-adriatic-blue', 'Adriatic blue', 'Adriatic Blue', 0, 0, 'pool-plain-adriatic-blue'], ['plain2000-caribbean-green', 'Caribbean green', 'Caribbean Green', 0, 0, 'pool-plain-caribbean-green'], ['plain2000-light-grey', 'Light grey', 'Light Grey', 0, 0, 'pool-plain-light-grey'], ['plain2000-dark-grey', 'Dark grey', 'Dark Grey', 0, 0, 'pool-plain-dark-grey'], ['plain2000-black', 'Black', 'Black', 0, 0, 'pool-plain-black']]],
+    ['tier-standard', 'mosaic', false, 'Renolit Alkorplan', 'Alkorplan 3000', [['pattern-persia-blue', 'Classic blue mosaic', 'Persia Blue'], ['pattern-persia-sand', 'Sand mosaic', 'Persia Sand'], ['pattern-bysance-blue', 'Pale blue mosaic', 'Bysance Blue'], ['pattern-blue-marble', 'Blue marble', 'Blue Marble', 'stone'], ['pattern-carrara', 'Blue crazy paving', 'Carrara', 'stone'], ['pattern-platinum', 'Sea-green pebble', 'Platinum', 'stone']]],
+    ['tier-standard', 'mosaic', false, 'CGT', 'Aquadecor', [['aquadecor-cyrus-blue', 'Blue glass mosaic', 'Cyrus Blue'], ['aquadecor-cyrus-santorini', 'Grey-green glass mosaic', 'Cyrus Santorini'], ['aquadecor-cyrus-sand', 'Sand glass mosaic', 'Cyrus Sand'], ['aquadecor-skyline-pearl', 'Teal and grey glass mosaic', 'Skyline Pearl'], ['aquadecor-plaza', 'Midnight glass mosaic', 'Plaza'], ['aquadecor-jellistone-blue-pearl', 'Deep blue pearl tiles', 'Jellistone Blue Pearl'], ['aquadecor-jellistone-green-pearl', 'Turquoise pearl tiles', 'Jellistone Green Pearl'], ['aquadecor-oceanstone', 'Blue speckled stone', 'Oceanstone', 'stone'], ['aquadecor-sparkle', 'Blue and white marble', 'Sparkle', 'stone'], ['aquadecor-butterfly-pearl', 'Gold and blue shell mosaic', 'Butterfly Pearl']]],
+    ['tier-premium', 'textured', true, 'Renolit Alkorplan', 'Alkorplan Relief', [['relief-white', 'Textured white', 'White', 0, 0, 'pool-textured-white'], ['relief-sand', 'Textured sand', 'Sand', 0, 0, 'pool-textured-sand'], ['relief-light-blue', 'Textured light blue', 'Light Blue', 0, 0, 'pool-textured-light-blue'], ['relief-adriatic-blue', 'Textured Adriatic blue', 'Adriatic Blue', 0, 0, 'pool-textured-adriatic-blue'], ['relief-caribbean-green', 'Textured Caribbean green', 'Caribbean Green', 0, 0, 'pool-textured-caribbean-green'], ['relief-light-grey', 'Textured light grey', 'Light Grey', 0, 0, 'pool-textured-light-grey'], ['relief-dark-grey', 'Textured dark grey', 'Dark Grey', 0, 0, 'pool-textured-dark-grey'], ['relief-black', 'Textured black', 'Black', 0, 0, 'pool-textured-black']]],
+    ['tier-premium', 'mosaic', true, 'Renolit Alkorplan', 'Alkorplan Tiled', [['tiled-quartz', 'Large pale-aqua tiles', 'Quartz'], ['tiled-jade', 'Large jade tiles', 'Jade']]],
+    ['tier-premium', 'stone', true, 'CGT', 'Aquasense', [['aquasense-black-slate', 'Black slate', 'Black Slate'], ['aquasense-granit-green', 'Green granite', 'Granit Green'], ['aquasense-granit-grey', 'Grey granite', 'Granit Grey'], ['aquasense-granit-blue', 'Blue granite', 'Granit Blue'], ['aquasense-granit-sand', 'Sand granite', 'Granit Sand'], ['aquasense-golden-riviera', 'Golden sandstone', 'Golden Riviera'], ['aquasense-white-riviera', 'White speckled stone', 'White Riviera'], ['aquasense-calacatta-marble', 'White marble', 'Calacatta Marble']]],
+    ['tier-premium', 'stone', true, 'CGT', 'Signature', [['signature-fidji-green', 'Dark green slate tiles', 'Fidji Green'], ['signature-fidji-vintage-grey', 'Grey slate tiles', 'Fidji Vintage Grey'], ['signature-fidji-brown-sand', 'Brown and sand slate tiles', 'Fidji Brown Sand'], ['signature-fidji-french-coast', 'Blue slate tiles', 'Fidji French Coast'], ['signature-golden-basalt', 'Golden basalt tiles', 'Golden Basalt'], ['signature-brown-basalt', 'Dark basalt tiles', 'Brown Basalt'], ['signature-granit-gold', 'Gold granite', 'Granit Gold'], ['signature-3d-mosaic', 'Embossed blue mosaic', '3D Mosaic', 'mosaic']]],
+    ['tier-premium', 'designer', true, 'Renolit Alkorplan', 'Alkorplan Alive', [['alive-chandra', 'Grey stone wash', 'Chandra', 0, 0, 'pool-chandra'], ['alive-dhyana', 'Blue stone wash', 'Dhyana', 0, 0, 'pool-dhyana'], ['alive-prana', 'Green stone wash', 'Prana', 0, 0, 'pool-prana']]],
+    ['tier-luxury', 'designer', false, 'Renolit Alkorplan', 'Alkorplan Touch', [['touch-elegance', 'Dark slate', 'Elegance', 0, 0, 'pool-elegance'], ['touch-relax', 'Sand stone', 'Relax', 0, 0, 'pool-relax'], ['touch-vanity', 'White veined marble', 'Vanity', 0, 1, 'pool-vanity'], ['touch-authentic', 'Rust-red rock', 'Authentic', 0, 1, 'pool-authentic'], ['touch-sublime', 'Travertine', 'Sublime', 0, 0, 'pool-sublime'], ['touch-prestige', 'Silver grey stone', 'Prestige', 0, 0, 'pool-prestige'], ['touch-origin', 'Speckled white granite', 'Origin', 0, 0, 'pool-origin']]],
+    ['tier-luxury', 'designer', false, 'Renolit Alkorplan', 'Alkorplan Vogue', [['vogue-tropical', 'Sage green concrete', 'Tropical', 0, 0, 'pool-tropical'], ['vogue-summer', 'Turquoise wash', 'Summer', 0, 0, 'pool-summer'], ['vogue-urban', 'Grey concrete', 'Urban', 0, 0, 'pool-urban'], ['vogue-vintage', 'Patterned sand tile', 'Vintage', 0, 0, 'pool-vintage']]],
+    ['tier-luxury', 'mosaic', false, 'Renolit Alkorplan', 'Alkorplan Ceramics', [['ceramics-etna', 'Grey ceramic tiles', 'Etna'], ['ceramics-atenea', 'Blue ceramic tiles', 'Atenea']]]
   ];
-  var SITE_BORDERS = [['pattern-persia-blue', 'Persia Blue'], ['pattern-persia-sand', 'Persia Sand'], ['pattern-bysance-blue', 'Bysance Blue'], ['aquadecor-cyrus-blue', 'Cyrus Blue'], ['aquadecor-cyrus-santorini', 'Cyrus Santorini'], ['aquadecor-cyrus-sand', 'Cyrus Sand'], ['aquadecor-skyline-pearl', 'Skyline Pearl'], ['aquadecor-plaza', 'Plaza'], ['signature-3d-mosaic', '3D Mosaic']];
-  function siteSwatches(pick){
-    var out = [];
-    SITE_RANGES.forEach(function(r){ r[3].forEach(function(d){
-      out.push(choice(d[1], '', [], { image: SITE + d[0] + '.jpg', liner: 'range:' + r[0], badge: r[1], slip: r[2], selected: pick === d[0] }));
-    }); });
-    return out;
-  }
+  var SITE_FINISHES = [];
+  SITE_RANGES.forEach(function(r){ r[5].forEach(function(d){
+    SITE_FINISHES.push({ file: d[0], name: d[1], look: d[3] || r[1], slip: d[4] ? true : r[2], tier: r[0], maker: r[3], code: r[4] + ' – ' + d[2], photo: d[5] || '' });
+  }); });
+  var SITE_BORDERS = [['pattern-persia-blue', 'Classic blue mosaic border', 'Alkorplan 3000 – Persia Blue'], ['pattern-persia-sand', 'Sand mosaic border', 'Alkorplan 3000 – Persia Sand'], ['pattern-bysance-blue', 'Pale blue mosaic border', 'Alkorplan 3000 – Bysance Blue'], ['aquadecor-cyrus-blue', 'Blue glass mosaic border', 'CGT Aquadecor – Cyrus Blue'], ['aquadecor-cyrus-santorini', 'Grey-green glass mosaic border', 'CGT Aquadecor – Cyrus Santorini'], ['aquadecor-cyrus-sand', 'Sand glass mosaic border', 'CGT Aquadecor – Cyrus Sand'], ['aquadecor-skyline-pearl', 'Teal and grey mosaic border', 'CGT Aquadecor – Skyline Pearl'], ['aquadecor-plaza', 'Midnight mosaic border', 'CGT Aquadecor – Plaza'], ['signature-3d-mosaic', 'Embossed blue mosaic border', 'CGT Signature – 3D Mosaic']];
+  var SITE_SUPPLY = [
+    ['tier-standard', 'Standard finishes', 'Plain colours, mosaics and glass-mosaic prints in a 1.5 mm reinforced membrane.', ['1.5 mm reinforced membrane']],
+    ['tier-premium', 'Premium finishes', 'Textured, stone and slate-tile finishes in a thicker reinforced membrane, anti-slip all over (DIN 51097 Category C).', ['Thicker reinforced membrane', 'Anti-slip all over']],
+    ['tier-luxury', 'Luxury finishes', 'Designer finishes printed, embossed and lacquered to look and feel like natural stone, concrete or ceramic, in a membrane up to 2 mm thick.', ['Up to 2 mm, the thickest membrane', 'Embossed designer finish']]
+  ];
   function siteGroups(extra){
+    var whenOf = function(t){ return extra && extra.when ? extra.when + ' ' + t : t; };
     return [
       group('Preparing your pool', 'A welded membrane is only as good as the surface beneath it, so we take the time to get the shell right.', 'locked', [
-        choice('Drain, strip and prepare the shell', 'We drain the pool safely and remove the old liner or finish, taking it all away. Then we prepare the shell for the membrane: high spots ground back, cracks and hollows filled, and the surface left smooth, clean and dry. We pressure test the accessible pipework and agree any repairs with you before we go on.', ['Old liner or finish removed and taken away', 'Shell repaired and smoothed', 'Pipework pressure tested'], { selected: true, image: LIB + 'life-family-garden-pool.jpg' })
+        choice('Drain, strip and prepare the shell', 'We drain the pool safely and remove the old liner or finish, taking it all away. Then we prepare the shell for the membrane: high spots ground back, cracks and hollows filled, and the surface left smooth, clean and dry. We pressure test the accessible pipework and agree any repairs with you before we go on.', ['Old liner or finish removed and taken away', 'Shell repaired and smoothed', 'Pipework pressure tested'], { selected: true, image: PHOTO + 'renovation-before-after.jpg' })
       ], Object.assign({ eyebrow: 'Included as standard', priceMode: 'full' }, WIDE1)),
-      group('Your membrane', 'Every range is a reinforced Renolit Alkorplan or CGT membrane, 1.5 to 2 mm thick, laid and welded in your pool by our installers. Fitting is included in each price. Choose a range, then your colours below.', 'single', [
-        choice('Renolit Plain 2000', 'Solid colours for a crisp, all-over finish, each with a matching anti-slip version for steps and ledges. Plain colours show the shell beneath, so it needs to be smooth.', ['1.5 mm reinforced membrane', '8 colours'], { image: SITE + 'plain2000-adriatic-blue.jpg', liner: 'range:plain' }),
-        choice('Renolit Pattern 3000', 'Classic mosaics and marbles. Marbles give a moving-water effect; regular mosaics look best in straight-sided pools.', ['1.5 mm reinforced membrane', '6 designs'], { image: SITE + 'pattern-persia-blue.jpg', liner: 'range:pattern' }),
-        choice('CGT Aquadecor', 'Rich glass-mosaic and stone-chip prints, from classic blue tiles to pearlescent finishes.', ['1.5 mm reinforced membrane', '10 designs'], { image: SITE + 'aquadecor-skyline-pearl.jpg', liner: 'range:aquadecor' }),
-        choice('Renolit Relief anti-slip', 'A textured finish that is anti-slip all over (DIN 51097 Category C), in eight colours, plus the Tiled designs with the look of large stone tiles.', ['1.8 to 2 mm, anti-slip throughout', '8 colours and 2 tiled designs'], { image: SITE + 'tiled-jade.jpg', liner: 'range:relief' }),
-        choice('CGT Aquasense natural stone', 'Embossed granite, slate and marble with a natural feel underfoot, anti-slip throughout. The Signature designs add slate and stone tiles.', ['1.8 mm, anti-slip throughout', '16 designs, made to order'], { image: SITE + 'aquasense-black-slate.jpg', liner: 'range:aquasense', selected: true, recommended: true }),
-        choice('Renolit Touch, Vogue, Alive and Ceramics', 'The most luxurious finishes: printed, embossed and engraved to look and feel like natural stone, designer interiors or ceramic mosaic, under the Alkorplan 3000 lacquer.', ['Up to 2 mm, the thickest membranes', '16 designs, most anti-slip'], { image: SITE + 'touch-elegance.jpg', liner: 'range:touch' })
-      ], { eyebrow: 'Your membrane', liner: 'style', columns: 3, style: { columns: 3, width: 'standard', radius: 14, spacing: 18, align: 'left' } }),
-      swatchGroup('Floor', 'Choose the floor from the range you picked. You can still look at every range below.', 'floor', siteSwatches('aquasense-black-slate')),
-      swatchGroup('Walls', 'Most pools match the floor. Contrasting walls work well too, such as a plain colour above a stone floor.', 'wall',
-        [choice('Same as the floor', 'The walls match the floor you have chosen.', [], { liner: 'match', selected: true, badge: 'Matches the floor' })].concat(siteSwatches(''))),
+      swatchGroup('Your finish', 'Choose one finish for your pool. Each shows its price level (Standard, Premium or Luxury), and the price for that level is shown below. Pick a look to narrow the list, and see the finish on the pool beside it or on a real pool lined in it.', 'floor',
+        SITE_FINISHES.map(function(d){ return finish(SITE, d, d.file === 'aquasense-black-slate' ? { selected: true, recommended: true } : {}); })),
       swatchGroup('Waterline border', 'A band of mosaic membrane welded in round the pool at the waterline. It frames the water and hides the waterline mark.', 'band',
         [choice('No border', 'The walls run up to the coping in one finish.', [], { liner: 'none', badge: 'None', selected: true })]
-          .concat(SITE_BORDERS.map(function(d){ return choice(d[1], '', [], { image: SITE + d[0] + '.jpg', liner: 'band', badge: 'Mosaic border' }); }))),
-      swatchGroup('Steps, seats and ledges', 'Steps and ledges can be finished in a certified anti-slip membrane. A contrasting colour makes each step edge easy to see.', 'steps',
-        [choice('Same as the floor', 'The steps match the floor you have chosen.', [], { liner: 'match', selected: true, badge: 'Matches the floor' })]
-          .concat(SITE_RANGES[3][3].slice(0, 8).map(function(d){ return choice(d[1], '', [], { image: SITE + d[0] + '.jpg', liner: 'anti-slip', badge: 'Anti-slip', slip: true }); }))),
-      group('Supply and installation', 'Everything to finish your pool is included in the price of your membrane.', 'locked', [
-        choice('Supplied, welded and finished by our installers', 'A protective geotextile underlay and perimeter fixing profile go in first. Then the membrane is laid, cut to fit and hot-air welded in place, round every step and corner, and each seam is sealed with liquid PVC. New liner fittings, faceplates and gaskets are fitted and the pool is filled and checked.', ['Geotextile underlay and fixing profile', 'Hot-air welded, every seam sealed', 'Liner fittings, faceplates and gaskets', 'Pool filled and checked'], { selected: true, image: SITE + 'photo-site-installer.jpg' })
-      ], Object.assign({ eyebrow: 'Included in your price', priceMode: 'included' }, WIDE1))
-    ].map(function(g){ return Object.assign(g, extra || {}); });
+          .concat(SITE_BORDERS.map(function(d){ return choice(d[1], '', [], { image: SITE + d[0] + '.jpg', liner: 'band', badge: 'Mosaic border', supplierSnapshot: d[2].indexOf('CGT') === 0 ? 'CGT' : 'Renolit Alkorplan', supplierSkuSnapshot: d[2] + ' (border)' }); }))),
+      swatchGroup('Walls', 'Most pools have the same finish on the floor and walls. Contrasting walls work well too, such as a plain colour above a stone floor.', 'wall',
+        [sameAs('walls')].concat(SITE_FINISHES.map(function(d){ return finish(SITE, d); }))),
+      swatchGroup('Steps, seats and ledges', 'Steps and ledges can be finished in a textured anti-slip membrane. A contrasting colour makes each step edge easy to see.', 'steps',
+        [sameAs('steps, seats and ledges')].concat(SITE_FINISHES.filter(function(d){ return d.look === 'textured'; }).map(function(d){ return finish(SITE, d, { liner: 'anti-slip', badge: 'Anti-slip' }); })))
+    ].concat(SITE_SUPPLY.map(function(t){
+      return group('Supply and installation: ' + t[1], t[2] + ' Supplied, welded in your pool and finished by our installers.', 'locked', [
+        choice('Supplied, welded and finished by our installers', 'A protective geotextile underlay and perimeter fixing profile go in first. Then the membrane is laid, cut to fit and hot-air welded in place, round every step and corner, and each seam is sealed with liquid PVC. New liner fittings, faceplates and gaskets are fitted and the pool is filled and checked.', t[3].concat(['Hot-air welded, every seam sealed', 'Liner fittings, faceplates and gaskets', 'Pool filled and checked']), { selected: true, image: PHOTO + 'steps-grey-curved.jpg' })
+      ], Object.assign({ eyebrow: 'Included in your price', priceMode: 'full', when: whenOf(t[0]) }, WIDE1));
+    })).map(function(g){ var w = g.when; Object.assign(g, extra || {}); if (w) g.when = w; return g; });
   }
-  function linerExtras(steps){
+  function linerExtras(){
     return group('Finishing touches', 'Optional extras that make the most of your new finish. Add any that suit you.', 'multi', [
       choice('Solar cover', 'A made-to-measure solar cover to keep heat in, cut evaporation and keep the new finish clean between swims.', ['Keeps heat in', 'Protects the new finish']),
       choice('Water balancing and start-up', 'We balance the water after the fill and leave the pool ready to swim, with the right levels from day one.', ['Balanced water from day one', 'Protects the new finish']),
       choice('New LED pool light', 'The best time to upgrade the lighting is while the pool is empty: we fit a new LED light and its liner fitting at the same time.', ['Fitted while the pool is empty', 'Low running cost'])
-    ].concat(steps ? [choice('Non-slip step finish', 'A non-slip finish on the steps where your pool has them.', ['Safer underfoot'])] : []), { eyebrow: 'Add to your pool' });
+    ], { eyebrow: 'Add to your pool' });
   }
   function linerPages(o){
     var pages = [
@@ -278,7 +235,7 @@
       page('timeline', 'How we reline your pool', { label: 'The work', heading: o.timelineHeading, intro: o.timelineIntro, steps: o.steps }),
       page('text', 'Good to know', o.goodToKnow),
       page('faqs', 'Questions and answers', { label: 'Questions', heading: 'Questions customers often ask', items: o.faqs }),
-      page('documents', 'Documents', { heading: 'Everything useful, kept with your proposal.', intro: o.documents }),
+      page('documents', 'Documents', { heading: 'Everything useful, kept with your proposal.', intro: 'Liner samples, the brochure and anything else useful for your pool.' }),
       page('terms', 'Terms', { label: 'Terms', heading: 'Our terms in plain words', body: 'Add your terms here: deposit, when the balance is due, what happens if the shell needs repairs, access and working hours, and how changes are agreed.' }),
       page('investment', 'Investment', { heading: 'Your investment, clearly set out', intro: 'Your current choices are reflected below. Prices include VAT and relate to this version of your proposal.' }),
       page('acceptance', 'Accept and sign', {})
@@ -292,25 +249,58 @@
       poolLayout: { shape: 'rectangle', length: 10, width: 4, shallowDepth: 1.1, deepDepth: 1.8, shallowLength: 3, slopeLength: 3, customPoints: [], components: [], notes: '' },
       mediaLibrary: [] };
   }
-  var SITE_ABOUT = { label: 'Welded in place', heading: 'What site lining is, and why it lasts', body: 'Site lining uses reinforced PVC membrane 1.5 to 2 mm thick, two to three times the thickness of a standard 0.75 mm bag liner. It is laid in your pool in widths, cut to fit and hot-air welded together on site, and every seam is sealed with liquid PVC.\n\n• A tailored, crease-free finish that follows every step, seat and corner\n• Suits almost any pool: concrete, render, steel, aluminium, timber or fibreglass\n• Lacquered surface for strong resistance to staining, fading and wear; UV stabilised and anti-microbial\n• Anti-slip ranges certified to DIN 51097 Category C for steps, seats and ledges\n• KSW and CE certified membranes from Renolit Alkorplan and CGT, made for home and commercial pools', image: SITE + 'photo-site-weld-closeup.jpg', side: 'right' };
+  var BAG_STEPS = [
+    { title: 'Accept and measure', text: 'Sign online, then we measure your pool precisely and order your liner.' },
+    { title: 'Test and drain', text: 'We pressure test the pipework, then drain the pool safely.' },
+    { title: 'Remove and inspect', text: 'The old liner comes out and we inspect the shell, agreeing any repairs with you.' },
+    { title: 'Underlay and liner', text: 'New deluxe underlay goes down, then the liner is fitted and vacuumed into place.' },
+    { title: 'Fittings and fill', text: 'Faceplates and seals go back on and the pool is filled.' },
+    { title: 'Ready to swim', text: 'We check everything, balance the water and hand the pool back to you.' }
+  ];
+  var SITE_ABOUT = { label: 'Welded in place', heading: 'What site lining is, and why it lasts', body: 'Site lining uses reinforced PVC membrane 1.5 to 2 mm thick, two to three times the thickness of a standard 0.75 mm bag liner. It is laid in your pool in widths, cut to fit and hot-air welded together on site, and every seam is sealed with liquid PVC.\n\n• A tailored, crease-free finish that follows every step, seat and corner\n• Suits almost any pool: concrete, render, steel, aluminium, timber or fibreglass\n• Lacquered surface for strong resistance to staining, fading and wear; UV stabilised and anti-microbial\n• Anti-slip finishes certified to DIN 51097 Category C for steps, seats and ledges\n• Certified membranes from leading European makers, made for home and commercial pools', image: SITE + 'photo-site-weld-closeup.jpg', side: 'right' };
   var SITE_FAQS = [
     { q: 'How is site lining different from a bag liner?', a: 'A bag liner is 0.75 mm vinyl made in a factory to your measurements and fitted in one piece. Site lining is 1.5 to 2 mm reinforced membrane laid and welded in your pool, so it fits every step and corner exactly, without creases, and is far tougher.' },
     { q: 'How long will it last?', a: 'Reinforced membrane is built for the long term. With balanced water and good care it typically lasts well beyond a standard liner, often 15 years or more.' },
     { q: 'Can it go over my steps and seats?', a: 'Yes. The membrane is welded round steps, seats and ledges, and these can be finished in a certified anti-slip membrane.' },
     { q: 'How long will the pool be out of use?', a: 'Usually three to five days on site, depending on the size and shape of the pool, plus the time to fill.' },
-    { q: 'Can I see the colours in real life?', a: 'Yes. We are happy to bring samples so you can see and feel the real membrane.' },
+    { q: 'Can I see the finishes in real life?', a: 'Yes. We are happy to bring samples so you can see and feel the real membrane.' },
     { q: 'What if the shell needs repairs?', a: 'We inspect it once the old finish is out. If anything needs doing we explain it, price it and agree it with you before we go on.' }
   ];
 
+  // "Bag liner replacement"
+  function bagLiner(){
+    n = 0; ns = 'BAGLINER';
+    var sections = bagGroups().concat([linerExtras()]);
+    var pages = linerPages({
+      letter: 'A new liner is the quickest way to make a pool feel brand new.\n\nThis proposal sets out how we will prepare your pool, the liner we would fit and exactly what it costs. Choose your design below and you will see it on a pool straight away, and on a real pool lined in that look. If you would like to see the real thing, we are happy to bring free samples.',
+      galleryHeading: 'A new liner changes everything', galleryIntro: 'Plain and calm, or patterned and bold: the liner sets the whole look of your pool.',
+      gallery: [PHOTO + 'pool-blue-infinity.jpg', LIB + 'photo-slate-liner-pool.jpg', PHOTO + 'pool-plain-adriatic-blue.jpg', PHOTO + 'pool-plain-sand.jpg', PHOTO + 'pool-plain-light-grey.jpg', PHOTO + 'pool-plain-white.jpg'],
+      aboutTitle: 'Your made-to-measure liner', about: { label: 'Made to measure', heading: 'A liner made for your pool', body: 'Your liner is made to measure from premium 0.75 mm (30 thou) vinyl and comes with a 10 year pro-rata guarantee on the seams and joins.\n\n• Lacquered surface protects against UV, staining and wear\n• Anti-microbial protection against biological growth and marking\n• Flexible, tough and resistant to tears and punctures\n• Smooth-seam welding for flatter, neater seams\n• Delivered rolled, not folded, so it goes in without creases from the box', image: LIB + 'photo-slate-liner-pool.jpg', side: 'right' },
+      timelineHeading: 'From measuring to swimming', timelineIntro: 'Most liner replacements take two to three days on site once the liner arrives. Liners are made to order and usually arrive within a few weeks of measuring.', steps: BAG_STEPS,
+      goodToKnow: { label: 'Good to know', heading: 'Getting the best from your new liner', body: 'Bag liners are made in the factory to your pool\'s measurements. They are very accurate, but they cannot match the precision of lining on site: a few millimetres\' difference across a pool can leave small creases. If you want a completely crease-free finish, ask us about site lining.\n\nPatterns may not line up exactly at the seams, and darker vinyls can show a fine lighter line along a weld. Both are normal and are not faults.\n\nColours look deeper once the pool is full. The pool shown in this proposal is a guide; ask us for free samples to see the real vinyl.\n\nWe fit liners when it is 10°C or warmer, so the vinyl stretches correctly.', image: PHOTO + 'pool-plain-adriatic-blue.jpg', side: 'left' },
+      faqs: [
+        { q: 'How long will my new liner last?', a: 'With balanced water and a cover between swims, a 0.75 mm liner typically lasts 10 to 15 years or more. It carries a 10 year pro-rata guarantee on the seams and joins.' },
+        { q: 'How long will the pool be out of use?', a: 'Usually two to three days on site, plus the time to fill. We agree the dates with you once your liner is ordered.' },
+        { q: 'Can I see the designs in real life?', a: 'Yes. Samples are free and we are happy to bring them to you.' },
+        { q: 'What if the shell needs repairs?', a: 'We inspect it once the old liner is out. If anything needs doing we explain it, price it and agree it with you before we go on.' },
+        { q: 'Do you need to measure the pool?', a: 'Yes, we measure precisely before ordering, so the liner is made for your pool.' }
+      ]
+    });
+    return linerStarter('QTPL-STARTER-BAG-LINER', 'Bag liner replacement', 'A visual brochure for a new made-to-measure liner: the customer chooses one design, an optional waterline border and different walls if they like, sees them on a 3D pool and on real lined pools, then preparation, supply and fitting, extras and signing. Add your prices, then choose Quote steps, Save as a template to keep them.', pages, sections,
+      ['A new liner, made to measure for your pool.', 'Your private proposal from Pool Bros: choose your design, see it on your pool, and know exactly what it costs.', PHOTO + 'pool-blue-infinity.jpg']);
+  }
+
+  // "Site lining": reinforced membrane laid and heat-welded in the pool, fitting included. The price is set per price
+  // level; only the level of the chosen finish is shown, priced and accepted (when: 'tier-…').
   function siteLiner(){
     n = 0; ns = 'SITELINER';
-    var sections = siteGroups().concat([linerExtras(false)]);
+    var sections = siteGroups().concat([linerExtras()]);
     var pages = linerPages({
-      letter: 'Site lining is the premium way to finish a pool. Instead of a liner made in a factory, a thick reinforced membrane is laid in your pool and heat-welded in place by our installers, so it follows every wall, step and corner exactly, with no creases.\n\nThis proposal sets out how we will prepare your pool, the membrane we would fit and exactly what it costs, with fitting included. Choose your range and colours below and you will see them together on your pool. We are happy to bring samples so you can see and feel the real membrane.',
-      galleryHeading: 'Crafted in your pool', galleryIntro: 'Every site-lined pool is finished by hand, in place, round every step and corner.',
-      gallery: [SITE + 'photo-site-welding-steps.jpg', SITE + 'photo-site-installer.jpg', LIB + 'life-evening-garden-pool.jpg', SITE + 'photo-site-weld-closeup.jpg'],
+      letter: 'Site lining is the premium way to finish a pool. Instead of a liner made in a factory, a thick reinforced membrane is laid in your pool and heat-welded in place by our installers, so it follows every wall, step and corner exactly, with no creases.\n\nThis proposal sets out how we will prepare your pool, the finish we would fit and exactly what it costs, with fitting included. Choose your finish below and you will see it on a pool straight away, and on a real pool lined in it. We are happy to bring samples so you can see and feel the real membrane.',
+      galleryHeading: 'Finished by hand, in your pool', galleryIntro: 'Every site-lined pool is welded in place, round every step and corner.',
+      gallery: [PHOTO + 'steps-green-stone.jpg', PHOTO + 'pool-white-arch.jpg', PHOTO + 'steps-grey-curved.jpg', PHOTO + 'pool-green-terrace.jpg', PHOTO + 'pool-elegance.jpg', PHOTO + 'pool-textured-adriatic-blue.jpg'],
       aboutTitle: 'What site lining is', about: SITE_ABOUT,
-      timelineHeading: 'From survey to swimming', timelineIntro: 'Site lining usually takes three to five days on site, depending on the size and shape of the pool and its steps. Stock membranes arrive quickly; made-to-order designs can take a few weeks.',
+      timelineHeading: 'From survey to swimming', timelineIntro: 'Site lining usually takes three to five days on site, depending on the size and shape of the pool and its steps. Stock membranes arrive quickly; made-to-order finishes can take a few weeks.',
       steps: [
         { title: 'Accept and survey', text: 'Sign online, then we survey the pool and order your membrane.' },
         { title: 'Drain and strip', text: 'We drain the pool safely and remove the old liner or finish.' },
@@ -320,27 +310,27 @@
         { title: 'Seal, fit and fill', text: 'Seams are sealed with liquid PVC, the fittings go back on and the pool is filled.' },
         { title: 'Ready to swim', text: 'We check everything, balance the water and hand the pool back to you.' }
       ],
-      goodToKnow: { label: 'Good to know', heading: 'Getting the best from your new membrane', body: 'A plain colour shows everything beneath it, so the shell must be smooth. Patterns and stone effects are more forgiving.\n\nRegular mosaics look striking but suit straight-sided pools best. On curved or awkward shapes, marbles, stone and random patterns flow better.\n\nWelded seams show as fine lines, sealed with colour-matched or clear liquid PVC. They are part of a site-lined finish, not a fault.\n\nColours look deeper under water. The drawing in this proposal is a guide; ask us for samples of the real membrane.\n\nSome designs are made to order, which can add to the lead time. We confirm dates when you accept.', image: LIB + 'life-evening-garden-pool.jpg', side: 'left' },
-      faqs: SITE_FAQS, documents: 'The Certikin on-site lining brochure and anything else useful for your pool.'
+      goodToKnow: { label: 'Good to know', heading: 'Getting the best from your new membrane', body: 'A plain colour shows everything beneath it, so the shell must be smooth. Patterns and stone finishes are more forgiving.\n\nRegular mosaics look striking but suit straight-sided pools best. On curved or awkward shapes, marbles, stone and random patterns flow better.\n\nWelded seams show as fine lines, sealed with colour-matched or clear liquid PVC. They are part of a site-lined finish, not a fault.\n\nColours look deeper under water. The pool shown in this proposal is a guide; ask us for samples of the real membrane.\n\nSome finishes are made to order, which can add to the lead time. We confirm dates when you accept.', image: PHOTO + 'steps-blue-stone.jpg', side: 'left' },
+      faqs: SITE_FAQS
     });
-    return linerStarter('QTPL-STARTER-SITE-LINER', 'Site lining', 'A visual brochure for a pool lined on site: preparation, membrane range, then floor, walls, waterline border and anti-slip steps chosen from real swatches and shown together on the pool, with fitting included. Add your prices, then choose Quote steps, Save as a template to keep them.', pages, sections,
-      ['A seamless finish, welded in place in your pool.', 'Your private proposal from Pool Bros: choose your membrane and colours, see them on your pool, and know exactly what it costs.', SITE + 'photo-site-welding-steps.jpg']);
+    return linerStarter('QTPL-STARTER-SITE-LINER', 'Site lining', 'A visual brochure for a pool lined on site: the customer chooses one finish (with its price level), an optional waterline border, different walls and anti-slip steps if they like, and sees them on a 3D pool and on real lined pools. Fitting is included; set a price for each level. Then choose Quote steps, Save as a template to keep them.', pages, sections,
+      ['A seamless finish, welded in place in your pool.', 'Your private proposal from Pool Bros: choose your finish, see it on your pool, and know exactly what it costs.', PHOTO + 'hero-curved-steps.jpg']);
   }
 
-  // v1.168 "Bag liner or site lining": both packages in one proposal. The customer chooses which (the group marked
-  // liner 'type'), and each package's groups carry when: 'type-bag' or 'type-site', so only the chosen one is shown,
-  // priced and accepted. Finishing touches are shared.
+  // "Bag liner or site lining": both packages in one proposal. The customer chooses which (the group marked liner
+  // 'type'), and each package's groups carry when: 'type-bag' or 'type-site', so only the chosen one is shown, priced
+  // and accepted. Finishing touches are shared.
   function linerChoice(){
     n = 0; ns = 'LINERCHOICE';
-    var type = group('Bag liner or site lining?', 'Two ways to reline your pool. Choose one to see its package, colours and price; you can switch as often as you like before you sign.', 'single', [
-      choice('Bag liner', 'A 0.75 mm Certikin liner, made to measure in the factory and fitted over a new underlay. The most economical way to make your pool look new.', ['0.75 mm vinyl, made to measure', '10 year pro-rata guarantee on the seams', 'Two to three days on site'], { image: LIB + 'photo-slate-liner-pool.jpg', liner: 'type-bag', selected: true }),
-      choice('Site lining', '1.5 to 2 mm reinforced membrane laid and heat-welded in your pool: crease-free, fitted round every step, with anti-slip finishes. The premium, longest-lasting finish.', ['Two to three times thicker', 'Crease-free, follows every step', 'Three to five days on site'], { image: SITE + 'photo-site-welding-steps.jpg', liner: 'type-site', badge: 'Premium finish' })
+    var type = group('Bag liner or site lining?', 'Two ways to reline your pool. Choose one to see its designs and price; you can switch as often as you like before you sign.', 'single', [
+      choice('Bag liner', 'A 0.75 mm liner, made to measure in the factory and fitted over a new underlay. The most economical way to make your pool look new.', ['0.75 mm vinyl, made to measure', '10 year pro-rata guarantee on the seams', 'Two to three days on site'], { image: LIB + 'photo-slate-liner-pool.jpg', liner: 'type-bag', selected: true }),
+      choice('Site lining', '1.5 to 2 mm reinforced membrane laid and heat-welded in your pool: crease-free, fitted round every step, with anti-slip finishes. The premium, longest-lasting finish.', ['Two to three times thicker', 'Crease-free, follows every step', 'Three to five days on site'], { image: PHOTO + 'steps-green-stone.jpg', liner: 'type-site', badge: 'Premium finish' })
     ], { eyebrow: 'Your choice', liner: 'type', priceMode: 'included', questions: true, columns: 2, style: { columns: 2, width: 'standard', radius: 14, spacing: 18, align: 'left' } });
-    var sections = [type].concat(bagGroups({ when: 'type-bag' }), siteGroups({ when: 'type-site' }), [linerExtras(false)]);
+    var sections = [type].concat(bagGroups({ when: 'type-bag' }), siteGroups({ when: 'type-site' }), [linerExtras()]);
     var pages = linerPages({
-      letter: 'There are two ways to reline your pool, and this proposal sets out both so you can choose. A bag liner is made in a factory to your pool\'s measurements and is the most economical. Site lining is a much thicker membrane welded in place in your pool: a tailored, crease-free finish that lasts longer.\n\nChoose one below and the proposal shows that package, its colours and its price. You can switch between them as often as you like before you sign, and we are happy to bring samples of both.',
-      galleryHeading: 'A new finish changes everything', galleryIntro: 'Plain and calm, or patterned and bold: the finish sets the whole look of your pool and garden.',
-      gallery: [LIB + 'life-family-garden-pool.jpg', SITE + 'photo-site-welding-steps.jpg', LIB + 'life-pool-ladder-lawn.jpg', SITE + 'photo-site-weld-closeup.jpg'],
+      letter: 'There are two ways to reline your pool, and this proposal sets out both so you can choose. A bag liner is made in a factory to your pool\'s measurements and is the most economical. Site lining is a much thicker membrane welded in place in your pool: a tailored, crease-free finish that lasts longer.\n\nChoose one below and the proposal shows its designs and its price, on a pool straight away. You can switch between them as often as you like before you sign, and we are happy to bring samples of both.',
+      galleryHeading: 'A new finish changes everything', galleryIntro: 'Plain and calm, or patterned and bold: the finish sets the whole look of your pool.',
+      gallery: [PHOTO + 'pool-blue-infinity.jpg', PHOTO + 'steps-green-stone.jpg', PHOTO + 'pool-plain-adriatic-blue.jpg', PHOTO + 'steps-grey-curved.jpg', PHOTO + 'pool-elegance.jpg', LIB + 'photo-slate-liner-pool.jpg'],
       aboutTitle: 'Bag liner or site lining', about: { label: 'Your two options', heading: 'Bag liner or site lining: the difference', body: 'Both give your pool a beautiful new finish. The difference is how they are made, how they fit and how long they last.\n\nBag liner\n• 0.75 mm vinyl, made in the factory to your pool\'s measurements\n• Fitted over a new underlay in two to three days\n• 10 year pro-rata guarantee on the seams\n• Small creases are possible, as it is made off site\n• The most economical way to reline\n\nSite lining\n• 1.5 to 2 mm reinforced membrane, two to three times thicker\n• Laid and heat-welded in your pool, so it fits every step and corner without creases\n• Anti-slip finishes for steps, seats and ledges\n• Fitting included; three to five days on site\n• The premium, longest-lasting finish', image: SITE + 'photo-site-weld-closeup.jpg', side: 'right' },
       timelineHeading: 'From measuring to swimming', timelineIntro: 'A bag liner takes two to three days on site; site lining three to five. Both are ordered once you accept, and we agree the dates with you.',
       steps: [
@@ -351,18 +341,17 @@
         { title: 'Fittings and fill', text: 'Faceplates and seals go back on and the pool is filled.' },
         { title: 'Ready to swim', text: 'We check everything, balance the water and hand the pool back to you.' }
       ],
-      goodToKnow: { label: 'Good to know', heading: 'Getting the best from your new finish', body: 'Bag liners are made in the factory to your pool\'s measurements. They are very accurate, but a few millimetres\' difference across a pool can leave small creases. Site lining is fitted in place, so it is crease-free.\n\nPatterns may not line up exactly at seams, and welded seams on site lining show as fine sealed lines. Both are normal and are not faults.\n\nColours look deeper under water. The drawing in this proposal is a guide; ask us for samples of the real vinyl.\n\nWe fit bag liners when it is 10°C or warmer, so the vinyl stretches correctly.', image: LIB + 'photo-slate-liner-pool.jpg', side: 'left' },
+      goodToKnow: { label: 'Good to know', heading: 'Getting the best from your new finish', body: 'Bag liners are made in the factory to your pool\'s measurements. They are very accurate, but a few millimetres\' difference across a pool can leave small creases. Site lining is fitted in place, so it is crease-free.\n\nPatterns may not line up exactly at seams, and welded seams on site lining show as fine sealed lines. Both are normal and are not faults.\n\nColours look deeper under water. The pool shown in this proposal is a guide; ask us for samples of the real thing.\n\nWe fit bag liners when it is 10°C or warmer, so the vinyl stretches correctly.', image: PHOTO + 'steps-blue-stone.jpg', side: 'left' },
       faqs: [
         SITE_FAQS[0],
         { q: 'Which lasts longer?', a: 'Site lining. A 0.75 mm bag liner typically lasts 10 to 15 years with good care; reinforced membrane is two to three times thicker and often lasts 15 years or more.' },
         { q: 'How long will the pool be out of use?', a: 'Two to three days on site for a bag liner, three to five for site lining, plus the time to fill.' },
-        { q: 'Can I see the colours in real life?', a: 'Yes. We are happy to bring samples of both so you can see and feel the real thing.' },
+        { q: 'Can I see the designs in real life?', a: 'Yes. We are happy to bring samples of both so you can see and feel the real thing.' },
         SITE_FAQS[5]
-      ],
-      documents: 'The Certikin bag liner and on-site lining brochures, and anything else useful for your pool.'
+      ]
     });
-    return linerStarter('QTPL-STARTER-LINER-CHOICE', 'Bag liner or site lining', 'Both ways to reline in one visual brochure: the customer chooses a bag liner or site lining and sees only that package, its swatches, drawing and price, and can switch before signing. Add your prices for both, then choose Quote steps, Save as a template to keep them.', pages, sections,
-      ['Your pool, relined: bag liner or site lining.', 'Your private proposal from Pool Bros: compare both ways to reline your pool, choose your colours, see them on your pool, and know exactly what each costs.', LIB + 'life-evening-garden-pool.jpg']);
+    return linerStarter('QTPL-STARTER-LINER-CHOICE', 'Bag liner or site lining', 'Both ways to reline in one visual brochure: the customer chooses a bag liner or site lining and sees only that package, its designs on a 3D pool and real lined pools, and its price, and can switch before signing. Add your prices for both, then choose Quote steps, Save as a template to keep them.', pages, sections,
+      ['Your pool, relined: bag liner or site lining.', 'Your private proposal from Pool Bros: compare both ways to reline your pool, choose your design, see it on your pool, and know exactly what each costs.', PHOTO + 'pool-white-arch.jpg']);
   }
 
   var cache = null;

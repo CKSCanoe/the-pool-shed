@@ -655,15 +655,38 @@ html body .pc-shell .pc-swatch-text small { font-size: 12px; color: var(--color-
   html body .pc-shell .pc-liner-designer { grid-template-columns: 1fr; gap: 20px; }
   html body .pc-shell .pc-liner-side { position: sticky; top: 64px; z-index: 3; }
   html body .pc-shell .pc-liner-preview figcaption { display: none; }
-  html body .pc-shell .pc-liner-stage { aspect-ratio: 16 / 7; }
+  html body .pc-shell .pc-liner-stage { aspect-ratio: 16 / 9; }
 }
 @media (max-width: 760px) {
   html body .pc-shell .pc-options.layout-swatches { grid-template-columns: repeat(3, 1fr) !important; gap: 10px; }
 }
 
 /* v1.168 Site lining: swatches from other membrane ranges stay tucked away until the customer asks to see every range. */
-html body .pc-shell .pc-liner-swatches:not(.show-all) .pc-swatch.is-other-range { display: none; }
+/* (v1.169: which swatches are tucked away is now worked out in the page script, marked .is-off) */
 html body .pc-shell .pc-liner-more { font: inherit; font-size: 14px; font-weight: 600; margin-top: 18px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
 html body .pc-shell .pc-liner-more span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--color-surface-subtle); color: var(--color-text-secondary); }
 html body .pc-shell .pc-liner-more:hover { border-color: var(--brand-grad-start); color: var(--color-action-primary); }
 html body .pc-shell .pc-liner-more:focus-visible { outline: 2px solid var(--color-action-focus); outline-offset: 2px; }
+
+/* v1.169 Liner preview: a 3D pool built from flat faces (drawn at 800 x 500, scaled to fit by --p3k), a photo of a real
+   pool in the chosen finish, look filters for long swatch lists, price levels on finishes, and tucked-away walls. */
+html body .pc-shell .pc-p3 { position: absolute; inset: 0; overflow: hidden; background: var(--color-surface-subtle); }
+html body .pc-shell .pc-p3-cam { position: absolute; left: var(--p3x, 0px); top: 50%; width: 800px; height: 500px; transform-origin: 0 0; transform: scale(var(--p3k, .6)) translateY(-50%); perspective: 1000px; perspective-origin: 50% 30%; }
+html body .pc-shell .pc-p3-world { position: absolute; left: 140px; top: -190px; width: 520px; height: 880px; transform-style: preserve-3d; transform-origin: 50% 50%; transform: translate3d(-6px, -30px, -620px) rotateX(60deg) rotateZ(-38deg); }
+html body .pc-shell .pc-p3-face { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; }
+html body .pc-shell .pc-liner-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; display: block; }
+html body .pc-shell .pc-liner-photo-cap { position: absolute; left: 12px; bottom: 12px; margin: 0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--color-text-primary); background: color-mix(in srgb, var(--color-surface-default) 88%, transparent); backdrop-filter: blur(6px); }
+html body .pc-shell .pc-liner-views { position: absolute; right: 12px; top: 12px; display: flex; padding: 3px; gap: 2px; border-radius: 999px; background: color-mix(in srgb, var(--color-surface-default) 88%, transparent); backdrop-filter: blur(6px); }
+html body .pc-shell .pc-liner-views button { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+html body .pc-shell .pc-liner-views button[aria-pressed="true"] { background: var(--color-action-primary); color: var(--color-text-inverse); }
+html body .pc-shell .pc-liner-views button:focus-visible { outline: 2px solid var(--color-action-focus); outline-offset: 2px; }
+html body .pc-shell .pc-liner-looks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+html body .pc-shell .pc-liner-looks button { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-surface-default); color: var(--color-text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+html body .pc-shell .pc-liner-looks button span { font-size: 12px; color: var(--color-text-muted); }
+html body .pc-shell .pc-liner-looks button[aria-pressed="true"] { border-color: var(--color-action-primary); background: var(--color-action-primary); color: var(--color-text-inverse); }
+html body .pc-shell .pc-liner-looks button[aria-pressed="true"] span { color: var(--color-text-inverse); }
+html body .pc-shell .pc-liner-looks button:focus-visible { outline: 2px solid var(--color-action-focus); outline-offset: 2px; }
+html body .pc-shell .pc-swatch.is-off { display: none; }
+html body .pc-shell .pc-swatch-tier { position: absolute; left: 6px; bottom: 6px; font-style: normal; font-size: 12px; font-weight: 700; line-height: 1; padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, var(--color-surface-default) 90%, transparent); color: var(--color-text-secondary); }
+html body .pc-shell .pc-swatch-tier.tier-2 { color: var(--color-action-primary); }
+html body .pc-shell .pc-swatch-tier.tier-3 { background: var(--color-shell); color: var(--color-shell-text); }
