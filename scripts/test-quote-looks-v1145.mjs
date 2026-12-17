@@ -53,8 +53,8 @@ assert.ok(eng.includes("brochure:o.brochure,gradient:o.gradient||'',clip:o.clip|
 
 // ---- editor
 const ed = read('public/quote-brochure-editor.js');
-assert.ok(ed.includes("'supplierSnapshot','benefits','gradient','clip'];"));
-assert.ok(ed.includes("const GROUP_KEYS=['title','intro','eyebrow','rule','priceMode','layout','columns','gradient'];"));
+assert.ok(ed.includes("'supplierSnapshot','benefits','gradient','clip'];")||ed.includes("'supplierSnapshot','benefits','gradient','clip','priceBy'")) // v1.172 adds price-by-size and compare keys after these;
+assert.ok(ed.includes("const GROUP_KEYS=['title','intro','eyebrow','rule','priceMode','layout','columns','gradient'];")||ed.includes("const GROUP_KEYS=['title','intro','eyebrow','rule','priceMode','layout','columns','gradient','leadTime','samples'];")) // v1.172 adds the delivery note and samples;
 assert.ok(ed.includes("['style','brandColour','headingFont','gradient'].includes(k[1])"), 'quote-wide default');
 assert.ok(ed.includes('String(value)!==L.gradientKey(value))return false'), 'only known looks are saved');
 assert.ok(ed.includes("if(String(value).trim()&&!(L&&L.clip(value)))return false"), 'only YouTube, Vimeo or uploaded clips are saved');

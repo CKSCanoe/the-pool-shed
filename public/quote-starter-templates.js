@@ -1,4 +1,4 @@
-/* Pool Shed v1.171.0 — Built-in starter templates for Quote Studio.
+/* Pool Shed v1.172.0 — Built-in starter templates for Quote Studio.
    "New pool build" is a complete customer brochure for an in-ground pool: cover, letter, about, the full
    specification as choice groups, layout, build stages, what is and is not included, questions, terms,
    investment and signing. Prices are left for you to set ("Make it yours" copies it into your own templates);
@@ -483,7 +483,30 @@
       poolLayout: { shape: 'rectangle', length: 10, width: 4, shallowDepth: 1.1, deepDepth: 1.8, shallowLength: 3, slopeLength: 3, customPoints: [], components: [], notes: '' }, mediaLibrary: [] };
   }
 
+  // v1.172 Helping customers decide. Package choices get side-by-side comparison rows (from the makers' brochures and
+  // this file's own descriptions); colour and finish groups offer samples; the cover and liner choices say they are made
+  // to measure; the automatic covers are set to be priced per m² of water, which only applies once a rate is typed.
+  var COMPARE = {
+    manual: 'Opens and closes: By hand, on a roller\nSafety cover: No\nKeeps the heat in: Yes, insulated\nLooks: A floating foam cover\nPrice: The most economical',
+    safety: 'Opens and closes: Key switch, in under a minute\nSafety cover: Yes: keeps children and pets out when closed (NF P90-308)\nKeeps the heat in: Up to 70% less heating\nLooks: Fabric in 10 colours\nHidden away: Guides under the coping, roller in a pit\nWarranty: Mechanism 20 years, fabric 7 years',
+    slatted: 'Opens and closes: Key switch\nSafety cover: Only with straps, an end-wall lock and a safety ledge\nKeeps the heat in: Up to 70% energy saving\nLooks: 13 slat colours, including see-through and solar\nHidden away: Below the floor, in the end wall or under a bench\nWarranty: Slats 5 years (PVC) or 7 years (polycarbonate)',
+    'type-bag': 'Material: 0.75 mm vinyl\nHow it fits: Made in the factory to your measurements\nCreases: Small creases are possible\nTime on site: Two to three days\nLasts: Typically 10 to 15 years with good care\nGuarantee: 10 year pro-rata on the seams',
+    'type-site': 'Material: 1.5 to 2 mm reinforced membrane\nHow it fits: Laid and heat-welded in your pool\nCreases: Crease-free, follows every step\nTime on site: Three to five days\nLasts: Often 15 years or more\nAnti-slip: Anti-slip finishes for steps and ledges'
+  };
+  function decide(t){
+    (t.sections || []).forEach(function(s){
+      if (s.layout === 'swatches' && (s.cover || s.liner)) s.samples = true;
+      if (s.cover === 'type' || s.liner === 'type' || (t.id === 'QTPL-STARTER-BAG-LINER' && s.liner === 'floor')) s.leadTime = 'Made to measure for your pool, after we measure it.';
+      (s.options || []).forEach(function(o){
+        var k = s.cover === 'type' ? o.cover : s.liner === 'type' ? o.liner : '';
+        if (k && COMPARE[k]) o.compare = COMPARE[k];
+        if (s.cover === 'type' && (o.cover === 'safety' || o.cover === 'slatted')) o.priceBy = 'area';
+      });
+    });
+    return t;
+  }
+
   var cache = null;
-  function list(){ if (!cache) cache = [poolBuild(), bagLiner(), siteLiner(), linerChoice(), poolCover()]; return JSON.parse(JSON.stringify(cache)); }
+  function list(){ if (!cache) cache = [poolBuild(), bagLiner(), siteLiner(), linerChoice(), poolCover()].map(decide); return JSON.parse(JSON.stringify(cache)); }
   global.PoolShedQuoteStarters = Object.freeze({ list: list, isStarter: function(t){ return !!(t && t.builtIn); } });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

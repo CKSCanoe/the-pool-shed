@@ -238,7 +238,27 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Automatic pool covers: Coverstar and Roldeck, on a 3D pool · v1.171.0 · ready to release
+## Quotes that close: prices by pool size, nudges, lost reasons, a report, compare and more · v1.172.0 · ready to release
+
+Owner (17 Dec 2026), after v1.171 was merged: "merged now implement the ideas and is there any more". Built from docs/QUOTE-SYSTEM-IDEAS.md; the ideas that need server work are left for a later release, and the doc now lists more ideas. The v1.171 "deployed" notes are folded into this branch.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| QC1 | Price by the pool size: a choice can be priced per m² of water, per metre round, per metre of length or width, plus a fixed part. The price follows the pool's measurements and the customer sees "Priced for your pool: 40 m² of water"; the rate stays with staff; accepted quotes are never repriced. The cover starters price the two automatic covers per m² (rates start empty) | **New · Tested** | `test-quote-ideas-v1172`; real browser: the Design editor box, the price field and the summary update as you type |
+| QC2 | Quote checks warn staff about cover choices that don't go together (the same checks the customer sees) | **New · Tested** | Source test: a slatted cover without straps, Easy Cover over 12 x 6 m |
+| QC3 | Mark as lost, with a reason and a team note (Quote steps menu or the quote header); Reopen puts it back as it was | **New · Tested** | Source test and real browser |
+| QC4 | New Report tab: win rate, value sent, won and still open, days from sending to signing, by template, by person, why quotes were lost, and what customers choose on won quotes, for 30 days, 90 days, a year or all time | **New · Tested** | Source test (counts and values) and real browser |
+| QC5 | Needs a nudge (Engagement): open quotes that need a call today, most urgent first, with why and what the customer looked at in plain words; "Extend 14 days" on quotes about to run out. In-app only, no emails | **New · Tested** | Source test and real browser |
+| QC6 | Start a new quote from a past quote: the New quote form lists past quotes (won first) under the templates; the copy is a fresh draft for the chosen customer | **New · Tested** | Source test and real browser |
+| QC7 | Customer page: Compare side by side (floating, Coverstar or Roldeck covers in the cover and pool build starters; bag liner or site lining in the liner choice starter) with prices and their choice marked; scrolls inside its box on a phone | **New · Tested** | Real browser, desktop and phone |
+| QC8 | Customer page: "Send me samples" on colour groups opens a question with the colour filled in | **New · Tested** | Real browser |
+| QC9 | Customer page: "What could a cover save you?" calculator under a safety or slatted cover: up to 70% of heating, and the payback on the cover as chosen, with the "up to" figures explained | **New · Tested** | Real browser |
+| QC10 | Customer page: a delivery note under a group title ("Made to measure for your pool, after we measure it." on covers and liners) and "Prices held until …" on the bar with the total in the last week | **New · Tested** | Real browser |
+| QC11 | App release | **Ready to release** | Build gate and production-style build green; quote browser suites green |
+
+---
+
+## Automatic pool covers: Coverstar and Roldeck, on a 3D pool · v1.171.0 · deployed
 
 Owner (17 Dec 2026), with the Coverstar 2023 and Roldeck 2026 brochures: "also set up these on the quote for options too and make sure its the best way possible and after go through the quote system … give me a list of ideas to improve and add to it". Owner's choice: show the maker names to customers. No database change.
 
@@ -254,7 +274,7 @@ Owner (17 Dec 2026), with the Coverstar 2023 and Roldeck 2026 brochures: "also s
 | PC8 | Quote Studio "Show this section" can use the cover choice as well as the liner choice | **New · Tested** | Source test |
 | PC9 | Quote system review and ideas: docs/QUOTE-SYSTEM-IDEAS.md | **New** | Compared with Qwilr, PandaDoc, Proposify, Better Proposals, Salesforce CPQ, ServiceTitan, Jobber, Buildertrend, Houzz Pro and Pool Studio |
 | PC10 | The v1.170 delete-quote source test now runs in every build | **Fixed** | `scripts/build.sh` |
-| PC11 | App release | **Ready** | Build gate passes; browser suites v1171 (30), v1170 (19), v1169 (63), v1149 (69), v1148, v1157 extras (33) and investment (20), v1163 and v1145 all pass |
+| PC11 | App release | **Deployed · verified on live** 17 Dec 2026 via PR #183 (`c1bf293`; live cache `pool-shed-v1.171.0-pool-covers`, GitHub build and Vercel green) | check-live: all 455 files match; signed-out API refused (401); cover pictures on live identical to the build |
 
 ## Delete a quote made by mistake · v1.170.0 · deployed
 
