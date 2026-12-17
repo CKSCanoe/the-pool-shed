@@ -690,3 +690,45 @@ html body .pc-shell .pc-swatch.is-off { display: none; }
 html body .pc-shell .pc-swatch-tier { position: absolute; left: 6px; bottom: 6px; font-style: normal; font-size: 12px; font-weight: 700; line-height: 1; padding: 4px 8px; border-radius: 999px; background: color-mix(in srgb, var(--color-surface-default) 90%, transparent); color: var(--color-text-secondary); }
 html body .pc-shell .pc-swatch-tier.tier-2 { color: var(--color-action-primary); }
 html body .pc-shell .pc-swatch-tier.tier-3 { background: var(--color-shell); color: var(--color-shell-text); }
+
+/* v1.172 Helping customers decide: compare side by side, samples, cover savings, delivery note, priced for your pool, prices held until. */
+html body .pc-shell .pc-lead-time { display: inline-block; justify-self: start; align-self: start; width: fit-content; max-width: 100%; margin: 10px 0 0; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--color-surface-subtle); color: var(--color-text-secondary); border: 1px solid var(--color-border-subtle); }
+html body .pc-shell .pc-option-price .pc-sized { display: block; margin-top: 4px; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--color-text-muted); }
+html body .pc-shell .pc-compare { margin-top: 22px; border: 1px solid var(--color-border-default); border-radius: 14px; background: var(--color-surface-default); }
+html body .pc-shell .pc-compare > summary { cursor: pointer; padding: 14px 18px; font-size: 15px; font-weight: 700; color: var(--color-action-primary); list-style: none; }
+html body .pc-shell .pc-compare > summary::-webkit-details-marker { display: none; }
+html body .pc-shell .pc-compare > summary::after { content: ' ▾'; }
+html body .pc-shell .pc-compare[open] > summary::after { content: ' ▴'; }
+html body .pc-shell .pc-compare > summary:focus-visible { outline: 2px solid var(--color-action-focus); outline-offset: 2px; border-radius: 12px; }
+html body .pc-shell .pc-compare-scroll { overflow-x: auto; padding: 0 18px 16px; }
+html body .pc-shell .pc-compare table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 420px; }
+html body .pc-shell .pc-compare th, html body .pc-shell .pc-compare td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--color-border-subtle); color: var(--color-text-primary); }
+html body .pc-shell .pc-compare thead th { font-size: 14px; font-weight: 700; }
+html body .pc-shell .pc-compare thead th small { display: block; font-size: 12px; font-weight: 600; color: var(--color-action-primary); }
+html body .pc-shell .pc-compare tbody th { font-weight: 600; color: var(--color-text-secondary); width: 28%; }
+html body .pc-shell .pc-compare .now { background: var(--color-surface-subtle); }
+html body .pc-shell .pc-compare .pc-compare-price td { font-weight: 700; }
+html body .pc-shell .pc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html body .pc-shell .pc-samples { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 18px; border-radius: 14px; background: var(--color-surface-subtle); border: 1px solid var(--color-border-subtle); }
+html body .pc-shell .pc-samples p { margin: 0; flex: 1 1 260px; font-size: 14px; color: var(--color-text-secondary); }
+html body .pc-shell .pc-samples-btn { border: 1px solid var(--color-action-primary); background: var(--color-surface-default); color: var(--color-action-primary); border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+html body .pc-shell .pc-samples-btn:hover { background: var(--color-hover-surface); }
+html body .pc-shell .pc-samples-btn:focus-visible { outline: 2px solid var(--color-action-focus); outline-offset: 2px; }
+html body .pc-shell .pc-savings { margin-top: 22px; padding: 20px 22px; border-radius: 16px; background: var(--color-surface-default); border: 1px solid var(--color-border-default); max-width: 720px; }
+html body .pc-shell .pc-savings h3 { margin: 0 0 10px; font-size: 20px; color: var(--color-text-primary); }
+html body .pc-shell .pc-savings label { display: block; font-size: 14px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 6px; }
+html body .pc-shell .pc-savings input { width: 100%; max-width: 260px; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--color-border-strong); background: var(--color-surface-default); color: var(--color-text-primary); }
+html body .pc-shell .pc-savings input:focus-visible { outline: 2px solid var(--color-action-focus); outline-offset: 2px; }
+html body .pc-shell .pc-savings-out { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--color-text-primary); }
+html body .pc-shell .pc-savings-out b { color: var(--color-status-success-text); }
+html body .pc-shell .pc-savings-note { margin: 10px 0 0; font-size: 12px; color: var(--color-text-muted); }
+html body .pc-shell .pc-expiry { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--color-status-attention); }
+/* v1.172: "Prices held until" stays on the bar on tablets and phones, where the rest of the summary is hidden. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  html body .pc-shell .pc-project-bar .left span.pc-expiry { display: block; }
+}
+@media (max-width: 760px) {
+  html body .pc-shell .pc-project-bar .left:has(.pc-expiry) { display: block; flex: 1 1 100%; order: -1; }
+  html body .pc-shell .pc-project-bar .left:has(.pc-expiry) b,
+  html body .pc-shell .pc-project-bar .left:has(.pc-expiry) #pcSelectionSummary { display: none; }
+}

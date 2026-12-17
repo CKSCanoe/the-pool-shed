@@ -6,6 +6,16 @@ Where we already lead: few of those tools combine a branded brochure, a live 3D 
 
 Ideas are grouped by part of the system and marked **Effort**: S (a day or less), M (a few days), L (a release of its own). Courier labels, pay-now links, invoice and shipped emails, and Xero are on hold and are not repeated here.
 
+## Done in v1.172 (Quotes that close)
+
+- Prices that follow the pool's size (per m², per metre round, length or width, plus a fixed part).
+- Needs a nudge, with what the customer looked at in plain words, and Extend 14 days.
+- Mark as lost with a reason, Reopen, and the Report tab (win rate, values, days to sign, by template and person, why lost, what customers choose).
+- Compare side by side, Send me samples, the cover savings calculator, the made-to-measure note and "Prices held until".
+- Cover clashes in Quote checks, and Start from a past quote.
+
+Still to do from the list below: share with a partner, save a favourite, quantities the customer can change, revised total after changes, handover pack, quick ballpark, site survey on a phone, good/better/best in one click and supplier price lists.
+
 ## Top five to do next
 
 1. **Prices that follow the pool's size.** Covers, liners and site lining are all priced by size. Today staff type each price by hand. Add price rules ("£ per m² of water", "£ per metre of perimeter", "£ fixed + £ per m²") to any choice, worked out from the pool layout the quote already holds. This is the "price rules" idea from Salesforce CPQ, made for pools. **M**
@@ -44,6 +54,17 @@ Ideas are grouped by part of the system and marked **Effort**: S (a day or less)
 ## Speed
 
 - **Quick ballpark.** Response time is one of the strongest predictors of winning a job; vendor research says firms that reply fastest book far more estimates. Add a "ballpark" quote: one screen of type, size and finish, which gives a price range and a short brochure the same day, with the full proposal after the survey. **M**
+
+## More ideas (added with v1.172)
+
+- **Ask for the reason when a customer declines.** The customer's own Decline button could offer the same short reasons as Mark as lost, so the Report fills itself. **S**
+- **"Still thinking?" note on the customer page.** After 7 quiet days, the proposal opens with a short line from the salesperson and a "Book a call back" button that drops a request into Questions. **S**
+- **Call list on My Hub.** Show the top three "Needs a nudge" quotes on each person's Hub each morning, with Mark as called. **S**
+- **Price rules for liners and fitting.** Use the new price-by-size on bag liners (per m² of floor and walls, using the depths) and on site lining labour, so a reline quote prices itself from three measurements. **M**
+- **Template win rates beside "Start from".** Show each template's win rate in the New quote form so the team starts from what wins. **S**
+- **Minimum price and rounding.** A floor price per choice and rounding to the nearest £10 or £50, so a small pool never prices below cost. **S**
+- **Seasonal offer end date.** An optional offer ("Order by 31 March for April fitting") shown beside "Prices held until". **S**
+- **Photo of the customer's own pool in the 3D view.** Let staff upload the site-survey photo as the background behind the cover or liner preview. **M**
 
 ## Covers: what was decided in v1.171
 

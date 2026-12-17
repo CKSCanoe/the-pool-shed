@@ -629,3 +629,17 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 #screen-quotes .qs-delete-modal .qs-modal-body{display:grid;gap:12px}
 #screen-quotes .qs-delete-modal .qs-help{margin:0}
 #screen-quotes .qs-row-actions{flex-wrap:nowrap;gap:6px;justify-content:flex-end}
+
+/* v1.172 Quote report, nudges and price by pool size. */
+.qs-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.qs-kpi { padding: 14px 16px; border-radius: var(--radius-md, 12px); background: var(--color-surface-default); border: 1px solid var(--color-border-default); display: grid; gap: 4px; }
+.qs-kpi small { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-muted); }
+.qs-kpi strong { font-size: 24px; color: var(--color-text-primary); }
+.qs-kpi span { font-size: 12px; color: var(--color-text-secondary); }
+.qs-nudges td small { display: block; margin-top: 4px; color: var(--color-text-secondary); }
+.qs-nudges td .qs-btn { margin: 2px 4px 2px 0; }
+.be-size { margin: 8px 0; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--color-border-default); }
+.be-size > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+.qs-report-periods { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.qs-report-periods span { font-size: 13px; font-weight: 600; color: var(--color-text-secondary); margin-right: 4px; }
+.qs-nudges td:first-child b { white-space: nowrap; }
