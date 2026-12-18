@@ -185,9 +185,13 @@ const cvHex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
 function cvA(hex,a){const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
 function cvShade(hex){const n=parseInt(hex.slice(1),16),f=c=>Math.round(c*.8);return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')'}
 function coverPick(part){const s=(proposal.sections||[]).find(x=>x.cover===part&&sectionShown(x));if(!s)return null;return {section:s,option:(s.options||[]).find(x=>isSelected(s,x))||null}}
+// v1.174 Aquadeck and HeatForm fittings are drawn like the nearest Roldeck one; their own size limits are checked below.
+const FIT_DRAW={'aq-top':'above','aq-edge':'above','aq-corner':'bench','aq-niche':'letterbox','aq-wall':'cave','aq-floor':'floor','aq-lounger':'bench','aq-terrace':'bench','tidal-simple':'','tidal-bench':'bench','tidal-beach':'floor','tidal-classic':'floor','tidal-cave':'cave','wave':'above','wave-solar':'above-solar'};
+const fitDraw=k=>Object.prototype.hasOwnProperty.call(FIT_DRAW,k)?FIT_DRAW[k]:k;
+function coverOffered(k){return (proposal.sections||[]).some(s=>s.cover==='extras'&&sectionShown(s)&&(s.options||[]).some(o=>o.visible!==false&&o.cover==='extra:'+k))}
 function coverExtras(){const out=new Set();(proposal.sections||[]).filter(s=>s.cover==='extras'&&sectionShown(s)).forEach(s=>(s.options||[]).forEach(o=>{if(isSelected(s,o))out.add(String(o.cover||'').replace('extra:',''))}));return out}
 function coverParts(){const p=k=>{const r=coverPick(k);return r&&r.option},to=p('type'),co=p('colour'),fo=p('fit'),lo=p('lid'),dO=p('deck'),po=p('panel'),cs=String(co&&co.cover||'').split(':'),type=to?String(to.cover||''):'';
- return {type,typeOption:to,colour:co,kind:cs[0]||'',hex:cvHex(cs[1])||'#6b7a86',mat:cs[2]||'',fitOption:fo,fit:fo?String(fo.cover||'').replace('fit:',''):'',lidOption:lo,lid:lo?String(lo.cover||'').replace('lid:',''):'',deck:dO,deckImg:dO?mediaUrl(dO.image):'',panelOption:po,panel:cvHex(String(po&&po.cover||'').replace('panel:',''))||'#f3f6f7',extras:coverExtras(),has:type==='safety'||type==='slatted'}}
+ return {type,typeOption:to,colour:co,kind:cs[0]||'',hex:cvHex(cs[1])||'#6b7a86',mat:cs[2]||'',fitOption:fo,fit:fo?String(fo.cover||'').replace('fit:',''):'',draw:fo?fitDraw(String(fo.cover||'').replace('fit:','')):'',maker:to?String(to.tier||''):'',lidOption:lo,lid:lo?String(lo.cover||'').replace('lid:',''):'',deck:dO,deckImg:dO?mediaUrl(dO.image):'',panelOption:po,panel:cvHex(String(po&&po.cover||'').replace('panel:',''))||'#f3f6f7',extras:coverExtras(),has:type==='safety'||type==='slatted'}}
 // The cover's surface: fabric with webbing down both sides and soft folds; slats 60 mm across (about 6 px here), solid,
 // see-through or solar (dark backing under a clear top). Slats are drawn a little wider than life so they read on screen.
 function coverSkin(x){if(x.type!=='slatted')return 'background-color:'+x.hex+';background-image:linear-gradient(90deg,rgba(0,0,0,.30) 0 11px,rgba(255,255,255,.14) 11px 13px,transparent 13px calc(100% - 13px),rgba(255,255,255,.14) calc(100% - 13px) calc(100% - 11px),rgba(0,0,0,.30) calc(100% - 11px)),radial-gradient(ellipse 140px 26px at 30% 40%,rgba(255,255,255,.07),transparent),radial-gradient(ellipse 180px 30px at 70% 75%,rgba(0,0,0,.07),transparent),linear-gradient(180deg,rgba(0,0,0,.14),rgba(255,255,255,.12));';
@@ -197,22 +201,27 @@ function coverFaces(x){const {W,L,D}=P3,C=28,frac=coverState==='closed'?1:coverS
  if(edge>0)h+=p3Face([0,0,-4],[1,0,0],[0,1,0],W,edge,coverSkin(x),' data-p3="cover"');
  if(edge>0&&!slat&&!x.extras.has('hidden-edge'))h+=p3Face([-2,edge-8,-1],[1,0,0],[0,1,0],W+4,9,metal,' data-p3="edge"');
  if(!slat&&['pit','deck'].includes(x.fit))h+=p3Face([-12,-C,1.4],[1,0,0],[0,1,0],9,L+C,metal,' data-p3="guide"')+p3Face([W+3,-C,1.4],[1,0,0],[0,1,0],9,L+C,metal,' data-p3="guide"');
- const above=slat?['above','above-solar'].includes(x.fit):['deck','underguide'].includes(x.fit);
+ const above=slat?['above','above-solar'].includes(x.draw):['deck','underguide'].includes(x.fit);
  if(above){const R=slat?40:28,y0=-C-12-R,cw=slat?30:46,ch=R+(slat?24:12),cd=R+22,con='background:linear-gradient(180deg,'+(slat?x.panel+','+cvShade(x.panel):'#ffffff,#d9dee2')+');';
   h+=p3Face([-18,y0,R],[1,0,0],[0,1,0],W+36,R,coverRoll(x),' data-p3="roller"')+p3Face([-18,y0+R,R],[1,0,0],[0,0,-1],W+36,R,coverRoll(x),' data-p3="roller"');
   [-18-cw,W+18].forEach(x0=>{h+=p3Face([x0,y0-11,ch],[1,0,0],[0,1,0],cw,cd,con,' data-p3="console"')+p3Face([x0,y0-11+cd,ch],[1,0,0],[0,0,-1],cw,ch,con,' data-p3="console"')});
-  if(x.fit==='above-solar')h+=p3Face([-20-cw,y0-9,ch+.6],[1,0,0],[0,1,0],cw+4,cd-4,'background-color:#1d3a63;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 1px,transparent 1px 8px),linear-gradient(135deg,#2c5487,#16304f);',' data-p3="solar"')}
- else{if(!slat||x.fit==='letterbox'){const lid=x.lid==='deck'&&x.deckImg?'background-color:#8b8f90;background-image:url("'+p3U(x.deckImg)+'");background-size:90px 90px;':x.lid==='tray'?'background-color:#e5dfd3;background-image:linear-gradient(90deg,rgba(80,60,30,.16) 1.5px,transparent 1.5px);background-size:100px 100%;box-shadow:inset 0 0 0 2px rgba(80,70,50,.18);':'background-color:#c9d0d4;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 70px),linear-gradient(180deg,#f2f4f5,#aab3b9);';
+  if(x.draw==='above-solar')h+=p3Face([-20-cw,y0-9,ch+.6],[1,0,0],[0,1,0],cw+4,cd-4,'background-color:#1d3a63;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 1px,transparent 1px 8px),linear-gradient(135deg,#2c5487,#16304f);',' data-p3="solar"')}
+ else{if(!slat||x.draw==='letterbox'){const lid=x.lid==='deck'&&x.deckImg?'background-color:#8b8f90;background-image:url("'+p3U(x.deckImg)+'");background-size:90px 90px;':x.lid==='tray'?'background-color:#e5dfd3;background-image:linear-gradient(90deg,rgba(80,60,30,.16) 1.5px,transparent 1.5px);background-size:100px 100%;box-shadow:inset 0 0 0 2px rgba(80,70,50,.18);':'background-color:#c9d0d4;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 70px),linear-gradient(180deg,#f2f4f5,#aab3b9);';
    h+=p3Face([-10,-C-96,1],[1,0,0],[0,1,0],W+20,92,lid,' data-p3="lid"')}
   if(slat){const pn='background:linear-gradient(180deg,'+x.panel+','+cvShade(x.panel)+');';
-   if(x.fit==='bench')h+=p3Face([0,0,-26],[1,0,0],[0,1,0],W,74,pn,' data-p3="panel"')+p3Face([0,74,-26],[1,0,0],[0,0,-1],W,D-60,pn,' data-p3="panel"');
-   else if(x.fit==='cave')h+=p3Face([0,1.5,-12],[1,0,0],[0,0,-1],W,96,pn,' data-p3="panel"');
-   else if(x.fit==='floor')h+=p3Face([0,0,-12],[1,0,0],[0,1,0],W,70,pn,' data-p3="panel"')+p3Face([0,70,-12],[1,0,0],[0,0,-1],W,D-12,pn,' data-p3="panel"');
-   else if(x.fit==='letterbox')h+=p3Face([0,1,-1],[1,0,0],[0,0,-1],W,9,'background:#22303a;',' data-p3="slot"')}}
+   if(x.draw==='bench')h+=p3Face([0,0,-26],[1,0,0],[0,1,0],W,74,pn,' data-p3="panel"')+p3Face([0,74,-26],[1,0,0],[0,0,-1],W,D-60,pn,' data-p3="panel"');
+   else if(x.draw==='cave')h+=p3Face([0,1.5,-12],[1,0,0],[0,0,-1],W,96,pn,' data-p3="panel"');
+   else if(x.draw==='floor')h+=p3Face([0,0,-12],[1,0,0],[0,1,0],W,70,pn,' data-p3="panel"')+p3Face([0,70,-12],[1,0,0],[0,0,-1],W,D-12,pn,' data-p3="panel"');
+   else if(x.draw==='letterbox')h+=p3Face([0,1,-1],[1,0,0],[0,0,-1],W,9,'background:#22303a;',' data-p3="slot"')}}
  return h}
 function coverLabel(x){return 'A pool with a '+(x.typeOption?x.typeOption.title:'cover')+(x.colour?' in '+x.colour.title:'')+(x.fitOption?', '+x.fitOption.title.toLowerCase():'')+', '+(coverState==='closed'?'closed':coverState==='open'?'open':'half open')}
 function coverHints(x){const out=[],L=proposal.poolLayout||{},len=Number(L.length||0),wid=Number(L.width||0),easy=['above','above-solar'].includes(x.fit);
- if(x.type==='slatted'&&!x.extras.has('straps'))out.push('A slatted cover is not a safety cover on its own. If children or pets will be near the pool, add safety straps and an end-wall lock, with a safety ledge in the pool.');
+ if(x.type==='slatted'&&!x.extras.has('straps'))out.push(coverOffered('straps')?'A slatted cover is not a safety cover on its own. If children or pets will be near the pool, add safety straps and an end-wall lock, with a safety ledge in the pool.':'A slatted cover is not a safety cover. Keep children and pets away from the pool when it is closed, and never let anyone walk on it.');
+ if(x.type==='slatted'&&['wave','wave-solar'].includes(x.fit)&&(len>12||wid>6))out.push('The freestanding Wave suits pools up to 12 x 6 m, and this pool is '+len+' x '+wid+' m. We will suggest another way of fitting it.');
+ if(x.type==='slatted'&&x.fit==='aq-edge'&&(len>15||wid>6))out.push('The Edge suits pools up to 15 x 6 m, and this pool is '+len+' x '+wid+' m. We will suggest another way of fitting it.');
+ if(x.type==='slatted'&&x.maker==='cover-aquadeck'&&wid>7)out.push('Aquadeck slats suit covers up to 7 m wide, and this pool is '+wid+' m wide. We will talk you through the options.');
+ if(x.type==='slatted'&&x.extras.has('edge-light')&&x.fit!=='aq-edge')out.push('Lighting for The Edge goes with The Edge. Choose The Edge, or leave the lighting out.');
+ if(x.type==='slatted'&&x.extras.has('stand-light')&&!['wave','wave-solar'].includes(x.fit))out.push('Lighting in both end stands goes with the Wave. Choose the Wave, or leave the lighting out.');
  if(x.type==='slatted'&&easy&&x.mat==='pvcx')out.push('The freestanding Easy Cover comes with white, grey or cream PVC slats, or any polycarbonate slat. Choose one of those, or another way of fitting it.');
  if(x.type==='slatted'&&easy&&(len>12||wid>6))out.push('The freestanding Easy Cover suits pools up to 12 x 6 m, and this pool is '+len+' x '+wid+' m. We will suggest another way of fitting it.');
  if(x.type==='safety'&&x.fit==='coping'&&L.shape&&L.shape!=='rectangle')out.push('Guides hidden under the coping need a rectangular pool. For a shaped pool, the under-guide track or a roller on the paving suits better.');

@@ -41,13 +41,13 @@ let server, browser;
     const type = cover.sections.find(s => s.cover === 'type'); type.options.forEach(o => o.unitPrice = o.cover === 'safety' ? 9000 : 7000);
     const fits = cover.sections.filter(s => s.cover === 'fit'); fits.forEach(s => s.options.forEach(o => { if (o.cover === 'fit:coping' || o.cover === 'fit:floor') o.unitPrice = 1500; }));
     E.touch(cover); const net = () => E.totals(E.getQuote(cover.id)).net, safety = net();
-    type.options.forEach(o => o.selected = o.cover === 'slatted'); const slatted = net(); type.options.forEach(o => o.selected = o.cover === 'safety'); E.touch(cover);
+    type.options.forEach(o => o.selected = o.tier === 'cover-slatted'); const slatted = net(); type.options.forEach(o => o.selected = o.cover === 'safety'); E.touch(cover);
     window.__QA = { cover: cover.id, build: build.id };
     return { names: E.templates().filter(x => /STARTER/.test(x.id)).map(x => x.name), safety, slatted, buildCover: build.sections.filter(s => s.cover).length, buildType: build.sections.find(s => s.cover === 'type').options.map(o => o.title) };
   });
   check('Quote Studio offers the Automatic pool cover starter', made.names.includes('Automatic pool cover'), made.names.join(' | '));
   check('Quote Studio: only the chosen cover is priced', made.safety === 9000 + 1500 && made.slatted === 7000, made.safety + ' / ' + made.slatted);
-  check('New pool build offers both covers and a floating cover', made.buildCover === 12 && made.buildType.join('|') === 'Floating insulated cover with roller|Coverstar automatic safety cover|Roldeck automatic slatted cover', made.buildType.join(' | '));
+  check('New pool build offers both covers and a floating cover', made.buildCover === 22 && made.buildType.join('|') === 'Floating insulated cover with roller|Coverstar automatic safety cover|Roldeck automatic slatted cover|Aquadeck automatic slatted cover|HeatForm automatic slatted cover', made.buildType.join(' | '));
 
   const open = async (key, width) => {
     const pv = await page.evaluate(k => window.PoolShedQuoteStudio.savePreview(window.PoolShedQuoteStudio.getQuote(window.__QA[k])), key);
@@ -118,6 +118,31 @@ let server, browser;
   await shot(c.cp, '5-roldeck-cave', secOf('How your cover is fitted'));
   await pick(c.cp, 'How your cover is fitted', 'beside the pool'); s = await state(c.cp);
   check('In a pit beside the pool: the slot at the waterline and a lid', s.slot === 1 && s.lid === 1);
+  // v1.174 Aquadeck
+  await pick(c.cp, 'Pool cover', 'Aquadeck'); s = await state(c.cp);
+  check('Aquadeck: its colours, fittings and what is included; no Roldeck or HeatForm groups', s.headings.includes('What is included: Aquadeck') && !s.headings.includes('What is included: Roldeck') && !s.headings.includes('What is included: HeatForm') && !s.headings.includes('Colour of the roller housing') && !s.headings.includes('Colour of The Edge'), s.headings.join(' | '));
+  check('Aquadeck on top mount: roller and housings on the paving; plain safety advice (no straps offered)', s.roller === 2 && s.console === 4 && s.hints.some(h => /Keep children and pets away from the pool when it is closed/.test(h)) && !s.hints.some(h => /add safety straps/.test(h)) && s.picks.join('|') === 'Cover=Aquadeck automatic slatted cover|Colour=White|Fitted=Above the pool, top mount|Housing colour=Standard', JSON.stringify(s));
+  await pick(c.cp, 'Your slat colour', 'Cobalt blue'); s = await state(c.cp);
+  check('Cobalt blue slats are drawn see-through blue', /rgba\(31, 58, 122, 0\.42\)/.test(s.coverBg), s.coverBg);
+  await pick(c.cp, 'How your cover is fitted', 'The Edge'); s = await state(c.cp);
+  check('The Edge shows its three colours', s.headings.includes('Colour of The Edge'), s.headings.join(' | '));
+  await pick(c.cp, 'Colour of The Edge', 'Umber grey'); s = await state(c.cp);
+  check('The Edge colour is drawn on its housings', s.picks.includes('Housing colour=Umber grey') && s.console === 4, s.picks.join(' | '));
+  await shot(c.cp, '7-aquadeck-edge', secOf('How your cover is fitted'));
+  await pick(c.cp, 'How your cover is fitted', 'In the wall'); s = await state(c.cp);
+  check('In the wall: drawn as a panel on the end wall, no housings', s.panel === 1 && s.console === 0, JSON.stringify(s));
+  // v1.174 HeatForm: HF Tidal and Wave as one maker
+  await pick(c.cp, 'Pool cover', 'HeatForm'); s = await state(c.cp);
+  check('HeatForm: its slats, Tidal and Wave fittings and what is included; no end stand colours with a Tidal', s.headings.includes('What is included: HeatForm') && !s.headings.includes('What is included: Aquadeck') && !s.headings.includes('Colour of the end stands') && s.picks.includes('Fitted=Tidal Simple'), s.headings.join(' | '));
+  await pick(c.cp, 'How your cover is fitted', 'Tidal Bench'); s = await state(c.cp);
+  check('Tidal Bench: the bench drawn in the pool', s.panel === 2 && s.console === 0);
+  await pick(c.cp, 'How your cover is fitted', 'Wave Solar'); s = await state(c.cp);
+  check('Wave Solar: roller on two end stands with the solar panel; end stand colours show', s.solar === 1 && s.console === 4 && s.roller === 2 && s.headings.includes('Colour of the end stands'), JSON.stringify(s));
+  await pick(c.cp, 'Colour of the end stands', 'Sand'); await pick(c.cp, 'Your slat colour', 'Blue see-through'); s = await state(c.cp);
+  check('End stands in sand, blue see-through slats', s.picks.includes('Housing colour=Sand') && /rgba\(47, 111, 158, 0\.42\)/.test(s.coverBg), s.picks.join(' | ') + ' ' + s.coverBg);
+  await shot(c.cp, '8-heatform-wave', secOf('How your cover is fitted'));
+  await pick(c.cp, 'Add to your cover', 'Lighting in both end stands'); await pick(c.cp, 'How your cover is fitted', 'Tidal Cave'); s = await state(c.cp);
+  check('End stand lighting without the Wave is pointed out', s.hints.some(h => /goes with the Wave/.test(h)) && s.panel === 1, s.hints.join(' | '));
   const all = await c.cp.evaluate(() => [...document.images].filter(i => /quote-library\/covers/.test(i.src)).map(i => ({ src: i.src.split('/').pop(), ok: i.complete && i.naturalWidth > 0 })));
   await c.cp.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; } window.scrollTo(0, document.body.scrollHeight); await new Promise(r => setTimeout(r, 800)); });
   check('Every cover picture loads', !c.bad.length, c.bad.join(' '));
