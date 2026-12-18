@@ -1,4 +1,4 @@
-/* Pool Shed v1.174.0 — Built-in starter templates for Quote Studio.
+/* Pool Shed v1.175.0 — Built-in starter templates for Quote Studio.
    "New pool build" is a complete customer brochure for an in-ground pool: cover, letter, about, the full
    specification as choice groups, layout, build stages, what is and is not included, questions, terms,
    investment and signing. Prices are left for you to set ("Make it yours" copies it into your own templates);
@@ -19,12 +19,50 @@
   }
   function page(type, title, settings){ return { id: id('PAGE'), type: type, title: title, visible: true, order: 0, settings: settings || {} }; }
 
+  // v1.175 Real equipment from three suppliers. Supplier names (Certikin, Golden Coast, Lighthouse Pools) are kept in
+  // the staff-only supplierSnapshot; customers see the maker and range. catalogueSku links a choice to the Product Hub
+  // item with that supplier code when a quote is made from the template, so it takes the catalogue price and cost and
+  // flows on to the sales order and purchase order. models is a staff note of the sizes to pick from. No prices here.
+  var LH = 'Lighthouse Pools', GC = 'Golden Coast';
+  function HEAT_PUMPS(){
+    return [
+      choice('I-PAC PRO inverter heat pump', 'An inverter heat pump built to heat the pool all year round, with the air blown out of the side.', ['Heats all year round', 'Inverter: quiet and economical', 'Single or three phase'], { selected: true, recommended: true, catalogueSku: 'IPRO16A', supplierSnapshot: 'Certikin', models: 'IPRO10A · IPRO16A · IPRO22A · IPRO28A (1ph) · IPRO22B · IPRO28B · IPRO36B (3ph)',
+        compare: 'Season: All year round\nAir out: From the side\nPower: Single or three phase' }),
+      choice('I-PAC inverter heat pump', 'An inverter heat pump for a long summer season, from spring to autumn, with the air blown out of the side.', ['Spring to autumn swimming', 'Inverter: quiet and economical'], { catalogueSku: 'IPT16ALX', supplierSnapshot: 'Certikin', models: 'IPT8ALX · IPT12ALX · IPT16ALX · IPT22ALX (1ph); remote control kit IPTCONTROLKIT',
+        compare: 'Season: Spring to autumn\nAir out: From the side\nPower: Single phase' }),
+      choice('V-PAC inverter heat pump', 'The same long-season heat pump with the air blown straight up instead of across the garden.', ['Air goes up, not across the garden', 'Inverter: quiet and economical'], { catalogueSku: 'VPT16ALX', supplierSnapshot: 'Certikin', models: 'VPT12ALX · VPT16ALX · VPT22ALX (1ph); winter covers WDCVPT1 (12/16), WDCVPT2 (22)',
+        compare: 'Season: Spring to autumn\nAir out: Straight up\nPower: Single phase' }),
+      choice('Fairland X20 full-inverter heat pump', 'A full-inverter heat pump with Fairland\'s TurboSilence control for quiet running, and a Booster mode that adds about a fifth more heat when you want the pool warm fast.', ['TurboSilence: very quiet', 'Booster mode for a fast warm-up', 'From 14 to 40 kW'], { supplierSnapshot: GC, models: 'X20-14 14 kW · X20-16 16 kW · X20-18 18.5 kW · X20-22 22 kW · X20-26 26.5 kW (1ph or T 3ph) · X20-32 32 kW (1ph or T) · X20-40T 40 kW 3ph',
+        compare: 'Season: All year round\nQuiet: TurboSilence control\nExtras: Booster mode\nSizes: 14 to 40 kW' }),
+      choice('Fairland InverX heat pump with WiFi', 'A quiet full-inverter heat pump with a touch screen and built-in WiFi, so you can check and set the pool temperature from your phone. Air out of the side or straight up.', ['Control from your phone', 'Touch screen', 'Side or top air outlet'], { supplierSnapshot: GC, models: 'Horizontal: IXR46-WSL 14 kW · IXR56 18 kW · IXR66 22 kW · IXR80 27.5 kW (1ph or T) · IXR110T 35 kW. Vertical: IXR46V 14.5 kW · IXR56V 18 kW · IXR66V 23 kW · IXR80V 27.5 kW (1ph or T). Large pools: InverX Jumbo JBR150T 60 kW, JBR300T 120 kW',
+        compare: 'Season: All year round\nControl: Touch screen and phone app (WiFi built in)\nAir out: From the side or straight up\nSizes: About 11 to 35 kW' }),
+      choice('Polytropic Master Inverter heat pump', 'An inverter heat pump with Boost, quiet Eco-silence and Smart modes, watched remotely over 4G and covered for five years, parts and labour.', ['Five-year parts and labour warranty', 'Remote monitoring', 'Boost, Eco-silence and Smart modes'], { supplierSnapshot: LH, models: 'Polytropic Master Inverter range (sizes from the Polytropic brochure); POLYCONNECT remote control; Polysolar solar PV kit can power it',
+        compare: 'Season: All year round\nWarranty: 5 years parts and labour\nControl: Remote monitoring over 4G\nExtras: Can run from Polysolar solar panels' }),
+      choice('Polytropic Ottimo compact heat pump', 'A compact Polytropic inverter heat pump that blows the air straight up: made for tight spaces. Five years parts and labour.', ['Made for tight spaces', 'Five-year parts and labour warranty'], { supplierSnapshot: LH, models: 'Polytropic Ottimo range (sizes from the Polytropic brochure)',
+        compare: 'Season: All year round\nWarranty: 5 years parts and labour\nAir out: Straight up\nSize: Compact' }),
+      choice('HeatForm inverter heat pump', 'An inverter heat pump built with Polytropic, with Boost, Smart and Silent modes, working down to minus 3 °C and controlled from your phone. Three years parts and labour.', ['Works down to -3 °C', 'Phone control', 'Three-year parts and labour warranty'], { supplierSnapshot: LH, models: 'HeatForm Inverter range (R32): sizes from the HeatForm leaflet',
+        compare: 'Season: Down to -3 °C\nWarranty: 3 years parts and labour\nControl: Phone app' })
+    ];
+  }
+  function WATER_CARE(){
+    return [
+      choice('Variable-speed pump', 'An Aquaspeed ECO-V pump that runs slowly and quietly most of the day and only speeds up when it needs to, using far less electricity than a fixed-speed pump.', ['Much lower electricity use', 'Quieter plant room'], { catalogueSku: 'AQP100ECO-V', supplierSnapshot: 'Certikin', models: 'AQP100ECO-V 1 HP · AQP150ECO-V 1.5 HP' }),
+      choice('HF Ultimate variable-speed pump', 'A German-made variable-speed pump by Speck, with a large leaf basket and an easy-open lid. Three-year warranty.', ['Made in Germany', 'Three-year warranty'], { supplierSnapshot: LH, models: 'HF Ultimate 1.5 HP variable speed (also 0.5 to 2 HP single speed)' }),
+      choice('UV-C water treatment', 'An H.R UV-C unit in the plant room: the water passes a UV-C lamp that kills bacteria and algae, so the pool needs much less chlorine.', ['Much less chlorine', 'Kinder to skin and eyes'], { catalogueSku: 'HR-55-UK', supplierSnapshot: 'Certikin', models: 'HR-30-UK (30 m³) · HR-55-UK (55 m³) · HR-110-UK (110 m³)' }),
+      choice('Quantum photocatalytic steriliser', 'A photocatalytic Elecro Quantum unit: a stronger treatment than UV alone, so the pool needs even less chlorine. It shows how long the lamp has left.', ['Even less chlorine', 'Shows lamp life left'], { catalogueSku: 'Q-65-UK', supplierSnapshot: 'Certikin', models: 'Q-35-UK · Q-65-UK · Q-130-UK; QP- models add an intelligent dosing pump' }),
+      choice('Aquacrystal salt chlorinator', 'Makes chlorine from a little salt in the water, so there is no chlorine to buy, store or handle.', ['No chlorine to handle', 'Softer-feeling water'], { catalogueSku: 'ACS16', supplierSnapshot: 'Certikin', models: 'ACS16 (up to 65 m³) · ACS26 (90 m³) · ACS36 (120 m³)' }),
+      choice('Bayrol Automatic Salt chlorinator', 'A Bayrol salt chlorinator that adjusts the chlorine itself, checked and set from the Bayrol app.', ['Chlorine adjusts itself', 'Bayrol app'], { supplierSnapshot: LH, models: 'Bayrol Automatic Salt (cell size to suit the pool)' }),
+      choice('Bayrol automatic pH and chlorine dosing', 'Measures the water and doses pH and chlorine automatically, so the water stays balanced without testing by hand. Checked from the Bayrol app.', ['Water balanced for you', 'Bayrol app'], { supplierSnapshot: LH, models: 'Bayrol Automatic pH/Cl (or Automatic pH for pH only)' }),
+      choice('Waterco MultiCyclone pre-filter', 'Spins out most of the dirt before it reaches the filter, so the filter stays cleaner and needs backwashing far less often, which saves water.', ['Far fewer backwashes', 'Saves water'], { supplierSnapshot: LH, models: 'Waterco MultiCyclone (size to suit the pump flow)' })
+    ];
+  }
+
   function poolBuild(){
     n = 0; ns = 'STARTER';
     var sections = [
       group('Pool construction', 'How the pool shell is built. Each method gives a strong, watertight pool; they differ in finish options, shape freedom and build time.', 'single', [
         choice('Block and render with liner', 'Reinforced blockwork walls on a concrete base, rendered smooth and finished with a made-to-measure liner.', ['Proven, durable structure', 'Any rectangular or freeform size', 'Liner can be renewed in years to come'], { selected: true, recommended: true, badge: 'Most chosen' }),
-        choice('Insulated panel system', 'Insulated structural panels set on a concrete base, then lined. Quicker on site and keeps heat in.', ['Faster build programme', 'Built-in insulation saves heating', 'Precise, square finish']),
+        choice('Insulated panel system', 'Insulated structural panels set on a concrete base, then lined. Quicker on site and keeps heat in. We use HeatForm panels, made in Devon from recycled plastic bottles.', ['Faster build programme', 'Built-in insulation saves heating', 'Precise, square finish'], { supplierSnapshot: LH, models: 'HeatForm Panel Pool: wall height 1.2 m or 1.5 m, any length and width' }),
         choice('Reinforced concrete, tiled', 'Sprayed or poured reinforced concrete shell, tanked and fully tiled for a lifetime finish.', ['Complete shape freedom', 'Tiled finish lasts for decades', 'Ideal for infinity edges and features'])
       ]),
       group('Interior finish', 'The surface you see and feel. Pick the look you want; we show you samples before we order.', 'single', [
@@ -43,20 +81,33 @@
         choice('Glass media filter with salt chlorinator', 'Finer filtration and chlorine made from salt, so no handling of chlorine.', ['Softer-feeling water', 'Less chemical handling', 'Finer filtration'], { recommended: true, badge: 'Recommended' }),
         choice('UV with automatic pH and chlorine control', 'UV treatment plus automatic dosing that keeps the water balanced for you.', ['Lowest chlorine levels', 'Water balanced automatically', 'Ideal for sensitive skin'])
       ]),
-      group('Heating', 'How the pool is warmed. We size the heater to your pool, location and how you use it.', 'single', [
-        choice('Air source heat pump', 'An efficient heat pump that takes warmth from the air.', ['Low running cost', 'Long swimming season'], { selected: true }),
-        choice('Inverter heat pump', 'A variable-speed heat pump that runs quietly and uses even less energy.', ['Very quiet', 'Highest efficiency', 'Gentle on your electricity supply'], { recommended: true, badge: 'Best value to run' }),
-        choice('Gas boiler', 'Fast, powerful heating that warms the pool quickly whatever the weather.', ['Fastest heat-up', 'Works in any season']),
+      group('Water care and energy upgrades', 'Add to the filtration above: less chlorine, less work and lower running costs. Pick as many as you like.', 'multi', WATER_CARE()),
+      group('Heating', 'How the pool is warmed. Choose one and the proposal shows the heaters to choose from; we size it to your pool, location and how you use it.', 'single', [
+        choice('Heat pump', 'Takes warmth from the air and puts it into the pool: the lowest running cost and a long swimming season.', ['Lowest running cost', 'Long swimming season'], { selected: true, recommended: true, badge: 'Most chosen', tier: 'heat-pump' }),
+        choice('Electric heater', 'A compact heater in the plant room. Simple to fit; best for small pools, plunge pools and spas.', ['Small and simple', 'Heats any time of year'], { tier: 'heat-electric' }),
+        choice('Gas boiler', 'Fast, powerful heating that warms the pool quickly whatever the weather.', ['Fastest heat-up', 'Works in any season'], { tier: 'heat-gas' }),
         choice('No heating', 'Leave heating out for now; we can allow for it later.', ['Lowest build cost'])
-      ]),
+      ], { pricedBelow: true, columns: 4, style: { columns: 4, width: 'wide', radius: 14, spacing: 18, align: 'left' } }),
+      group('Your heat pump', 'Every heat pump here is an inverter: it speeds up to heat the pool and slows right down to hold the temperature, quietly and cheaply. We size it to your pool after the survey.', 'single', HEAT_PUMPS(), { eyebrow: 'Your heating', when: 'heat-pump' }),
+      group('Your electric heater', 'Sized to your pool after the survey.', 'single', [
+        choice('Elecro electric heater with touch screen', 'A compact Elecro heater in the plant room with a touch-screen thermostat.', ['Touch-screen control', 'From 3 to 24 kW', 'Single or three phase'], { selected: true, catalogueSku: 'HEOCDV12', supplierSnapshot: 'Certikin', models: 'HEOCD13 3 kW 1ph · HEOCD14 4.5 kW 1ph · HEOCD16 6 kW 1ph · HEOCDV6 6 kW 1/3ph · HEOCD19 9 kW 1ph · HEOCDV9 9 kW 1/3ph · HEOCDV12 12 kW 1/3ph · HEOCD315 15 kW 3ph · HEOCD318 18 kW 3ph · HEOCD324 24 kW 3ph' }),
+        choice('Pahlen electric heater, titanium elements', 'A heater with titanium elements for salt water, and a built-in thermostat, high-limit safety stat and pressure switch.', ['Suits salt water', 'Built-in thermostat and safety stat', 'From 3 to 18 kW'], { supplierSnapshot: GC, models: 'Pahlen titanium 3 / 6 kW (1 or 3 phase) · 9 / 12 / 15 / 18 kW (3 phase)' }),
+        choice('Pahlen electric heater, Incoloy elements', 'A Pahlen heater with Incoloy elements for fresh-water pools, with a built-in thermostat, high-limit safety stat and pressure switch.', ['For fresh water', 'Built-in thermostat and safety stat', '3, 6 or 9 kW'], { supplierSnapshot: GC, models: 'Pahlen Incoloy 3 / 6 kW (1 or 3 phase) · 9 kW (3 phase)' })
+      ], { eyebrow: 'Your heating', when: 'heat-electric' }),
+      group('Your gas heating', 'Your boiler heats the pool through a heat exchanger in the plant room.', 'single', [
+        choice('New gas boiler with a heat exchanger', 'A dedicated boiler for the pool, connected through a titanium heat exchanger.', ['Fastest heat-up', 'Pool has its own boiler'], { selected: true }),
+        choice('Heat exchanger on your existing boiler', 'If your boiler has the spare capacity, we connect the pool to it through a titanium heat exchanger.', ['Uses the boiler you have', 'Lower build cost'])
+      ], { eyebrow: 'Your heating', when: 'heat-gas' }),
       coverTypeGroup(true)
     ].concat(coverGroups(), [
-      group('Lighting', 'Underwater lights bring the pool to life after dark.', 'single', [
-        choice('White LED lights', 'Bright, efficient LED lights.', ['Crisp, clear light', 'Long life'], { selected: true }),
-        choice('Colour-changing LED lights', 'LED lights with colours and scenes, controlled from a remote or app.', ['Set the mood', 'App control'], { recommended: true })
+      group('Lighting', 'Underwater lights bring the pool to life after dark. Prices are for two lights; larger pools may need more.', 'single', [
+        choice('White LED lights', 'Two bright, efficient mini LED lights with white face plates.', ['Crisp, clear light', 'Long life'], { selected: true, qty: 2, catalogueSku: 'IG0502WPR', supplierSnapshot: 'Certikin', models: 'IG0502WPR white face plate · IG0502WIR stainless-look face plate' }),
+        choice('Colour-changing LED lights', 'Two colour-changing PU9 LED lights, each set in its own niche in the pool wall, with colours and scenes.', ['Set the mood', 'Built into the pool wall'], { recommended: true, qty: 2, catalogueSku: 'PU9SCL', supplierSnapshot: 'Certikin', models: 'PU9SCL for a lined pool · PU9SCC for a concrete pool' }),
+        choice('PAL TREO colour LED lights with app control', 'Two PAL TREO colour LED lights, run from a remote or your phone, with cover rings in white, black, grey, cream or polished stainless steel.', ['App and remote control', 'Choice of cover ring', 'Mini, Max or XL sizes'], { qty: 2, supplierSnapshot: LH, models: 'PAL TREO Mini · TREO Max · TREO XL (fits PAR56 niches with an adaptor); 1 or 2 zone transformer' })
       ]),
       group('Control and automation', 'Run the pool from your phone, wherever you are.', 'optional', [
-        choice('App-controlled pool automation', 'Control pump, heating, lights and cover from one app, with alerts if anything needs attention.', ['Control from anywhere', 'Schedules and alerts', 'Lower running costs'])
+        choice('App-controlled pool automation', 'Control pump, heating, lights and cover from one app, with alerts if anything needs attention.', ['Control from anywhere', 'Schedules and alerts', 'Lower running costs']),
+        choice('Bayrol Pool Manager automation', 'Measures and doses pH and chlorine for you, and runs the pump, heating and lights from one controller.', ['Water care and plant in one', 'pH and chlorine kept right', 'Made by a water care specialist'], { supplierSnapshot: LH, models: 'Bayrol Pool Manager (pH and Redox) · Pool Manager PRO (pH and free chlorine)' })
       ]),
       group('Coping and surround', 'The edge of the pool and the paving around it set the whole look of the garden.', 'single', [
         choice('Natural stone coping', 'Sawn natural stone around the pool edge, matched to your paving.', ['Timeless natural look', 'Comfortable underfoot'], { selected: true }),
@@ -64,7 +115,10 @@
       ]),
       group('Extras', 'Add the finishing touches. Pick as many as you like.', 'multi', [
         choice('Counter-current swim jet', 'Swim against a current without turning, in a pool of any length.', ['Endless swimming', 'Great for fitness']),
+        choice('HeatForm Velocity swim jet', 'A powerful swim current from a large propeller in the pool, with ten speed settings on a waterproof remote. It runs on an ordinary single-phase supply, and can hide behind a tiled panel in the pool wall. Anthracite or light grey.', ['Ten speeds from a waterproof remote', 'Hides behind a tiled panel', 'Ordinary single-phase supply'], { supplierSnapshot: LH, models: 'HeatForm Velocity: 4 kW inverter power pack; hidden (tileable panel) or bracket mount; Anthracite or Light Grey, other RAL colours extra' }),
         choice('Robotic pool cleaner', 'A robot that cleans the floor and walls on its own.', ['Less time cleaning', 'Cleaner water']),
+        choice('Dolphin Liberty 400 cordless robotic cleaner', 'A cordless Dolphin robot with no cable to tangle, run from the My Dolphin app.', ['No cable', 'App control', 'Floor and walls'], { catalogueSku: 'DSS400LIB', supplierSnapshot: 'Certikin', models: 'DSS400LIB Liberty 400 · DSS600LIB Liberty 600 · DSM550 M550 corded with app' }),
+        choice('Wybot S2 cordless robotic cleaner', 'A battery robot for pools up to 90 m² that cleans the floor, walls and waterline for up to three and a half hours, with a depth sensor and fine double filter. Three-year guarantee.', ['No cable', 'Floor, walls and waterline', 'Three-year guarantee'], { supplierSnapshot: LH, models: 'Wybot C1 (50 m²) · S1 (75 m²) · S2 (90 m²) · M2 Vision (200 m², camera)' }),
         choice('Pool alarm', 'An alarm that sounds if someone or something enters the water.', ['Peace of mind with children']),
         choice('Massage jets', 'Air or water jets built into a seat or step.', ['Relax and unwind'])
       ]),
