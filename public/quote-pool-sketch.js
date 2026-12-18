@@ -1,4 +1,4 @@
-/* Pool Shed v1.172.0 — The customer's pool, painted as a watercolour garden plan seen from above.
+/* Pool Shed v1.173.0 — The customer's pool, painted as a watercolour garden plan seen from above.
    Turns a quote's pool layout and the customer's current choices into an artist's watercolour impression on paper:
    the pool's own shape and size with water tinted by the chosen finish, coping and a stone or porcelain terrace,
    loosely painted planting, boulders and loungers, and each chosen feature (steps, sun ledge, bench, cover, lights, heating, plant
@@ -88,7 +88,7 @@
     { key: 'cover-slatted',group: 'cover',   re: /slat/ },
     { key: 'cover-roller', group: 'cover',   re: /cover/ },
     { key: 'lights-colour',group: 'lights',  re: /(colou?r|rgb|multi).*(light|led)|(light|led).*(colou?r|rgb)/ },
-    { key: 'lights-white', group: 'lights',  re: /\blight|\bled\b/ },
+    { key: 'lights-white', group: 'lights',  re: /\blights?\b(?! ?(blue|grey|gray|green|sand|beige|stone|turquoise|teal|cream|ivory))|\bled\b/ }, // "Light grey" slats are a colour, not lights
     { key: 'heat-pump',    group: 'heat',    re: /heat ?pump/ },
     { key: 'heat-boiler',  group: 'heat',    re: /boiler|gas heat/ },
     { key: 'heat-solar',   group: 'heat',    re: /solar/ },
@@ -1040,5 +1040,5 @@
   }
   function shapeName(s){ s = String(s || 'rectangle').toLowerCase(); return ({ rectangle: 'Rectangle', roman: 'Roman end', oval: 'Oval', kidney: 'Kidney', lshape: 'L-shape', 'l-shape': 'L-shape', hopper: 'Rectangle with hopper', custom: 'Freeform' })[s] || 'Rectangle'; }
 
-  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, resizeSite: resizeSite, scaleSite: scaleSite, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.172.0' });
+  root.PoolShedPoolSketch = Object.freeze({ naturalZones: NATURAL_ZONES, naturalPlants: NATURAL_PLANTS, naturalAvoid: NATURAL_AVOID, naturalGuide: NATURAL_GUIDE, natural: natOf, plantPicture: plantPicture, finishes: FINISHES, finishGroups: FINISH_GROUPS, finishPicture: finishPicture, draw: draw, interpret: interpret, outline: unitOutline, site: siteOf, resizeSite: resizeSite, scaleSite: scaleSite, siteItems: SITE_ITEMS, boundaries: BOUNDARIES, components: COMPONENTS, componentGroups: COMPONENT_GROUPS, componentPicture: componentPicture, componentMark: componentMark, surfaceColours: SURFACE_COLOURS, copingTypes: COPING_TYPES, pavingTypes: PAVING_TYPES, pavingPatterns: PAVING_PATTERNS, surround: surroundOf, surfacePicture: surfacePicture, hopper: hopperOf, hopperPoints: hopperPoints, deepEnds: DEEP_ENDS, version: '1.173.0' });
 })(typeof window !== 'undefined' ? window : globalThis);
