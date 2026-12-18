@@ -22,7 +22,7 @@ list[0].name = 'changed'; assert.notEqual(S.list()[0].name, 'changed');
 // v1.171: the generic 'Pool cover' group became the real covers (Coverstar and Roldeck) with their colours, fittings and
 // extras, each shown only when that cover is chosen; the other ten groups are unchanged.
 const coverGroups = t.sections.filter(s => s.cover), plain = t.sections.filter(s => !s.cover);
-assert.equal(plain.length, 10, 'ten choice groups besides the cover'); assert.equal(coverGroups.length, 12, 'the cover choice and its eleven groups');
+assert.equal(plain.length, 10, 'ten choice groups besides the cover'); assert.equal(coverGroups.length, 22, 'the cover choice and its 21 groups (v1.174: Aquadeck and HeatForm add ten)');
 assert.deepEqual([...plain.map(s => s.title)], ['Pool construction', 'Interior finish', 'Steps and features', 'Filtration and water care', 'Heating', 'Lighting', 'Control and automation', 'Coping and surround', 'Extras', 'Included in your build']);
 assert.equal(t.sections[5].title, 'Pool cover'); assert.ok(coverGroups.slice(1).every(s => /^cover-/.test(s.when)), 'cover details show only with their cover');
 const ids = new Set();
@@ -59,8 +59,8 @@ assert.match(ws, /prefers-reduced-motion: reduce/);
 const index = read('public/index.html');
 assert.ok(index.indexOf('quote-starter-templates.js') > index.indexOf('quote-looks.js') && index.indexOf('quote-starter-templates.js') < index.indexOf('quote-studio-engine.js'), 'starters load before the engine');
 const sw = read('public/service-worker.js');
-assert.match(sw, /const CACHE = 'pool-shed-v1\.173\.0-/);
-for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.173.0'), f + ' kept for offline use');
+assert.match(sw, /const CACHE = 'pool-shed-v1\.174\.0-/);
+for (const f of ['quote-starter-templates.js', 'quote-customer-motion.js']) assert.ok(sw.includes('./' + f + '?v=1.174.0'), f + ' kept for offline use');
 
 // ---- customer page: opening screen and motion, under its security policy
 const html = read('public/proposal.html');

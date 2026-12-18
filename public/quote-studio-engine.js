@@ -129,7 +129,13 @@ function listChecks(q){const out=[];selectedOptions(q).forEach(({option:o})=>{if
 // Pool cover choices that don't go together: the same checks the customer sees, as warnings in Quote checks.
 function coverChecks(q){const out=[],pick={},extras=new Set();selectedOptions(q).forEach(({section:s,option:o})=>{if(!s.cover)return;if(s.cover==='extras')extras.add(String(o.cover||'').replace('extra:',''));else if(!pick[s.cover])pick[s.cover]=o});const type=pick.type&&pick.type.cover;if(type!=='safety'&&type!=='slatted')return out;
  const fit=String(pick.fit&&pick.fit.cover||'').replace('fit:',''),lid=String(pick.lid&&pick.lid.cover||'').replace('lid:',''),col=String(pick.colour&&pick.colour.cover||'').split(':'),L=q.poolLayout||{},len=Number(L.length||0),wid=Number(L.width||0),easy=fit==='above'||fit==='above-solar';
- if(type==='slatted'&&!extras.has('straps'))out.push('Pool cover: a slatted cover is not a safety cover without straps, an end-wall lock and a safety ledge.');
+ const offered=k=>(q.sections||[]).some(s=>s.cover==='extras'&&s.visible!==false&&sectionShown(q,s)&&(s.options||[]).some(o=>o.visible!==false&&o.cover==='extra:'+k)),maker=String(pick.type&&pick.type.tier||'');
+ if(type==='slatted'&&!extras.has('straps')&&offered('straps'))out.push('Pool cover: a slatted cover is not a safety cover without straps, an end-wall lock and a safety ledge.');
+ if(type==='slatted'&&(fit==='wave'||fit==='wave-solar')&&(len>12||wid>6))out.push('Pool cover: the freestanding Wave suits pools up to 12 x 6 m; this pool is '+num(len)+' x '+num(wid)+' m.');
+ if(type==='slatted'&&fit==='aq-edge'&&(len>15||wid>6))out.push('Pool cover: The Edge suits pools up to 15 x 6 m; this pool is '+num(len)+' x '+num(wid)+' m.');
+ if(type==='slatted'&&maker==='cover-aquadeck'&&wid>7)out.push('Pool cover: Aquadeck slats suit covers up to 7 m wide; this pool is '+num(wid)+' m wide.');
+ if(extras.has('edge-light')&&fit!=='aq-edge')out.push('Pool cover: lighting for The Edge is chosen without The Edge.');
+ if(extras.has('stand-light')&&fit!=='wave'&&fit!=='wave-solar')out.push('Pool cover: lighting in both end stands is chosen without the Wave.');
  if(type==='slatted'&&easy&&col[2]==='pvcx')out.push('Pool cover: the freestanding Easy Cover takes white, grey or cream PVC slats or polycarbonate slats only.');
  if(type==='slatted'&&easy&&(len>12||wid>6))out.push('Pool cover: the freestanding Easy Cover suits pools up to 12 x 6 m; this pool is '+num(len)+' x '+num(wid)+' m.');
  if(type==='safety'&&fit==='coping'&&L.shape&&L.shape!=='rectangle')out.push('Pool cover: guides hidden under the coping need a rectangular pool.');

@@ -238,7 +238,24 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Supplier price lists: upload the supplier's matrix, apply it to products, POs, orders and quotes · v1.173.0 · ready to release
+## More slatted covers: Aquadeck, and HeatForm's Tidal and Wave as one maker · v1.174.0 · ready to release
+
+Owner (18 Dec 2026), with the Aquadeck brochure and the HeatForm HF Tidal and Wave leaflets: "wave and hf are the same company so maybe merge their information add this to the pool slat template". HF Tidal (in-pool) and Wave (freestanding) are both HeatForm, so they are one maker with one set of slats; the leaflets name Lighthouse Pools as the only supplier, which stays in staff-only ordering fields. The v1.173 "deployed" notes are folded into this branch.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SC1 | The cover choice (Automatic pool cover and New pool build) adds an Aquadeck and a HeatForm automatic slatted cover next to Coverstar and Roldeck; choosing one shows only its own colours, fittings, extras and what is included | **New · Tested** | `test-pool-covers-v1171` (v1.174 part) and its browser test |
+| SC2 | Aquadeck: 10 slat colours (8 polycarbonate, 2 PVC); eight fittings (top mount, The Edge, corner cover, niche, wall, floor, lounger, underwater terrace); The Edge in black, silver or umber grey; a safety handle, Edge lighting and an annual service; 5 year warranty on equipment and slats | **New · Tested** | Source and browser tests |
+| SC3 | HeatForm: 8 slats (PVC, solar, aluminium look, see-through); Tidal Simple, Bench, Beach, Classic and Cave, and the Wave or Wave Solar with four end stand colours; end stand lighting and an annual service; 3 year system warranty, made in Britain | **New · Tested** | Source and browser tests |
+| SC4 | The 3D pool draws each new fitting like the nearest one (in-pool bench, wall panel, under the floor, freestanding with solar panel), in the chosen slat and housing colours | **New · Tested** | Browser test |
+| SC5 | Checks for customers and staff: the Wave up to 12 x 6 m, The Edge up to 15 x 6 m, Aquadeck slats up to 7 m wide, lighting chosen without The Edge or the Wave; where no straps are offered, plain safety advice instead of "add straps" | **New · Tested** | Source and browser tests |
+| SC6 | Each maker has its own comparison row; the brochure pages, gallery and questions describe all four makers | **New · Tested** | Source test |
+| SC7 | Pictures from the makers' brochures, cropped clear of words, re-encoded with no metadata, each under 260 KB | **New · Tested** | Picture checks in `test-pool-covers-v1171` |
+| SC8 | App release | **Ready to release** | Build gate and production-style build green; quote browser suites green |
+
+---
+
+## Supplier price lists: upload the supplier's matrix, apply it to products, POs, orders and quotes · v1.173.0 · deployed
 
 Owner (17 Dec 2026), with Certikin's 2026 account matrix: "this is the matrix from certikin for cost prices how can we price and how can i add this in to make sure it aligns and automatically get added to PO,SO and the quote system". Owner's choice: sell at the supplier's RRP. The matrix itself (cost prices) is never in the repository: it is uploaded in the app and kept with the workspace data. Tests use a made-up workbook in the same layout. The v1.172 "deployed" notes are folded into this branch.
 
@@ -254,7 +271,7 @@ Owner (17 Dec 2026), with Certikin's 2026 account matrix: "this is the matrix fr
 | SP8 | "Fix the names": "m¬2" becomes "m²" in product names, after asking | **New · Tested** | Source test and real browser |
 | SP9 | Only roles that can see supplier costs see Price Lists; only those who can edit products can upload or apply | **New · Tested** | Real browser |
 | SP10 | Fix: on the customer's pool painting, a Roldeck slat colour such as "Light grey" or "White and light blue" no longer turns colour-changing lights into white ones (since v1.171) | **Fixed · Tested** | `test-pool-sketch-browser-v1150` (now picks the Roldeck cover; 39 checks) |
-| SP11 | App release | **Ready to release** | Build gate and production-style build green; all 24 recent browser suites green |
+| SP11 | App release | **Deployed · verified on live** 18 Dec 2026 via PR #185 (`123a3b6`; live cache `pool-shed-v1.173.0-price-lists`, GitHub build and Vercel green) | check-live: all 459 files match; the three new files load; signed-out API refused (401) |
 
 ---
 
