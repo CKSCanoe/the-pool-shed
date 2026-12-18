@@ -238,7 +238,27 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Quotes that close: prices by pool size, nudges, lost reasons, a report, compare and more · v1.172.0 · ready to release
+## Supplier price lists: upload the supplier's matrix, apply it to products, POs, orders and quotes · v1.173.0 · ready to release
+
+Owner (17 Dec 2026), with Certikin's 2026 account matrix: "this is the matrix from certikin for cost prices how can we price and how can i add this in to make sure it aligns and automatically get added to PO,SO and the quote system". Owner's choice: sell at the supplier's RRP. The matrix itself (cost prices) is never in the repository: it is uploaded in the app and kept with the workspace data. Tests use a made-up workbook in the same layout. The v1.172 "deployed" notes are folded into this branch.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SP1 | Excel reader in the browser (.xlsx): values and formula text, nothing uploaded anywhere | **New · Tested** | `test-price-lists-v1173` (stored and packed parts); real browser upload |
+| SP2 | Reads the supplier's matrix: the account sheet's discount letters; coded rows (code, letter, item, RRP); liner styles to their per-m² codes with the small-liner surcharge; winter covers (1 ft larger all round); Walu covers from their size table; cost = RRP less the letter's discount, never copied from the sheet's ready-made sizes, which are checked | **New · Tested** | Source test; the supplier matrix read locally, not committed (size tables that use the wrong rate are found) |
+| SP3 | Product Hub › Price Lists: upload, then Changes / To check / Not in the catalogue / Up to date; old and new RRP and cost, margin, per m², what changes; a lower RRP or a name that disagrees is pointed out and left unticked; Apply asks first; Undo puts everything back; Remove a draft | **New · Tested** | Real browser, 22 checks |
+| SP4 | Apply sets product cost and RRP, the supplier's price on the product (used by purchase orders), the discount letter and per-m² sizing; can add items not in the catalogue as products with a supplier price | **New · Tested** | Source test and real browser |
+| SP5 | Discount letters editable: every item with that letter is worked out again, Apply updates the catalogue | **New · Tested** | Source test and real browser |
+| SP6 | Quotes: a per-m² product is priced "From the price list": the m² for this pool with the supplier's rounding, sold at the RRP (or your own rate per m²), cost from the list, quantity in m² so the sales order and purchase order count m²; small-liner surcharge and a missing pool size in Quote checks; accepted quotes never repriced | **New · Tested** | Source test (order lines: m², cost, supplier code) and real browser (Design editor) |
+| SP7 | Draft purchase orders point out lines whose cost is not the supplier's current price, with "Use the current prices" | **New · Tested** | Source test and real browser |
+| SP8 | "Fix the names": "m¬2" becomes "m²" in product names, after asking | **New · Tested** | Source test and real browser |
+| SP9 | Only roles that can see supplier costs see Price Lists; only those who can edit products can upload or apply | **New · Tested** | Real browser |
+| SP10 | Fix: on the customer's pool painting, a Roldeck slat colour such as "Light grey" or "White and light blue" no longer turns colour-changing lights into white ones (since v1.171) | **Fixed · Tested** | `test-pool-sketch-browser-v1150` (now picks the Roldeck cover; 39 checks) |
+| SP11 | App release | **Ready to release** | Build gate and production-style build green; all 24 recent browser suites green |
+
+---
+
+## Quotes that close: prices by pool size, nudges, lost reasons, a report, compare and more · v1.172.0 · deployed
 
 Owner (17 Dec 2026), after v1.171 was merged: "merged now implement the ideas and is there any more". Built from docs/QUOTE-SYSTEM-IDEAS.md; the ideas that need server work are left for a later release, and the doc now lists more ideas. The v1.171 "deployed" notes are folded into this branch.
 
@@ -254,7 +274,7 @@ Owner (17 Dec 2026), after v1.171 was merged: "merged now implement the ideas an
 | QC8 | Customer page: "Send me samples" on colour groups opens a question with the colour filled in | **New · Tested** | Real browser |
 | QC9 | Customer page: "What could a cover save you?" calculator under a safety or slatted cover: up to 70% of heating, and the payback on the cover as chosen, with the "up to" figures explained | **New · Tested** | Real browser |
 | QC10 | Customer page: a delivery note under a group title ("Made to measure for your pool, after we measure it." on covers and liners) and "Prices held until …" on the bar with the total in the last week | **New · Tested** | Real browser |
-| QC11 | App release | **Ready to release** | Build gate and production-style build green; quote browser suites green |
+| QC11 | App release | **Deployed · verified on live** 17 Dec 2026 via PR #184 (`fb31f9f`; live cache `pool-shed-v1.172.0-quotes-that-close`, GitHub build and Vercel green) | check-live: all 455 files match; signed-out API refused (401) |
 
 ---
 

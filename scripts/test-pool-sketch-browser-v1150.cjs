@@ -89,13 +89,13 @@ let server, browser;
   check('Painted in after it comes into view (staged reveal)', await pg.evaluate(() => getComputedStyle(document.querySelector('#pcLayout .pc-sketch-planting')).animationName).then(n => n === 'pcSketchWash' || n === 'none'));
 
   // ===== The customer changes choices
-  const changes = ['Gas boiler', 'Colour-changing LED lights', 'Full mosaic tiles', 'Porcelain coping and paving', 'Automatic cover in a hidden pit', 'Sun ledge', 'Counter-current swim jet'];
+  const changes = ['Gas boiler', 'Colour-changing LED lights', 'Full mosaic tiles', 'Porcelain coping and paving', 'Roldeck automatic slatted cover', 'Sun ledge', 'Counter-current swim jet'];
   const t0 = Date.now(); let chosen = 0;
   for (const t of changes) if (await choose(pg, t)) chosen++;
   check('Customer changes seven choices', chosen === changes.length, chosen + '/' + changes.length);
   const s1 = await keys(pg), k1 = await key(pg);
-  for (const [k, what] of [['heat-boiler', 'gas boiler'], ['lights-colour', 'colour-changing lights'], ['water-mosaic', 'mosaic water'], ['coping-porcelain', 'porcelain paving'], ['cover-pit', 'cover in a hidden pit'], ['sun-ledge', 'sun ledge'], ['swim-jet', 'swim jet']]) check('Painting now shows the ' + what, s1.includes(k), s1.join(' '));
-  check('Replaced choices are gone from the painting', !s1.includes('heat-pump') && !s1.includes('lights-white') && !s1.includes('water-liner') && !s1.includes('coping-stone'), s1.join(' '));
+  for (const [k, what] of [['heat-boiler', 'gas boiler'], ['lights-colour', 'colour-changing lights'], ['water-mosaic', 'mosaic water'], ['coping-porcelain', 'porcelain paving'], ['cover-slatted', 'Roldeck slatted cover'], ['sun-ledge', 'sun ledge'], ['swim-jet', 'swim jet']]) check('Painting now shows the ' + what, s1.includes(k), s1.join(' '));
+  check('Replaced choices are gone from the painting (a “Light grey” slat colour is not lights)', !s1.includes('heat-pump') && !s1.includes('lights-white') && !s1.includes('water-liner') && !s1.includes('coping-stone'), s1.join(' '));
   check('The key follows the choices', k1.some(x => x.t === 'Gas boiler') && k1.some(x => x.t === 'Sun ledge') && !k1.some(x => x.t === 'White LED lights'), k1.map(x => x.t).join(', '));
   const fresh = await pg.evaluate(() => [...document.querySelectorAll('.pc-sketch-new')].map(e => e.dataset.sketchKey));
   check('Only the newly chosen feature is painted in', fresh.length > 0 && fresh.every(k => s1.includes(k)) && fresh.includes('swim-jet'), fresh.join(','));
