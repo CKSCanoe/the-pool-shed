@@ -238,7 +238,21 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Real equipment in the New pool build: Certikin, Golden Coast and Lighthouse Pools · v1.175.0 · ready to release
+## One quote from several templates · v1.176.0 · ready to release
+
+Owner (19 Dec 2026): "we should be able to select [multiple] templates and it merges due customers might want a liner and slats etc and can we go through and make sure its the user [friendly] and professional for the customer to select and looks top end". The v1.175 "deployed" notes are folded into this branch.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| MT1 | New quote: under "Start from", staff can tick more templates ("Add more to this quote"). The quote is made from all of them as one proposal. Copying a past quote and merging templates can't be done together. | **New · Tested** | `test-merge-templates-v1176`; browser check: Bag liner + Automatic pool cover made one quote with 28 groups in 2 parts |
+| MT2 | Merging rules: a group that is in both templates (for example the pool cover in a new build and in the cover template) appears once, with the options from both, and a one-choice group keeps one choice. Every other group keeps its template's name as its part, and each part's groups stay together. Pages that only make sense once (welcome, letter, about, layout, terms, investment, signing) are not doubled. Questions and pictures are pooled without repeats. Explanation pages keep their place before or after the choices. | **New · Tested** | Engine test: no group twice in New pool build + cover; ids unique; catalogue items still link |
+| MT3 | The cover page and the letter say what the proposal covers ("Everything for your pool, in one proposal"; "This proposal covers bag liner replacement and automatic pool cover…"). No supplier names. | **New · Tested** | Engine test |
+| MT4 | Customer page: each part opens with a dark header showing "Part 1 of 2", the part's name, how many choices are left, and a card for each of its groups. A card shows what is chosen (ticked) or "To choose" / "Optional", and links to that group. A proposal with one part looks exactly as before. | **New · Tested** | Screenshots at desktop and phone width with sample data; tokens only, text at least 12px |
+| MT5 | App release | **Ready to release** | |
+
+---
+
+## Real equipment in the New pool build: Certikin, Golden Coast and Lighthouse Pools · v1.175.0 · deployed
 
 Owner (18 Dec 2026): "go through, certikin, lighthouse pools, goldencoast heat pumps for swimming pools and add them on the templates". Sources: the Certikin products already in the Product Hub (by supplier code), Golden Coast's public heating pages (shop.goldenc.com) and Lighthouse Pools' public product pages (lighthousepools.co.uk). Cover prices stay per customer (owner, same day), and no prices are in the repository: Certikin choices take the catalogue price when a quote is made. Supplier names stay in staff-only fields; customers see the maker and range. The v1.174 "deployed" notes are folded into this branch.
 
@@ -251,7 +265,7 @@ Owner (18 Dec 2026): "go through, certikin, lighthouse pools, goldencoast heat p
 | SR5 | Real lights (two white mini LEDs or two PU9 colour LEDs from the catalogue; PAL TREO with app control), Bayrol Pool Manager automation, the HeatForm Velocity swim jet, Dolphin Liberty 400 and Wybot S2 cordless cleaners; the insulated panel pool names HeatForm panels | **New · Tested** | Source test; none of the new titles is drawn as lights |
 | SR6 | A template choice with a catalogue code links to that Product Hub item when a quote is made (the named supplier first; deleted items skipped): product, catalogue price, cost and supplier code, so the accepted quote's sales order and purchase orders carry the real item; the customer still sees the template's wording | **New · Tested** | Engine test with sample products and invented prices; the audit records how many were linked |
 | SR7 | Quote checks remind staff to pick the right size or version of anything that has more than one (heat pumps, heaters, UV, salt, lights), with the pool's water volume | **New · Tested** | Engine test: 10 x 4 m, 1 to 2 m deep = 60 m³ |
-| SR8 | App release | **Ready to release** | |
+| SR8 | App release | **Deployed · verified on live** 19 Dec 2026 via PR #187 (`5661948`; live cache `pool-shed-v1.175.0-supplier-ranges`, 505 files) | GitHub and Vercel checks green; live template, engine and portal files carry the v1.175 changes |
 
 ---
 

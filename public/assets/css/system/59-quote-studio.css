@@ -643,3 +643,17 @@ body:has(#screen-quotes .be-root, #screen-quotes .qs-commanddeck) #azzyJarvisHos
 .qs-report-periods { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
 .qs-report-periods span { font-size: 13px; font-weight: 600; color: var(--color-text-secondary); margin-right: 4px; }
 .qs-nudges td:first-child b { white-space: nowrap; }
+/* v1.176 Add more to this quote: tick further templates to merge their choices into one proposal */
+.qs-template-mix{border:1px solid var(--color-border-default);border-radius:13px;padding:14px 16px 16px;margin:0;background:var(--color-surface-default)}
+.qs-template-mix legend{padding:0 6px;font-size:13px;font-weight:700;color:var(--color-action-ink)}
+.qs-template-mix legend span{display:block;font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-top:2px}
+.qs-template-mix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;margin-top:8px}
+.qs-template-mix-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--color-border-default);border-radius:11px;padding:11px 12px;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s}
+.qs-template-mix-item:hover{border-color:var(--color-action-line);box-shadow:0 6px 18px var(--shadow-color)}
+.qs-template-mix-item:has(input:checked){border-color:var(--color-action-ink);background:var(--color-action-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-action-primary) 8%,transparent)}
+.qs-template-mix-item input{margin-top:3px;accent-color:var(--color-action-primary)}
+.qs-template-mix-item b{display:block;font-size:13px;color:var(--color-text-primary)}
+.qs-template-mix-item small{display:block;font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+#screen-quotes .qs-template-mix-item input[type="checkbox"]{flex:0 0 18px;width:18px;height:18px;min-height:0;min-width:0;padding:0;margin:2px 0 0;border-radius:4px;box-shadow:none}
+#screen-quotes .qs-template-mix-item span{flex:1 1 auto;min-width:0}
+#screen-quotes .qs-template-mix legend{font-size:13px;font-weight:700;color:var(--color-action-ink);letter-spacing:0;text-transform:none}
