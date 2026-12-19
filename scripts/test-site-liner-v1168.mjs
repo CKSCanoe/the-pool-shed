@@ -92,7 +92,8 @@ assert.equal(portal.split('(p.sections||[]).filter(sectionShown).map(sectionHtml
 assert.equal(portal.split('(p.sections||[]).map(sectionHtml)').length - 1, 1);
 assert.ok(portal.includes("if(!p.brochure)return parts.welcome+parts.about+(p.sections||[]).map(sectionHtml).join('')"));
 assert.match(portal, /function linerPick\(part\)\{const s=\(proposal\.sections\|\|\[\]\)\.find\(x=>x\.liner===part&&sectionShown\(x\)\)/);
-assert.match(portal, /<strong>'\+esc\(section\.liner==='type'\?'Priced below':optionPrice\(section,o\)\|\|'Specified'\)/);
+assert.match(portal, /<strong>'\+esc\(pricedBelow\(section,o\)\?belowLabel\(section,o\):optionPrice\(section,o\)\|\|'Specified'\)/); // v1.175: the same rule, shared with the heating choice
+assert.match(portal, /function belowLabel\(section,o\)\{return section\.liner==='type'\|\|o\.tier\?'Priced below'/, 'the liner type choice still says Priced below');
 assert.match(portal, /if\(x\.steps\)for\(let k=0;k<3;k\+\+\)/); // v1.169: steps in the 3D pool
 assert.match(portal, /is not an anti-slip finish\. For safety we recommend a textured anti-slip finish/);
 assert.match(portal, /function otherRange\(section,o,k\)\{return !!k&&!editMode&&/);

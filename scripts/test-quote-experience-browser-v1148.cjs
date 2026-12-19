@@ -45,11 +45,11 @@ function serve() {
     await app.waitForFunction(() => !document.getElementById('psBootScreen'), null, { timeout: 15000 });
     await app.waitForSelector('#screen-quotes .qs-template-card.is-starter', { state: 'visible', timeout: 10000 });
     assert.ok(studio.card, 'starter card shown');
-    assert.match(studio.text, /New pool build/); assert.match(studio.text, /Make it yours/); assert.match(studio.text, /32 choice groups/); // v1.174: Aquadeck and HeatForm add ten cover groups
+    assert.match(studio.text, /New pool build/); assert.match(studio.text, /Make it yours/); assert.match(studio.text, /36 choice groups/); // v1.174: Aquadeck and HeatForm add ten cover groups; v1.175: water care upgrades and three heater choices
     assert.equal(studio.del, false, 'a starter cannot be deleted');
     await app.click('#screen-quotes .qs-template-card.is-starter [data-qs-action="duplicate-template"]');
     const copies = await app.evaluate(() => window.PoolShedQuoteStudio.templates().filter(t => /\(yours\)$/.test(t.name)).map(t => ({ builtIn: !!t.builtIn, sections: t.sections.length })));
-    assert.equal(copies.length, 1, 'Make it yours makes one copy'); assert.equal(copies[0].builtIn, false); assert.equal(copies[0].sections, 32); // v1.171: 11 cover groups; v1.174: 10 more for Aquadeck and HeatForm, hidden until chosen
+    assert.equal(copies.length, 1, 'Make it yours makes one copy'); assert.equal(copies[0].builtIn, false); assert.equal(copies[0].sections, 36); // v1.171: 11 cover groups; v1.174: 10 more for Aquadeck and HeatForm, hidden until chosen; v1.175: 4 for real equipment
     await app.evaluate(() => document.querySelector('#screen-quotes [data-qs-action="back-list"]').click()); // the button sits behind the sidebar's Quotes link
     await app.waitForTimeout(200);
     assert.equal(await app.evaluate(() => activeSubPage.quotes), 'Quotes', 'Back to quotes leaves Templates');
@@ -85,7 +85,7 @@ function serve() {
       text: document.body.innerText, small: [...document.querySelectorAll('.pc-shell *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => (e.tagName + '.' + e.className + '<' + (e.parentElement.className || e.parentElement.tagName) + '<' + (e.parentElement.parentElement.className || '') + ' "' + e.textContent.trim().slice(0, 30) + '" ' + getComputedStyle(e).fontSize)).filter((v, i, a) => a.indexOf(v) === i).slice(0, 40)
     }));
     assert.ok(shown.logo, 'Pool Bros logo in the header'); assert.ok(shown.water, 'pool water on the cover'); assert.ok(shown.words > 3, 'headline words animate');
-    assert.equal(shown.groups, 11);
+    assert.equal(shown.groups, 13); // v1.175: water care upgrades, and the heat pump list (heat pump is the first pick; electric and gas lists stay hidden)
     assert.ok(!shown.labels.some(l => /^Your project$/i.test(l)), 'choice groups have their own labels: ' + shown.labels.join(', '));
     assert.ok(!/\bundefined\b|\bNaN\b|\[object Object\]/.test(shown.text), 'no broken text');
     assert.deepEqual(shown.small, [], 'no text under 12px');
@@ -136,7 +136,7 @@ function serve() {
     await m.goto(purl, { waitUntil: 'load' });
     await m.waitForFunction(() => !document.getElementById('pcOpening'), null, { timeout: 15000 });
     const calm = await m.evaluate(() => ({ words: document.querySelectorAll('.pc-word').length, hidden: [...document.querySelectorAll('.pc-section-inner')].filter(e => getComputedStyle(e).opacity !== '1').length, groups: document.querySelectorAll('section[id^="pcSection-"]').length, barH: document.querySelector('.pc-project-bar').getBoundingClientRect().height }));
-    assert.equal(calm.words, 0, 'no word animation'); assert.equal(calm.hidden, 0, 'nothing waits to fade in'); assert.equal(calm.groups, 11);
+    assert.equal(calm.words, 0, 'no word animation'); assert.equal(calm.hidden, 0, 'nothing waits to fade in'); assert.equal(calm.groups, 13);
     assert.ok(calm.barH < 160, 'phone summary bar stays compact');
     await still.close();
     assert.deepEqual(errors, []);

@@ -238,7 +238,24 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## More slatted covers: Aquadeck, and HeatForm's Tidal and Wave as one maker · v1.174.0 · ready to release
+## Real equipment in the New pool build: Certikin, Golden Coast and Lighthouse Pools · v1.175.0 · ready to release
+
+Owner (18 Dec 2026): "go through, certikin, lighthouse pools, goldencoast heat pumps for swimming pools and add them on the templates". Sources: the Certikin products already in the Product Hub (by supplier code), Golden Coast's public heating pages (shop.goldenc.com) and Lighthouse Pools' public product pages (lighthousepools.co.uk). Cover prices stay per customer (owner, same day), and no prices are in the repository: Certikin choices take the catalogue price when a quote is made. Supplier names stay in staff-only fields; customers see the maker and range. The v1.174 "deployed" notes are folded into this branch.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SR1 | Heating is now a choice of how (heat pump, electric heater, gas boiler, none), and each opens its own heater choice, hidden otherwise. Its cards say "Priced below" ("No charge" for no heating), the same rule as the liner type choice; a price typed on one shows and is charged like any other, so the customer's list always adds up | **New · Tested** | `test-supplier-ranges-v1175`; the server hides the same groups; `test-investment-browser-v1157` caught an earlier "Included" label that hid a typed price, fixed before release |
+| SR2 | Eight inverter heat pumps with comparison rows: I-PAC PRO (all year), I-PAC and V-PAC (Certikin); Fairland X20 and InverX with WiFi (Golden Coast); Polytropic Master Inverter and Ottimo, and the HeatForm inverter (Lighthouse Pools) | **New · Tested** | Source test; each draws a heat pump in the 3D pool |
+| SR3 | Electric heaters (Elecro touch screen from the catalogue; Pahlen titanium or Incoloy from Golden Coast) and gas heating (new boiler or your existing one, through a heat exchanger) | **New · Tested** | Source test |
+| SR4 | New "Water care and energy upgrades": variable-speed pumps (Aquaspeed ECO-V; HF Ultimate), H.R UV-C, Elecro Quantum, Aquacrystal and Bayrol salt chlorinators, Bayrol automatic pH and chlorine dosing, Waterco MultiCyclone | **New · Tested** | Source test |
+| SR5 | Real lights (two white mini LEDs or two PU9 colour LEDs from the catalogue; PAL TREO with app control), Bayrol Pool Manager automation, the HeatForm Velocity swim jet, Dolphin Liberty 400 and Wybot S2 cordless cleaners; the insulated panel pool names HeatForm panels | **New · Tested** | Source test; none of the new titles is drawn as lights |
+| SR6 | A template choice with a catalogue code links to that Product Hub item when a quote is made (the named supplier first; deleted items skipped): product, catalogue price, cost and supplier code, so the accepted quote's sales order and purchase orders carry the real item; the customer still sees the template's wording | **New · Tested** | Engine test with sample products and invented prices; the audit records how many were linked |
+| SR7 | Quote checks remind staff to pick the right size or version of anything that has more than one (heat pumps, heaters, UV, salt, lights), with the pool's water volume | **New · Tested** | Engine test: 10 x 4 m, 1 to 2 m deep = 60 m³ |
+| SR8 | App release | **Ready to release** | |
+
+---
+
+## More slatted covers: Aquadeck, and HeatForm's Tidal and Wave as one maker · v1.174.0 · deployed
 
 Owner (18 Dec 2026), with the Aquadeck brochure and the HeatForm HF Tidal and Wave leaflets: "wave and hf are the same company so maybe merge their information add this to the pool slat template". HF Tidal (in-pool) and Wave (freestanding) are both HeatForm, so they are one maker with one set of slats; the leaflets name Lighthouse Pools as the only supplier, which stays in staff-only ordering fields. The v1.173 "deployed" notes are folded into this branch.
 
@@ -251,7 +268,7 @@ Owner (18 Dec 2026), with the Aquadeck brochure and the HeatForm HF Tidal and Wa
 | SC5 | Checks for customers and staff: the Wave up to 12 x 6 m, The Edge up to 15 x 6 m, Aquadeck slats up to 7 m wide, lighting chosen without The Edge or the Wave; where no straps are offered, plain safety advice instead of "add straps" | **New · Tested** | Source and browser tests |
 | SC6 | Each maker has its own comparison row; the brochure pages, gallery and questions describe all four makers | **New · Tested** | Source test |
 | SC7 | Pictures from the makers' brochures, cropped clear of words, re-encoded with no metadata, each under 260 KB | **New · Tested** | Picture checks in `test-pool-covers-v1171` |
-| SC8 | App release | **Ready to release** | Build gate and production-style build green; quote browser suites green |
+| SC8 | App release | **Deployed · verified on live** 18 Dec 2026 via PR #186 (`a59ee48`; live cache `pool-shed-v1.174.0-slatted-covers`, 505 files) | Build gate and production-style build green; quote browser suites green; check-live matched; all 46 new cover pictures load on live; signed-out request refused (401); GitHub and Vercel checks green |
 
 ---
 
