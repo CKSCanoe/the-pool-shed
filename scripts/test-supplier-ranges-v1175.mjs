@@ -73,7 +73,7 @@ assert.equal(lines.length,1);assert.equal(lines[0].supplier,'Certikin');assert.e
 q.poolLayout.length=10;q.poolLayout.width=4;q.poolLayout.shallowDepth=1;q.poolLayout.deepDepth=2;q.poolLayout.shape='rectangle';
 assert.equal(E.poolVolume(q),60);
 const w=E.validate(q).warnings.filter(x=>/choose the right/.test(x));
-assert.ok(!E.validate(q).warnings.some(x=>/^Heating: .*has no price yet/.test(x)),'the heating choice is not flagged for having no price of its own');
+assert.ok(!E.validate(q).warnings.some(x=>/^Heating: .*no price yet/.test(x)),'the heating choice is not flagged for having no price of its own');
 assert.ok(w.some(x=>/^Your heat pump: choose the right I-PAC PRO inverter heat pump for this pool \(about 60 m³ of water\).*IPRO10A/.test(x)),'heat pump size reminder');
 assert.ok(!w.some(x=>/Pahlen|Elecro|gas boiler/i.test(x)),'hidden heater choices give no reminder');
 qs('Heating').options.forEach(o=>o.selected=o.tier==='heat-electric');

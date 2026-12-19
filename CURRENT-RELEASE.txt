@@ -1,3 +1,12 @@
+Pool Shed v1.177.0 - Quote Studio audit: clearer checks, standard terms, price every choice
+
+A full check of the system found it fast and error-free with live-sized data, so this release concentrates on Quote Studio and the templates, as asked. No data is changed or removed.
+- Pricing a quote is much quicker. Pricing & payments has a new "Price every choice" table: every choice in every group, with sell price and your cost, saved in one go. Groups that need prices open; colour choices stay folded. Each group says which choice it belongs to, and cover choices priced from the pool size take their rate there.
+- Quote checks are readable. Unpriced choices are summed up per group instead of one line each (a New pool build went from 91 lines to 20), so the important ones, such as picking the heat pump size for the pool's volume, are no longer hidden.
+- Write your standard terms once in Quote Studio settings, and every new quote gets them. Until then, Quote Studio warns you, and customers never see the "Add your terms here" placeholder.
+- The out-of-date "not linked to a Xero contact" warning is gone. £0 quotes say "No prices yet" instead of "Margin is fine". The section picker groups a merged quote by part.
+- On the customer page, small labels and the picture toggles are easier to read.
+
 Pool Shed v1.176.0 - One quote from several templates
 
 When a customer wants more than one thing, such as a new liner and an automatic cover, you can now make one proposal from several templates. On the new quote form, choose the main template under "Start from", then tick any others under "Add more to this quote". Groups the templates share, like the pool cover in a new build and in the cover template, appear once with the options from both. Everything else stays together in a part per template. Pages such as the letter, terms and signing appear once, and the questions and pictures are pooled. The cover page and letter say what the proposal covers. On the customer's page, each part opens with a dark header: its name, how many choices are left, and a card for each choice, ticked once decided, that jumps straight to it. Single-template quotes look exactly as before.

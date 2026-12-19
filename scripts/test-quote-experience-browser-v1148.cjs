@@ -60,10 +60,10 @@ function serve() {
     const pv = await app.evaluate(() => {
       const E = window.PoolShedQuoteStudio, t = E.templates().find(x => x.id === 'QTPL-STARTER-POOL-BUILD');
       const q = E.fromTemplate(t.id, { customerId: 'C-QA', projectName: 'Sample family pool', workflow: 'project' });
-      const before = E.validate(E.getQuote(q.id)).warnings.filter(w => /has no price yet/.test(w)).length;
+      const before = E.validate(E.getQuote(q.id)).warnings.filter(w => /no price yet/.test(w)).length;
       let p = 1000; q.sections.forEach(s => s.options.forEach(o => { if (s.rule !== 'locked') { o.unitPrice = p; p += 500; } }));
       E.touch(q);
-      const after = E.validate(E.getQuote(q.id)).warnings.filter(w => /has no price yet/.test(w)).length;
+      const after = E.validate(E.getQuote(q.id)).warnings.filter(w => /no price yet/.test(w)).length;
       return { id: E.savePreview(E.getQuote(q.id)), before, after, errors: E.validate(E.getQuote(q.id)).errors.length };
     });
     assert.ok(pv.before > 0, 'unpriced choices are flagged'); assert.equal(pv.after, 0, 'flag clears once priced'); assert.equal(pv.errors, 0);
