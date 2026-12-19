@@ -238,7 +238,23 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## One quote from several templates · v1.176.0 · ready to release
+## Quote Studio audit: clearer checks, standard terms, price every choice · v1.177.0 · ready to release
+
+Owner (19 Dec 2026): "do a full audit on the system to make sure its [tidy] and the system can work and [perform] much better, just make sure not to remove the data already in it, and take your time through the quoting studio and templates". What was measured: the built app with live-sized invented data (6,800 products, 2,500 customers) draws every screen in under 0.7 s with no console errors; the customer page loads in about 1.3 s, with pictures below the fold loaded only as needed; all 241 template pictures exist; repeat visits load from the device. So this release is about Quote Studio and the templates. No data is changed or removed: the three live quotes were run through the new code locally, read-only, and all open and check as before. The v1.176 "deployed" notes are folded into this branch.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| QA1 | Quote checks are readable. A fresh New pool build gave 91 warnings, one per unpriced option, and the editor showed only the first 8, which hid the heat pump size check. Unpriced choices now get one line per group ("Pool construction: 3 choices have no price yet (…)"), after the checks that matter more. A new build now gives 20 lines. | **New · Tested** | `test-quote-audit-v1177` |
+| QA2 | Every template's "Our terms in plain words" page held "Add your terms here…", which customers would have seen. Quote Studio settings now has "Your standard terms": written once, they fill that page on every new quote made from a template (a page already written is never replaced). Until then, staff get a warning at the top of the checks and the customer page leaves the placeholder out. | **New · Tested** | Engine test; merged quotes get it once |
+| QA3 | Removed the "Customer is not linked to a Xero contact" warning that appeared on every quote. Since v1.71 the deposit invoice is raised in Pool Shed and needs no Xero contact, so the warning was out of date. Xero itself is unchanged. | **Fixed · Tested** | Engine test |
+| QA4 | Price every choice: one table on Pricing & payments lists every choice in every group (by part, then group), with sell price ex VAT and your cost, saved in one go. Groups that need prices open; colour and "included" groups stay folded. Each group says which choice it belongs to (for example "with Roldeck automatic slatted cover"). Cover choices priced from the pool size take their rate here. Saving changes only the figures typed, is recorded on the quote, and Undo reverses it. | **New · Tested** | `test-price-all-browser-v1177`: £1,200 + cost £700 on the chosen item, £350 on an extra, total £1,200, Undo back to £0 |
+| QA5 | Honest wording before anything is priced. "Margin is fine", "Target achieved" and a red "Below target" no longer show on a £0 quote; it says "No prices yet". The section picker groups a merged quote's groups under each part, and says "1 choice" rather than "1 choices". | **Fixed · Tested** | Browser test |
+| QA6 | Customer page readability: small coloured labels on light sections, the "Your choice" mark in comparisons, the investment notes and the picture toggles now read at 4.5:1 or better. Measured on three proposals; no missing picture descriptions, unnamed buttons or unlabelled fields. | **Fixed · Tested** | Contrast probe; tokens only, text at least 12px |
+| QA7 | App release | **Ready to release** | |
+
+---
+
+## One quote from several templates · v1.176.0 · deployed
 
 Owner (19 Dec 2026): "we should be able to select [multiple] templates and it merges due customers might want a liner and slats etc and can we go through and make sure its the user [friendly] and professional for the customer to select and looks top end". The v1.175 "deployed" notes are folded into this branch.
 
@@ -248,7 +264,7 @@ Owner (19 Dec 2026): "we should be able to select [multiple] templates and it me
 | MT2 | Merging rules: a group that is in both templates (for example the pool cover in a new build and in the cover template) appears once, with the options from both, and a one-choice group keeps one choice. Every other group keeps its template's name as its part, and each part's groups stay together. Pages that only make sense once (welcome, letter, about, layout, terms, investment, signing) are not doubled. Questions and pictures are pooled without repeats. Explanation pages keep their place before or after the choices. | **New · Tested** | Engine test: no group twice in New pool build + cover; ids unique; catalogue items still link |
 | MT3 | The cover page and the letter say what the proposal covers ("Everything for your pool, in one proposal"; "This proposal covers bag liner replacement and automatic pool cover…"). No supplier names. | **New · Tested** | Engine test |
 | MT4 | Customer page: each part opens with a dark header showing "Part 1 of 2", the part's name, how many choices are left, and a card for each of its groups. A card shows what is chosen (ticked) or "To choose" / "Optional", and links to that group. A proposal with one part looks exactly as before. | **New · Tested** | Screenshots at desktop and phone width with sample data; tokens only, text at least 12px |
-| MT5 | App release | **Ready to release** | |
+| MT5 | App release | **Deployed · verified on live** 19 Dec 2026 via PR #188 (`80285f4`; live cache `pool-shed-v1.176.0-merge-templates`, 505 files) | GitHub and Vercel checks green; live engine, portal, workspace and portal CSS carry the v1.176 changes |
 
 ---
 
