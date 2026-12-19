@@ -87,7 +87,9 @@ assert.match(engine, /map\(s=>\(\{id:s\.id,liner:s\.liner\|\|'',when:s\.when\|\|
 assert.match(engine, /map\(o=>\(\{id:o\.id,liner:o\.liner\|\|'',slip:!!o\.slip,(tier:o\.tier\|\|'',look:o\.look\|\|'',photo:o\.photo\|\|'',)?kind:o\.kind,/);
 const portal = fs.readFileSync('public/quote-customer-portal.js', 'utf8');
 assert.match(portal, /function initialSelected\(section\)\{return sectionShown\(section\)\?baseSelected\(section\):\[\]\}/);
-assert.equal(portal.split('(p.sections||[]).filter(sectionShown).map(sectionHtml)').length - 1, 2, 'hidden groups are never drawn');
+// v1.176: both brochure paths draw choices through choicesHtml, which starts from the shown groups only.
+assert.ok(portal.includes("function choicesHtml(sections){const shown=(sections||[]).filter(sectionShown)"), 'hidden groups are never drawn');
+assert.equal(portal.split('choicesHtml(p.sections||[])').length - 1, 2);
 // Proposals from before brochures (v1.72) have no liner groups, so their fixed layout is left exactly as it was.
 assert.equal(portal.split('(p.sections||[]).map(sectionHtml)').length - 1, 1);
 assert.ok(portal.includes("if(!p.brochure)return parts.welcome+parts.about+(p.sections||[]).map(sectionHtml).join('')"));
