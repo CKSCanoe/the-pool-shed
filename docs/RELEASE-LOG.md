@@ -238,7 +238,19 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Quote Studio audit: clearer checks, standard terms, price every choice · v1.177.0 · ready to release
+## Standard terms: room for the full contract, read as a document · v1.178.0 · ready to release
+
+Owner (19 Dec 2026): add the standard terms from the company website to Quote Studio settings. The website contract runs to about 53,000 characters, but the settings box kept only the first 20,000, so everything after the early clauses would have been lost the moment it was saved. The terms text itself is the owner's and is not in this repository; the owner pastes it into Quote Studio settings.
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| ST1 | "Your standard terms" in Quote Studio settings now keeps up to 100,000 characters, so a full contract is saved whole (it was cut at 20,000). | **Fixed · Tested** | `test-standard-terms-browser-v1178` types a 60,000-character sample into the real settings form, saves, and finds all of it on a new quote and the customer page; `test-standard-terms-v1178` |
+| ST2 | On the customer page, long terms read as a document: numbered clause headings ("5. Terms of Payment"), "APPENDIX", "Part A - …" and "Exclusions" show as headings; every other line keeps its own line breaks. The text is escaped and nothing is added or removed. Staff editing the page still edit plain text. | **New · Tested** | Same test, plus the real contract checked locally (not committed): 33 headings, all correct |
+| ST3 | App release | **Ready to release** | |
+
+---
+
+## Quote Studio audit: clearer checks, standard terms, price every choice · v1.177.0 · deployed
 
 Owner (19 Dec 2026): "do a full audit on the system to make sure its [tidy] and the system can work and [perform] much better, just make sure not to remove the data already in it, and take your time through the quoting studio and templates". What was measured: the built app with live-sized invented data (6,800 products, 2,500 customers) draws every screen in under 0.7 s with no console errors; the customer page loads in about 1.3 s, with pictures below the fold loaded only as needed; all 241 template pictures exist; repeat visits load from the device. So this release is about Quote Studio and the templates. No data is changed or removed: the three live quotes were run through the new code locally, read-only, and all open and check as before. The v1.176 "deployed" notes are folded into this branch.
 
@@ -250,7 +262,7 @@ Owner (19 Dec 2026): "do a full audit on the system to make sure its [tidy] and 
 | QA4 | Price every choice: one table on Pricing & payments lists every choice in every group (by part, then group), with sell price ex VAT and your cost, saved in one go. Groups that need prices open; colour and "included" groups stay folded. Each group says which choice it belongs to (for example "with Roldeck automatic slatted cover"). Cover choices priced from the pool size take their rate here. Saving changes only the figures typed, is recorded on the quote, and Undo reverses it. | **New · Tested** | `test-price-all-browser-v1177`: £1,200 + cost £700 on the chosen item, £350 on an extra, total £1,200, Undo back to £0 |
 | QA5 | Honest wording before anything is priced. "Margin is fine", "Target achieved" and a red "Below target" no longer show on a £0 quote; it says "No prices yet". The section picker groups a merged quote's groups under each part, and says "1 choice" rather than "1 choices". | **Fixed · Tested** | Browser test |
 | QA6 | Customer page readability: small coloured labels on light sections, the "Your choice" mark in comparisons, the investment notes and the picture toggles now read at 4.5:1 or better. Measured on three proposals; no missing picture descriptions, unnamed buttons or unlabelled fields. | **Fixed · Tested** | Contrast probe; tokens only, text at least 12px |
-| QA7 | App release | **Ready to release** | |
+| QA7 | App release | **Deployed · verified on live** 19 Dec 2026 via PR #189 (`b994789`; live cache `pool-shed-v1.177.0-quote-audit`, 505 files) | GitHub and Vercel checks green; live engine, workspace, portal and app CSS carry the v1.177 changes |
 
 ---
 

@@ -1,3 +1,8 @@
+Pool Shed v1.178.0 - Standard terms: room for the full contract
+
+- "Your standard terms" in Quote Studio settings now holds a full contract (up to 100,000 characters). Before, it kept only the first 20,000 and cut the rest off when saved.
+- On the customer's proposal, long terms read like a document: each numbered clause heading, the appendix and its parts stand out in bold.
+
 Pool Shed v1.177.0 - Quote Studio audit: clearer checks, standard terms, price every choice
 
 A full check of the system found it fast and error-free with live-sized data, so this release concentrates on Quote Studio and the templates, as asked. No data is changed or removed.

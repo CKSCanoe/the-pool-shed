@@ -50,7 +50,7 @@ const ws=read('public/quote-studio-workspace.js');
 assert.match(ws,/function priceAllCard\(qt,locked\)/);assert.match(ws,/id="qsPriceAllForm"/);assert.ok(ws.includes("if(e.target.id==='qsPriceAllForm')"));
 assert.match(ws,/<details class="qs-priceall-group"'\+\(open\?' open':''\)/,'groups needing prices start open');
 assert.ok(ws.includes("engine.audit(qt,'prices_updated',{changed:n})"),'saving prices is recorded');
-assert.ok(ws.includes("standardTerms:String(v.standardTerms||'').slice(0,20000)"));
+assert.ok(ws.includes("standardTerms:String(v.standardTerms||'').slice(0,100000)"));
 assert.match(ws,/function sectionOptions\(sections,section\)/);assert.match(ws,/<optgroup label=/);
 assert.ok(ws.includes("plural((section?.options||[]).length,'choice')"),'"1 choice", not "1 choices"');
 assert.ok(ws.includes("noPrices=!(t.net>0)")&&ws.includes("'No prices yet'"),'no "Margin is fine" before anything is priced');
