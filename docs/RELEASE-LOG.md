@@ -238,7 +238,7 @@ Owner approved the blueprint 21 Nov 2026 (eight areas; Pool Audits under My Work
 
 ---
 
-## Standard terms: room for the full contract, read as a document · v1.178.0 · ready to release
+## Standard terms: room for the full contract, read as a document · v1.178.0 · deployed
 
 Owner (19 Dec 2026): add the standard terms from the company website to Quote Studio settings. The website contract runs to about 53,000 characters, but the settings box kept only the first 20,000, so everything after the early clauses would have been lost the moment it was saved. The terms text itself is the owner's and is not in this repository; the owner pastes it into Quote Studio settings.
 
@@ -246,7 +246,7 @@ Owner (19 Dec 2026): add the standard terms from the company website to Quote St
 |---|---|---|---|
 | ST1 | "Your standard terms" in Quote Studio settings now keeps up to 100,000 characters, so a full contract is saved whole (it was cut at 20,000). | **Fixed · Tested** | `test-standard-terms-browser-v1178` types a 60,000-character sample into the real settings form, saves, and finds all of it on a new quote and the customer page; `test-standard-terms-v1178` |
 | ST2 | On the customer page, long terms read as a document: numbered clause headings ("5. Terms of Payment"), "APPENDIX", "Part A - …" and "Exclusions" show as headings; every other line keeps its own line breaks. The text is escaped and nothing is added or removed. Staff editing the page still edit plain text. | **New · Tested** | Same test, plus the real contract checked locally (not committed): 33 headings, all correct |
-| ST3 | App release | **Ready to release** | |
+| ST3 | App release | **Deployed · verified on live** 21 Dec 2026 via PR #190 (`68f4364`; live cache `pool-shed-v1.178.0-standard-terms`, 505 files, build and live checks green) | |
 
 ---
 
@@ -1904,3 +1904,19 @@ Finding (live, read-only): 6,662 products count as stocked but only 18 hold any 
 | B6a | Core Stock page (Stock → Products): keep / stop keeping each line or a whole page, sales in 90 days and 12 months, on hand, cost, reorder point and order-up-to with suggestions from sales rounded to pack size; only kept lines can need ordering | **New · Tested in a real browser on staging** | `test-core-stock-v160`. Staging: top seller (42 sold in 90 days) kept with suggested 7 / 20; it appeared on the reorder list (1 already needed by an order, 21 suggested, £391.23); 62 Water Testing lines kept in one action (1 / 2, no sales) then released. Redraw cut from 1.2 s to 0.1 s by checking only kept lines |
 | B6b | Purchasing → Reorder List link; Home tile "core stock lines to reorder" (kept lines only) | **New · Tested in a real browser on staging** | Menu shows Reorder List, which opens Product Hub → Replenishment; Home showed "1 core stock line to reorder, £391 suggested". Build gate passes. No database change |
 | B6c | App release | **Deployed · verified on live** 21 Nov 2026 (Vercel check green; live cache `pool-shed-v1.60.0-corestock-r1`) | Live site serves `core-stock.js?v=1.60.0`; no database change; data unchanged |
+
+---
+
+## Saves that cannot loop: deleting a quote saves again, and a refused change is never resent in full · v1.179.0 · ready to release
+
+21 Dec 2026: the system stopped loading. The live database ran out of memory and CPU on the smallest size (Nano) and stopped accepting connections. The owner approved moving it to Micro (same price, twice the memory) and it came back. The cause was found in the logs: one device had deleted a quote on 18 Dec and the database refused the save ("Published or accepted quote history cannot be removed"). The app retried every 30 seconds, each time also uploading the whole workspace (about 8.6 MB), for three days. Nothing from that device has been shared since 18 Dec 13:40; it is kept on the device.
+
+Why the database refused it: every quote stores `acceptance: null` until the customer signs. The quote history guard (007) tested whether the field exists, and a JSON null is not an SQL null, so every quote looked accepted and no quote could ever be deleted (the v1.170 Delete button could never save).
+
+| # | Change | Status | Evidence |
+|---|---|---|---|
+| SG1 | Database 046: quote rules rewritten as one check. A quote counts as accepted only when the customer's acceptance is recorded. A quote with versions may leave the quote list only into Deleted quotes with every version kept. Sent versions never change, except that restoring a quote whose link was switched off marks them Withdrawn. Accepted quotes and their evidence never change. | **Fixed · Tested** | `test-save-refusal-v1179` loads every database change into PGlite and saves real workspaces: draft deleted OK, quote with versions into Deleted quotes OK, versions dropped refused, accepted refused, other saves OK; the 046 rollback reproduces the old refusal. `scripts/ops/test-046-quote-guard.mjs` (read-only on live): invented cases plus each live quote moved into Deleted quotes |
+| SG2 | Database 046: the quote and project history guards return at once when a save does not touch quotes or jobs, which is most saves. The project rules themselves are unchanged. | **New · Tested** | Same tests |
+| SG3 | App: a change the database refuses for a safety rule (code P0001) is never resent as a full workspace upload. The user is told why once, the status bar shows "Not shared: change refused", the change stays on the device, and it is tried again (small save only) after a new edit or every 10 minutes, so a server fix is picked up. Network and other errors keep the old behaviour. | **Fixed · Tested** | `test-save-refusal-v1179` (refusal, timer ticks, 10-minute retry, new edit, success clears, full-save refusal, network errors); `test-record-saves-v149` |
+| SG4 | Live database 046 | **Needs owner approval** | Rollback: `database/046-rollback.sql` |
+| SG5 | App release | **Ready to release** | |

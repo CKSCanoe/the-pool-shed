@@ -1275,11 +1275,13 @@ const seed = {
       async function saveRemoteWorkspace(force, conflictAttempt) {
         if (localStorage.getItem("poolshed:v172:recoveryHold") === "1") return false;
         if (!supabaseClient || !supabaseSession || !navigator.onLine || workspaceSaveInFlight || workspaceSyncConflict) return false;
-        workspaceSaveInFlight = true;
-        const attempt = Number(conflictAttempt || 0);
-        const savingLocalRevision = typeof workspaceLocalRevisionCounter === "number"
+        const revisionNow = typeof workspaceLocalRevisionCounter === "number"
           ? workspaceLocalRevisionCounter
           : Number(localStorage.getItem("poolshed:v172:localRevision") || 0);
+        if (workspaceRefusalBlocksRetry(revisionNow, force)) return false;
+        workspaceSaveInFlight = true;
+        const attempt = Number(conflictAttempt || 0);
+        const savingLocalRevision = revisionNow;
         const baseForAttempt = workspaceBaseSnapshot ? clone(workspaceBaseSnapshot) : null;
         try {
           if (window.PoolShedBusinessMedia && window.PoolShedBusinessMedia.syncAuditPhotos) {
@@ -1306,6 +1308,9 @@ const seed = {
             response = { error: null, data: { updated_at: remoteWorkspaceUpdatedAt } };
           } else if (recordSave && recordSave.status === "conflict") {
             response = { error: null, data: null };
+          } else if (recordSave && recordSave.status === "refused") {
+            // v1.179: never fall back to a full save for a change the database refused; it would be refused too.
+            throw Object.assign(new Error(recordSave.message), { code: "P0001", poolShedRefused: true });
           } else if (workspaceAccessRules && workspaceAccessRules.restricted) {
             // Restricted roles save per record only; the database refuses a full save from them.
             throw new Error("This change could not be shared yet. It is kept on this device and will be retried.");
@@ -1333,6 +1338,7 @@ const seed = {
             return saveRemoteWorkspace(force, attempt + 1);
           }
           if (response.error) throw response.error;
+          if (workspaceSaveRefusal) { workspaceSaveRefusal = null; window.__POOL_SHED_SAVE_REFUSAL__ = null; toast("Your earlier change has now been shared with the team."); }
           remoteWorkspaceUpdatedAt = response.data.updated_at;
           workspaceRemoteRaw = workspaceAccessView(localSnapshot);
           sharedWorkspaceReady = true;
@@ -1357,6 +1363,12 @@ const seed = {
           return true;
         } catch (error) {
           console.warn("Secure shared workspace save failed", error);
+          const refused = workspaceRuleRefusal(error);
+          if (refused) {
+            noteWorkspaceSaveRefusal(refused, savingLocalRevision);
+            updateOfflineStatus();
+            return false;
+          }
           updateOfflineStatus();
           if (force) toast("Saved locally. Shared upload did not complete, so nothing on the server was overwritten.");
           return false;
@@ -1364,6 +1376,31 @@ const seed = {
           workspaceSaveInFlight = false;
           updateOfflineStatus();
         }
+      }
+
+      // v1.179: a save the database refuses for one of its safety rules (a raised exception, code P0001) is not a network
+      // problem, so sending it again, or sending the whole workspace instead, cannot help. On 21 Dec 2026 one refused
+      // quote deletion was resent every 30 seconds, each time with a full upload of the workspace, until the database
+      // stopped. Now a refused change is kept on this device, the user is told why once, and it is tried again only after
+      // a new edit or every WORKSPACE_REFUSED_RETRY_MS (small per-record save only), so a server fix is picked up.
+      var WORKSPACE_REFUSED_RETRY_MS = 10 * 60 * 1000;
+      var workspaceSaveRefusal = null; // { message, revision, at } (var: read by updateOfflineStatus, which can run before this line)
+      function workspaceRuleRefusal(error) {
+        if (!error) return "";
+        const code = String(error.code || "");
+        const message = String(error.message || error || "").trim();
+        return code === "P0001" && message ? message.slice(0, 300) : "";
+      }
+      function workspaceRefusalBlocksRetry(revision, force) {
+        const r = workspaceSaveRefusal;
+        if (!r || force) return false;
+        return r.revision === revision && Date.now() - r.at < WORKSPACE_REFUSED_RETRY_MS;
+      }
+      function noteWorkspaceSaveRefusal(message, revision) {
+        const repeat = workspaceSaveRefusal && workspaceSaveRefusal.message === message;
+        workspaceSaveRefusal = { message: message, revision: revision, at: Date.now() };
+        window.__POOL_SHED_SAVE_REFUSAL__ = { message: message, at: new Date().toISOString() };
+        if (!repeat) toast("The shared workspace refused your latest change: " + message + ". Your work is kept on this device and has not been shared. Pool Shed will try again later; please report this message.");
       }
 
       let workspaceRefreshInFlight = false;
@@ -1625,7 +1662,13 @@ const seed = {
         catch (error) { console.warn("Per-record save not possible; using a full save", error); return null; }
         if (!changes.sections.length) return { status: "unchanged" };
         const response = await supabaseClient.rpc("ps_workspace_save_changes", { w: WORKSPACE_ID, expected: remoteWorkspaceUpdatedAt, changes: changes });
-        if (response.error) { console.warn("Per-record save failed; using a full save", response.error); return null; }
+        if (response.error) {
+          // v1.179: a safety-rule refusal is final for this change; anything else may still go as a full save.
+          const refused = workspaceRuleRefusal(response.error);
+          if (refused) return { status: "refused", message: refused };
+          console.warn("Per-record save failed; using a full save", response.error);
+          return null;
+        }
         const result = response.data || {};
         if (result.fallback) return null;
         if (Array.isArray(result.conflicts) && result.conflicts.length) return { status: "conflict", conflicts: result.conflicts };
@@ -1822,6 +1865,11 @@ const seed = {
         if (!navigator.onLine) { el.dataset.state = "pending"; el.textContent = pending ? "Saved on this device" : "Offline"; el.title = pending ? "Changes will upload when Pool Shed reconnects." : "Pool Shed is offline."; return; }
         if (!sharedWorkspaceReady || !supabaseSession) { el.dataset.state = pending ? "pending" : "connecting"; el.textContent = pending ? "Saved on this device · sync pending" : "Connecting to team"; el.title = pending ? "Keep this iPad until the shared save is confirmed." : "Pool Shed is opening the shared workspace."; return; }
         el.dataset.state = pending || workspaceSaveInFlight ? "pending" : "shared";
+        if (pending && typeof workspaceSaveRefusal !== "undefined" && workspaceSaveRefusal) {
+          el.textContent = "Not shared: change refused";
+          el.title = "The shared workspace refused this change: " + workspaceSaveRefusal.message + ". It is kept on this device and will be tried again later.";
+          return;
+        }
         el.textContent = pending || workspaceSaveInFlight ? "Sharing changes…" : "Saved for team";
         el.title = pending || workspaceSaveInFlight ? "Saved on this device and awaiting confirmation from the shared workspace." : "The shared workspace has confirmed these changes.";
       }
@@ -3089,7 +3137,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.178.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.179.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -16784,5 +16832,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.178.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.179.0", { updateViaCache:"none" }).catch(function() {});
       });
