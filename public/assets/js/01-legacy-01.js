@@ -801,6 +801,7 @@ const seed = {
         normalizeReceiptLedger(source);
         source.goodsNotes.forEach(function(note) { if (note && typeof note === "object") note.lines = Array.isArray(note.lines) ? note.lines : []; });
         source.products = source.products.filter(function(p) { return p && typeof p === "object"; }).map(function(p, index) {
+          workspaceUnslimProduct(p); // v1.180: stored products have no blank fields; put them back exactly
           p.id = p.id || p.sku || ("PROD-" + String(index + 1).padStart(4, "0"));
           p.sku = p.sku || p.id;
           p.name = p.name || "Unnamed product";
@@ -1318,7 +1319,7 @@ const seed = {
             response = await supabaseClient.rpc("ps_workspace_save", {
               w: WORKSPACE_ID,
               expected: remoteWorkspaceUpdatedAt || null,
-              snapshot: localSnapshot
+              snapshot: workspaceServerForm(localSnapshot)
             });
           }
           if (!response.error && !response.data) {
@@ -1340,7 +1341,7 @@ const seed = {
           if (response.error) throw response.error;
           if (workspaceSaveRefusal) { workspaceSaveRefusal = null; window.__POOL_SHED_SAVE_REFUSAL__ = null; toast("Your earlier change has now been shared with the team."); }
           remoteWorkspaceUpdatedAt = response.data.updated_at;
-          workspaceRemoteRaw = workspaceAccessView(localSnapshot);
+          workspaceRemoteRaw = workspaceServerForm(workspaceAccessView(localSnapshot));
           sharedWorkspaceReady = true;
           window.__POOL_SHED_SHARED_READY__ = true;
           workspaceBaseSnapshot = clone(localSnapshot);
@@ -1401,6 +1402,56 @@ const seed = {
         workspaceSaveRefusal = { message: message, revision: revision, at: Date.now() };
         window.__POOL_SHED_SAVE_REFUSAL__ = { message: message, at: new Date().toISOString() };
         if (!repeat) toast("The shared workspace refused your latest change: " + message + ". Your work is kept on this device and has not been shared. Pool Shed will try again later; please report this message.");
+      }
+
+      // v1.180 (database 047): products are stored without their blank fields. A stored ("slim") product has "_slim": the
+      // optional fields it never had, comma-separated, so unslimming gives back exactly the fields it had with exactly
+      // their blank values. A product without "_slim" is a full product and is used as it is. The list below must match
+      // ps_product_slim_fields() in database/047 exactly (same fields, same order, same blank values).
+      // "always" fields are filled in on every load (normalizeAppData), so their absence is never listed.
+      function workspaceProductSlimFields() {
+        return [
+          ["deleted", false, true], ["wholesale", 0, true], ["reorder", 0, true], ["trade", 0, true],
+          ["purchaseAccount", "", false], ["stockAccount", "", false], ["salesAccount", "", false],
+          ["variantSortOrder", 0, false], ["warranty", "", false], ["barcode", "", false],
+          ["variantValue", "", false], ["isVariant", false, false], ["variantName", "", false],
+          ["special", 0, false], ["parentName", "", false], ["parentSku", "", false]
+        ];
+      }
+      // Full product -> the stored slim form (a new object). Already-slim products come back unchanged.
+      function workspaceSlimProduct(p) {
+        if (!p || typeof p !== "object" || Array.isArray(p) || typeof p._slim === "string") return p;
+        const fields = workspaceProductSlimFields();
+        const blankOf = new Map(fields.map(function(f) { return [f[0], f[1]]; }));
+        const out = {};
+        Object.keys(p).forEach(function(key) {
+          const value = p[key];
+          if (value === undefined) return;
+          if (blankOf.has(key) && value === blankOf.get(key)) return;
+          out[key] = value;
+        });
+        out._slim = fields.filter(function(f) {
+          return !f[2] && (!Object.prototype.hasOwnProperty.call(p, f[0]) || p[f[0]] === undefined);
+        }).map(function(f) { return f[0]; }).join(",");
+        return out;
+      }
+      // Stored slim product -> the exact full product, in place. Full products are left as they are.
+      function workspaceUnslimProduct(p) {
+        if (!p || typeof p !== "object" || Array.isArray(p) || typeof p._slim !== "string") return p;
+        const never = new Set(p._slim ? p._slim.split(",") : []);
+        delete p._slim;
+        workspaceProductSlimFields().forEach(function(f) {
+          if (Object.prototype.hasOwnProperty.call(p, f[0])) return;
+          if (f[2] || !never.has(f[0])) p[f[0]] = f[1];
+        });
+        return p;
+      }
+      // The workspace as it is stored on the server: the same object with its products in slim form.
+      function workspaceServerForm(snapshot) {
+        if (!snapshot || typeof snapshot !== "object" || !Array.isArray(snapshot.products)) return snapshot;
+        const out = Object.assign({}, snapshot);
+        out.products = snapshot.products.map(workspaceSlimProduct);
+        return out;
       }
 
       let workspaceRefreshInFlight = false;
@@ -1658,7 +1709,9 @@ const seed = {
       async function saveWorkspaceRecords(localSnapshot) {
         if (!workspaceRemoteRaw || !remoteWorkspaceUpdatedAt || !supabaseClient || typeof supabaseClient.rpc !== "function") return null;
         let changes;
-        try { changes = computeWorkspaceChanges(workspaceRemoteRaw, workspaceAccessView(localSnapshot)); }
+        // v1.180: compare and send in the stored form (slim products). Products still stored in full compare as their slim
+        // form, so only products someone actually changed are sent.
+        try { changes = computeWorkspaceChanges(workspaceServerForm(workspaceRemoteRaw), workspaceServerForm(workspaceAccessView(localSnapshot))); }
         catch (error) { console.warn("Per-record save not possible; using a full save", error); return null; }
         if (!changes.sections.length) return { status: "unchanged" };
         const response = await supabaseClient.rpc("ps_workspace_save_changes", { w: WORKSPACE_ID, expected: remoteWorkspaceUpdatedAt, changes: changes });
@@ -3137,7 +3190,7 @@ const seed = {
           : effectiveMode === "mfa"
             ? '<button class="ps-login-link" type="button" data-login-cancel-mfa>Use a different account</button><span>Authenticator verification</span>'
             : effectiveMode === "denied" || effectiveMode === "workspace" ? '<span></span>' : '<button class="ps-login-link" type="button" data-login-mode="login">Back to sign in</button><span></span>';
-        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.179.0 · Pool Bros Ltd</footer></main>';
+        screen.innerHTML = '<main class="ps-login-stage"><section class="ps-login-shell"><aside class="ps-login-brand"><div><div class="ps-login-lockup"><span class="ps-login-logo"><img src="' + DEFAULT_POOL_BROS_LOGO + '" alt="Pool Bros logo"></span><div><span class="ps-login-kicker">Pool Bros</span><strong>THE POOL SHED</strong></div></div><div class="ps-login-hero"><span class="ps-login-kicker">Operations Command System</span><h1>One secure place to <span>run the operation.</span></h1><p>Secure access to the Pool Bros operations workspace. Sign in to continue to your authorised tools, tasks and information.</p></div></div><div class="ps-login-staff-note"><strong>Pool Bros staff access</strong><span>Your workspace and available tools are tailored to your account after sign-in.</span></div></aside><section class="ps-login-auth"><div class="ps-login-card"><div class="ps-login-card-head"><span class="ps-login-kicker">' + escapeHtml(meta.eyebrow) + '</span><h2>' + escapeHtml(meta.heading) + '</h2><p>' + escapeHtml(meta.intro) + '</p></div><form id="loginForm">' + fields + '<div id="loginMessage" class="ps-login-message' + (good ? ' good' : '') + '">' + escapeHtml(message || '') + '</div></form><div class="ps-login-helper">' + helper + '</div></div></section></section><footer class="ps-login-footer">Pool Shed v1.180.0 · Pool Bros Ltd</footer></main>';
         bindLoginScreen(effectiveMode);
       }
 
@@ -16832,5 +16885,5 @@ const seed = {
       window.addEventListener("load", function() {
         updateOfflineStatus();
         syncPendingOfflineData();
-        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.179.0", { updateViaCache:"none" }).catch(function() {});
+        if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./service-worker.js?v=1.180.0", { updateViaCache:"none" }).catch(function() {});
       });
