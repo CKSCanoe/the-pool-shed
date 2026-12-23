@@ -39,9 +39,11 @@ let r = await run({ local, raw, access: rules, reply: () => ({ data: { updated_a
 assert.equal(r.ok, true);
 assert.equal(r.calls.length, 1); assert.equal(r.calls[0][0], 'ps_workspace_save_changes');
 const sent = r.calls[0][1].changes.sections;
-assert.deepEqual(JSON.parse(JSON.stringify(sent)), [{ s: 'products', kind: 'list', upserts: [['id:P2', { id: 'P2', name: 'Filter v2' }]], deletes: [], order: null }],
+// v1.180: products are sent in slim form; "_slim" lists the optional fields this product never had (database 047).
+const NEVER_HAD = 'purchaseAccount,stockAccount,salesAccount,variantSortOrder,warranty,barcode,variantValue,isVariant,variantName,special,parentName,parentSku';
+assert.deepEqual(JSON.parse(JSON.stringify(sent)), [{ s: 'products', kind: 'list', upserts: [['id:P2', { id: 'P2', name: 'Filter v2', _slim: NEVER_HAD }]], deletes: [], order: null }],
   'defaults for hidden fields are not edits; hidden fields and sections are never sent');
-assert.deepEqual(JSON.parse(JSON.stringify(r.st.workspaceRemoteRaw)).products[1], { id: 'P2', name: 'Filter v2' }, 'server copy kept in the permitted view');
+assert.deepEqual(JSON.parse(JSON.stringify(r.st.workspaceRemoteRaw)).products[1], { id: 'P2', name: 'Filter v2', _slim: NEVER_HAD }, 'server copy kept in the permitted view (stored, slim form)');
 
 // 2. If the per-record save cannot be used, a restricted user does NOT fall back to a full save.
 r = await run({ local, raw, access: rules, reply: name => name === 'ps_workspace_save_changes' ? { data: { fallback: true }, error: null } : { data: { updated_at: 'R3' }, error: null } });

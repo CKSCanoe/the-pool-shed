@@ -822,5 +822,5 @@
   }
   if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') wire();
 
-  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, dogPicture: dogPicture, skins: SKINS, version: '1.179.0' });
+  root.PoolShedPoolLife = Object.freeze({ build: build, controls: controls, scene: sceneOf, people: PEOPLE, dogs: DOGS, dogPicture: dogPicture, skins: SKINS, version: '1.180.0' });
 })(typeof window !== 'undefined' ? window : globalThis);

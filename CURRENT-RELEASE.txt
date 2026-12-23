@@ -1,3 +1,9 @@
+Pool Shed v1.180.0 - A lighter shared workspace
+
+- Saves and loads are about a quarter lighter. Products are stored without their blank fields (the app puts them back exactly as they were), and the undo details of finished catalogue imports are kept in their own table. Nothing is removed: every product reads exactly as before, and an import can still be undone.
+- Most saves skip the stock and ledger safety checks when stock and the ledgers have not changed. The rules themselves are unchanged.
+- Database change 047 makes the change once, keeping a full copy of the workspace first. It can be rolled back exactly.
+
 Pool Shed v1.179.0 - Saves that cannot loop
 
 - Deleting a quote saves again. The database treated every quote as customer-accepted (an empty "accepted" field counted as filled in), so every deletion was refused. Database change 046 fixes the rule; accepted quotes and sent versions are still protected.
